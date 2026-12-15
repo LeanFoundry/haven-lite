@@ -14,6 +14,8 @@
     <string name="rdp_cd_fullscreen">ملء الشاشة</string>
     <string name="rdp_cd_session_menu">قائمة الجلسة</string>
     <string name="rdp_cd_exit_fullscreen">الخروج من ملء الشاشة</string>
+    <string name="rdp_cd_keyboard_grab">التقاط جميع المفاتيح</string>
+    <string name="rdp_keyboard_grab_unavailable">لا يمكن لهذا الجهاز التقاط مفاتيح النظام</string>
     <string name="rdp_cd_input_mode_trackpad_on">وضع لوحة التتبع مفعّل (اضغط للمس المباشر)</string>
     <string name="rdp_cd_input_mode_direct">وضع اللمس المباشر (اضغط للوحة التتبع)</string>
     <string name="rdp_cd_input_mode_touchscreen_on">وضع شاشة اللمس الأصلية مفعل (اضغط للماوس المباشر)</string>

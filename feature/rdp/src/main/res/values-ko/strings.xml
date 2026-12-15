@@ -13,6 +13,8 @@
     <string name="rdp_cd_fullscreen">전체 화면</string>
     <string name="rdp_cd_session_menu">세션 메뉴</string>
     <string name="rdp_cd_exit_fullscreen">전체 화면 종료</string>
+    <string name="rdp_cd_keyboard_grab">모든 키 캡처</string>
+    <string name="rdp_keyboard_grab_unavailable">이 기기에서는 시스템 키를 캡처할 수 없습니다</string>
     <string name="rdp_cd_input_mode_trackpad_on">트랙패드 모드 켜짐 (직접 터치로 전환하려면 탭)</string>
     <string name="rdp_cd_input_mode_direct">직접 터치 모드 (트랙패드로 전환하려면 탭)</string>
     <string name="rdp_cd_input_mode_touchscreen_on">네이티브 터치스크린 모드 켜짐 (직접 마우스로 전환하려면 탭)</string>

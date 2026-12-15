@@ -14,6 +14,8 @@
     <string name="rdp_cd_fullscreen">फ़ुलस्क्रीन</string>
     <string name="rdp_cd_session_menu">Session मेनू</string>
     <string name="rdp_cd_exit_fullscreen">फ़ुलस्क्रीन से बाहर निकलें</string>
+    <string name="rdp_cd_keyboard_grab">सभी कुंजियाँ कैप्चर करें</string>
+    <string name="rdp_keyboard_grab_unavailable">यह डिवाइस सिस्टम कुंजियाँ कैप्चर नहीं कर सकता</string>
     <string name="rdp_cd_input_mode_trackpad_on">Trackpad mode चालू (सीधे touch के लिए टैप करें)</string>
     <string name="rdp_cd_input_mode_direct">Direct touch mode (trackpad के लिए टैप करें)</string>
     <string name="rdp_cd_input_mode_touchscreen_on">Native touchscreen mode चालू (सीधे माउस के लिए टैप करें)</string>

@@ -14,6 +14,8 @@
     <string name="rdp_cd_fullscreen">全画面</string>
     <string name="rdp_cd_session_menu">セッションメニュー</string>
     <string name="rdp_cd_exit_fullscreen">全画面を終了</string>
+    <string name="rdp_cd_keyboard_grab">すべてのキーをキャプチャ</string>
+    <string name="rdp_keyboard_grab_unavailable">この端末ではシステムキーをキャプチャできません</string>
     <string name="rdp_cd_input_mode_trackpad_on">トラックパッドモード オン（タップでダイレクトタッチ）</string>
     <string name="rdp_cd_input_mode_direct">ダイレクトタッチモード（タップでトラックパッド）</string>
     <string name="rdp_cd_input_mode_touchscreen_on">ネイティブタッチスクリーンモード有効（タップでダイレクトマウス）</string>

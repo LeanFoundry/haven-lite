@@ -14,6 +14,8 @@
     <string name="rdp_cd_fullscreen">Vollbild</string>
     <string name="rdp_cd_session_menu">Sitzungsmenü</string>
     <string name="rdp_cd_exit_fullscreen">Vollbild beenden</string>
+    <string name="rdp_cd_keyboard_grab">Alle Tasten erfassen</string>
+    <string name="rdp_keyboard_grab_unavailable">Dieses Gerät kann Systemtasten nicht erfassen</string>
     <string name="rdp_cd_input_mode_trackpad_on">Trackpad-Modus aktiv (Tippen für direkte Berührung)</string>
     <string name="rdp_cd_input_mode_direct">Direktberührungs-Modus (Tippen für Trackpad)</string>
     <string name="rdp_cd_input_mode_touchscreen_on">Nativer Touchscreen-Modus aktiv (Tippen für direkte Maus)</string>

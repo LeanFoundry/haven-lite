@@ -13,6 +13,8 @@
     <string name="rdp_cd_fullscreen">Pantalla completa</string>
     <string name="rdp_cd_session_menu">Menú de sesión</string>
     <string name="rdp_cd_exit_fullscreen">Salir de pantalla completa</string>
+    <string name="rdp_cd_keyboard_grab">Capturar todas las teclas</string>
+    <string name="rdp_keyboard_grab_unavailable">Este dispositivo no puede capturar las teclas del sistema</string>
     <string name="rdp_cd_input_mode_trackpad_on">Modo trackpad activado (toca para toque directo)</string>
     <string name="rdp_cd_input_mode_direct">Modo de toque directo (toca para trackpad)</string>
     <string name="rdp_cd_input_mode_touchscreen_on">Modo pantalla táctil nativa activo (toca para ratón directo)</string>

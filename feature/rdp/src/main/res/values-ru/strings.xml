@@ -13,6 +13,8 @@
     <string name="rdp_cd_fullscreen">Полный экран</string>
     <string name="rdp_cd_session_menu">Меню сессии</string>
     <string name="rdp_cd_exit_fullscreen">Выйти из полного экрана</string>
+    <string name="rdp_cd_keyboard_grab">Перехватывать все клавиши</string>
+    <string name="rdp_keyboard_grab_unavailable">Это устройство не может перехватывать системные клавиши</string>
     <string name="rdp_cd_input_mode_trackpad_on">Режим трекпада включён (нажмите для прямого касания)</string>
     <string name="rdp_cd_input_mode_direct">Режим прямого касания (нажмите для трекпада)</string>
     <string name="rdp_cd_input_mode_touchscreen_on">Режим сенсорного экрана включён (нажмите для прямой мыши)</string>

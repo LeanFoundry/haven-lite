@@ -13,6 +13,8 @@
     <string name="rdp_cd_fullscreen">Пун екран</string>
     <string name="rdp_cd_session_menu">Мени сесије</string>
     <string name="rdp_cd_exit_fullscreen">Напусти пун екран</string>
+    <string name="rdp_cd_keyboard_grab">Хватај све тастере</string>
+    <string name="rdp_keyboard_grab_unavailable">Овај уређај не може да хвата системске тастере</string>
     <string name="rdp_cd_input_mode_trackpad_on">Укључен је режим трекпеда (тап за директни додир)</string>
     <string name="rdp_cd_input_mode_direct">Режим директног додира (тап за трекпед)</string>
     <string name="rdp_cd_input_mode_touchscreen_on">Изворни режим екрана на додир укључен (тап за директног миша)</string>

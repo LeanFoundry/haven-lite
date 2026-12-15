@@ -14,6 +14,8 @@
     <string name="rdp_cd_fullscreen">全屏</string>
     <string name="rdp_cd_session_menu">会话菜单</string>
     <string name="rdp_cd_exit_fullscreen">退出全屏</string>
+    <string name="rdp_cd_keyboard_grab">捕获所有按键</string>
+    <string name="rdp_keyboard_grab_unavailable">此设备无法捕获系统按键</string>
     <string name="rdp_cd_input_mode_trackpad_on">触控板模式已开启（点击切换为直接触摸）</string>
     <string name="rdp_cd_input_mode_direct">直接触摸模式（点击切换为触控板）</string>
     <string name="rdp_cd_input_mode_touchscreen_on">原生触屏模式已开启（点击切换为直接鼠标）</string>

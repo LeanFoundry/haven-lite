@@ -14,6 +14,8 @@
     <string name="rdp_cd_fullscreen">ফুলস্ক্রিন</string>
     <string name="rdp_cd_session_menu">সেশন মেনু</string>
     <string name="rdp_cd_exit_fullscreen">ফুলস্ক্রিন থেকে বেরিয়ে আসুন</string>
+    <string name="rdp_cd_keyboard_grab">সব কী ক্যাপচার করুন</string>
+    <string name="rdp_keyboard_grab_unavailable">এই ডিভাইস সিস্টেম কী ক্যাপচার করতে পারে না</string>
     <string name="rdp_cd_input_mode_trackpad_on">Trackpad মোড চালু (সরাসরি স্পর্শের জন্য ট্যাপ করুন)</string>
     <string name="rdp_cd_input_mode_direct">সরাসরি স্পর্শ মোড (trackpad-এর জন্য ট্যাপ করুন)</string>
     <string name="rdp_cd_input_mode_touchscreen_on">নেটিভ টাচস্ক্রিন মোড চালু (সরাসরি মাউসের জন্য ট্যাপ করুন)</string>

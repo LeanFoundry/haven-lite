@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.FitScreen
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.FullscreenExit
 import androidx.compose.material.icons.filled.Keyboard
+import androidx.compose.material.icons.filled.KeyboardCommandKey
 import androidx.compose.material.icons.filled.KeyboardHide
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.OpenWith
@@ -725,6 +726,35 @@ private fun RdpViewer(
     var shiftActive by remember { mutableStateOf(false) }
     var winActive by remember { mutableStateOf(false) }
 
+    // Keyboard grab: while on and this tab is visible, the window takes key
+    // events before Android's system shortcuts (Meta, Alt+Tab, Meta+D), so
+    // they reach the remote. The grab is window-wide, hence released when the
+    // tab is inactive or this viewer leaves composition (API 36.1+ only).
+    val keyboardGrabSupported = remember { sh.haven.core.ui.KeyboardCapture.isSupported }
+    var keyboardGrab by rememberSaveable { mutableStateOf(false) }
+    val grabWindow = LocalView.current.context.findWindow()
+    val grabContext = LocalView.current.context
+    val grabUnavailableMessage = stringResource(R.string.rdp_keyboard_grab_unavailable)
+    sh.haven.core.ui.KeyboardCaptureEffect(
+        window = grabWindow,
+        enabled = keyboardGrab && isActive,
+        onResult = { accepted ->
+            if (!accepted) {
+                keyboardGrab = false
+                android.widget.Toast.makeText(grabContext, grabUnavailableMessage, android.widget.Toast.LENGTH_SHORT).show()
+            }
+        },
+    )
+    val toggleKeyboardGrab: () -> Unit = {
+        keyboardGrab = !keyboardGrab
+        // Grabbed keys only reach the remote while the canvas holds focus, so
+        // turning the grab on also turns hardware-key passthrough on (#511).
+        if (keyboardGrab && physicalKeyboardAttached && !keyboardVisible) {
+            keyboardVisible = true
+            hardwareKeyFocus.requestFocus()
+        }
+    }
+
     // Fullscreen overlay toolbar
     var overlayVisible by remember { mutableStateOf(false) }
     // Trackpad sensitivity dialog (#696) — opened from the speed button next
@@ -1178,6 +1208,10 @@ private fun RdpViewer(
                     }
                 }
 
+                if (keyboardGrabSupported) {
+                    KeyboardGrabToggle(keyboardGrab, toggleKeyboardGrab)
+                }
+
                 IconButton(onClick = onToggleFullscreen) {
                     Icon(Icons.Default.Fullscreen, contentDescription = stringResource(R.string.rdp_cd_fullscreen))
                 }
@@ -1333,6 +1367,9 @@ private fun RdpViewer(
                                 contentDescription = stringResource(R.string.rdp_cd_reset_zoom),
                             )
                         }
+                    }
+                    if (keyboardGrabSupported) {
+                        KeyboardGrabToggle(keyboardGrab, toggleKeyboardGrab)
                     }
                     IconButton(onClick = {
                         overlayVisible = false
@@ -1581,6 +1618,21 @@ private fun TouchscreenViewportNavToggle(active: Boolean, onToggle: () -> Unit) 
             } else {
                 stringResource(R.string.rdp_cd_touchscreen_viewport_nav_off)
             },
+        )
+    }
+}
+
+/** Keyboard grab on/off; checked state carries the on/off semantics. */
+@Composable
+private fun KeyboardGrabToggle(active: Boolean, onToggle: () -> Unit) {
+    FilledIconToggleButton(
+        checked = active,
+        onCheckedChange = { onToggle() },
+        modifier = Modifier.size(40.dp),
+    ) {
+        Icon(
+            Icons.Default.KeyboardCommandKey,
+            contentDescription = stringResource(R.string.rdp_cd_keyboard_grab),
         )
     }
 }

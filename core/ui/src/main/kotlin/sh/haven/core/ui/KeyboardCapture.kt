@@ -1,0 +1,73 @@
+package sh.haven.core.ui
+
+import android.os.Build
+import android.view.Window
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+
+/**
+ * Window-level keyboard grab for remote desktop sessions.
+ *
+ * Android 16 QPR2 (API 36.1) added
+ * `WindowManager.LayoutParams.setKeyboardCaptureEnabled`, guarded by the
+ * normal (install-time) `android.permission.CAPTURE_KEYBOARD`. While the
+ * capturing window has focus, the system hands it key events before it
+ * runs its own system-key and shortcut handling, so Meta, Alt+Tab, Meta+D
+ * and similar chords reach the remote instead of the Android launcher.
+ * Older releases have no public equivalent; callers hide the control there.
+ */
+object KeyboardCapture {
+    /** True on releases that expose the capture API (API 36.1+). */
+    val isSupported: Boolean
+        get() = isKeyboardCaptureSupported(
+            Build.VERSION.SDK_INT,
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) Build.VERSION.SDK_INT_FULL else 0,
+        )
+
+    /**
+     * Turns capture on or off for [window]. Returns false when the release
+     * lacks the API or the platform rejected the request.
+     */
+    // isSupported is the API 36.1 gate; the app manifest declares CAPTURE_KEYBOARD.
+    @android.annotation.SuppressLint("NewApi", "MissingPermission")
+    fun setEnabled(window: Window, enabled: Boolean): Boolean {
+        if (!isSupported) return false
+        return try {
+            val attrs = window.attributes
+            if (attrs.hasKeyboardCapture() == enabled) return true
+            attrs.setKeyboardCaptureEnabled(enabled)
+            window.attributes = attrs
+            true
+        } catch (e: SecurityException) {
+            android.util.Log.w("KeyboardCapture", "capture rejected", e)
+            false
+        }
+    }
+}
+
+/** Pure version gate, split out for unit tests. */
+internal fun isKeyboardCaptureSupported(sdkInt: Int, sdkIntFull: Int): Boolean =
+    sdkInt > Build.VERSION_CODES.BAKLAVA ||
+        (sdkInt == Build.VERSION_CODES.BAKLAVA && sdkIntFull >= Build.VERSION_CODES_FULL.BAKLAVA_1)
+
+/**
+ * Holds the window keyboard grab while [enabled] is true and releases it when
+ * [enabled] turns false or the caller leaves composition. The grab is
+ * window-wide, so callers must pass false whenever their session is not the
+ * visible tab. [onResult] reports whether the platform accepted an enable.
+ */
+@Composable
+fun KeyboardCaptureEffect(
+    window: Window?,
+    enabled: Boolean,
+    onResult: (Boolean) -> Unit = {},
+) {
+    DisposableEffect(window, enabled) {
+        if (window != null && enabled) {
+            onResult(KeyboardCapture.setEnabled(window, true))
+        }
+        onDispose {
+            if (window != null && enabled) KeyboardCapture.setEnabled(window, false)
+        }
+    }
+}
