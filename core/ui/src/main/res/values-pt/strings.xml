@@ -58,4 +58,6 @@
     <string name="connections_fido_key_label">Chave: %1$s</string>
     <string name="connections_fido_wrong_title">Chave de segurança incorreta</string>
     <string name="connections_fido_wrong_body">Essa chave não contém a credencial solicitada pelo servidor. Apresente a chave solicitada e toque nela.</string>
+    <string name="keyboard_grab_service_label">Captura de teclas do Haven</string>
+    <string name="keyboard_grab_service_description">Envia teclas do sistema como Meta e Alt+Tab para a área de trabalho remota enquanto você ativa a captura de teclas em uma sessão do Haven. O serviço só recebe teclas durante esse tempo e não lê o conteúdo da tela.</string>
 </resources>

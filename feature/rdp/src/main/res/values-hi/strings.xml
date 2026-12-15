@@ -16,6 +16,9 @@
     <string name="rdp_cd_exit_fullscreen">फ़ुलस्क्रीन से बाहर निकलें</string>
     <string name="rdp_cd_keyboard_grab">सभी कुंजियाँ कैप्चर करें</string>
     <string name="rdp_keyboard_grab_unavailable">यह डिवाइस सिस्टम कुंजियाँ कैप्चर नहीं कर सकता</string>
+    <string name="rdp_keyboard_grab_service_title">की कैप्चर चालू करें</string>
+    <string name="rdp_keyboard_grab_service_message">Android 16 QPR2 से पहले के वर्ज़न में Haven अपनी सुलभता सेवा के ज़रिए Meta और Alt+Tab जैसी सिस्टम की कैप्चर करता है। सुलभता सेटिंग में “Haven की कैप्चर” चालू करें, फिर बटन दोबारा टैप करें। सेवा को की सिर्फ़ तब मिलती हैं जब कोई सेशन कैप्चर चालू रखता है।</string>
+    <string name="rdp_keyboard_grab_service_open">सेटिंग खोलें</string>
     <string name="rdp_cd_input_mode_trackpad_on">Trackpad mode चालू (सीधे touch के लिए टैप करें)</string>
     <string name="rdp_cd_input_mode_direct">Direct touch mode (trackpad के लिए टैप करें)</string>
     <string name="rdp_cd_input_mode_touchscreen_on">Native touchscreen mode चालू (सीधे माउस के लिए टैप करें)</string>

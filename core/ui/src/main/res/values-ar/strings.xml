@@ -58,4 +58,6 @@
     <string name="connections_fido_key_label">المفتاح: %1$s</string>
     <string name="connections_fido_wrong_title">مفتاح أمان خاطئ</string>
     <string name="connections_fido_wrong_body">لا يحتوي هذا المفتاح على بيانات الاعتماد التي طلبها الخادم. قدّم المفتاح المطلوب والمسه.</string>
+    <string name="keyboard_grab_service_label">التقاط مفاتيح Haven</string>
+    <string name="keyboard_grab_service_description">يرسل مفاتيح النظام مثل Meta وAlt+Tab إلى سطح المكتب البعيد عندما تشغّل التقاط المفاتيح في جلسة Haven. لا تستقبل الخدمة المفاتيح إلا خلال ذلك الوقت ولا تقرأ محتوى الشاشة.</string>
 </resources>

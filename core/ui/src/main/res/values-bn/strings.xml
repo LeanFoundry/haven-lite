@@ -58,4 +58,6 @@
     <string name="connections_fido_key_label">কী: %1$s</string>
     <string name="connections_fido_wrong_title">ভুল সিকিউরিটি কী</string>
     <string name="connections_fido_wrong_body">এই কী-তে সার্ভারের চাওয়া শংসাপত্র নেই। অনুরোধ করা কী উপস্থাপন করে এটি টাচ করুন।</string>
+    <string name="keyboard_grab_service_label">Haven কী ক্যাপচার</string>
+    <string name="keyboard_grab_service_description">Haven সেশনে কী ক্যাপচার চালু করলে Meta ও Alt+Tab-এর মতো সিস্টেম কী রিমোট ডেস্কটপে পাঠায়। সার্ভিসটি কেবল সেই সময়ে কী পায় এবং স্ক্রিনের বিষয়বস্তু পড়ে না।</string>
 </resources>

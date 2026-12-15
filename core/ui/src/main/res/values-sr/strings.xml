@@ -58,4 +58,6 @@
     <string name="connections_fido_key_label">Кључ: %1$s</string>
     <string name="connections_fido_wrong_title">Погрешан безбедносни кључ</string>
     <string name="connections_fido_wrong_body">Тај кључ не садржи приступне податке које је тражио сервер. Представите тражени кључ и додирните га.</string>
+    <string name="keyboard_grab_service_label">Хватање тастера Haven</string>
+    <string name="keyboard_grab_service_description">Шаље системске тастере као што су Meta и Alt+Tab на удаљену радну површину док је у сесији Haven укључено хватање тастера. Услуга прима тастере само тада и не чита садржај екрана.</string>
 </resources>

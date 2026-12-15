@@ -58,4 +58,6 @@
     <string name="connections_fido_key_label">Ключ: %1$s</string>
     <string name="connections_fido_wrong_title">Неверный ключ безопасности</string>
     <string name="connections_fido_wrong_body">Этот ключ не содержит учётные данные, запрошенные сервером. Предъявите запрошенный ключ и коснитесь его.</string>
+    <string name="keyboard_grab_service_label">Перехват клавиш Haven</string>
+    <string name="keyboard_grab_service_description">Передаёт системные клавиши, такие как Meta и Alt+Tab, на удалённый рабочий стол, пока в сеансе Haven включён перехват клавиш. Служба получает клавиши только в это время и не читает содержимое экрана.</string>
 </resources>

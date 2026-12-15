@@ -58,4 +58,6 @@
     <string name="connections_fido_key_label">Schlüssel: %1$s</string>
     <string name="connections_fido_wrong_title">Falscher Sicherheitsschlüssel</string>
     <string name="connections_fido_wrong_body">Dieser Schlüssel enthält nicht die vom Server angeforderten Anmeldedaten. Halte den angeforderten Schlüssel bereit und berühre ihn.</string>
+    <string name="keyboard_grab_service_label">Haven-Tastenerfassung</string>
+    <string name="keyboard_grab_service_description">Sendet Systemtasten wie Meta und Alt+Tab an den Remote-Desktop, solange du in einer Haven-Sitzung die Tastenerfassung einschaltest. Der Dienst empfängt Tasten nur in dieser Zeit und liest keine Bildschirminhalte.</string>
 </resources>

@@ -15,6 +15,9 @@
     <string name="rdp_cd_exit_fullscreen">Выйти из полного экрана</string>
     <string name="rdp_cd_keyboard_grab">Перехватывать все клавиши</string>
     <string name="rdp_keyboard_grab_unavailable">Это устройство не может перехватывать системные клавиши</string>
+    <string name="rdp_keyboard_grab_service_title">Включите перехват клавиш</string>
+    <string name="rdp_keyboard_grab_service_message">В версиях до Android 16 QPR2 Haven перехватывает системные клавиши, такие как Meta и Alt+Tab, через свою службу специальных возможностей. Включите «Перехват клавиш Haven» в настройках специальных возможностей и снова нажмите кнопку. Служба получает клавиши, только пока сеанс удерживает перехват.</string>
+    <string name="rdp_keyboard_grab_service_open">Открыть настройки</string>
     <string name="rdp_cd_input_mode_trackpad_on">Режим трекпада включён (нажмите для прямого касания)</string>
     <string name="rdp_cd_input_mode_direct">Режим прямого касания (нажмите для трекпада)</string>
     <string name="rdp_cd_input_mode_touchscreen_on">Режим сенсорного экрана включён (нажмите для прямой мыши)</string>

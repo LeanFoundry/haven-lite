@@ -58,4 +58,6 @@
     <string name="connections_fido_key_label">Clé : %1$s</string>
     <string name="connections_fido_wrong_title">Mauvaise clé de sécurité</string>
     <string name="connections_fido_wrong_body">Cette clé ne contient pas l\'identifiant demandé par le serveur. Présentez la clé demandée et touchez-la.</string>
+    <string name="keyboard_grab_service_label">Capture des touches Haven</string>
+    <string name="keyboard_grab_service_description">Envoie les touches système comme Meta et Alt+Tab au bureau distant lorsque vous activez la capture des touches dans une session Haven. Le service ne reçoit des touches que pendant ce temps et ne lit pas le contenu de l’écran.</string>
 </resources>

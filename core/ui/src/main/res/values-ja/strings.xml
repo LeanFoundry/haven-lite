@@ -58,4 +58,6 @@
     <string name="connections_fido_key_label">キー: %1$s</string>
     <string name="connections_fido_wrong_title">セキュリティキーが違います</string>
     <string name="connections_fido_wrong_body">このキーにはサーバーが要求した認証情報がありません。要求されたキーを提示してタッチしてください。</string>
+    <string name="keyboard_grab_service_label">Haven キーキャプチャ</string>
+    <string name="keyboard_grab_service_description">Haven のセッションでキーキャプチャをオンにしている間、Meta や Alt+Tab などのシステムキーをリモートデスクトップに送ります。サービスがキーを受け取るのはその間だけで、画面の内容は読み取りません。</string>
 </resources>

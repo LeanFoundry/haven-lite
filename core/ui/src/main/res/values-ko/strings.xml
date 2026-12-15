@@ -61,4 +61,6 @@
     <string name="connections_fido_key_label">키: %1$s</string>
     <string name="connections_fido_wrong_title">잘못된 보안 키</string>
     <string name="connections_fido_wrong_body">이 키에는 서버가 요청한 자격 증명이 없습니다. 요청된 키를 제시하고 터치하세요.</string>
+    <string name="keyboard_grab_service_label">Haven 키 캡처</string>
+    <string name="keyboard_grab_service_description">Haven 세션에서 키 캡처를 켜 두는 동안 Meta, Alt+Tab 같은 시스템 키를 원격 데스크톱으로 보냅니다. 서비스는 그동안에만 키를 받으며 화면 내용은 읽지 않습니다.</string>
 </resources>

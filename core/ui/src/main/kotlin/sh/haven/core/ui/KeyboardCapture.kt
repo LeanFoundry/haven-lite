@@ -14,7 +14,8 @@ import androidx.compose.runtime.DisposableEffect
  * capturing window has focus, the system hands it key events before it
  * runs its own system-key and shortcut handling, so Meta, Alt+Tab, Meta+D
  * and similar chords reach the remote instead of the Android launcher.
- * Older releases have no public equivalent; callers hide the control there.
+ * Older releases fall back to [KeyboardGrabService], which the user enables
+ * in the accessibility settings.
  */
 object KeyboardCapture {
     /** True on releases that expose the capture API (API 36.1+). */
@@ -54,7 +55,9 @@ internal fun isKeyboardCaptureSupported(sdkInt: Int, sdkIntFull: Int): Boolean =
  * Holds the window keyboard grab while [enabled] is true and releases it when
  * [enabled] turns false or the caller leaves composition. The grab is
  * window-wide, so callers must pass false whenever their session is not the
- * visible tab. [onResult] reports whether the platform accepted an enable.
+ * visible tab. Uses native capture where [KeyboardCapture.isSupported], else
+ * [KeyboardGrabFallback]. [onResult] reports whether the grab took hold; on
+ * the fallback, false means the accessibility service isn't enabled.
  */
 @Composable
 fun KeyboardCaptureEffect(
@@ -63,11 +66,18 @@ fun KeyboardCaptureEffect(
     onResult: (Boolean) -> Unit = {},
 ) {
     DisposableEffect(window, enabled) {
+        val native = KeyboardCapture.isSupported
         if (window != null && enabled) {
-            onResult(KeyboardCapture.setEnabled(window, true))
+            onResult(
+                if (native) KeyboardCapture.setEnabled(window, true)
+                else KeyboardGrabFallback.register(window),
+            )
         }
         onDispose {
-            if (window != null && enabled) KeyboardCapture.setEnabled(window, false)
+            if (window != null && enabled) {
+                if (native) KeyboardCapture.setEnabled(window, false)
+                else KeyboardGrabFallback.unregister(window)
+            }
         }
     }
 }

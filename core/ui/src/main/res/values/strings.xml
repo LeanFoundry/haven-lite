@@ -61,4 +61,6 @@
     <string name="connections_fido_key_label">Key: %1$s</string>
     <string name="connections_fido_wrong_title">Wrong security key</string>
     <string name="connections_fido_wrong_body">That key doesn\'t hold the credential the server asked for. Present the requested key and touch it.</string>
+    <string name="keyboard_grab_service_label">Haven key capture</string>
+    <string name="keyboard_grab_service_description">Sends system keys such as Meta and Alt+Tab to the remote desktop while you turn on key capture in a Haven session. The service receives keys only during that time and does not read screen content.</string>
 </resources>

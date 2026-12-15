@@ -39,6 +39,7 @@ import androidx.compose.material.icons.filled.OpenWith
 import androidx.compose.material.icons.filled.PanTool
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.TouchApp
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -729,9 +730,12 @@ private fun RdpViewer(
     // Keyboard grab: while on and this tab is visible, the window takes key
     // events before Android's system shortcuts (Meta, Alt+Tab, Meta+D), so
     // they reach the remote. The grab is window-wide, hence released when the
-    // tab is inactive or this viewer leaves composition (API 36.1+ only).
-    val keyboardGrabSupported = remember { sh.haven.core.ui.KeyboardCapture.isSupported }
+    // tab is inactive or this viewer leaves composition. Below API 36.1 the
+    // grab runs through Haven's accessibility service, which the user enables
+    // once; the toggle offers the settings page until then.
+    val nativeKeyboardGrab = remember { sh.haven.core.ui.KeyboardCapture.isSupported }
     var keyboardGrab by rememberSaveable { mutableStateOf(false) }
+    var showGrabServiceDialog by remember { mutableStateOf(false) }
     val grabWindow = LocalView.current.context.findWindow()
     val grabContext = LocalView.current.context
     val grabUnavailableMessage = stringResource(R.string.rdp_keyboard_grab_unavailable)
@@ -741,17 +745,31 @@ private fun RdpViewer(
         onResult = { accepted ->
             if (!accepted) {
                 keyboardGrab = false
-                android.widget.Toast.makeText(grabContext, grabUnavailableMessage, android.widget.Toast.LENGTH_SHORT).show()
+                if (nativeKeyboardGrab) {
+                    android.widget.Toast.makeText(grabContext, grabUnavailableMessage, android.widget.Toast.LENGTH_SHORT).show()
+                } else {
+                    showGrabServiceDialog = true
+                }
             }
         },
     )
+    // The user can switch the service off while a grab is held; show the
+    // toggle as off rather than claiming a grab that no longer exists.
+    val grabServiceRunning = sh.haven.core.ui.KeyboardGrabFallback.serviceRunning
+    LaunchedEffect(grabServiceRunning) {
+        if (!nativeKeyboardGrab && !grabServiceRunning) keyboardGrab = false
+    }
     val toggleKeyboardGrab: () -> Unit = {
-        keyboardGrab = !keyboardGrab
-        // Grabbed keys only reach the remote while the canvas holds focus, so
-        // turning the grab on also turns hardware-key passthrough on (#511).
-        if (keyboardGrab && physicalKeyboardAttached && !keyboardVisible) {
-            keyboardVisible = true
-            hardwareKeyFocus.requestFocus()
+        if (!keyboardGrab && !nativeKeyboardGrab && !grabServiceRunning) {
+            showGrabServiceDialog = true
+        } else {
+            keyboardGrab = !keyboardGrab
+            // Grabbed keys only reach the remote while the canvas holds focus, so
+            // turning the grab on also turns hardware-key passthrough on (#511).
+            if (keyboardGrab && physicalKeyboardAttached && !keyboardVisible) {
+                keyboardVisible = true
+                hardwareKeyFocus.requestFocus()
+            }
         }
     }
 
@@ -1208,9 +1226,7 @@ private fun RdpViewer(
                     }
                 }
 
-                if (keyboardGrabSupported) {
-                    KeyboardGrabToggle(keyboardGrab, toggleKeyboardGrab)
-                }
+                KeyboardGrabToggle(keyboardGrab, toggleKeyboardGrab)
 
                 IconButton(onClick = onToggleFullscreen) {
                     Icon(Icons.Default.Fullscreen, contentDescription = stringResource(R.string.rdp_cd_fullscreen))
@@ -1368,9 +1384,7 @@ private fun RdpViewer(
                             )
                         }
                     }
-                    if (keyboardGrabSupported) {
-                        KeyboardGrabToggle(keyboardGrab, toggleKeyboardGrab)
-                    }
+                    KeyboardGrabToggle(keyboardGrab, toggleKeyboardGrab)
                     IconButton(onClick = {
                         overlayVisible = false
                         onToggleFullscreen()
@@ -1390,6 +1404,25 @@ private fun RdpViewer(
             closeLabel = stringResource(R.string.rdp_action_close),
             onSetSensitivity = { onSetTouchpadSensitivity?.invoke(it) },
             onDismiss = { showSensitivityDialog = false },
+        )
+    }
+
+    if (showGrabServiceDialog) {
+        AlertDialog(
+            onDismissRequest = { showGrabServiceDialog = false },
+            title = { Text(stringResource(R.string.rdp_keyboard_grab_service_title)) },
+            text = { Text(stringResource(R.string.rdp_keyboard_grab_service_message)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showGrabServiceDialog = false
+                    grabContext.startActivity(sh.haven.core.ui.KeyboardGrabFallback.settingsIntent())
+                }) { Text(stringResource(R.string.rdp_keyboard_grab_service_open)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showGrabServiceDialog = false }) {
+                    Text(stringResource(android.R.string.cancel))
+                }
+            },
         )
     }
 }

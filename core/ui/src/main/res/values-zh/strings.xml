@@ -58,4 +58,6 @@
     <string name="connections_fido_key_label">密钥：%1$s</string>
     <string name="connections_fido_wrong_title">安全密钥不正确</string>
     <string name="connections_fido_wrong_body">该密钥未持有服务器请求的凭据。请出示所需的密钥并触摸它。</string>
+    <string name="keyboard_grab_service_label">Haven 按键捕获</string>
+    <string name="keyboard_grab_service_description">在 Haven 会话中开启按键捕获时，将 Meta 和 Alt+Tab 等系统按键发送到远程桌面。该服务仅在此期间接收按键，不读取屏幕内容。</string>
 </resources>

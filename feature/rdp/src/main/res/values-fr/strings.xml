@@ -16,6 +16,9 @@
     <string name="rdp_cd_exit_fullscreen">Quitter le plein écran</string>
     <string name="rdp_cd_keyboard_grab">Capturer toutes les touches</string>
     <string name="rdp_keyboard_grab_unavailable">Cet appareil ne peut pas capturer les touches système</string>
+    <string name="rdp_keyboard_grab_service_title">Activer la capture des touches</string>
+    <string name="rdp_keyboard_grab_service_message">Avant Android 16 QPR2, Haven capture les touches système comme Meta et Alt+Tab via son service d’accessibilité. Activez « Capture des touches Haven » dans les paramètres d’accessibilité, puis touchez à nouveau le bouton. Le service ne reçoit des touches que lorsqu’une session détient la capture.</string>
+    <string name="rdp_keyboard_grab_service_open">Ouvrir les paramètres</string>
     <string name="rdp_cd_input_mode_trackpad_on">Mode pavé tactile activé (appuyer pour toucher direct)</string>
     <string name="rdp_cd_input_mode_direct">Mode toucher direct (appuyer pour pavé tactile)</string>
     <string name="rdp_cd_input_mode_touchscreen_on">Mode écran tactile natif activé (appuyer pour souris directe)</string>

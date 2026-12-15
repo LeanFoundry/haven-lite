@@ -312,6 +312,21 @@
             android:exported="false"
             android:permission="android.permission.BIND_REMOTEVIEWS" />
 
+        <!-- Remote desktop keyboard grab below API 36.1: filters keys only
+             while a session holds the grab (sh.haven.core.ui.KeyboardCapture). -->
+        <service
+            android:name="sh.haven.core.ui.KeyboardGrabService"
+            android:exported="false"
+            android:label="@string/keyboard_grab_service_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/keyboard_grab_service" />
+        </service>
+
         <activity
             android:name=".widget.ConnectionsWidgetConfigActivity"
             android:exported="true"
