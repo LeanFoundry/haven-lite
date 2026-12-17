@@ -119,6 +119,10 @@ fun RdpSessionContent(
     connected: StateFlow<Boolean>,
     /** True once the session ended without an error; shows Disconnected instead of Connecting. */
     disconnected: StateFlow<Boolean>? = null,
+    /** Enter fullscreen when the session first connects while this screen is visible. */
+    startFullscreen: Boolean = false,
+    /** Start with the keyboard grab on where it can take hold (native capture or the running service). */
+    startKeyboardGrab: Boolean = false,
     frame: StateFlow<Bitmap?>,
     /**
      * #422: [frame] now carries a single bitmap that is mutated in place, so its
@@ -209,6 +213,9 @@ fun RdpSessionContent(
     val disconnectedState = disconnected?.collectAsState()?.value ?: false
 
     var fullscreen by rememberSaveable { mutableStateOf(false) }
+    // Auto-enter once per session; leaving fullscreen afterwards sticks. Keyed
+    // by session: a reconnect replaces the tab at the same composition slot.
+    var autoFullscreenDone by rememberSaveable(sessionKey) { mutableStateOf(false) }
     val view = LocalView.current
     val window = view.context.findWindow()
 
@@ -226,7 +233,11 @@ fun RdpSessionContent(
         }
     }
 
-    LaunchedEffect(connectedState) {
+    LaunchedEffect(connectedState, isActive) {
+        if (connectedState && isActive && startFullscreen && !autoFullscreenDone) {
+            autoFullscreenDone = true
+            fullscreen = true
+        }
         if (!connectedState && fullscreen) fullscreen = false
     }
 
@@ -292,6 +303,7 @@ fun RdpSessionContent(
             isActive = isActive,
             sessionKey = sessionKey,
             relativeMouseOnly = relativeOnlyState,
+            startKeyboardGrab = startKeyboardGrab,
         )
     } else {
         DesktopPlaceholder(
@@ -509,6 +521,7 @@ private fun RdpViewer(
     isActive: Boolean = true,
     sessionKey: String? = null,
     relativeMouseOnly: Boolean = false,
+    startKeyboardGrab: Boolean = false,
 ) {
     // SPICE and GLKVM reuse RdpViewer without MS-RDPEI; treat TOUCHSCREEN as
     // DIRECT when no multi-touch channel is attached (#778). When a SPICE
@@ -746,7 +759,14 @@ private fun RdpViewer(
     // grab runs through Haven's accessibility service, which the user enables
     // once; the toggle offers the settings page until then.
     val nativeKeyboardGrab = remember { sh.haven.core.ui.KeyboardCapture.isSupported }
-    var keyboardGrab by rememberSaveable { mutableStateOf(false) }
+    // Defaults on only where it can take hold, so a device without the
+    // service doesn't get the settings dialog on every connect.
+    var keyboardGrab by rememberSaveable {
+        mutableStateOf(
+            startKeyboardGrab &&
+                (nativeKeyboardGrab || sh.haven.core.ui.KeyboardGrabFallback.serviceRunning),
+        )
+    }
     var showGrabServiceDialog by remember { mutableStateOf(false) }
     val grabWindow = LocalView.current.context.findWindow()
     val grabContext = LocalView.current.context

@@ -490,6 +490,8 @@ fun DesktopScreen(
                                 protocolLabel = tab.protocol,
                                 connected = tab.connected,
                                 disconnected = tab.disconnected,
+                                startFullscreen = true,
+                                startKeyboardGrab = true,
                                 frame = tab.frame,
                                 frameSeq = tab.frameSeq,
                                 error = tab.error,
