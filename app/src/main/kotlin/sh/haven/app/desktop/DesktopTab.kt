@@ -97,6 +97,8 @@ sealed class DesktopTab {
         val _pointerPos: MutableStateFlow<Pair<Int, Int>> = MutableStateFlow(0 to 0),
         /** Latest remote clipboard text pushed via MS-RDPECLIP (#890); consumed by UI. */
         val _remoteClipboard: MutableStateFlow<String?> = MutableStateFlow(null),
+        /** True once the session ended without an error (logoff, network drop, device sleep). */
+        val _disconnected: MutableStateFlow<Boolean> = MutableStateFlow(false),
         /** Lease tying this tab to its SSH tunnel; closing it releases the tunnel. */
         val tunnelLease: SshSessionManager.TunnelLease? = null,
         override val profileId: String? = null,
@@ -118,6 +120,7 @@ sealed class DesktopTab {
         val cursor: StateFlow<CursorOverlay?> get() = _cursor
         val pointerPos: StateFlow<Pair<Int, Int>> get() = _pointerPos
         val remoteClipboard: StateFlow<String?> get() = _remoteClipboard
+        val disconnected: StateFlow<Boolean> get() = _disconnected
 
         /** #422: [frame] carries one bitmap mutated in place, so its identity
          *  stops changing per update; the viewer repaints on this counter. */

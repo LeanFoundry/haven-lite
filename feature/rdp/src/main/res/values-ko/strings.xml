@@ -4,6 +4,7 @@
     <string name="rdp_status_connecting_hint">핸드셰이크 진행 중. 멈추면 설정에서 자세한 연결 로깅을 켜고 재시도하여 오류를 확인하세요.</string>
     <string name="rdp_status_waiting_for_frame">연결됨 — 첫 번째 프레임 대기 중…</string>
     <string name="rdp_status_connection_failed">연결 실패</string>
+    <string name="rdp_status_disconnected">연결 끊김</string>
     <string name="rdp_action_close">닫기</string>
     <string name="rdp_action_cancel">취소</string>
     <string name="rdp_action_retry">재시도</string>

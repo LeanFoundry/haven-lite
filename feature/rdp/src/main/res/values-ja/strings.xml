@@ -5,6 +5,7 @@
     <string name="rdp_status_connecting_hint">ハンドシェイク中です。この状態が続く場合は、設定で詳細接続ログを有効にして再試行し、エラー内容を確認してください。</string>
     <string name="rdp_status_waiting_for_frame">接続しました — 最初のフレームを待機中…</string>
     <string name="rdp_status_connection_failed">接続に失敗しました</string>
+    <string name="rdp_status_disconnected">切断されました</string>
     <string name="rdp_action_close">閉じる</string>
     <string name="rdp_action_cancel">キャンセル</string>
     <string name="rdp_action_retry">再試行</string>

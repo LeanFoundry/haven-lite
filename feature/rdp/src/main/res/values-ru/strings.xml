@@ -4,6 +4,7 @@
     <string name="rdp_status_connecting_hint">Выполняется рукопожатие. Если завис, включите подробный журнал подключений в Настройках и повторите попытку, чтобы увидеть причину ошибки.</string>
     <string name="rdp_status_waiting_for_frame">Подключено — ожидание первого кадра…</string>
     <string name="rdp_status_connection_failed">Ошибка подключения</string>
+    <string name="rdp_status_disconnected">Отключено</string>
     <string name="rdp_action_close">Закрыть</string>
     <string name="rdp_action_cancel">Отмена</string>
     <string name="rdp_action_retry">Повторить</string>

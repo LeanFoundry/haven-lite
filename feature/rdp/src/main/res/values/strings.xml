@@ -4,6 +4,7 @@
     <string name="rdp_status_connecting_hint">Handshake in progress. If this hangs, enable verbose connection logging in Settings and retry to see the underlying error.</string>
     <string name="rdp_status_waiting_for_frame">Connected — waiting for first frame…</string>
     <string name="rdp_status_connection_failed">Connection failed</string>
+    <string name="rdp_status_disconnected">Disconnected</string>
     <string name="rdp_action_close">Close</string>
     <string name="rdp_action_cancel">Cancel</string>
     <string name="rdp_action_retry">Retry</string>

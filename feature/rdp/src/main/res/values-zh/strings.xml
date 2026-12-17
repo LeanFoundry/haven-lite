@@ -5,6 +5,7 @@
     <string name="rdp_status_connecting_hint">握手进行中。如果卡住，请在设置中启用详细连接日志并重试以查看底层错误。</string>
     <string name="rdp_status_waiting_for_frame">已连接——等待首帧…</string>
     <string name="rdp_status_connection_failed">连接失败</string>
+    <string name="rdp_status_disconnected">已断开连接</string>
     <string name="rdp_action_close">关闭</string>
     <string name="rdp_action_cancel">取消</string>
     <string name="rdp_action_retry">重试</string>

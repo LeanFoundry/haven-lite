@@ -117,6 +117,8 @@ import sh.haven.feature.rdp.R
 @Composable
 fun RdpSessionContent(
     connected: StateFlow<Boolean>,
+    /** True once the session ended without an error; shows Disconnected instead of Connecting. */
+    disconnected: StateFlow<Boolean>? = null,
     frame: StateFlow<Bitmap?>,
     /**
      * #422: [frame] now carries a single bitmap that is mutated in place, so its
@@ -204,6 +206,7 @@ fun RdpSessionContent(
     val pointerState = pointerPos?.collectAsState()?.value ?: (0 to 0)
     val cursorState = cursor?.collectAsState()?.value
     val relativeOnlyState = relativeMouseOnly?.collectAsState()?.value ?: false
+    val disconnectedState = disconnected?.collectAsState()?.value ?: false
 
     var fullscreen by rememberSaveable { mutableStateOf(false) }
     val view = LocalView.current
@@ -296,6 +299,7 @@ fun RdpSessionContent(
             error = errorState,
             progressState = when {
                 errorState != null -> ProgressState.Error
+                disconnectedState -> ProgressState.Disconnected
                 !connectedState -> ProgressState.Connecting
                 else -> ProgressState.WaitingForFrame
             },
@@ -305,7 +309,7 @@ fun RdpSessionContent(
     }
 }
 
-internal enum class ProgressState { Connecting, WaitingForFrame, Error }
+internal enum class ProgressState { Connecting, WaitingForFrame, Disconnected, Error }
 
 @Composable
 private fun DesktopPlaceholder(
@@ -346,6 +350,13 @@ private fun DesktopPlaceholder(
                 Spacer(Modifier.height(12.dp))
                 Text(
                     stringResource(R.string.rdp_status_waiting_for_frame),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            ProgressState.Disconnected -> {
+                Text(
+                    stringResource(R.string.rdp_status_disconnected),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -411,17 +422,18 @@ private fun DesktopPlaceholder(
                 )
             }
         }
-        val showButtons = progressState == ProgressState.Error || progressState == ProgressState.Connecting
+        val ended = progressState == ProgressState.Error || progressState == ProgressState.Disconnected
+        val showButtons = ended || progressState == ProgressState.Connecting
         if (showButtons && (onDisconnect != null || onRetry != null)) {
             Spacer(Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (onDisconnect != null) {
                     TextButton(onClick = onDisconnect) {
-                        Text(if (progressState == ProgressState.Error) stringResource(R.string.rdp_action_close) else stringResource(R.string.rdp_action_cancel))
+                        Text(if (ended) stringResource(R.string.rdp_action_close) else stringResource(R.string.rdp_action_cancel))
                     }
                 }
                 // Retry only makes sense once it's failed, not mid-handshake.
-                if (onRetry != null && progressState == ProgressState.Error) {
+                if (onRetry != null && ended) {
                     Button(onClick = onRetry) { Text(stringResource(R.string.rdp_action_retry)) }
                 }
             }

@@ -5,6 +5,7 @@
     <string name="rdp_status_connecting_hint">Handshake läuft. Falls dies hängt, ausführliches Verbindungsprotokoll in den Einstellungen aktivieren und erneut versuchen, um den genauen Fehler zu sehen.</string>
     <string name="rdp_status_waiting_for_frame">Verbunden — warte auf ersten Frame…</string>
     <string name="rdp_status_connection_failed">Verbindung fehlgeschlagen</string>
+    <string name="rdp_status_disconnected">Getrennt</string>
     <string name="rdp_action_close">Schließen</string>
     <string name="rdp_action_cancel">Abbrechen</string>
     <string name="rdp_action_retry">Erneut versuchen</string>

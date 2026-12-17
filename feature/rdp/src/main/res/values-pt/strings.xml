@@ -5,6 +5,7 @@
     <string name="rdp_status_connecting_hint">Handshake em andamento. Se travar, ative o registro detalhado em Configurações e tente novamente para ver o erro subjacente.</string>
     <string name="rdp_status_waiting_for_frame">Conectado — aguardando primeiro quadro…</string>
     <string name="rdp_status_connection_failed">Falha na conexão</string>
+    <string name="rdp_status_disconnected">Desconectado</string>
     <string name="rdp_action_close">Fechar</string>
     <string name="rdp_action_cancel">Cancelar</string>
     <string name="rdp_action_retry">Tentar novamente</string>

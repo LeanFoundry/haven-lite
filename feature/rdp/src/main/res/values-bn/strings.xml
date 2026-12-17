@@ -5,6 +5,7 @@
     <string name="rdp_status_connecting_hint">হ্যান্ডশেক চলছে। এটি আটকে থাকলে Settings-এ verbose লগিং চালু করে পুনরায় চেষ্টা করুন।</string>
     <string name="rdp_status_waiting_for_frame">সংযুক্ত — প্রথম ফ্রেমের জন্য অপেক্ষা করছে…</string>
     <string name="rdp_status_connection_failed">সংযোগ ব্যর্থ হয়েছে</string>
+    <string name="rdp_status_disconnected">সংযোগ বিচ্ছিন্ন</string>
     <string name="rdp_action_close">বন্ধ</string>
     <string name="rdp_action_cancel">বাতিল</string>
     <string name="rdp_action_retry">পুনরায় চেষ্টা</string>

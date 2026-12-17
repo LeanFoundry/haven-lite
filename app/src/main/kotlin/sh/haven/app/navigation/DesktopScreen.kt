@@ -64,6 +64,7 @@ import sh.haven.feature.connections.AGENT_ACTIVE_WINDOW_MS
 import sh.haven.feature.connections.AgentActiveChip
 import sh.haven.feature.connections.RobotEyesIcon
 import sh.haven.feature.rdp.RdpSessionContent
+import androidx.lifecycle.compose.currentStateAsState
 import sh.haven.feature.vnc.VncSessionContent
 import sh.haven.feature.vnc.charToKeySym
 
@@ -473,9 +474,22 @@ fun DesktopScreen(
                                     }
                                 }
                             }
+                            // A dropped session re-dials once this tab is on
+                            // screen with the app resumed, so a drop during
+                            // device sleep reconnects on wake.
+                            val rdpDisconnected by tab.disconnected.collectAsState()
+                            val rdpLifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+                            val rdpLifecycleState by rdpLifecycleOwner.lifecycle.currentStateAsState()
+                            val rdpResumed = rdpLifecycleState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
+                            LaunchedEffect(tab.id, rdpDisconnected, isActive, rdpResumed) {
+                                if (rdpDisconnected && isActive && rdpResumed) {
+                                    desktopViewModel.autoReconnectTab(tab.id)
+                                }
+                            }
                             RdpSessionContent(
                                 protocolLabel = tab.protocol,
                                 connected = tab.connected,
+                                disconnected = tab.disconnected,
                                 frame = tab.frame,
                                 frameSeq = tab.frameSeq,
                                 error = tab.error,

@@ -4,6 +4,7 @@
     <string name="rdp_status_connecting_hint">Negociación en curso. Si se queda colgado, activa el registro detallado en Ajustes y reintenta para ver el error subyacente.</string>
     <string name="rdp_status_waiting_for_frame">Conectado — esperando el primer fotograma…</string>
     <string name="rdp_status_connection_failed">Conexión fallida</string>
+    <string name="rdp_status_disconnected">Desconectado</string>
     <string name="rdp_action_close">Cerrar</string>
     <string name="rdp_action_cancel">Cancelar</string>
     <string name="rdp_action_retry">Reintentar</string>

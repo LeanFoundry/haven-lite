@@ -2736,6 +2736,27 @@ class DesktopViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Re-dial an RDP tab whose session dropped, through the same path as
+     * tapping its connection. The Desktop screen calls this once the tab is
+     * visible and the app resumed, so a drop during device sleep reconnects
+     * on wake. At most one attempt per profile per
+     * [RDP_AUTO_RECONNECT_INTERVAL_MS]: a server that drops every session
+     * right away leaves the tab on its Disconnected state with a Retry button.
+     */
+    fun autoReconnectTab(tabId: String) {
+        val tab = _tabs.value.firstOrNull { it.id == tabId } as? DesktopTab.Rdp ?: return
+        val profileId = tab.profileId ?: return
+        if (!tab.disconnected.value || tab.error.value != null) return
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (!shouldAutoReconnect(rdpAutoReconnectAt[profileId], now)) return
+        rdpAutoReconnectAt[profileId] = now
+        Log.d(TAG, "RDP auto-reconnect for tab $tabId")
+        retryTab(tabId)
+    }
+
+    private val rdpAutoReconnectAt = java.util.concurrent.ConcurrentHashMap<String, Long>()
+
     fun closeTab(tabId: String) {
         val tabs = _tabs.value.toMutableList()
         val index = tabs.indexOfFirst { it.id == tabId }
@@ -3192,6 +3213,7 @@ class DesktopViewModel @Inject constructor(
                 val cursor = MutableStateFlow<CursorOverlay?>(null)
                 val pointerPos = MutableStateFlow(0 to 0)
                 val remoteClipboard = MutableStateFlow<String?>(null)
+                val disconnected = MutableStateFlow(false)
 
                 val verboseEnabled = preferencesRepository.verboseLoggingEnabled.first()
                 val verboseBuffer = if (verboseEnabled) ConcurrentLinkedQueue<String>() else null
@@ -3362,6 +3384,10 @@ class DesktopViewModel @Inject constructor(
                     // late status write would resurrect a ghost entry (#437).
                     if (_tabs.value.any { it.id == tabId }) {
                         connected.value = false
+                        // Without this the placeholder reads connected=false +
+                        // no error as "Connecting…" and the tab sits there
+                        // forever; the Desktop screen re-dials on it instead.
+                        disconnected.value = true
                         desktopSessionRegistry.setStatus(profileId, DesktopStatus.DISCONNECTED)
                         if (profileId != null) {
                             viewModelScope.launch(Dispatchers.IO) {
@@ -3401,6 +3427,7 @@ class DesktopViewModel @Inject constructor(
                     _cursor = cursor,
                     _pointerPos = pointerPos,
                     _remoteClipboard = remoteClipboard,
+                    _disconnected = disconnected,
                     tunnelLease = tunnelLease,
                     profileId = profileId,
                     keyboardLayoutKlid = layoutKlid,
@@ -4635,3 +4662,9 @@ internal fun vncForwardTarget(vncHost: String?, jumpHost: String?): String = whe
     !jumpHost.isNullOrBlank() && vncHost.trim() == jumpHost.trim() -> "127.0.0.1"
     else -> vncHost.trim()
 }
+
+/** Minimum gap between automatic re-dials of one RDP profile. */
+internal const val RDP_AUTO_RECONNECT_INTERVAL_MS = 30_000L
+
+internal fun shouldAutoReconnect(lastAttemptAt: Long?, now: Long): Boolean =
+    lastAttemptAt == null || now - lastAttemptAt >= RDP_AUTO_RECONNECT_INTERVAL_MS

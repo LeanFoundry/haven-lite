@@ -5,6 +5,7 @@
     <string name="rdp_status_connecting_hint">المصافحة جارية. إذا توقف، فعّل تسجيل الاتصال التفصيلي في الإعدادات وأعِد المحاولة لرؤية الخطأ الأساسي.</string>
     <string name="rdp_status_waiting_for_frame">متصل — في انتظار الإطار الأول…</string>
     <string name="rdp_status_connection_failed">فشل الاتصال</string>
+    <string name="rdp_status_disconnected">انقطع الاتصال</string>
     <string name="rdp_action_close">إغلاق</string>
     <string name="rdp_action_cancel">إلغاء</string>
     <string name="rdp_action_retry">إعادة المحاولة</string>

@@ -5,6 +5,7 @@
     <string name="rdp_status_connecting_hint">Poignée de main en cours. Si elle se bloque, activez la journalisation détaillée dans les Paramètres et réessayez pour voir l\'erreur sous-jacente.</string>
     <string name="rdp_status_waiting_for_frame">Connecté — en attente de la première image…</string>
     <string name="rdp_status_connection_failed">Échec de la connexion</string>
+    <string name="rdp_status_disconnected">Déconnecté</string>
     <string name="rdp_action_close">Fermer</string>
     <string name="rdp_action_cancel">Annuler</string>
     <string name="rdp_action_retry">Réessayer</string>

@@ -4,6 +4,7 @@
     <string name="rdp_status_connecting_hint">У току је успостављање везе. Ако се ово заблокира, да бисте видели шта је узрок, укључите детаљно вођење дневника повезивања у Подешавањима и покушајте поново.</string>
     <string name="rdp_status_waiting_for_frame">Повезано — чека се на први кадар…</string>
     <string name="rdp_status_connection_failed">Повезивање није успело</string>
+    <string name="rdp_status_disconnected">Веза је прекинута</string>
     <string name="rdp_action_close">Затвори</string>
     <string name="rdp_action_cancel">Откажи</string>
     <string name="rdp_action_retry">Покушај поново</string>
