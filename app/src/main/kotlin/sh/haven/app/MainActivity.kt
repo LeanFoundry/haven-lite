@@ -159,6 +159,8 @@ class MainActivity : AppCompatActivity() {
         biometricGate.setForegroundActive(true)
         prootIdleReaper.onForeground()
         havenUiBridge.attach(this)
+        // The keyboard grab service stays unbound after Haven's process dies.
+        sh.haven.core.ui.KeyboardGrabFallback.recoverIfStopped(this)
         // A pairing attempt blocked while backgrounded is re-prompted now that
         // a foreground activity can render the sheet — this is what the
         // pairing notification's tap-to-open promises. No-op when nothing is

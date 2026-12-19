@@ -2,7 +2,13 @@ package sh.haven.core.ui
 
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityServiceInfo
+import android.Manifest
+import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.view.KeyEvent
 import android.view.ViewTreeObserver
@@ -30,17 +36,20 @@ import androidx.compose.runtime.setValue
 class KeyboardGrabService : AccessibilityService() {
 
     override fun onServiceConnected() {
+        KeyboardGrabLog.log(this, "service connected")
         instance = this
         KeyboardGrabFallback.serviceRunning = true
         applyFiltering()
     }
 
     override fun onUnbind(intent: Intent?): Boolean {
+        KeyboardGrabLog.log(this, "service unbound")
         disconnect()
         return super.onUnbind(intent)
     }
 
     override fun onDestroy() {
+        KeyboardGrabLog.log(this, "service destroyed")
         disconnect()
         super.onDestroy()
     }
@@ -62,6 +71,8 @@ class KeyboardGrabService : AccessibilityService() {
             info.flags and AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS.inv()
         }
         if (wanted != info.flags) {
+            val on = wanted and AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS != 0
+            KeyboardGrabLog.log(this, "key filtering ${if (on) "on" else "off"}")
             info.flags = wanted
             serviceInfo = info
         }
@@ -76,7 +87,9 @@ class KeyboardGrabService : AccessibilityService() {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit
 
-    override fun onInterrupt() = Unit
+    override fun onInterrupt() {
+        KeyboardGrabLog.log(this, "service interrupted")
+    }
 
     internal companion object {
         @Volatile
@@ -118,6 +131,104 @@ object KeyboardGrabFallback {
     /** Opens the system list where the user enables the service. */
     fun settingsIntent(): Intent =
         Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+    private var recovering = false
+    private var grantHintLogged = false
+
+    /**
+     * Rebinds the service when Settings has it enabled but Android isn't
+     * running it. When Haven's process dies (a crash, or a ROM cleaner such
+     * as MIUI's OneKeyClean) Android marks the service crashed and doesn't
+     * bind it again, even after Haven restarts. Taking the service out of
+     * the enabled list and putting it back clears that mark, as the user's
+     * off/on toggle does. Writing the list needs WRITE_SECURE_SETTINGS,
+     * which only adb can grant; without it the log says how. (Disabling and
+     * re-enabling the component instead drops the service from the enabled
+     * list and leaves it marked crashed.) Call on the main thread when
+     * Haven comes to the foreground.
+     */
+    fun recoverIfStopped(context: Context) {
+        if (recovering) return
+        recovering = true
+        val app = context.applicationContext
+        val main = Handler(Looper.getMainLooper())
+        val component = ComponentName(app, KeyboardGrabService::class.java)
+        val resolver = app.contentResolver
+        val key = Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
+        // Grace period: after a cold start Android may still be binding the service.
+        main.postDelayed({
+            val setting = Settings.Secure.getString(resolver, key)
+            if (KeyboardGrabService.instance != null ||
+                !enabledServicesContain(setting, component.packageName, component.className)
+            ) {
+                recovering = false
+                return@postDelayed
+            }
+            if (app.checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS) !=
+                PackageManager.PERMISSION_GRANTED
+            ) {
+                if (!grantHintLogged) {
+                    grantHintLogged = true
+                    KeyboardGrabLog.log(
+                        app,
+                        "enabled in Settings but not running; toggle it off and on in " +
+                            "Settings > Accessibility, or let Haven do it: adb shell pm grant " +
+                            "${app.packageName} ${Manifest.permission.WRITE_SECURE_SETTINGS}",
+                    )
+                }
+                recovering = false
+                return@postDelayed
+            }
+            KeyboardGrabLog.log(app, "enabled in Settings but not running; re-enabling it")
+            try {
+                Settings.Secure.putString(
+                    resolver, key, enabledServicesWithout(setting, component.packageName, component.className),
+                )
+            } catch (e: Exception) {
+                KeyboardGrabLog.log(app, "recovery failed: cannot write $key: $e")
+                recovering = false
+                return@postDelayed
+            }
+            // Separate steps, so Android sees the service leave the list and return.
+            main.postDelayed({
+                try {
+                    Settings.Secure.putString(resolver, key, setting)
+                } catch (e: Exception) {
+                    KeyboardGrabLog.log(app, "recovery failed: cannot restore $key: $e")
+                    recovering = false
+                    return@postDelayed
+                }
+                main.postDelayed({
+                    KeyboardGrabLog.log(
+                        app,
+                        if (KeyboardGrabService.instance != null) "recovery succeeded"
+                        else "recovery failed: service still not running",
+                    )
+                    recovering = false
+                }, RECOVERY_STEP_MS)
+            }, RECOVERY_STEP_MS)
+        }, RECOVERY_STEP_MS)
+    }
+
+    private const val RECOVERY_STEP_MS = 2_000L
+}
+
+/**
+ * Whether the colon-separated `ENABLED_ACCESSIBILITY_SERVICES` [setting]
+ * lists [pkg]/[cls], in full or `pkg/.Suffix` form.
+ */
+internal fun enabledServicesContain(setting: String?, pkg: String, cls: String): Boolean =
+    setting.orEmpty().split(':').any { isService(it, pkg, cls) }
+
+/** [setting] with every [pkg]/[cls] entry removed. */
+internal fun enabledServicesWithout(setting: String?, pkg: String, cls: String): String =
+    setting.orEmpty().split(':').filterNot { it.isEmpty() || isService(it, pkg, cls) }.joinToString(":")
+
+private fun isService(entry: String, pkg: String, cls: String): Boolean {
+    val slash = entry.indexOf('/')
+    if (slash < 0 || entry.substring(0, slash) != pkg) return false
+    val name = entry.substring(slash + 1)
+    return (if (name.startsWith(".")) pkg + name else name) == cls
 }
 
 /**
