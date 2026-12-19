@@ -18,6 +18,7 @@
     <string name="rdp_keyboard_grab_unavailable">This device can\'t capture system keys</string>
     <string name="rdp_keyboard_grab_service_title">Turn on key capture</string>
     <string name="rdp_keyboard_grab_service_message">Below Android 16 QPR2, Haven captures system keys such as Meta and Alt+Tab through its accessibility service. Turn on “Haven key capture” in Accessibility settings, then tap the button again. The service only receives keys while a session holds the grab.</string>
+    <string name="rdp_keyboard_grab_service_stopped_message">Android stopped “Haven key capture” after Haven closed unexpectedly. Turn it off and on again in Accessibility settings, then tap the button again.</string>
     <string name="rdp_keyboard_grab_service_open">Open settings</string>
     <string name="rdp_cd_input_mode_trackpad_on">Trackpad mode on (tap for direct touch)</string>
     <string name="rdp_cd_input_mode_touchscreen_on">Native touchscreen mode on (tap for direct mouse)</string>

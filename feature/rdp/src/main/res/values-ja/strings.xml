@@ -19,6 +19,7 @@
     <string name="rdp_keyboard_grab_unavailable">この端末ではシステムキーをキャプチャできません</string>
     <string name="rdp_keyboard_grab_service_title">キーキャプチャをオンにする</string>
     <string name="rdp_keyboard_grab_service_message">Android 16 QPR2 より前のバージョンでは、Haven はユーザー補助サービスを使って Meta や Alt+Tab などのシステムキーをキャプチャします。ユーザー補助の設定で「Haven キーキャプチャ」をオンにしてから、もう一度ボタンをタップしてください。サービスがキーを受け取るのは、セッションがキャプチャ中のときだけです。</string>
+    <string name="rdp_keyboard_grab_service_stopped_message">Haven が予期せず終了したため、Android が「Haven キーキャプチャ」を停止しました。ユーザー補助の設定でいったんオフにしてから再度オンにし、もう一度ボタンをタップしてください。</string>
     <string name="rdp_keyboard_grab_service_open">設定を開く</string>
     <string name="rdp_cd_input_mode_trackpad_on">トラックパッドモード オン（タップでダイレクトタッチ）</string>
     <string name="rdp_cd_input_mode_direct">ダイレクトタッチモード（タップでトラックパッド）</string>

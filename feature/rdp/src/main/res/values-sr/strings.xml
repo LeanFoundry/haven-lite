@@ -18,6 +18,7 @@
     <string name="rdp_keyboard_grab_unavailable">Овај уређај не може да хвата системске тастере</string>
     <string name="rdp_keyboard_grab_service_title">Укључите хватање тастера</string>
     <string name="rdp_keyboard_grab_service_message">На верзијама пре Android 16 QPR2, Haven хвата системске тастере као што су Meta и Alt+Tab преко своје услуге приступачности. Укључите „Хватање тастера Haven“ у подешавањима приступачности, па поново додирните дугме. Услуга прима тастере само док сесија држи хватање.</string>
+    <string name="rdp_keyboard_grab_service_stopped_message">Android је зауставио „Хватање тастера Haven“ након што се Haven неочекивано затворио. Искључите га и поново укључите у подешавањима приступачности, па поново додирните дугме.</string>
     <string name="rdp_keyboard_grab_service_open">Отвори подешавања</string>
     <string name="rdp_cd_input_mode_trackpad_on">Укључен је режим трекпеда (тап за директни додир)</string>
     <string name="rdp_cd_input_mode_direct">Режим директног додира (тап за трекпед)</string>

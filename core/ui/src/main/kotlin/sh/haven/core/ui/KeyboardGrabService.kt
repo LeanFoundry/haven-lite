@@ -132,6 +132,13 @@ object KeyboardGrabFallback {
     fun settingsIntent(): Intent =
         Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
+    /** Whether the user has the service on in Accessibility settings, running or not. */
+    fun isEnabledInSettings(context: Context): Boolean = enabledServicesContain(
+        Settings.Secure.getString(context.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES),
+        context.packageName,
+        KeyboardGrabService::class.java.name,
+    )
+
     private var recovering = false
     private var grantHintLogged = false
 

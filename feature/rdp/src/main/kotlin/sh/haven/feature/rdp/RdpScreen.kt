@@ -1440,10 +1440,19 @@ private fun RdpViewer(
     }
 
     if (showGrabServiceDialog) {
+        // On in Settings but not running: Android stopped it when Haven's process died.
+        val grabServiceStopped = remember { sh.haven.core.ui.KeyboardGrabFallback.isEnabledInSettings(grabContext) }
         AlertDialog(
             onDismissRequest = { showGrabServiceDialog = false },
             title = { Text(stringResource(R.string.rdp_keyboard_grab_service_title)) },
-            text = { Text(stringResource(R.string.rdp_keyboard_grab_service_message)) },
+            text = {
+                Text(
+                    stringResource(
+                        if (grabServiceStopped) R.string.rdp_keyboard_grab_service_stopped_message
+                        else R.string.rdp_keyboard_grab_service_message,
+                    ),
+                )
+            },
             confirmButton = {
                 TextButton(onClick = {
                     showGrabServiceDialog = false
