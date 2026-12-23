@@ -16,4 +16,12 @@ class KeyboardCaptureTest {
         assertTrue(isKeyboardCaptureSupported(sdkInt = 36, sdkIntFull = 3_600_001))
         assertTrue(isKeyboardCaptureSupported(sdkInt = 37, sdkIntFull = 3_700_000))
     }
+
+    @Test
+    fun `native capture alone suffices except on Xiaomi`() {
+        assertTrue(isNativeCaptureSufficient(nativeSupported = true, manufacturer = "Google"))
+        assertFalse(isNativeCaptureSufficient(nativeSupported = true, manufacturer = "Xiaomi"))
+        assertFalse(isNativeCaptureSufficient(nativeSupported = true, manufacturer = "xiaomi"))
+        assertFalse(isNativeCaptureSufficient(nativeSupported = false, manufacturer = "Google"))
+    }
 }

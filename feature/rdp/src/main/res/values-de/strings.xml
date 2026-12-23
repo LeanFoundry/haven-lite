@@ -18,7 +18,7 @@
     <string name="rdp_cd_keyboard_grab">Alle Tasten erfassen</string>
     <string name="rdp_keyboard_grab_unavailable">Dieses Gerät kann Systemtasten nicht erfassen</string>
     <string name="rdp_keyboard_grab_service_title">Tastenerfassung einschalten</string>
-    <string name="rdp_keyboard_grab_service_message">Unter Android 16 QPR2 erfasst Haven Systemtasten wie Meta und Alt+Tab über seinen Bedienungshilfendienst. Schalte „Haven-Tastenerfassung“ in den Bedienungshilfen ein und tippe dann erneut auf die Schaltfläche. Der Dienst empfängt Tasten nur, solange eine Sitzung die Erfassung hält.</string>
+    <string name="rdp_keyboard_grab_service_message">Auf diesem Gerät erfasst Haven Systemtasten wie Meta und Alt+Tab über seinen Bedienungshilfendienst. Schalte „Haven-Tastenerfassung“ in den Bedienungshilfen ein und tippe dann erneut auf die Schaltfläche. Der Dienst empfängt Tasten nur, solange eine Sitzung die Erfassung hält.</string>
     <string name="rdp_keyboard_grab_service_stopped_message">Android hat „Haven-Tastenerfassung“ angehalten, nachdem Haven unerwartet beendet wurde. Schalte sie in den Bedienungshilfen aus und wieder ein und tippe dann erneut auf die Schaltfläche.</string>
     <string name="rdp_keyboard_grab_service_open">Einstellungen öffnen</string>
     <string name="rdp_cd_input_mode_trackpad_on">Trackpad-Modus aktiv (Tippen für direkte Berührung)</string>

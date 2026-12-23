@@ -755,10 +755,10 @@ private fun RdpViewer(
     // Keyboard grab: while on and this tab is visible, the window takes key
     // events before Android's system shortcuts (Meta, Alt+Tab, Meta+D), so
     // they reach the remote. The grab is window-wide, hence released when the
-    // tab is inactive or this viewer leaves composition. Below API 36.1 the
-    // grab runs through Haven's accessibility service, which the user enables
-    // once; the toggle offers the settings page until then.
-    val nativeKeyboardGrab = remember { sh.haven.core.ui.KeyboardCapture.isSupported }
+    // tab is inactive or this viewer leaves composition. Below API 36.1, and
+    // on HyperOS, the grab runs through Haven's accessibility service, which
+    // the user enables once; the toggle offers the settings page until then.
+    val nativeKeyboardGrab = remember { sh.haven.core.ui.KeyboardCapture.isSufficient }
     // Defaults on only where it can take hold, so a device without the
     // service doesn't get the settings dialog on every connect.
     var keyboardGrab by rememberSaveable {

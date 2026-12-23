@@ -17,7 +17,7 @@
     <string name="rdp_cd_keyboard_grab">Capturar todas las teclas</string>
     <string name="rdp_keyboard_grab_unavailable">Este dispositivo no puede capturar las teclas del sistema</string>
     <string name="rdp_keyboard_grab_service_title">Activar captura de teclas</string>
-    <string name="rdp_keyboard_grab_service_message">En versiones anteriores a Android 16 QPR2, Haven captura teclas del sistema como Meta y Alt+Tab mediante su servicio de accesibilidad. Activa «Captura de teclas de Haven» en los ajustes de accesibilidad y vuelve a tocar el botón. El servicio solo recibe teclas mientras una sesión mantiene la captura.</string>
+    <string name="rdp_keyboard_grab_service_message">En este dispositivo, Haven captura teclas del sistema como Meta y Alt+Tab mediante su servicio de accesibilidad. Activa «Captura de teclas de Haven» en los ajustes de accesibilidad y vuelve a tocar el botón. El servicio solo recibe teclas mientras una sesión mantiene la captura.</string>
     <string name="rdp_keyboard_grab_service_stopped_message">Android detuvo «Captura de teclas de Haven» después de que Haven se cerrara inesperadamente. Desactívala y vuelve a activarla en los ajustes de accesibilidad y vuelve a tocar el botón.</string>
     <string name="rdp_keyboard_grab_service_open">Abrir ajustes</string>
     <string name="rdp_cd_input_mode_trackpad_on">Modo trackpad activado (toca para toque directo)</string>

@@ -18,7 +18,7 @@
     <string name="rdp_cd_keyboard_grab">সব কী ক্যাপচার করুন</string>
     <string name="rdp_keyboard_grab_unavailable">এই ডিভাইস সিস্টেম কী ক্যাপচার করতে পারে না</string>
     <string name="rdp_keyboard_grab_service_title">কী ক্যাপচার চালু করুন</string>
-    <string name="rdp_keyboard_grab_service_message">Android 16 QPR2-এর আগের সংস্করণে Haven তার অ্যাক্সেসিবিলিটি সার্ভিসের মাধ্যমে Meta ও Alt+Tab-এর মতো সিস্টেম কী ক্যাপচার করে। অ্যাক্সেসিবিলিটি সেটিংসে “Haven কী ক্যাপচার” চালু করুন, তারপর আবার বোতামটি ট্যাপ করুন। কোনো সেশন ক্যাপচার চালু রাখলেই কেবল সার্ভিসটি কী পায়।</string>
+    <string name="rdp_keyboard_grab_service_message">এই ডিভাইসে Haven তার অ্যাক্সেসিবিলিটি সার্ভিসের মাধ্যমে Meta ও Alt+Tab-এর মতো সিস্টেম কী ক্যাপচার করে। অ্যাক্সেসিবিলিটি সেটিংসে “Haven কী ক্যাপচার” চালু করুন, তারপর আবার বোতামটি ট্যাপ করুন। কোনো সেশন ক্যাপচার চালু রাখলেই কেবল সার্ভিসটি কী পায়।</string>
     <string name="rdp_keyboard_grab_service_stopped_message">Haven অপ্রত্যাশিতভাবে বন্ধ হওয়ার পর Android “Haven কী ক্যাপচার” থামিয়ে দিয়েছে। অ্যাক্সেসিবিলিটি সেটিংসে এটি বন্ধ করে আবার চালু করুন, তারপর আবার বোতামটি ট্যাপ করুন।</string>
     <string name="rdp_keyboard_grab_service_open">সেটিংস খুলুন</string>
     <string name="rdp_cd_input_mode_trackpad_on">Trackpad মোড চালু (সরাসরি স্পর্শের জন্য ট্যাপ করুন)</string>

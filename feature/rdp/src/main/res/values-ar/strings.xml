@@ -18,7 +18,7 @@
     <string name="rdp_cd_keyboard_grab">التقاط جميع المفاتيح</string>
     <string name="rdp_keyboard_grab_unavailable">لا يمكن لهذا الجهاز التقاط مفاتيح النظام</string>
     <string name="rdp_keyboard_grab_service_title">تشغيل التقاط المفاتيح</string>
-    <string name="rdp_keyboard_grab_service_message">في الإصدارات الأقدم من Android 16 QPR2، يلتقط Haven مفاتيح النظام مثل Meta وAlt+Tab عبر خدمة إمكانية الوصول الخاصة به. شغّل «التقاط مفاتيح Haven» في إعدادات إمكانية الوصول، ثم اضغط الزر مرة أخرى. لا تستقبل الخدمة المفاتيح إلا أثناء تفعيل الالتقاط في جلسة.</string>
+    <string name="rdp_keyboard_grab_service_message">على هذا الجهاز، يلتقط Haven مفاتيح النظام مثل Meta وAlt+Tab عبر خدمة إمكانية الوصول الخاصة به. شغّل «التقاط مفاتيح Haven» في إعدادات إمكانية الوصول، ثم اضغط الزر مرة أخرى. لا تستقبل الخدمة المفاتيح إلا أثناء تفعيل الالتقاط في جلسة.</string>
     <string name="rdp_keyboard_grab_service_stopped_message">أوقف Android «التقاط مفاتيح Haven» بعد أن أُغلق Haven بشكل غير متوقع. أوقفه ثم شغّله مجددًا في إعدادات إمكانية الوصول، ثم اضغط الزر مرة أخرى.</string>
     <string name="rdp_keyboard_grab_service_open">فتح الإعدادات</string>
     <string name="rdp_cd_input_mode_trackpad_on">وضع لوحة التتبع مفعّل (اضغط للمس المباشر)</string>

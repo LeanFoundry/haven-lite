@@ -18,7 +18,7 @@
     <string name="rdp_cd_keyboard_grab">捕获所有按键</string>
     <string name="rdp_keyboard_grab_unavailable">此设备无法捕获系统按键</string>
     <string name="rdp_keyboard_grab_service_title">开启按键捕获</string>
-    <string name="rdp_keyboard_grab_service_message">在 Android 16 QPR2 之前的版本上，Haven 通过其无障碍服务捕获 Meta 和 Alt+Tab 等系统按键。请在无障碍设置中开启“Haven 按键捕获”，然后再次点按该按钮。只有在会话处于捕获状态时，该服务才会接收按键。</string>
+    <string name="rdp_keyboard_grab_service_message">在此设备上，Haven 通过其无障碍服务捕获 Meta 和 Alt+Tab 等系统按键。请在无障碍设置中开启“Haven 按键捕获”，然后再次点按该按钮。只有在会话处于捕获状态时，该服务才会接收按键。</string>
     <string name="rdp_keyboard_grab_service_stopped_message">Haven 意外关闭后，Android 停止了“Haven 按键捕获”。请在无障碍设置中将其关闭后重新开启，然后再次点按该按钮。</string>
     <string name="rdp_keyboard_grab_service_open">打开设置</string>
     <string name="rdp_cd_input_mode_trackpad_on">触控板模式已开启（点击切换为直接触摸）</string>

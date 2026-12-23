@@ -26,6 +26,13 @@ object KeyboardCapture {
         )
 
     /**
+     * True when native capture alone keeps shortcuts from the system. Where
+     * false, the grab needs [KeyboardGrabService] running.
+     */
+    val isSufficient: Boolean
+        get() = isNativeCaptureSufficient(isSupported, Build.MANUFACTURER)
+
+    /**
      * Turns capture on or off for [window]. Returns false when the release
      * lacks the API or the platform rejected the request.
      */
@@ -52,13 +59,21 @@ internal fun isKeyboardCaptureSupported(sdkInt: Int, sdkIntFull: Int): Boolean =
         (sdkInt == Build.VERSION_CODES.BAKLAVA && sdkIntFull >= Build.VERSION_CODES_FULL.BAKLAVA_1)
 
 /**
+ * Pure gate behind [KeyboardCapture.isSufficient]. HyperOS (Xiaomi, Redmi,
+ * POCO all report manufacturer Xiaomi) opens recents on Alt+Tab from
+ * Xiaomi's keyboard even while a window holds native capture.
+ */
+internal fun isNativeCaptureSufficient(nativeSupported: Boolean, manufacturer: String): Boolean =
+    nativeSupported && !manufacturer.equals("Xiaomi", ignoreCase = true)
+
+/**
  * Holds the window keyboard grab while [enabled] is true and releases it when
  * [enabled] turns false or the caller leaves composition. The grab is
  * window-wide, so callers must pass false whenever their session is not the
  * visible tab. Uses native capture where [KeyboardCapture.isSupported], and
  * [KeyboardGrabFallback] whenever its service runs. [onResult] reports whether
- * the grab took hold; without native capture, false means the accessibility
- * service isn't enabled.
+ * the grab took hold; where native capture isn't [KeyboardCapture.isSufficient],
+ * false means the accessibility service isn't enabled.
  */
 @Composable
 fun KeyboardCaptureEffect(
@@ -73,7 +88,8 @@ fun KeyboardCaptureEffect(
             // and also hands it to its launcher's recents. The service filters
             // keys before that, so it holds the grab too whenever it runs.
             val viaService = KeyboardGrabFallback.register(window)
-            onResult(if (native) KeyboardCapture.setEnabled(window, true) else viaService)
+            val viaNative = native && KeyboardCapture.setEnabled(window, true)
+            onResult(if (KeyboardCapture.isSufficient) viaNative else viaService)
         }
         onDispose {
             if (window != null && enabled) {
