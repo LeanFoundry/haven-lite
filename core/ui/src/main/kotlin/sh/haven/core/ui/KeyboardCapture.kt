@@ -55,9 +55,10 @@ internal fun isKeyboardCaptureSupported(sdkInt: Int, sdkIntFull: Int): Boolean =
  * Holds the window keyboard grab while [enabled] is true and releases it when
  * [enabled] turns false or the caller leaves composition. The grab is
  * window-wide, so callers must pass false whenever their session is not the
- * visible tab. Uses native capture where [KeyboardCapture.isSupported], else
- * [KeyboardGrabFallback]. [onResult] reports whether the grab took hold; on
- * the fallback, false means the accessibility service isn't enabled.
+ * visible tab. Uses native capture where [KeyboardCapture.isSupported], and
+ * [KeyboardGrabFallback] whenever its service runs. [onResult] reports whether
+ * the grab took hold; without native capture, false means the accessibility
+ * service isn't enabled.
  */
 @Composable
 fun KeyboardCaptureEffect(
@@ -68,15 +69,16 @@ fun KeyboardCaptureEffect(
     DisposableEffect(window, enabled) {
         val native = KeyboardCapture.isSupported
         if (window != null && enabled) {
-            onResult(
-                if (native) KeyboardCapture.setEnabled(window, true)
-                else KeyboardGrabFallback.register(window),
-            )
+            // HyperOS 4 (Android 17) delivers Alt+Tab to the capturing window
+            // and also hands it to its launcher's recents. The service filters
+            // keys before that, so it holds the grab too whenever it runs.
+            val viaService = KeyboardGrabFallback.register(window)
+            onResult(if (native) KeyboardCapture.setEnabled(window, true) else viaService)
         }
         onDispose {
             if (window != null && enabled) {
                 if (native) KeyboardCapture.setEnabled(window, false)
-                else KeyboardGrabFallback.unregister(window)
+                KeyboardGrabFallback.unregister(window)
             }
         }
     }

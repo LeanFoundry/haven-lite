@@ -19,8 +19,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
 /**
- * Keyboard grab fallback for releases without the window capture API
- * (below Android 16 QPR2, see [KeyboardCapture]).
+ * Keyboard grab for releases without the window capture API (below Android
+ * 16 QPR2, see [KeyboardCapture]), and alongside it on ROMs that act on
+ * shortcuts past native capture (HyperOS 4 opens recents on Alt+Tab).
  *
  * An accessibility service that requests key filtering sees hardware key
  * events before the system runs its shortcut handling (Meta, Alt+Tab,
