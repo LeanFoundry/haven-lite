@@ -28,7 +28,6 @@ import sh.haven.core.stepca.StepCaSignFlow
 import sh.haven.core.data.repository.AgeIdentityRepository
 import sh.haven.core.data.repository.SshIdentityRepository
 import sh.haven.core.data.repository.StepCaConfigRepository
-import sh.haven.core.data.repository.TotpSecretRepository
 
 /**
  * Hardware-resident key generation on the Keys screen. Since the minting
@@ -66,7 +65,6 @@ class KeysViewModelHardwareKeyTest {
             stepCaSignFlow = mockk<StepCaSignFlow>(relaxed = true),
             fidoAuthenticator = mockk<FidoAuthenticator>(relaxed = true),
             appContext = appContext,
-            totpSecretRepository = mockk<TotpSecretRepository>(relaxed = true),
             ageIdentityRepository = mockk<AgeIdentityRepository>(relaxed = true),
             sshIdentityRepository = mockk<SshIdentityRepository>(relaxed = true),
             preferencesRepository = preferences,

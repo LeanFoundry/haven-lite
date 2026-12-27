@@ -129,8 +129,7 @@ class SshIdentityRepository @Inject constructor(
         }
         val existingSpecs = ConnectionProfile.AuthMethodSpec.parseList(profile.authMethods)
         val hasMultiFactorChain = existingSpecs.any {
-            it is ConnectionProfile.AuthMethodSpec.Totp ||
-                it is ConnectionProfile.AuthMethodSpec.KeyboardInteractive
+            it is ConnectionProfile.AuthMethodSpec.KeyboardInteractive
         }
         val mergedAuthMethods = if (hasMultiFactorChain) {
             val mapped = existingSpecs.map { spec ->

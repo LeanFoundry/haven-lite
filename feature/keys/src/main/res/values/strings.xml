@@ -190,11 +190,6 @@
     <string name="keys_register_pin_mismatch">PINs do not match</string>
     <string name="keys_register_action">Register</string>
 
-    <!-- TOTP / Authenticator -->
-    <string name="keys_totp_section_header">Authenticator (TOTP) · %1$d</string>
-    <string name="keys_totp_delete_desc">Delete authenticator</string>
-    <string name="keys_totp_paste">Add authenticator from clipboard (TOTP)</string>
-    <string name="keys_totp_paste_hint">Paste an otpauth:// URI or base32 secret</string>
 
     <!-- age file-encryption identities (VISION §2) -->
     <string name="keys_age_section_header">Encryption identities (age) · %1$d</string>
@@ -203,7 +198,6 @@
     <string name="keys_generate_age_title">New age identity</string>
     <string name="keys_age_label_hint">Label</string>
     <string name="keys_age_recipient_copied">Recipient copied</string>
-    <string name="keys_totp_code_copied">Code copied</string>
 
     <!-- Reusable SSH identities (#360) -->
     <string name="keys_identity_section_header">Identities · %1$d</string>

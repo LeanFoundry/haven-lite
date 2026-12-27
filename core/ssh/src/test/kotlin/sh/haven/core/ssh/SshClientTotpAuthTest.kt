@@ -8,7 +8,7 @@ import org.apache.sshd.server.auth.keyboard.UserAuthKeyboardInteractiveFactory
 import org.apache.sshd.server.keyprovider.SimpleGeneratorHostKeyProvider
 import org.apache.sshd.server.session.ServerSession
 import org.junit.After
-import org.junit.Assert.assertFalse
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -16,15 +16,10 @@ import org.junit.Test
 import java.nio.file.Files
 
 /**
- * End-to-end (in-process) verification of the OATH-TOTP auto-fill path
- * (#178): a real Apache MINA sshd issues a keyboard-interactive
- * "Verification code:" challenge, and [SshClient] answers it from the
- * supplied `totpCodeProvider` — driving the full JSch keyboard-interactive
- * round-trip, not just the bridge in isolation.
- *
- * The server accepts a fixed code (424242) and the test's provider returns
- * that same value, decoupling the assertion from real wall-clock TOTP
- * timing (the generator itself is covered by `TotpTest`).
+ * End-to-end (in-process) verification of one-time-code logins: a real Apache
+ * MINA sshd issues a keyboard-interactive "Verification code:" challenge, it
+ * must reach the [KeyboardInteractivePrompter], and the typed answer must go to
+ * the server — alone, after a password, after a key and on reconnect.
  *
  * MINA sshd runs on the host JVM only — same constraint as
  * [SshClientTofuTest] — so this lives in `src/test`.
@@ -48,134 +43,98 @@ class SshClientTotpAuthTest {
     }
 
     @Test
-    fun totpAutoSubmit_answersOtpChallengeWithoutPrompting() {
-        var prompterCalled = false
+    fun codeAlone_reachesPrompterAndTypedCodeIsSent() {
+        val seenPrompts = mutableListOf<String>()
+        connectOnce(serverPort, ConnectionConfig.AuthMethod.Password(""), seenPrompts)
+        assertEquals(listOf("Verification code: "), seenPrompts)
+    }
+
+    @Test
+    fun reconnect_asksForTheCodeAgain() {
+        val seenPrompts = mutableListOf<String>()
         val client = SshClient()
+        connectOnce(serverPort, ConnectionConfig.AuthMethod.Password(""), seenPrompts, client)
+        connectOnce(serverPort, ConnectionConfig.AuthMethod.Password(""), seenPrompts, client)
+        assertEquals(listOf("Verification code: ", "Verification code: "), seenPrompts)
+    }
+
+    @Test
+    fun passwordThenCode_savedPasswordIsNotSentToTheCodePrompt() = withChainServer("password,keyboard-interactive") { port ->
+        val seenPrompts = mutableListOf<String>()
+        connectOnce(port, ConnectionConfig.AuthMethod.Password("s3cr3t!"), seenPrompts)
+        assertEquals(listOf("One-time password: "), seenPrompts)
+    }
+
+    @Test
+    fun keyThenCode_asksForTheCode() = withChainServer("publickey,keyboard-interactive") { port ->
+        val seenPrompts = mutableListOf<String>()
+        connectOnce(port, testEd25519AuthMethod(), seenPrompts)
+        assertEquals(listOf("One-time password: "), seenPrompts)
+    }
+
+    @Test
+    fun keyCodeAndBlankPassword_promptsForBoth() = withChainServer("publickey,keyboard-interactive,password") { port ->
+        val seenPrompts = mutableListOf<String>()
+        connectOnce(
+            port,
+            ConnectionConfig.AuthMethod.Multi(
+                listOf(testEd25519AuthMethod(), ConnectionConfig.AuthMethod.Password("")),
+            ),
+            seenPrompts,
+        )
+        assertEquals(listOf("One-time password: ", "Password: "), seenPrompts)
+    }
+
+    @Test
+    fun keyCodeAndSavedPassword_promptsForTheCodeOnly() = withChainServer("publickey,keyboard-interactive,password") { port ->
+        val seenPrompts = mutableListOf<String>()
+        connectOnce(
+            port,
+            ConnectionConfig.AuthMethod.Multi(
+                listOf(testEd25519AuthMethod(), ConnectionConfig.AuthMethod.Password("s3cr3t!")),
+            ),
+            seenPrompts,
+        )
+        assertEquals(listOf("One-time password: "), seenPrompts)
+    }
+
+    /** Connects, typing the code or password the prompt asks for, then disconnects. */
+    private fun connectOnce(
+        port: Int,
+        authMethod: ConnectionConfig.AuthMethod,
+        seenPrompts: MutableList<String>,
+        client: SshClient = SshClient(),
+    ) {
         try {
             val hostKey = runBlocking {
                 client.connect(
                     config = ConnectionConfig(
                         host = "127.0.0.1",
-                        port = serverPort,
+                        port = port,
                         username = "alice",
-                        authMethod = ConnectionConfig.AuthMethod.Password(""),
-                    ),
-                    connectTimeoutMs = 15_000,
-                    keyboardInteractivePrompter = { prompterCalled = true; null },
-                    totpCodeProvider = { expectedCode },
-                    confirmOtp = false,
-                )
-            }
-            assertNotNull(hostKey)
-            assertTrue("session must connect via auto-submitted TOTP code", client.isConnected)
-            assertFalse("auto-submit must not surface the UI prompter", prompterCalled)
-        } finally {
-            client.disconnect()
-        }
-    }
-
-    @Test
-    fun confirmOtp_routesThroughPrompterWithPrefilledCode() {
-        var seenPrefill: List<String?>? = null
-        val client = SshClient()
-        try {
-            runBlocking {
-                client.connect(
-                    config = ConnectionConfig(
-                        host = "127.0.0.1",
-                        port = serverPort,
-                        username = "alice",
-                        authMethod = ConnectionConfig.AuthMethod.Password(""),
-                    ),
-                    connectTimeoutMs = 15_000,
-                    keyboardInteractivePrompter = { challenge ->
-                        seenPrefill = challenge.prefilled
-                        // User confirms the pre-filled code.
-                        listOf(expectedCode)
-                    },
-                    totpCodeProvider = { expectedCode },
-                    confirmOtp = true,
-                )
-            }
-            assertTrue(client.isConnected)
-            assertNotNull("confirm-OTP must reach the prompter", seenPrefill)
-            assertTrue(
-                "the generated code must be pre-filled for confirm",
-                seenPrefill?.contains(expectedCode) == true,
-            )
-        } finally {
-            client.disconnect()
-        }
-    }
-
-    @Test
-    fun threeFactorOneTimePasswordAndPassword_blankPasswordPromptsOnceAndSucceeds() {
-        val threeFactor = buildThreeFactorPamServer(expectedOtp = expectedCode, expectedPassword = "s3cr3t!")
-        threeFactor.start()
-        val seenPrompts = mutableListOf<String>()
-        val client = SshClient()
-        try {
-            runBlocking {
-                client.connect(
-                    config = ConnectionConfig(
-                        host = "127.0.0.1",
-                        port = threeFactor.port,
-                        username = "alice",
-                        authMethod = ConnectionConfig.AuthMethod.Multi(
-                            listOf(
-                                testEd25519AuthMethod(),
-                                ConnectionConfig.AuthMethod.Password(""),
-                            ),
-                        ),
+                        authMethod = authMethod,
                     ),
                     connectTimeoutMs = 15_000,
                     keyboardInteractivePrompter = { challenge ->
                         seenPrompts += challenge.prompts.map { it.text }
-                        listOf("s3cr3t!")
+                        challenge.prompts.map { if (it.text == "Password: ") "s3cr3t!" else expectedCode }
                     },
-                    totpCodeProvider = { expectedCode },
-                    confirmOtp = false,
                 )
             }
-            assertTrue("3-factor connect must succeed when user supplies missing password", client.isConnected)
-            assertTrue("only the Password: round should prompt (OTP was auto-filled)", seenPrompts == listOf("Password: "))
+            assertNotNull(hostKey)
+            assertTrue("the typed answer must authenticate the session", client.isConnected)
         } finally {
             client.disconnect()
-            threeFactor.stop(true)
         }
     }
 
-    @Test
-    fun threeFactorOneTimePasswordAndSavedPassword_autoCompletesWithoutPrompting() {
-        val threeFactor = buildThreeFactorPamServer(expectedOtp = expectedCode, expectedPassword = "s3cr3t!")
-        threeFactor.start()
-        var prompterCalled = false
-        val client = SshClient()
+    private fun withChainServer(authMethods: String, block: (Int) -> Unit) {
+        val chain = buildChainServer(authMethods, expectedOtp = expectedCode, expectedPassword = "s3cr3t!")
+        chain.start()
         try {
-            runBlocking {
-                client.connect(
-                    config = ConnectionConfig(
-                        host = "127.0.0.1",
-                        port = threeFactor.port,
-                        username = "alice",
-                        authMethod = ConnectionConfig.AuthMethod.Multi(
-                            listOf(
-                                testEd25519AuthMethod(),
-                                ConnectionConfig.AuthMethod.Password("s3cr3t!"),
-                            ),
-                        ),
-                    ),
-                    connectTimeoutMs = 15_000,
-                    keyboardInteractivePrompter = { prompterCalled = true; null },
-                    totpCodeProvider = { expectedCode },
-                    confirmOtp = false,
-                )
-            }
-            assertTrue("3-factor connect with saved password + TOTP + key must succeed", client.isConnected)
-            assertFalse("all 3 factors stored -> no UI prompt expected", prompterCalled)
+            block(chain.port)
         } finally {
-            client.disconnect()
-            threeFactor.stop(true)
+            chain.stop(true)
         }
     }
 
@@ -188,7 +147,8 @@ class SshClientTotpAuthTest {
         return ConnectionConfig.AuthMethod.PrivateKey(keyBytes = out.toByteArray())
     }
 
-    private fun buildThreeFactorPamServer(
+    private fun buildChainServer(
+        authMethods: String,
         expectedOtp: String,
         expectedPassword: String,
     ): SshServer {
@@ -203,9 +163,9 @@ class SshClientTotpAuthTest {
                 algorithm = "RSA"
                 keySize = 2048
             }
-            // Require all three SSH factors in sequence:
-            // 1. publickey, 2. keyboard-interactive ("One-time password: "), 3. password.
-            properties["auth-methods"] = "publickey,keyboard-interactive,password"
+            // Require the listed SSH factors in sequence; the keyboard-interactive
+            // one asks "One-time password: ".
+            properties["auth-methods"] = authMethods
             publickeyAuthenticator = org.apache.sshd.server.auth.pubkey.PublickeyAuthenticator { _, _, _ -> true }
             passwordAuthenticator = org.apache.sshd.server.auth.password.PasswordAuthenticator { _, password, _ ->
                 password == expectedPassword

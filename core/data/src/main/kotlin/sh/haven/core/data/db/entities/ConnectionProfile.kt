@@ -870,19 +870,8 @@ data class ConnectionProfile @Ignore constructor(
         }
 
         /**
-         * OATH-TOTP auto-fill (#178): the keyboard-interactive "Verification
-         * code:" prompt is answered from the stored TOTP secret [secretId]
-         * (null = any single stored secret). Like [KeyboardInteractive] this
-         * is handled by the live prompter, not registered as a JSch
-         * credential — so it contributes no entry to the resolved auth list.
-         */
-        data class Totp(val secretId: String?) : AuthMethodSpec {
-            override fun serialize() = if (secretId.isNullOrEmpty()) "TOTP" else "TOTP:$secretId"
-        }
-
-        /**
          * ProtonMail SRP login of the removed mail feature, still parsed so a
-         * stored auth list decodes. Like [Totp] it contributes no entry to a
+         * stored auth list decodes. It contributes no entry to a
          * resolved JSch auth list. (#EMAIL)
          */
         data object ProtonSrp : AuthMethodSpec {
@@ -896,6 +885,7 @@ data class ConnectionProfile @Ignore constructor(
                     ?.filter { it.isNotEmpty() }
                     ?.mapNotNull(::parse)
                     ?.toList()
+                    ?.distinct()
                     .orEmpty()
 
             fun serializeList(specs: List<AuthMethodSpec>): String =
@@ -907,8 +897,9 @@ data class ConnectionProfile @Ignore constructor(
                 token == "KEY" -> Key(null)
                 token == "ANY_HARDWARE_KEY" -> AnyHardwareKey
                 token.startsWith("KEY:") -> Key(token.removePrefix("KEY:").ifEmpty { null })
-                token == "TOTP" -> Totp(null)
-                token.startsWith("TOTP:") -> Totp(token.removePrefix("TOTP:").ifEmpty { null })
+                // The removed authenticator's TOTP element: the code is now
+                // typed into the keyboard-interactive prompt.
+                token == "TOTP" || token.startsWith("TOTP:") -> KeyboardInteractive
                 token == "PROTON_SRP" -> ProtonSrp
                 else -> null
             }

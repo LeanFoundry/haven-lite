@@ -1,5 +1,8 @@
 package sh.haven.core.ssh.sshlib
 
+import io.mockk.every
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
 import kotlinx.coroutines.runBlocking
 import org.apache.sshd.server.SshServer
 import org.apache.sshd.server.auth.keyboard.InteractiveChallenge
@@ -22,9 +25,9 @@ import java.nio.file.Files
 
 /**
  * Keyboard-interactive parity for the sshlib engine (#58): the engine must
- * answer KI rounds by the same rules as JSch — TOTP codes auto-submitted with
- * no UI, anything else routed to the user's prompter, a saved password
- * silently satisfying a "Password:" round.
+ * answer KI rounds by the same rules as JSch — one-time-code prompts routed to
+ * the user's prompter, a saved password silently satisfying a "Password:"
+ * round.
  *
  * The JSch leg of these rules is covered by `SshClientTotpAuthTest` and
  * `KeyboardInteractiveUserInfoTest`; both engines now share
@@ -32,7 +35,7 @@ import java.nio.file.Files
  * sshlib engine actually reaches it.
  *
  * **The challenge here is deliberately unanswerable from stored secrets.** The
- * server asks "What is 2+2?" — no password and no TOTP heuristic produces "4",
+ * server asks "What is 2+2?" — no saved password produces "4",
  * so a regression that drops the prompter (or falls back to echoing the saved
  * password, which is what this engine did before) fails the test instead of
  * passing by accident. Verified by mutation: forcing `ki = null` in
@@ -44,7 +47,7 @@ class SshlibKeyboardInteractiveContractTest {
 
     private lateinit var server: SshServer
     private var serverPort: Int = 0
-    private val totpCode = "424242"
+    private val otpCode = "424242"
 
     // A loaded CI runner can spend seconds just scheduling the embedded-server
     // auth round-trips; 5s timed out prompterAnswersNonSecretChallenge in CI
@@ -61,38 +64,68 @@ class SshlibKeyboardInteractiveContractTest {
     @After
     fun stopServer() {
         if (::server.isInitialized) server.stop(true)
+        unmockkStatic(android.util.Base64::class)
     }
 
     @Before
     fun defaults() {
-        expectedAnswer = totpCode
+        expectedAnswer = otpCode
         promptText = "Verification code: "
     }
 
     @Test
-    fun totpAutoSubmit_answersOtpChallengeWithoutPrompting() {
+    fun codeAlone_reachesPrompterAndTypedCodeIsSent() {
         startServer()
-        var prompterCalled = false
+        assertEquals(listOf(promptText), connectTypingCode(passwordConfig("")))
+    }
+
+    @Test
+    fun passwordThenCode_savedPasswordIsNotSentToTheCodePrompt() {
+        startServer(authMethods = "password,keyboard-interactive")
+        assertEquals(listOf(promptText), connectTypingCode(passwordConfig("s3cr3t!")))
+    }
+
+    @Test
+    fun keyThenCode_asksForTheCode() {
+        startServer(authMethods = "publickey,keyboard-interactive")
+        // sshlib reads PEM through android.util.Base64, which is a null stub on the host JVM.
+        mockkStatic(android.util.Base64::class)
+        every { android.util.Base64.decode(any<String>(), any()) } answers {
+            java.util.Base64.getMimeDecoder().decode(firstArg<String>())
+        }
+        // A generated RSA key in the PEM form the app hands the engine.
+        val key = sh.haven.core.security.SshKeyGenerator.generate(sh.haven.core.security.SshKeyGenerator.KeyType.RSA_4096)
+        val keyBytes = sh.haven.core.ssh.SshKeyExporter.toPem(key.privateKeyBytes, "ssh-rsa")
+        val config = passwordConfig("").copy(
+            authMethod = ConnectionConfig.AuthMethod.PrivateKey(keyBytes = keyBytes),
+        )
+        assertEquals(listOf(promptText), connectTypingCode(config))
+    }
+
+    /** Connects, typing the code when asked; returns the prompts the prompter saw. */
+    private fun connectTypingCode(config: ConnectionConfig): List<String> {
+        val seenPrompts = mutableListOf<String>()
         val connection: SshConnection = SshlibConnection()
         try {
             val hostKey = runBlocking {
                 connection.connect(
-                    config = passwordConfig(""),
+                    config = config,
                     connectTimeoutMs = connectTimeoutMs,
                     proxy = null,
-                    keyboardInteractivePrompter = { prompterCalled = true; null },
-                    totpCodeProvider = { totpCode },
-                    confirmOtp = false,
+                    keyboardInteractivePrompter = { challenge ->
+                        seenPrompts += challenge.prompts.map { it.text }
+                        listOf(otpCode)
+                    },
                     preConnect = null,
                     trustedHostCaKeys = emptyList(),
                 )
             }
             assertNotNull("TOFU host key must come back from connect", hostKey)
-            assertTrue("must authenticate via the auto-submitted TOTP code", connection.isConnected)
-            assertFalse("auto-submit must not surface the UI prompter", prompterCalled)
+            assertTrue("the typed code must authenticate the session", connection.isConnected)
         } finally {
             connection.disconnect()
         }
+        return seenPrompts
     }
 
     @Test
@@ -112,45 +145,12 @@ class SshlibKeyboardInteractiveContractTest {
                         seenPrompt = challenge.prompts.singleOrNull()?.text
                         listOf(expectedAnswer)
                     },
-                    totpCodeProvider = null,
-                    confirmOtp = false,
                     preConnect = null,
                     trustedHostCaKeys = emptyList(),
                 )
             }
             assertTrue("the prompter's answer must authenticate the session", connection.isConnected)
             assertEquals("the server's prompt must reach the prompter", promptText, seenPrompt)
-        } finally {
-            connection.disconnect()
-        }
-    }
-
-    @Test
-    fun confirmOtp_routesThroughPrompterWithPrefilledCode() {
-        startServer()
-        var seenPrefill: List<String?>? = null
-        val connection: SshConnection = SshlibConnection()
-        try {
-            runBlocking {
-                connection.connect(
-                    config = passwordConfig(""),
-                    connectTimeoutMs = connectTimeoutMs,
-                    proxy = null,
-                    keyboardInteractivePrompter = { challenge ->
-                        seenPrefill = challenge.prefilled
-                        listOf(totpCode)
-                    },
-                    totpCodeProvider = { totpCode },
-                    confirmOtp = true,
-                    preConnect = null,
-                    trustedHostCaKeys = emptyList(),
-                )
-            }
-            assertTrue(connection.isConnected)
-            assertTrue(
-                "confirm-OTP must reach the prompter with the code pre-filled",
-                seenPrefill?.contains(totpCode) == true,
-            )
         } finally {
             connection.disconnect()
         }
@@ -182,8 +182,6 @@ class SshlibKeyboardInteractiveContractTest {
                     connectTimeoutMs = connectTimeoutMs,
                     proxy = null,
                     keyboardInteractivePrompter = { listOf(expectedAnswer) },
-                    totpCodeProvider = null,
-                    confirmOtp = false,
                     preConnect = null,
                     trustedHostCaKeys = emptyList(),
                 )
@@ -248,9 +246,7 @@ class SshlibKeyboardInteractiveContractTest {
                         config = passwordConfig("sshlib-secret-password"),
                         connectTimeoutMs = connectTimeoutMs,
                         proxy = null,
-                        keyboardInteractivePrompter = { prompterCalled = true; listOf(totpCode) },
-                        totpCodeProvider = { totpCode },
-                        confirmOtp = false,
+                        keyboardInteractivePrompter = { prompterCalled = true; listOf(otpCode) },
                         preConnect = null,
                         trustedHostCaKeys = emptyList(),
                         hostKeyGate = { entry ->
@@ -279,7 +275,7 @@ class SshlibKeyboardInteractiveContractTest {
         authMethod = ConnectionConfig.AuthMethod.Password(password),
     )
 
-    private fun startServer(offerPassword: Boolean = false) {
+    private fun startServer(offerPassword: Boolean = false, authMethods: String? = null) {
         val keyFile = Files.createTempFile("haven-sshlib-ki-hostkey-", ".ser").also {
             Files.deleteIfExists(it)
             it.toFile().deleteOnExit()
@@ -291,13 +287,28 @@ class SshlibKeyboardInteractiveContractTest {
                 algorithm = "RSA"
                 keySize = 2048
             }
-            userAuthFactories = if (offerPassword) {
+            userAuthFactories = if (authMethods != null) {
+                listOf(
+                    org.apache.sshd.server.auth.pubkey.UserAuthPublicKeyFactory.INSTANCE,
+                    UserAuthPasswordFactory.INSTANCE,
+                    UserAuthKeyboardInteractiveFactory.INSTANCE,
+                )
+            } else if (offerPassword) {
                 listOf(UserAuthPasswordFactory.INSTANCE, UserAuthKeyboardInteractiveFactory.INSTANCE)
             } else {
                 listOf(UserAuthKeyboardInteractiveFactory.INSTANCE)
             }
-            // No password is ever accepted: the point is what happens next.
-            passwordAuthenticator = RejectAllPasswordAuthenticator.INSTANCE
+            if (authMethods != null) {
+                // A real chain: the listed factors in sequence.
+                properties["auth-methods"] = authMethods
+                publickeyAuthenticator = org.apache.sshd.server.auth.pubkey.PublickeyAuthenticator { _, _, _ -> true }
+                passwordAuthenticator = org.apache.sshd.server.auth.password.PasswordAuthenticator { _, password, _ ->
+                    password == "s3cr3t!"
+                }
+            } else {
+                // No password is ever accepted: the point is what happens next.
+                passwordAuthenticator = RejectAllPasswordAuthenticator.INSTANCE
+            }
             keyboardInteractiveAuthenticator = object : KeyboardInteractiveAuthenticator {
                 override fun generateChallenge(
                     session: ServerSession,

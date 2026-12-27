@@ -205,7 +205,6 @@ fun ConnectionsScreen(
     val lockedItemKeys by viewModel.lockedItemKeys.collectAsState()
     val sshKeys by viewModel.sshKeys.collectAsState()
     val identities by viewModel.identities.collectAsState()
-    val totpSecrets by viewModel.totpSecrets.collectAsState()
     val availableUsbDevices = remember { viewModel.availableUsbDevices() }
     val profileStatuses by viewModel.profileStatuses.collectAsState()
     val sessions by viewModel.sessions.collectAsState()
@@ -529,7 +528,6 @@ fun ConnectionsScreen(
             groups = groups,
             identities = identities,
             sshKeys = sshKeys,
-            totpSecrets = totpSecrets,
             usbDevices = availableUsbDevices,
             globalSessionManagerLabel = globalSessionManagerLabel,
             defaultAddressFamily = defaultAddressFamily,
@@ -653,7 +651,6 @@ fun ConnectionsScreen(
             groups = groups,
             identities = identities,
             sshKeys = sshKeys,
-            totpSecrets = totpSecrets,
             usbDevices = availableUsbDevices,
             globalSessionManagerLabel = globalSessionManagerLabel,
             defaultAddressFamily = defaultAddressFamily,

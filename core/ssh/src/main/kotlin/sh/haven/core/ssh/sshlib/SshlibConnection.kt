@@ -59,7 +59,7 @@ internal const val SSHLIB_CHANNEL_LIMITATION =
  * sshlib's `Transport`, so every tunnel type Haven builds works here without
  * per-type code.
  *
- * Keyboard-interactive rounds (2FA prompts, TOTP auto-fill, and servers that
+ * Keyboard-interactive rounds (2FA prompts and servers that
  * route "Password:" through KI) go through the same
  * [sh.haven.core.ssh.KeyboardInteractiveAnswerer] the JSch engine uses, so both
  * engines auto-answer and pre-fill by identical rules.
@@ -133,8 +133,6 @@ internal class SshlibConnection : SshConnection {
         connectTimeoutMs: Int,
         proxy: HavenProxy?,
         keyboardInteractivePrompter: KeyboardInteractivePrompter?,
-        totpCodeProvider: (() -> String)?,
-        confirmOtp: Boolean,
         preConnect: (suspend () -> Unit)?,
         trustedHostCaKeys: List<String>,
         hostKeyGate: (suspend (KnownHostEntry) -> Unit)?,
@@ -170,8 +168,6 @@ internal class SshlibConnection : SshConnection {
                         destination = "${config.username}@${config.host}:${config.port}",
                         prompter = prompter,
                         fallbackPassword = savedPassword(config),
-                        totpCodeProvider = totpCodeProvider,
-                        autoSubmit = !confirmOtp,
                     )
                 },
                 proxy = proxy,
@@ -193,8 +189,6 @@ internal class SshlibConnection : SshConnection {
         connectTimeoutMs: Int,
         proxy: HavenProxy?,
         keyboardInteractivePrompter: KeyboardInteractivePrompter?,
-        totpCodeProvider: (() -> String)?,
-        confirmOtp: Boolean,
         preConnect: (() -> Unit)?,
         trustedHostCaKeys: List<String>,
         hostKeyGate: ((KnownHostEntry) -> Unit)?,
@@ -204,8 +198,6 @@ internal class SshlibConnection : SshConnection {
             connectTimeoutMs = connectTimeoutMs,
             proxy = proxy,
             keyboardInteractivePrompter = keyboardInteractivePrompter,
-            totpCodeProvider = totpCodeProvider,
-            confirmOtp = confirmOtp,
             preConnect = preConnect?.let { blocking -> { blocking() } },
             trustedHostCaKeys = trustedHostCaKeys,
             hostKeyGate = hostKeyGate?.let { blockingGate -> { entry -> blockingGate(entry) } },

@@ -389,17 +389,12 @@
     <string name="connections_auth_methods_description">1 回の接続で順番に試行されます — 複数必要なサーバー（例: 鍵 + パスワード、PAM/OTP チェーン）向けです。</string>
     <string name="connections_auth_method_keyboard_interactive">キーボードインタラクティブ (OTP)</string>
     <string name="connections_auth_method_ssh_key">SSH 鍵</string>
-    <string name="connections_auth_method_totp">認証コード (TOTP)</string>
     <string name="connections_auth_key_any">SSH 鍵: すべて</string>
     <string name="connections_auth_key_any_menu">すべての鍵</string>
-    <string name="connections_auth_totp_any">認証アプリ: すべて</string>
-    <string name="connections_auth_totp_any_menu">すべての認証アプリ</string>
     <string name="connections_auth_move_up">上に移動</string>
     <string name="connections_auth_move_down">下に移動</string>
     <string name="connections_auth_remove">削除</string>
     <string name="connections_auth_add_method">方法を追加</string>
-    <string name="connections_auth_confirm_otp">送信前に OTP を確認</string>
-    <string name="connections_auth_confirm_otp_desc">生成されたコードをワンタップで確認してから送信（自動送信しない）。</string>
     <string name="connections_vm_copied_short">コピーしました</string>
 
     <!-- Email accounts -->

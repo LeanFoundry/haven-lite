@@ -84,7 +84,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -113,9 +112,6 @@ import sh.haven.core.security.KeystoreEntry
 import sh.haven.core.security.KeystoreFlag
 import sh.haven.core.security.KeystoreStore
 import sh.haven.core.security.SshKeyGenerator
-import sh.haven.core.security.Totp
-import sh.haven.core.data.db.entities.TotpSecret
-import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -125,7 +121,6 @@ import java.util.Locale
 internal const val SECTION_CA = "ca"
 internal const val SECTION_SSH = "ssh"
 internal const val SECTION_PASSWORDS = "passwords"
-internal const val SECTION_TOTP = "totp"
 internal const val SECTION_AGE = "age"
 internal const val SECTION_IDENTITIES = "identities"
 
@@ -140,7 +135,7 @@ internal const val SECTION_IDENTITIES = "identities"
 internal const val SECTION_DRIVE = "drive"
 
 /**
- * Collapsed on first run — everything except TOTP. Applied only when the user has never
+ * Collapsed on first run. Applied only when the user has never
  * toggled a section; see [KeysViewModel.collapsedSections].
  */
 internal val DEFAULT_COLLAPSED_SECTIONS = setOf(
@@ -172,7 +167,6 @@ fun KeysScreen(
     val rsaRotationResult by viewModel.rsaRotationResult.collectAsState()
     var pendingPasswordWipe by remember { mutableStateOf<KeystoreEntry?>(null) }
     var renameTarget by remember { mutableStateOf<SshKey?>(null) }
-    var renameTotpTarget by remember { mutableStateOf<TotpSecret?>(null) }
     // #460. Null = not in multi-select mode; a set (possibly empty) = in it.
     var selection by remember { mutableStateOf<Set<String>?>(null) }
     var pendingBulkDelete by remember { mutableStateOf<Set<String>?>(null) }
@@ -192,7 +186,6 @@ fun KeysScreen(
     var showRegisterSkDialog by remember { mutableStateOf(false) }
     var showGenerateAgeDialog by remember { mutableStateOf(false) }
     val stepCaConfigs by viewModel.stepCaConfigs.collectAsState()
-    val totpSecrets by viewModel.totpSecrets.collectAsState()
     val ageIdentities by viewModel.ageIdentities.collectAsState()
     val sshIdentities by viewModel.sshIdentities.collectAsState()
     // Non-null while the identity editor is open: an existing row to edit, or
@@ -331,7 +324,7 @@ fun KeysScreen(
         // empty-state hint as an item below the CA section when there
         // are no keys, passwords, or CA configs yet.
         val nothingButCa = keys.isEmpty() && passwordEntries.isEmpty() &&
-            stepCaSectionConfigs.isEmpty() && totpSecrets.isEmpty() && ageIdentities.isEmpty() && !generating
+            stepCaSectionConfigs.isEmpty() && ageIdentities.isEmpty() && !generating
         // One invocation shared by the user-keys and drive-keys sections — the
         // row and its menu behave identically, only reorderability differs.
         val sshKeyRow: @Composable (SshKey, Boolean, Boolean) -> Unit = { sshKey, canMoveUp, canMoveDown ->
@@ -495,26 +488,6 @@ fun KeysScreen(
                         HorizontalDivider()
                     }
                 }
-            if (totpSecrets.isNotEmpty()) {
-                item(key = "totp-header") {
-                    SectionHeader(
-                        label = stringResource(R.string.keys_totp_section_header, totpSecrets.size),
-                        expanded = SECTION_TOTP !in collapsedSections,
-                        onToggle = { viewModel.toggleSection(SECTION_TOTP) },
-                    )
-                }
-                items(
-                    if (SECTION_TOTP in collapsedSections) emptyList() else totpSecrets,
-                    key = { "totp-${it.id}" },
-                ) { secret ->
-                    TotpSecretRow(
-                        secret = secret,
-                        onRename = { renameTotpTarget = secret },
-                        onDelete = { viewModel.deleteTotp(secret.id) },
-                    )
-                    HorizontalDivider()
-                }
-            }
             if (ageIdentities.isNotEmpty()) {
                 item(key = "age-header") {
                     SectionHeader(
@@ -702,16 +675,6 @@ fun KeysScreen(
                     viewModel.startImport(text.toByteArray())
                 }
             },
-            onAddTotpPaste = {
-                showAddKeyDialog = false
-                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                val text = clipboard.primaryClip?.getItemAt(0)?.text?.toString()
-                if (text.isNullOrBlank()) {
-                    viewModel.showError(clipboardEmptyMsg)
-                } else {
-                    viewModel.addTotpFromText(text)
-                }
-            },
             onGenerateAgeIdentity = {
                 showAddKeyDialog = false
                 showGenerateAgeDialog = true
@@ -812,17 +775,6 @@ fun KeysScreen(
         )
     }
 
-    renameTotpTarget?.let { secret ->
-        RenameKeyDialog(
-            currentLabel = secret.label,
-            onConfirm = { newLabel ->
-                viewModel.renameTotp(secret.id, newLabel)
-                renameTotpTarget = null
-            },
-            onDismiss = { renameTotpTarget = null },
-        )
-    }
-
     renameTarget?.let { key ->
         RenameKeyDialog(
             currentLabel = key.label,
@@ -853,70 +805,6 @@ fun KeysScreen(
             onDismiss = { viewModel.cancelImport() },
         )
     }
-}
-
-/**
- * One stored TOTP secret. Shows the live 6/8-digit code (refreshed each
- * second) so the user can verify it matches their other authenticator,
- * plus a delete affordance. (#178)
- */
-@Composable
-private fun TotpSecretRow(
-    secret: TotpSecret,
-    onRename: () -> Unit,
-    onDelete: () -> Unit,
-) {
-    val algorithm = remember(secret.algorithm) {
-        runCatching { Totp.Algorithm.valueOf(secret.algorithm) }.getOrDefault(Totp.Algorithm.SHA1)
-    }
-    val code by produceState(initialValue = "•".repeat(secret.digits), secret.id) {
-        while (true) {
-            value = runCatching {
-                Totp.generate(
-                    secretBase32 = secret.secret,
-                    algorithm = algorithm,
-                    digits = secret.digits,
-                    periodSeconds = secret.periodSeconds,
-                )
-            }.getOrDefault("error")
-            delay(1000L)
-        }
-    }
-    val subtitle = listOfNotNull(secret.issuer, secret.accountName).joinToString(" · ")
-    // Tap the row to copy the code, the same as the age recipient row below.
-    // A code you have to retype by hand from a screen you are already holding
-    // is the one thing an authenticator should not make you do.
-    val clipboard = LocalClipboardManager.current
-    val copiedMsg = stringResource(R.string.keys_totp_code_copied)
-    val context = LocalContext.current
-    ListItem(
-        modifier = Modifier.clickable {
-            clipboard.setText(AnnotatedString(code))
-            android.widget.Toast.makeText(context, copiedMsg, android.widget.Toast.LENGTH_SHORT).show()
-        },
-        headlineContent = { Text(secret.label) },
-        supportingContent = {
-            Column {
-                if (subtitle.isNotBlank()) Text(subtitle)
-                Text(
-                    code,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontFamily = FontFamily.Monospace,
-                )
-            }
-        },
-        leadingContent = { Icon(Icons.Filled.Pin, contentDescription = null) },
-        trailingContent = {
-            Row {
-                IconButton(onClick = onRename) {
-                    Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.keys_rename))
-                }
-                IconButton(onClick = onDelete) {
-                    Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.keys_totp_delete_desc))
-                }
-            }
-        },
-    )
 }
 
 /** One age identity row: label + the public `age1…` recipient (tap to copy) + delete. */
@@ -1111,7 +999,6 @@ private fun AddKeyChooser(
     keyProviders: List<OpenKeychainProvider>,
     onKeyProvider: (OpenKeychainProvider) -> Unit,
     onPaste: () -> Unit,
-    onAddTotpPaste: () -> Unit,
     onGenerateAgeIdentity: () -> Unit,
     onAddSshIdentity: () -> Unit,
     onDismiss: () -> Unit,
@@ -1198,14 +1085,6 @@ private fun AddKeyChooser(
                     supportingContent = { Text(stringResource(R.string.keys_paste_clipboard_hint)) },
                     leadingContent = {
                         Icon(Icons.Filled.ContentPaste, contentDescription = null)
-                    },
-                )
-                ListItem(
-                    modifier = Modifier.clickable { onAddTotpPaste() },
-                    headlineContent = { Text(stringResource(R.string.keys_totp_paste)) },
-                    supportingContent = { Text(stringResource(R.string.keys_totp_paste_hint)) },
-                    leadingContent = {
-                        Icon(Icons.Filled.Pin, contentDescription = null)
                     },
                 )
                 ListItem(

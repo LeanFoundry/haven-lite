@@ -165,10 +165,6 @@
 
     <!-- i18n sweep #210 -->
     <string name="keys_export_certificate">प्रमाणपत्र निर्यात करें</string>
-    <string name="keys_totp_section_header">प्रमाणक (TOTP) · %1$d</string>
-    <string name="keys_totp_delete_desc">Authenticator हटाएँ</string>
-    <string name="keys_totp_paste">Clipboard से authenticator जोड़ें (TOTP)</string>
-    <string name="keys_totp_paste_hint">otpauth:// URI या base32 secret पेस्ट करें</string>
     <!-- RenameKeyDialog (#231) -->
     <string name="keys_rename">नाम बदलें</string>
     <string name="keys_rename_title">कुंजी का नाम बदलें</string>
@@ -244,7 +240,6 @@
     <string name="keys_section_expand">%1$s विस्तृत करें</string>
     <string name="keys_from_provider">%1$s से एक कुंजी उपयोग करें</string>
     <string name="keys_from_provider_hint">उस ऐप के पास मौजूद कोई कुंजी चुनें। वह haven-lite की ओर से हस्ताक्षर करती है — निजी कुंजी जहाँ है वहीं रहती है, हार्डवेयर टोकन पर भी।</string>
-    <string name="keys_totp_code_copied">कोड कॉपी हुआ</string>
     <plurals name="keys_selected_count">
         <item quantity="one">%1$d चयनित</item>
         <item quantity="other">%1$d चयनित</item>

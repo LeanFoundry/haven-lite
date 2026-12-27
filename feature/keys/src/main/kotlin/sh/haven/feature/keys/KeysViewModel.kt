@@ -100,7 +100,6 @@ class KeysViewModel @Inject constructor(
     private val stepCaSignFlow: StepCaSignFlow,
     private val fidoAuthenticator: sh.haven.core.fido.FidoAuthenticator,
     @dagger.hilt.android.qualifiers.ApplicationContext private val appContext: Context,
-    private val totpSecretRepository: sh.haven.core.data.repository.TotpSecretRepository,
     private val ageIdentityRepository: sh.haven.core.data.repository.AgeIdentityRepository,
     private val sshIdentityRepository: sh.haven.core.data.repository.SshIdentityRepository,
     private val preferencesRepository: sh.haven.core.data.preferences.UserPreferencesRepository,
@@ -223,10 +222,7 @@ class KeysViewModel @Inject constructor(
     /**
      * Section ids the user has collapsed on this screen (#460).
      *
-     * First run collapses everything except TOTP: the codes are the one thing on this screen
-     * you open it *to read*, and they roll every 30 seconds, so making you scroll past five
-     * sections of keys to reach them is the wrong default. Everything else is reference
-     * material you go looking for deliberately.
+     * First run collapses every section.
      *
      * A null from the repository means the user has never toggled a section, which is the
      * only time this default applies — an empty set is someone who expanded everything on
@@ -1162,62 +1158,6 @@ class KeysViewModel @Inject constructor(
             refreshTicker.value = System.nanoTime()
             _message.value = "Certificate removed"
         }
-    }
-
-    // ---------- OATH-TOTP secrets (#178) ----------
-
-    val totpSecrets: StateFlow<List<sh.haven.core.data.db.entities.TotpSecret>> =
-        totpSecretRepository.observeAll()
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-
-    /** Add a TOTP secret from a pasted `otpauth://` URI or bare base32 string. */
-    fun addTotpFromText(text: String) {
-        val parsed = sh.haven.core.security.OtpAuthUri.parse(text)
-        if (parsed == null) {
-            _error.value = "Not a valid otpauth:// URI or base32 secret"
-            return
-        }
-        saveTotp(parsed)
-    }
-
-    private fun saveTotp(parsed: sh.haven.core.security.OtpAuthUri.Parsed) {
-        viewModelScope.launch {
-            try {
-                totpSecretRepository.save(
-                    sh.haven.core.data.db.entities.TotpSecret(
-                        label = parsed.label,
-                        secret = parsed.secret,
-                        issuer = parsed.issuer,
-                        accountName = parsed.accountName,
-                        algorithm = parsed.algorithm.name,
-                        digits = parsed.digits,
-                        periodSeconds = parsed.periodSeconds,
-                    ),
-                )
-                _message.value = "Authenticator added: ${parsed.label}"
-            } catch (e: Exception) {
-                _error.value = "Could not save authenticator: ${e.message}"
-            }
-        }
-    }
-
-    fun deleteTotp(id: String) {
-        viewModelScope.launch { totpSecretRepository.delete(id) }
-    }
-
-    /**
-     * Rename an authenticator entry. Enrolling the same client on several routers produces
-     * identical labels from the issuer alone, and an entry you cannot tell apart from its
-     * neighbour is one you have to identify by trying its code somewhere — so being able to
-     * fix the label after the fact matters more here than for keys.
-     *
-     * A blank label is ignored rather than accepted: an unnamed row is worse than the
-     * duplicate it was meant to fix.
-     */
-    fun renameTotp(id: String, newLabel: String) {
-        val trimmed = newLabel.trim()
-        if (trimmed.isEmpty()) return
-        viewModelScope.launch { totpSecretRepository.rename(id, trimmed) }
     }
 
     fun showError(msg: String) {

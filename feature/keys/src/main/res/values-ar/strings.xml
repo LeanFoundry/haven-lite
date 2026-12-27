@@ -165,10 +165,6 @@
 
     <!-- i18n sweep #210 -->
     <string name="keys_export_certificate">تصدير الشهادة</string>
-    <string name="keys_totp_section_header">المصادق (TOTP) · %1$d</string>
-    <string name="keys_totp_delete_desc">حذف المصادق</string>
-    <string name="keys_totp_paste">إضافة مصادق من الحافظة (TOTP)</string>
-    <string name="keys_totp_paste_hint">الصق رابط otpauth:// أو سر base32</string>
     <!-- RenameKeyDialog (#231) -->
     <string name="keys_rename">إعادة تسمية</string>
     <string name="keys_rename_title">إعادة تسمية المفتاح</string>
@@ -248,7 +244,6 @@
     <string name="keys_section_expand">توسيع %1$s</string>
     <string name="keys_from_provider">استخدام مفتاح من %1$s</string>
     <string name="keys_from_provider_hint">اختر مفتاحًا يحتفظ به ذلك التطبيق. سيوقّع نيابةً عن haven-lite — ويبقى المفتاح الخاص في مكانه، بما في ذلك على رمز أمان مادي.</string>
-    <string name="keys_totp_code_copied">تم نسخ الرمز</string>
     <plurals name="keys_selected_count">
         <item quantity="zero">لم يُحدد شيء</item>
         <item quantity="one">محدد واحد</item>

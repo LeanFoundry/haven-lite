@@ -389,17 +389,12 @@
     <string name="connections_auth_methods_description">In einer einzigen Verbindung der Reihe nach versucht — für Server, die mehr als eine erfordern (z. B. Schlüssel + Passwort oder PAM/OTP-Ketten).</string>
     <string name="connections_auth_method_keyboard_interactive">Tastatur-interaktiv (OTP)</string>
     <string name="connections_auth_method_ssh_key">SSH-Schlüssel</string>
-    <string name="connections_auth_method_totp">Authenticator-Code (TOTP)</string>
     <string name="connections_auth_key_any">SSH-Schlüssel: beliebiger</string>
     <string name="connections_auth_key_any_menu">Beliebiger Schlüssel</string>
-    <string name="connections_auth_totp_any">Authenticator: beliebiger</string>
-    <string name="connections_auth_totp_any_menu">Beliebiger Authenticator</string>
     <string name="connections_auth_move_up">Nach oben</string>
     <string name="connections_auth_move_down">Nach unten</string>
     <string name="connections_auth_remove">Entfernen</string>
     <string name="connections_auth_add_method">Methode hinzufügen</string>
-    <string name="connections_auth_confirm_otp">OTP vor dem Senden bestätigen</string>
-    <string name="connections_auth_confirm_otp_desc">Den generierten Code zum einmaligen Bestätigen anzeigen, statt ihn automatisch zu senden.</string>
     <string name="connections_vm_copied_short">Kopiert</string>
 
     <!-- Email accounts (Proton / IMAP+SMTP) -->

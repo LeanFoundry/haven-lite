@@ -28,14 +28,7 @@ class UnifiedKeystoreTest {
         label = id, algorithm = "test",
     )
 
-    // Relaxed empty TOTP section — contributes nothing to enumerate/fetch
-    // so the existing assertions are unaffected by the new registration.
-    private fun emptyTotpSection() = mockk<TotpSecretSection>(relaxed = true).apply {
-        every { store } returns KeystoreStore.TOTP_SECRETS
-        coEvery { enumerate() } returns emptyList()
-    }
-
-    // Relaxed empty age-identity section — same role as [emptyTotpSection].
+    // Relaxed empty age-identity section — contributes nothing to enumerate/fetch.
     private fun emptyAgeSection() = mockk<AgeIdentitySection>(relaxed = true).apply {
         every { store } returns KeystoreStore.AGE_IDENTITIES
         coEvery { enumerate() } returns emptyList()
@@ -56,7 +49,7 @@ class UnifiedKeystoreTest {
                 entry("p1/sshPassword", KeystoreStore.PROFILE_CREDENTIALS),
             )
         }
-        val keystore = UnifiedKeystore(sshSection, credSection, emptyTotpSection(), emptyAgeSection())
+        val keystore = UnifiedKeystore(sshSection, credSection, emptyAgeSection())
 
         val ids = keystore.enumerate().map { it.id }
         // SSH first (registered first in the constructor), creds after.
@@ -72,7 +65,7 @@ class UnifiedKeystoreTest {
         val credSection = mockk<ProfileCredentialSection>(relaxed = true).apply {
             every { store } returns KeystoreStore.PROFILE_CREDENTIALS
         }
-        val keystore = UnifiedKeystore(sshSection, credSection, emptyTotpSection(), emptyAgeSection())
+        val keystore = UnifiedKeystore(sshSection, credSection, emptyAgeSection())
 
         assertTrue(keystore.wipe(KeystoreStore.SSH_KEYS, "k1"))
         coVerify { sshSection.wipe("k1") }
@@ -88,7 +81,7 @@ class UnifiedKeystoreTest {
         val credSection = mockk<ProfileCredentialSection>(relaxed = true).apply {
             every { store } returns KeystoreStore.PROFILE_CREDENTIALS
         }
-        val keystore = UnifiedKeystore(sshSection, credSection, emptyTotpSection(), emptyAgeSection())
+        val keystore = UnifiedKeystore(sshSection, credSection, emptyAgeSection())
         assertFalse(keystore.wipe(KeystoreStore.SSH_KEYS, "ghost"))
     }
 
@@ -107,7 +100,7 @@ class UnifiedKeystoreTest {
                 entry("p1/sshPassword", KeystoreStore.PROFILE_CREDENTIALS),
             )
         }
-        val keystore = UnifiedKeystore(sshSection, credSection, emptyTotpSection(), emptyAgeSection())
+        val keystore = UnifiedKeystore(sshSection, credSection, emptyAgeSection())
 
         val snapshot = keystore.exportAudit()
         assertEquals(3, snapshot.entries.size)
@@ -137,7 +130,7 @@ class UnifiedKeystoreTest {
         val credSection = mockk<ProfileCredentialSection>(relaxed = true).apply {
             every { store } returns KeystoreStore.PROFILE_CREDENTIALS
         }
-        val keystore = UnifiedKeystore(sshSection, credSection, emptyTotpSection(), emptyAgeSection())
+        val keystore = UnifiedKeystore(sshSection, credSection, emptyAgeSection())
 
         val result = keystore.fetch(KeystoreStore.SSH_KEYS, "k1")
         assertTrue("expected Bytes, got: $result", result is KeystoreFetch.Bytes)
@@ -157,7 +150,7 @@ class UnifiedKeystoreTest {
         val credSection = mockk<ProfileCredentialSection>(relaxed = true).apply {
             every { store } returns KeystoreStore.PROFILE_CREDENTIALS
         }
-        val keystore = UnifiedKeystore(sshSection, credSection, emptyTotpSection(), emptyAgeSection())
+        val keystore = UnifiedKeystore(sshSection, credSection, emptyAgeSection())
         assertEquals(KeystoreFetch.NotFound, keystore.fetch(KeystoreStore.SSH_KEYS, "ghost"))
     }
 
@@ -170,7 +163,7 @@ class UnifiedKeystoreTest {
         val credSection = mockk<ProfileCredentialSection>(relaxed = true).apply {
             every { store } returns KeystoreStore.PROFILE_CREDENTIALS
         }
-        val keystore = UnifiedKeystore(sshSection, credSection, emptyTotpSection(), emptyAgeSection())
+        val keystore = UnifiedKeystore(sshSection, credSection, emptyAgeSection())
 
         assertTrue(keystore.setBiometricProtected(KeystoreStore.SSH_KEYS, "k1", true))
         coVerify { sshSection.setBiometricProtected("k1", true) }
@@ -188,7 +181,7 @@ class UnifiedKeystoreTest {
         val credSection = mockk<ProfileCredentialSection>(relaxed = true).apply {
             every { store } returns KeystoreStore.PROFILE_CREDENTIALS
         }
-        val keystore = UnifiedKeystore(sshSection, credSection, emptyTotpSection(), emptyAgeSection())
+        val keystore = UnifiedKeystore(sshSection, credSection, emptyAgeSection())
 
         assertFalse(keystore.setBiometricProtected(KeystoreStore.PROFILE_CREDENTIALS, "p1/sshPassword", true))
         coVerify(exactly = 0) { sshSection.setBiometricProtected(any(), any()) }
@@ -203,7 +196,7 @@ class UnifiedKeystoreTest {
             every { store } returns KeystoreStore.PROFILE_CREDENTIALS
             coEvery { wipe("p1/sshPassword") } returns true
         }
-        val keystore = UnifiedKeystore(sshSection, credSection, emptyTotpSection(), emptyAgeSection())
+        val keystore = UnifiedKeystore(sshSection, credSection, emptyAgeSection())
         assertTrue(keystore.wipe(KeystoreStore.PROFILE_CREDENTIALS, "p1/sshPassword"))
         coVerify { credSection.wipe("p1/sshPassword") }
         coVerify(exactly = 0) { sshSection.wipe(any()) }

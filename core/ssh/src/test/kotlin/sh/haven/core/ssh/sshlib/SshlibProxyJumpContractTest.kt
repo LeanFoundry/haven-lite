@@ -66,8 +66,6 @@ class SshlibProxyJumpContractTest {
                     connectTimeoutMs = 10_000,
                     proxy = jumpProxy(),
                     keyboardInteractivePrompter = null,
-                    totpCodeProvider = null,
-                    confirmOtp = false,
                     preConnect = null,
                     trustedHostCaKeys = emptyList(),
                 )
@@ -102,8 +100,6 @@ class SshlibProxyJumpContractTest {
                     connectTimeoutMs = 10_000,
                     proxy = null,
                     keyboardInteractivePrompter = null,
-                    totpCodeProvider = null,
-                    confirmOtp = false,
                     preConnect = null,
                     trustedHostCaKeys = emptyList(),
                 )
@@ -128,8 +124,6 @@ class SshlibProxyJumpContractTest {
                     connectTimeoutMs = 10_000,
                     proxy = jumpProxy(),
                     keyboardInteractivePrompter = null,
-                    totpCodeProvider = null,
-                    confirmOtp = false,
                     preConnect = null,
                     trustedHostCaKeys = emptyList(),
                 )
@@ -169,8 +163,6 @@ class SshlibProxyJumpContractTest {
                     connectTimeoutMs = 10_000,
                     proxy = null,
                     keyboardInteractivePrompter = null,
-                    totpCodeProvider = null,
-                    confirmOtp = false,
                     preConnect = null,
                     trustedHostCaKeys = emptyList(),
                 )
@@ -182,8 +174,6 @@ class SshlibProxyJumpContractTest {
                         sshlibJump = { host, port -> jump.openJumpTransport(host, port) },
                     ),
                     keyboardInteractivePrompter = null,
-                    totpCodeProvider = null,
-                    confirmOtp = false,
                     preConnect = null,
                     trustedHostCaKeys = emptyList(),
                 )

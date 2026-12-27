@@ -381,17 +381,12 @@
     <string name="connections_auth_methods_description">목록의 모든 인증 방법이 순서대로 서버에 제시되며, 여러 인증을 요구하는 서버(예: 키 + 비밀번호 또는 두 개의 키)는 각각을 충족해야 합니다. "SSH 키: 아무거나"는 소프트웨어 키를 시도하고, "모든 하드웨어 키(FIDO)"는 보유한 보안 키 중 하나를 탭하게 합니다. 특정 키를 이름으로 고정하면 해당 키만 요구됩니다.</string>
     <string name="connections_auth_method_keyboard_interactive">키보드 대화형 (OTP)</string>
     <string name="connections_auth_method_ssh_key">SSH 키</string>
-    <string name="connections_auth_method_totp">인증코드 (TOTP)</string>
     <string name="connections_auth_key_any">SSH 키: 아무거나</string>
     <string name="connections_auth_key_any_menu">아무 키나</string>
-    <string name="connections_auth_totp_any">인증기: 아무거나</string>
-    <string name="connections_auth_totp_any_menu">아무 인증기나</string>
     <string name="connections_auth_move_up">위로 이동</string>
     <string name="connections_auth_move_down">아래로 이동</string>
     <string name="connections_auth_remove">제거</string>
     <string name="connections_auth_add_method">방법 추가</string>
-    <string name="connections_auth_confirm_otp">전송 전 OTP 확인</string>
-    <string name="connections_auth_confirm_otp_desc">자동 제출 대신 한 번의 탭으로 확인할 수 있도록 생성된 코드를 표시합니다.</string>
     <string name="connections_vm_copied_short">복사됨</string>
 
     <!-- Email account (embedded mail) -->

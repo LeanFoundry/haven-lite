@@ -165,10 +165,6 @@
 
     <!-- #210 i18n sweep -->
     <string name="keys_export_certificate">Экспортировать сертификат</string>
-    <string name="keys_totp_section_header">Аутентификатор (TOTP) · %1$d</string>
-    <string name="keys_totp_delete_desc">Удалить аутентификатор</string>
-    <string name="keys_totp_paste">Добавить аутентификатор из буфера обмена (TOTP)</string>
-    <string name="keys_totp_paste_hint">Вставьте URI otpauth:// или секрет base32</string>
     <!-- RenameKeyDialog (#231) -->
     <string name="keys_rename">Переименовать</string>
     <string name="keys_rename_title">Переименовать ключ</string>
@@ -246,7 +242,6 @@
     <string name="keys_section_expand">Развернуть %1$s</string>
     <string name="keys_from_provider">Использовать ключ из %1$s</string>
     <string name="keys_from_provider_hint">Выберите ключ, который хранит это приложение. Оно подписывает от имени haven-lite — закрытый ключ остаётся на месте, в том числе на аппаратном токене.</string>
-    <string name="keys_totp_code_copied">Код скопирован</string>
     <plurals name="keys_selected_count">
         <item quantity="one">Выбран %1$d</item>
         <item quantity="few">Выбрано %1$d</item>

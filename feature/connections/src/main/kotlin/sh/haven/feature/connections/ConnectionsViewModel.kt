@@ -229,7 +229,6 @@ class ConnectionsViewModel @Inject constructor(
     private val localSessionManager: LocalSessionManager,
     private val sessionManagerRegistry: SessionManagerRegistry,
     private val sshKeyRepository: SshKeyRepository,
-    private val totpSecretRepository: sh.haven.core.data.repository.TotpSecretRepository,
     private val preferencesRepository: UserPreferencesRepository,
     private val hostKeyVerifier: HostKeyVerifier,
     private val connectionLogRepository: ConnectionLogRepository,
@@ -472,10 +471,6 @@ class ConnectionsViewModel @Inject constructor(
     /** Reusable SSH identities (#360), for the connection editor's picker. */
     val identities: StateFlow<List<sh.haven.core.data.db.entities.SshIdentity>> =
         sshIdentityRepository.observeAll()
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-
-    val totpSecrets: StateFlow<List<sh.haven.core.data.db.entities.TotpSecret>> =
-        totpSecretRepository.observeAll()
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val globalSessionManagerLabel: StateFlow<String> = preferencesRepository.sessionManager
@@ -1107,8 +1102,6 @@ class ConnectionsViewModel @Inject constructor(
         config: ConnectionConfig,
         proxy: sh.haven.core.ssh.HavenProxy? = null,
         keyboardInteractivePrompter: KeyboardInteractivePrompter? = null,
-        totpCodeProvider: (() -> String)? = null,
-        confirmOtp: Boolean = false,
         preConnect: (suspend () -> Unit)? = null,
         rejectedOnNewHostMessage: String = "Host key rejected by user",
         rejectedOnChangeMessage: String = "Host key change rejected by user",
@@ -1136,8 +1129,6 @@ class ConnectionsViewModel @Inject constructor(
             config = config,
             proxy = proxy,
             keyboardInteractivePrompter = effectivePrompter,
-            totpCodeProvider = totpCodeProvider,
-            confirmOtp = confirmOtp,
             preConnect = preConnect,
             trustedHostCaKeys = hostKeyVerifier.trustedHostCaKeys(),
             hostKeyGate = { entry ->
@@ -2504,10 +2495,9 @@ class ConnectionsViewModel @Inject constructor(
         // credentials it can complete WITHOUT a typed jump-host password and
         // don't pre-empt them with a prompt.
         val specs = jp.authMethodSpecs
-        // An explicit spec key, or a live keyboard-interactive / TOTP round.
+        // An explicit spec key, or a live keyboard-interactive round.
         if (specs.any {
                 it is ConnectionProfile.AuthMethodSpec.KeyboardInteractive ||
-                    it is ConnectionProfile.AuthMethodSpec.Totp ||
                     (it is ConnectionProfile.AuthMethodSpec.Key && it.keyId != null)
             }
         ) return null
@@ -3709,7 +3699,6 @@ class ConnectionsViewModel @Inject constructor(
             // login password on multi-factor SSH profiles (#892).
             val usesSeparateHostPassword = profile.authMethodSpecs.any {
                 it is ConnectionProfile.AuthMethodSpec.Password ||
-                    it is ConnectionProfile.AuthMethodSpec.Totp ||
                     it is ConnectionProfile.AuthMethodSpec.KeyboardInteractive
             }
             if (rememberPassword != null && profile.sshPassword != null && !usesSeparateHostPassword) {
@@ -3874,8 +3863,6 @@ class ConnectionsViewModel @Inject constructor(
                             config = config,
                             proxy = proxy,
                             keyboardInteractivePrompter = keyboardInteractivePrompter,
-                            totpCodeProvider = buildTotpCodeProvider(profile),
-                            confirmOtp = profile.totpConfirmBeforeSend,
                             preConnect = buildKnockHook(profile, verboseLogger),
                             rememberPasswordProfile = profile,
                             multiUserProfile = usernameOverride != null,
@@ -4187,7 +4174,7 @@ class ConnectionsViewModel @Inject constructor(
     /**
      * Phase-1 SSH bootstrap shared by the four Mosh/ET connect paths:
      * build the client, resolve jump-host-over-proxy, connect, and verify
-     * host trust. Interactive connects get the keyboard-interactive/TOTP
+     * host trust. Interactive connects get the keyboard-interactive
      * hooks and the TOFU flow — including a TOFU pass over the captured
      * key when auth fails mid-handshake, so the trust decision isn't lost
      * behind the auth error. Silent group-launch connects have no prompt
@@ -4221,8 +4208,6 @@ class ConnectionsViewModel @Inject constructor(
                     config = config,
                     proxy = proxy,
                     keyboardInteractivePrompter = keyboardInteractivePrompter,
-                    totpCodeProvider = buildTotpCodeProvider(profile),
-                    confirmOtp = profile.totpConfirmBeforeSend,
                     preConnect = buildKnockHook(profile, verboseLogger),
                     rememberPasswordProfile = profile,
                 )
@@ -5066,8 +5051,6 @@ class ConnectionsViewModel @Inject constructor(
                         config = config,
                         proxy = jumpProxy,
                         keyboardInteractivePrompter = keyboardInteractivePrompter,
-                        totpCodeProvider = buildTotpCodeProvider(jumpProfile),
-                        confirmOtp = jumpProfile.totpConfirmBeforeSend,
                         preConnect = buildKnockHook(jumpProfile, jumpVerbose),
                         rejectedOnNewHostMessage = "Jump host key rejected by user",
                         rejectedOnChangeMessage = "Jump host key change rejected by user",
@@ -5520,16 +5503,13 @@ class ConnectionsViewModel @Inject constructor(
                     else resolveAnySavedKeysPool()
                 ConnectionProfile.AuthMethodSpec.AnyHardwareKey -> resolveAnyHardwareKeys()
                 ConnectionProfile.AuthMethodSpec.KeyboardInteractive -> null
-                // TOTP is auto-filled into the live keyboard-interactive
-                // round (#178), not registered as a JSch credential.
-                is ConnectionProfile.AuthMethodSpec.Totp -> null
                 // ProtonSrp is a stored mail-only method, never part of a
                 // JSch/SSH auth chain.
                 ConnectionProfile.AuthMethodSpec.ProtonSrp -> null
             }
         }.toMutableList()
-        // #892: when a multi-factor profile includes TOTP or KeyboardInteractive
-        // (e.g. [Key, TOTP]) and has a saved host login password, seed
+        // #892: when a multi-factor profile includes KeyboardInteractive
+        // (e.g. [Key, KeyboardInteractive]) and has a saved host login password, seed
         // Password(fallbackPw) even without an explicit Password spec so PAM
         // "Password:" rounds and 3-factor SSH password rounds auto-answer from
         // the saved password without conflating it with any key passphrase.
@@ -5537,7 +5517,6 @@ class ConnectionsViewModel @Inject constructor(
         if (fallbackPw.isNotEmpty() &&
             specs.none { it is ConnectionProfile.AuthMethodSpec.Password } &&
             specs.any {
-                it is ConnectionProfile.AuthMethodSpec.Totp ||
                     it is ConnectionProfile.AuthMethodSpec.KeyboardInteractive
             }
         ) {
@@ -5547,38 +5526,6 @@ class ConnectionsViewModel @Inject constructor(
             methods.isEmpty() -> ConnectionConfig.AuthMethod.Password(password)
             methods.size == 1 -> methods.single()
             else -> ConnectionConfig.AuthMethod.Multi(methods)
-        }
-    }
-
-    /**
-     * Build a live TOTP code provider for [profile] if its auth chain
-     * carries a `TOTP` element with a resolvable stored secret (#178).
-     * The secret is decrypted once here and captured in the closure; the
-     * code itself is generated on each invocation so it's current for the
-     * window the server validates. Returns null when the profile has no
-     * TOTP element or the referenced secret is missing/undecryptable —
-     * the keyboard-interactive prompt then falls through to the dialog.
-     */
-    private suspend fun buildTotpCodeProvider(profile: ConnectionProfile): (() -> String)? {
-        val totpSpec = profile.authMethodSpecs
-            .filterIsInstance<ConnectionProfile.AuthMethodSpec.Totp>()
-            .firstOrNull() ?: return null
-        // Explicit id, else the single stored secret if there's exactly one.
-        val specId = totpSpec.secretId
-        val secret = when {
-            !specId.isNullOrEmpty() -> totpSecretRepository.getById(specId)
-            else -> totpSecretRepository.getAll().singleOrNull()
-        } ?: return null
-        val plain = totpSecretRepository.getDecryptedSecret(secret.id) ?: return null
-        val algorithm = runCatching { sh.haven.core.security.Totp.Algorithm.valueOf(secret.algorithm) }
-            .getOrDefault(sh.haven.core.security.Totp.Algorithm.SHA1)
-        return {
-            sh.haven.core.security.Totp.generate(
-                secretBase32 = plain,
-                algorithm = algorithm,
-                digits = secret.digits,
-                periodSeconds = secret.periodSeconds,
-            )
         }
     }
 

@@ -125,7 +125,7 @@ class SshIdentityResolutionTest {
         assertEquals(
             listOf(
                 ConnectionProfile.AuthMethodSpec.Key("k-ops"),
-                ConnectionProfile.AuthMethodSpec.Totp("totp-1"),
+                ConnectionProfile.AuthMethodSpec.KeyboardInteractive,
                 ConnectionProfile.AuthMethodSpec.Password,
             ),
             applied.authMethodSpecs,

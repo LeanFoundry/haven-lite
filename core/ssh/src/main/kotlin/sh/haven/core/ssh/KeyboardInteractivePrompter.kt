@@ -20,9 +20,8 @@ data class KeyboardInteractiveChallenge(
     val prompts: List<Prompt>,
     /**
      * Optional per-prompt suggested answers, parallel to [prompts]. A
-     * non-null entry pre-fills the corresponding field in the UI — used
-     * by the TOTP auto-fill path (#178) when the profile asks to confirm
-     * the generated code before sending rather than auto-submitting.
+     * non-null entry pre-fills the corresponding field in the UI — the saved
+     * password in a round that also asks for something else.
      * Empty (the default) means no pre-fill.
      */
     val prefilled: List<String?> = emptyList(),

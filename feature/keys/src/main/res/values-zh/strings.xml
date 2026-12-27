@@ -167,10 +167,6 @@
 
     <!-- i18n sweep #210 -->
     <string name="keys_export_certificate">导出证书</string>
-    <string name="keys_totp_section_header">身份验证器（TOTP）· %1$d</string>
-    <string name="keys_totp_delete_desc">删除身份验证器</string>
-    <string name="keys_totp_paste">从剪贴板添加身份验证器（TOTP）</string>
-    <string name="keys_totp_paste_hint">粘贴 otpauth:// URI 或 base32 密钥</string>
     <!-- RenameKeyDialog (#231) -->
     <string name="keys_rename">重命名</string>
     <string name="keys_rename_title">重命名密钥</string>
@@ -245,7 +241,6 @@
     <string name="keys_section_expand">展开 %1$s</string>
     <string name="keys_from_provider">使用来自 %1$s 的密钥</string>
     <string name="keys_from_provider_hint">选择该应用持有的密钥。它代表 haven-lite 签名——私钥保持原位，包括存放在硬件令牌上时。</string>
-    <string name="keys_totp_code_copied">已复制验证码</string>
     <plurals name="keys_selected_count">
         <item quantity="other">已选择 %1$d 个</item>
     </plurals>

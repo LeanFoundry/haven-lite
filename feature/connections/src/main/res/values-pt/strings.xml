@@ -389,17 +389,12 @@
     <string name="connections_auth_methods_description">Tentados em ordem numa única conexão — para servidores que exigem mais de um (ex. chave + senha ou cadeias PAM/OTP).</string>
     <string name="connections_auth_method_keyboard_interactive">Teclado interativo (OTP)</string>
     <string name="connections_auth_method_ssh_key">Chave SSH</string>
-    <string name="connections_auth_method_totp">Código de autenticação (TOTP)</string>
     <string name="connections_auth_key_any">Chave SSH: qualquer</string>
     <string name="connections_auth_key_any_menu">Qualquer chave</string>
-    <string name="connections_auth_totp_any">Autenticador: qualquer</string>
-    <string name="connections_auth_totp_any_menu">Qualquer autenticador</string>
     <string name="connections_auth_move_up">Mover para cima</string>
     <string name="connections_auth_move_down">Mover para baixo</string>
     <string name="connections_auth_remove">Remover</string>
     <string name="connections_auth_add_method">Adicionar método</string>
-    <string name="connections_auth_confirm_otp">Confirmar OTP antes de enviar</string>
-    <string name="connections_auth_confirm_otp_desc">Exibe o código gerado para confirmação com um toque em vez de enviá-lo automaticamente.</string>
     <string name="connections_vm_copied_short">Copiado</string>
 
     <!-- Email account -->

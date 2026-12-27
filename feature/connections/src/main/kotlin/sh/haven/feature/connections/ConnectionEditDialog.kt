@@ -137,7 +137,6 @@ fun ConnectionEditDialog(
     groups: List<sh.haven.core.data.db.entities.ConnectionGroup> = emptyList(),
     identities: List<sh.haven.core.data.db.entities.SshIdentity> = emptyList(),
     sshKeys: List<sh.haven.core.data.db.entities.SshKey> = emptyList(),
-    totpSecrets: List<sh.haven.core.data.db.entities.TotpSecret> = emptyList(),
     /** Attached phone USB devices `(vidPid, label)` for the SSH USB-forward picker. */
     usbDevices: List<Pair<String, String>> = emptyList(),
     globalSessionManagerLabel: String = "None",
@@ -332,7 +331,6 @@ fun ConnectionEditDialog(
             ),
         )
     }
-    var totpConfirmBeforeSend by rememberSaveable { mutableStateOf(existing?.totpConfirmBeforeSend ?: false) }
     var ignoreSavedKeys by rememberSaveable { mutableStateOf(existing?.ignoreSavedKeys ?: false) }
 
     var sshOptions by rememberSaveable { mutableStateOf(existing?.sshOptions ?: "") }
@@ -3096,22 +3094,8 @@ fun ConnectionEditDialog(
                     AuthMethodsEditor(
                         specsText = authMethodsText,
                         sshKeys = sshKeys,
-                        totpSecrets = totpSecrets,
                         onChange = { authMethodsText = it },
                     )
-                    // TOTP auto-fill submit behaviour (#178): shown only when
-                    // the chain carries a TOTP element.
-                    if (ConnectionProfile.AuthMethodSpec.parseList(authMethodsText)
-                            .any { it is ConnectionProfile.AuthMethodSpec.Totp }
-                    ) {
-                        BooleanToggleRow(
-                            label = stringResource(R.string.connections_auth_confirm_otp),
-                            checked = totpConfirmBeforeSend,
-                            onCheckedChange = { totpConfirmBeforeSend = it },
-                            description = stringResource(R.string.connections_auth_confirm_otp_desc),
-                        )
-                    }
-
                     // Password-only (#121): never offer saved SSH keys. For a
                     // password-only server, the auto-key-offer otherwise
                     // suppresses the password prompt when any key is stored.
@@ -3868,7 +3852,6 @@ fun ConnectionEditDialog(
                                 keyId = ConnectionProfile.AuthMethodSpec.parseList(authMethodsText)
                                     .filterIsInstance<ConnectionProfile.AuthMethodSpec.Key>()
                                     .firstOrNull()?.keyId,
-                                totpConfirmBeforeSend = totpConfirmBeforeSend,
                                 ignoreSavedKeys = ignoreSavedKeys,
                                 sshPassword = sshPassword.ifBlank { null },
                                 sshOptions = sshOptions.ifBlank { null },
@@ -4343,7 +4326,6 @@ private fun ForwardingExportSnippetRow(snippet: String) {
 private fun AuthMethodsEditor(
     specsText: String,
     sshKeys: List<sh.haven.core.data.db.entities.SshKey>,
-    totpSecrets: List<sh.haven.core.data.db.entities.TotpSecret>,
     onChange: (String) -> Unit,
 ) {
     val specs = ConnectionProfile.AuthMethodSpec.parseList(specsText)
@@ -4432,35 +4414,6 @@ private fun AuthMethodsEditor(
                         }
                     }
                 }
-                is ConnectionProfile.AuthMethodSpec.Totp -> {
-                    var expanded by remember { mutableStateOf(false) }
-                    Box(modifier = Modifier.weight(1f)) {
-                        OutlinedButton(onClick = { expanded = true }) {
-                            Text(
-                                totpSecrets.firstOrNull { it.id == spec.secretId }?.label
-                                    ?: stringResource(R.string.connections_auth_totp_any),
-                            )
-                        }
-                        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.connections_auth_totp_any_menu)) },
-                                onClick = {
-                                    emit(specs.toMutableList().also { it[index] = ConnectionProfile.AuthMethodSpec.Totp(null) })
-                                    expanded = false
-                                },
-                            )
-                            totpSecrets.forEach { secret ->
-                                DropdownMenuItem(
-                                    text = { Text(secret.label) },
-                                    onClick = {
-                                        emit(specs.toMutableList().also { it[index] = ConnectionProfile.AuthMethodSpec.Totp(secret.id) })
-                                        expanded = false
-                                    },
-                                )
-                            }
-                        }
-                    }
-                }
                 // ProtonSrp is still parsed from stored profiles but is not part
                 // of the SSH auth chain this editor manages; leave its slot empty.
                 ConnectionProfile.AuthMethodSpec.ProtonSrp ->
@@ -4509,10 +4462,6 @@ private fun AuthMethodsEditor(
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.connections_auth_method_keyboard_interactive)) },
                     onClick = { emit(specs + ConnectionProfile.AuthMethodSpec.KeyboardInteractive); addExpanded = false },
-                )
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.connections_auth_method_totp)) },
-                    onClick = { emit(specs + ConnectionProfile.AuthMethodSpec.Totp(null)); addExpanded = false },
                 )
             } else {
                 // Step 2: choose which key (or "Any saved key") to add.

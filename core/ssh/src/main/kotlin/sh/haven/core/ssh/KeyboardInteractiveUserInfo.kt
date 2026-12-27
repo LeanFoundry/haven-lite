@@ -26,9 +26,7 @@ internal class KeyboardInteractiveUserInfo(
     private val destination: String,
     private val prompter: KeyboardInteractivePrompter,
     fallbackPassword: CharArray? = null,
-    totpCodeProvider: (() -> String)? = null,
-    autoSubmit: Boolean = true,
-    private val allowPasswordPrompt: Boolean = totpCodeProvider != null,
+    private val allowPasswordPrompt: Boolean = false,
     private val onBanner: ((String) -> Unit)? = null,
 ) : UserInfo, UIKeyboardInteractive {
 
@@ -41,8 +39,6 @@ internal class KeyboardInteractiveUserInfo(
         destination = destination,
         prompter = prompter,
         fallbackPassword = usableFallbackPassword,
-        totpCodeProvider = totpCodeProvider,
-        autoSubmit = autoSubmit,
     )
 
     override fun getPassphrase(): String? = null

@@ -191,13 +191,11 @@ class KeyboardInteractiveUserInfoTest {
     }
 
     @Test
-    fun totpProviderAutoSubmitsLoneOtpPromptWithoutPrompting() {
-        var prompterCalled = false
+    fun otpPromptReachesPrompterAndTypedCodeIsReturned() {
+        var seen: KeyboardInteractiveChallenge? = null
         val ui = KeyboardInteractiveUserInfo(
             destination = "alice@example.com:22",
-            prompter = { prompterCalled = true; listOf("typed") },
-            totpCodeProvider = { "424242" },
-            autoSubmit = true,
+            prompter = { challenge -> seen = challenge; listOf("424242") },
         )
 
         val result = callOnBackgroundThread {
@@ -208,18 +206,16 @@ class KeyboardInteractiveUserInfoTest {
         }
 
         assertArrayEquals(arrayOf("424242"), result)
-        assertTrue("auto-submit must not surface a dialog", !prompterCalled)
+        assertEquals("Verification code: ", seen!!.prompts.single().text)
     }
 
     @Test
-    fun totpAndPasswordRoundAutoSubmitsBothFromStoredSecrets() {
-        var prompterCalled = false
+    fun passwordAndCodeRoundPromptsWithOnlyThePasswordPrefilled() {
+        var seen: KeyboardInteractiveChallenge? = null
         val ui = KeyboardInteractiveUserInfo(
             destination = "alice@example.com:22",
-            prompter = { prompterCalled = true; null },
+            prompter = { challenge -> seen = challenge; listOf("saved-password", "424242") },
             fallbackPassword = "saved-password".toCharArray(),
-            totpCodeProvider = { "424242" },
-            autoSubmit = true,
         )
 
         val result = callOnBackgroundThread {
@@ -231,18 +227,16 @@ class KeyboardInteractiveUserInfoTest {
         }
 
         assertArrayEquals(arrayOf("saved-password", "424242"), result)
-        assertTrue("a fully-answerable round must not prompt", !prompterCalled)
+        assertEquals(listOf("saved-password", null), seen!!.prefilled)
     }
 
     @Test
-    fun otpKeywordTakesPrecedenceOverPasswordKeywordOnOneTimePasswordPrompt() {
-        var prompterCalled = false
+    fun savedPasswordIsNotSentToOneTimePasswordPrompt() {
+        var seen: KeyboardInteractiveChallenge? = null
         val ui = KeyboardInteractiveUserInfo(
             destination = "alice@example.com:22",
-            prompter = { prompterCalled = true; null },
+            prompter = { challenge -> seen = challenge; listOf("424242") },
             fallbackPassword = "saved-password".toCharArray(),
-            totpCodeProvider = { "424242" },
-            autoSubmit = true,
         )
 
         val result = callOnBackgroundThread {
@@ -256,7 +250,7 @@ class KeyboardInteractiveUserInfoTest {
         }
 
         assertArrayEquals(arrayOf("424242"), result)
-        assertTrue("OTP prompt containing 'password' must still receive TOTP code", !prompterCalled)
+        assertTrue("an OTP prompt containing 'password' must not be pre-filled", seen!!.prefilled.isEmpty())
     }
 
     @Test
@@ -269,8 +263,6 @@ class KeyboardInteractiveUserInfoTest {
                 listOf("typed-password")
             },
             fallbackPassword = charArrayOf(),
-            totpCodeProvider = { "424242" },
-            autoSubmit = true,
         )
 
         val result = callOnBackgroundThread {
@@ -292,10 +284,8 @@ class KeyboardInteractiveUserInfoTest {
         var prompterCalled = false
         val ui = KeyboardInteractiveUserInfo(
             destination = "alice@example.com:22",
-            prompter = { prompterCalled = true; null },
+            prompter = { prompterCalled = true; listOf("424242") },
             fallbackPassword = "saved-password".toCharArray(),
-            totpCodeProvider = { "424242" },
-            autoSubmit = true,
         )
 
         for (localizedPrompt in listOf("密码：", "Passwort: ", "Mot de passe : ", "パスワード: ")) {
@@ -310,6 +300,7 @@ class KeyboardInteractiveUserInfoTest {
             }
             assertArrayEquals("localized prompt '$localizedPrompt' must receive saved password", arrayOf("saved-password"), result)
         }
+        assertTrue("localized password rounds must auto-answer without prompting", !prompterCalled)
         val localizedOtp = callOnBackgroundThread {
             ui.promptKeyboardInteractive(
                 "alice@example.com:22",
@@ -320,76 +311,7 @@ class KeyboardInteractiveUserInfoTest {
             )
         }
         assertArrayEquals(arrayOf("424242"), localizedOtp)
-        assertTrue("localized password and OTP rounds must auto-answer without prompting", !prompterCalled)
-    }
-
-    @Test
-    fun confirmOtpOnlyHoldsOtpRoundsNotSeparatePamPasswordRound() {
-        var prompterCalled = false
-        val ui = KeyboardInteractiveUserInfo(
-            destination = "alice@example.com:22",
-            prompter = { prompterCalled = true; listOf("typed") },
-            fallbackPassword = "saved-password".toCharArray(),
-            totpCodeProvider = { "424242" },
-            autoSubmit = false, // totpConfirmBeforeSend = true
-        )
-
-        val pwResult = callOnBackgroundThread {
-            ui.promptKeyboardInteractive(
-                "alice@example.com:22",
-                null,
-                null,
-                arrayOf("Password: "),
-                booleanArrayOf(false),
-            )
-        }
-        assertArrayEquals(arrayOf("saved-password"), pwResult)
-        assertTrue("confirmOtp=true must still auto-submit a pure PAM Password: round", !prompterCalled)
-    }
-
-    @Test
-    fun confirmOtpPrefillsTheDialogInsteadOfAutoSubmitting() {
-        var seen: KeyboardInteractiveChallenge? = null
-        val ui = KeyboardInteractiveUserInfo(
-            destination = "alice@example.com:22",
-            prompter = { challenge -> seen = challenge; listOf("424242") },
-            totpCodeProvider = { "424242" },
-            autoSubmit = false,
-        )
-
-        val result = callOnBackgroundThread {
-            ui.promptKeyboardInteractive(
-                "alice@example.com:22", null, null,
-                arrayOf("Verification code: "), booleanArrayOf(false),
-            )
-        }
-
-        assertArrayEquals(arrayOf("424242"), result)
-        assertNotNull("confirm-OTP must reach the dialog", seen)
-        assertEquals(listOf("424242"), seen!!.prefilled)
-    }
-
-    @Test
-    fun totpProviderIsNotUsedForEchoedOrNonOtpPrompts() {
-        var seen: KeyboardInteractiveChallenge? = null
-        val ui = KeyboardInteractiveUserInfo(
-            destination = "alice@example.com:22",
-            prompter = { challenge -> seen = challenge; listOf("typed") },
-            totpCodeProvider = { "424242" },
-            autoSubmit = true,
-        )
-
-        // An echo=true prompt is not a code field — must reach the dialog,
-        // with no pre-fill.
-        callOnBackgroundThread {
-            ui.promptKeyboardInteractive(
-                "alice@example.com:22", null, null,
-                arrayOf("Answer the security question: "), booleanArrayOf(true),
-            )
-        }
-
-        assertNotNull(seen)
-        assertTrue("non-OTP prompt must not be pre-filled", seen!!.prefilled.isEmpty())
+        assertTrue("a localized OTP round must reach the prompter", prompterCalled)
     }
 
     @Test

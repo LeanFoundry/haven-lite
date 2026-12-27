@@ -389,17 +389,12 @@
     <string name="connections_auth_methods_description">تُجرَّب بالترتيب في اتصال واحد — للخوادم التي تتطلب أكثر من طريقة (مثل مفتاح + كلمة مرور، أو سلاسل PAM/OTP).</string>
     <string name="connections_auth_method_keyboard_interactive">تفاعل لوحة المفاتيح (OTP)</string>
     <string name="connections_auth_method_ssh_key">مفتاح SSH</string>
-    <string name="connections_auth_method_totp">رمز المصادقة (TOTP)</string>
     <string name="connections_auth_key_any">مفتاح SSH: أي مفتاح</string>
     <string name="connections_auth_key_any_menu">أي مفتاح</string>
-    <string name="connections_auth_totp_any">المصادق: أي مصادق</string>
-    <string name="connections_auth_totp_any_menu">أي مصادق</string>
     <string name="connections_auth_move_up">تحريك لأعلى</string>
     <string name="connections_auth_move_down">تحريك لأسفل</string>
     <string name="connections_auth_remove">إزالة</string>
     <string name="connections_auth_add_method">إضافة طريقة</string>
-    <string name="connections_auth_confirm_otp">تأكيد OTP قبل الإرسال</string>
-    <string name="connections_auth_confirm_otp_desc">عرض الرمز المُنشأ لتأكيد بنقرة واحدة بدلًا من إرساله تلقائيًا.</string>
     <string name="connections_vm_copied_short">تم النسخ</string>
 
     <!-- Email account -->

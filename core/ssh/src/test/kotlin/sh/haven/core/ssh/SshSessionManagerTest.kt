@@ -1013,7 +1013,7 @@ class SshSessionManagerTest {
         val finishDial = java.util.concurrent.CountDownLatch(1)
 
         every {
-            newClient.connectBlocking(any(), any(), any(), any(), any(), any(), any(), any(), any())
+            newClient.connectBlocking(any(), any(), any(), any(), any(), any(), any())
         } answers {
             dialStarted.countDown()
             try {
@@ -1172,10 +1172,10 @@ class SshSessionManagerTest {
         val newClient = mockk<SshClient>(relaxed = true)
         var gateInvoked = false
         every {
-            newClient.connectBlocking(any(), any(), any(), any(), any(), any(), any(), any(), any())
+            newClient.connectBlocking(any(), any(), any(), any(), any(), any(), any())
         } answers {
             @Suppress("UNCHECKED_CAST")
-            val gate = args[8] as ((KnownHostEntry) -> Unit)?
+            val gate = args[6] as ((KnownHostEntry) -> Unit)?
             assertNotNull("reconnect MUST pass pre-auth hostKeyGate", gate)
             gateInvoked = true
             gate!!.invoke(mitmEntry)

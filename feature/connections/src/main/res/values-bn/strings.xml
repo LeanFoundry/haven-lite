@@ -389,17 +389,12 @@
     <string name="connections_auth_methods_description">একটি সংযোগে ক্রমানুসারে চেষ্টা — যেসব সার্ভারে একাধিক প্রয়োজন (যেমন কী + পাসওয়ার্ড, বা PAM/OTP চেইন)।</string>
     <string name="connections_auth_method_keyboard_interactive">Keyboard-interactive (OTP)</string>
     <string name="connections_auth_method_ssh_key">SSH কী</string>
-    <string name="connections_auth_method_totp">Authenticator কোড (TOTP)</string>
     <string name="connections_auth_key_any">SSH কী: যেকোনো</string>
     <string name="connections_auth_key_any_menu">যেকোনো কী</string>
-    <string name="connections_auth_totp_any">Authenticator: যেকোনো</string>
-    <string name="connections_auth_totp_any_menu">যেকোনো authenticator</string>
     <string name="connections_auth_move_up">উপরে সরান</string>
     <string name="connections_auth_move_down">নিচে সরান</string>
     <string name="connections_auth_remove">সরান</string>
     <string name="connections_auth_add_method">পদ্ধতি যোগ</string>
-    <string name="connections_auth_confirm_otp">পাঠানোর আগে OTP নিশ্চিত করুন</string>
-    <string name="connections_auth_confirm_otp_desc">স্বয়ংক্রিয়ভাবে জমা না দিয়ে এক-ট্যাপ নিশ্চিতের জন্য তৈরি কোড দেখান।</string>
     <string name="connections_vm_copied_short">কপি হয়েছে</string>
 
     <!-- Email account -->

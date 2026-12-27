@@ -162,30 +162,30 @@ class ConnectionProfileTest {
     }
 
     @Test
+    fun `stored TOTP token decodes to keyboard-interactive without duplicate or empty list`() {
+        fun parse(text: String) = ConnectionProfile.AuthMethodSpec.parseList(text)
+        val ki = ConnectionProfile.AuthMethodSpec.KeyboardInteractive
+        val key = ConnectionProfile.AuthMethodSpec.Key("k1")
+        assertEquals(listOf(ki), parse("TOTP"))
+        assertEquals(listOf(ki), parse("TOTP:sec1"))
+        assertEquals(listOf(key, ki), parse("KEY:k1\nTOTP:sec1"))
+        assertEquals(listOf(key, ki), parse("KEY:k1\nTOTP:sec1\nKEYBOARD_INTERACTIVE"))
+        assertEquals(
+            listOf(ki, ConnectionProfile.AuthMethodSpec.Password),
+            parse("KEYBOARD_INTERACTIVE\nPASSWORD\nTOTP"),
+        )
+    }
+
+    @Test
     fun `AuthMethodSpec round-trips through serialize and parse`() {
         val specs = listOf(
             ConnectionProfile.AuthMethodSpec.Key("abc"),
             ConnectionProfile.AuthMethodSpec.Password,
             ConnectionProfile.AuthMethodSpec.KeyboardInteractive,
             ConnectionProfile.AuthMethodSpec.Key(null),
-            ConnectionProfile.AuthMethodSpec.Totp("sec1"),
-            ConnectionProfile.AuthMethodSpec.Totp(null),
         )
         val text = ConnectionProfile.AuthMethodSpec.serializeList(specs)
         assertEquals(specs, ConnectionProfile.AuthMethodSpec.parseList(text))
-    }
-
-    @Test
-    fun `AuthMethodSpec parses TOTP tokens with and without secret id`() {
-        assertEquals(
-            listOf(
-                ConnectionProfile.AuthMethodSpec.Key("k1"),
-                ConnectionProfile.AuthMethodSpec.Totp("sec1"),
-            ),
-            ConnectionProfile.AuthMethodSpec.parseList("KEY:k1\nTOTP:sec1"),
-        )
-        assertEquals("TOTP", ConnectionProfile.AuthMethodSpec.Totp(null).serialize())
-        assertEquals("TOTP:x", ConnectionProfile.AuthMethodSpec.Totp("x").serialize())
     }
 
     // --- #EMAIL connection type ---
@@ -250,7 +250,7 @@ class ConnectionProfileTest {
         assertEquals(
             listOf(
                 ConnectionProfile.AuthMethodSpec.ProtonSrp,
-                ConnectionProfile.AuthMethodSpec.Totp("sec1"),
+                ConnectionProfile.AuthMethodSpec.KeyboardInteractive,
             ),
             ConnectionProfile.AuthMethodSpec.parseList("PROTON_SRP\nTOTP:sec1"),
         )

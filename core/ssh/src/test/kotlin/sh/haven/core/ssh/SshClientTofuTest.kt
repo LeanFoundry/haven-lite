@@ -163,7 +163,6 @@ class SshClientTofuTest {
                     client.connect(
                         config = config,
                         connectTimeoutMs = 15_000,
-                        totpCodeProvider = { "654321" },
                         keyboardInteractivePrompter = { listOf("654321") },
                         hostKeyGate = { entry ->
                             gateSeen = entry

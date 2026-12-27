@@ -389,17 +389,12 @@
     <string name="connections_auth_methods_description">Применяются по порядку в одном подключении — для серверов, требующих нескольких методов (напр. ключ + пароль, цепочки PAM/OTP).</string>
     <string name="connections_auth_method_keyboard_interactive">Клавиатурно-интерактивный (OTP)</string>
     <string name="connections_auth_method_ssh_key">SSH-ключ</string>
-    <string name="connections_auth_method_totp">Код аутентификатора (TOTP)</string>
     <string name="connections_auth_key_any">SSH-ключ: любой</string>
     <string name="connections_auth_key_any_menu">Любой ключ</string>
-    <string name="connections_auth_totp_any">Аутентификатор: любой</string>
-    <string name="connections_auth_totp_any_menu">Любой аутентификатор</string>
     <string name="connections_auth_move_up">Переместить вверх</string>
     <string name="connections_auth_move_down">Переместить вниз</string>
     <string name="connections_auth_remove">Удалить</string>
     <string name="connections_auth_add_method">Добавить метод</string>
-    <string name="connections_auth_confirm_otp">Подтверждать OTP перед отправкой</string>
-    <string name="connections_auth_confirm_otp_desc">Показывать сгенерированный код для подтверждения одним касанием вместо автоматической отправки.</string>
     <string name="connections_vm_copied_short">Скопировано</string>
 
     <!-- Email accounts (Proton / IMAP-SMTP) -->

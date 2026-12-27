@@ -165,10 +165,6 @@
 
     <!-- i18n sweep #210 -->
     <string name="keys_export_certificate">Zertifikat exportieren</string>
-    <string name="keys_totp_section_header">Authenticator (TOTP) · %1$d</string>
-    <string name="keys_totp_delete_desc">Authenticator löschen</string>
-    <string name="keys_totp_paste">Authenticator aus Zwischenablage hinzufügen (TOTP)</string>
-    <string name="keys_totp_paste_hint">otpauth://-URI oder Base32-Secret einfügen</string>
     <!-- RenameKeyDialog (#231) -->
     <string name="keys_rename">Umbenennen</string>
     <string name="keys_rename_title">Schlüssel umbenennen</string>
@@ -244,7 +240,6 @@
     <string name="keys_section_expand">%1$s ausklappen</string>
     <string name="keys_from_provider">Einen Schlüssel aus %1$s verwenden</string>
     <string name="keys_from_provider_hint">Wähle einen Schlüssel, den diese App verwaltet. Sie signiert im Auftrag von haven-lite — der private Schlüssel bleibt, wo er ist, auch auf einem Hardware-Token.</string>
-    <string name="keys_totp_code_copied">Code kopiert</string>
     <plurals name="keys_selected_count">
         <item quantity="one">%1$d ausgewählt</item>
         <item quantity="other">%1$d ausgewählt</item>

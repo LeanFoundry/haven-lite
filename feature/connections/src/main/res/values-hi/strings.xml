@@ -389,17 +389,12 @@
     <string name="connections_auth_methods_description">एक ही कनेक्ट में क्रम से प्रयास किया जाता है — उन सर्वरों के लिए जो एक से अधिक माँगते हैं (जैसे key + password, या PAM/OTP chains)।</string>
     <string name="connections_auth_method_keyboard_interactive">Keyboard-interactive (OTP)</string>
     <string name="connections_auth_method_ssh_key">SSH key</string>
-    <string name="connections_auth_method_totp">प्रमाणक कोड (TOTP)</string>
     <string name="connections_auth_key_any">SSH key: कोई भी</string>
     <string name="connections_auth_key_any_menu">कोई भी key</string>
-    <string name="connections_auth_totp_any">Authenticator: कोई भी</string>
-    <string name="connections_auth_totp_any_menu">कोई भी authenticator</string>
     <string name="connections_auth_move_up">ऊपर ले जाएँ</string>
     <string name="connections_auth_move_down">नीचे ले जाएँ</string>
     <string name="connections_auth_remove">हटाएँ</string>
     <string name="connections_auth_add_method">विधि जोड़ें</string>
-    <string name="connections_auth_confirm_otp">भेजने से पहले OTP की पुष्टि करें</string>
-    <string name="connections_auth_confirm_otp_desc">स्वचालित रूप से सबमिट करने के बजाय एक-टैप पुष्टि के लिए उत्पन्न कोड दिखाएँ।</string>
     <string name="connections_vm_copied_short">कॉपी हुआ</string>
 
     <!-- Email account -->

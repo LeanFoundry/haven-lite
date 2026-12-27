@@ -165,10 +165,6 @@
 
     <!-- i18n sweep #210 -->
     <string name="keys_export_certificate">সার্টিফিকেট এক্সপোর্ট</string>
-    <string name="keys_totp_section_header">প্রমাণক (TOTP) · %1$d</string>
-    <string name="keys_totp_delete_desc">Authenticator মুছুন</string>
-    <string name="keys_totp_paste">ক্লিপবোর্ড থেকে authenticator যোগ করুন (TOTP)</string>
-    <string name="keys_totp_paste_hint">একটি otpauth:// URI বা base32 সিক্রেট পেস্ট করুন</string>
     <!-- RenameKeyDialog (#231) -->
     <string name="keys_rename">পুনঃনামকরণ</string>
     <string name="keys_rename_title">কী পুনঃনামকরণ করুন</string>
@@ -244,7 +240,6 @@
     <string name="keys_section_expand">%1$s প্রসারিত করুন</string>
     <string name="keys_from_provider">%1$s থেকে একটি কী ব্যবহার করুন</string>
     <string name="keys_from_provider_hint">ওই অ্যাপে থাকা একটি কী বেছে নিন। এটি haven-lite-এর হয়ে স্বাক্ষর করে — ব্যক্তিগত কী যেখানে আছে সেখানেই থাকে, হার্ডওয়্যার টোকেনেও।</string>
-    <string name="keys_totp_code_copied">কোড কপি হয়েছে</string>
     <plurals name="keys_selected_count">
         <item quantity="one">%1$dটি নির্বাচিত</item>
         <item quantity="other">%1$dটি নির্বাচিত</item>

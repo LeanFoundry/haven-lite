@@ -387,17 +387,12 @@
     <string name="connections_auth_methods_description">在一次连接中按顺序尝试——用于需要多种方式的服务器（如密钥+密码、PAM/OTP 链）。</string>
     <string name="connections_auth_method_keyboard_interactive">键盘交互（OTP）</string>
     <string name="connections_auth_method_ssh_key">SSH 密钥</string>
-    <string name="connections_auth_method_totp">身份验证码（TOTP）</string>
     <string name="connections_auth_key_any">SSH 密钥：任意</string>
     <string name="connections_auth_key_any_menu">任意密钥</string>
-    <string name="connections_auth_totp_any">身份验证器：任意</string>
-    <string name="connections_auth_totp_any_menu">任意身份验证器</string>
     <string name="connections_auth_move_up">上移</string>
     <string name="connections_auth_move_down">下移</string>
     <string name="connections_auth_remove">移除</string>
     <string name="connections_auth_add_method">添加方式</string>
-    <string name="connections_auth_confirm_otp">发送前确认 OTP</string>
-    <string name="connections_auth_confirm_otp_desc">显示生成的验证码供一键确认，而非自动提交。</string>
     <string name="connections_vm_copied_short">已复制</string>
 
     <!-- Email account (embedded mail) -->
