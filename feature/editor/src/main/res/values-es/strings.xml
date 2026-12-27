@@ -7,8 +7,6 @@
     <string name="editor_word_wrap">Ajuste de línea</string>
     <string name="editor_open_in_editor">Abrir en el editor</string>
     <string name="editor_save">Guardar</string>
-    <string name="editor_saved">Guardado %s</string>
-    <string name="editor_save_failed">Error al guardar: %s</string>
     <string name="editor_undo">Deshacer</string>
     <string name="editor_redo">Rehacer</string>
     <string name="editor_find">Buscar</string>

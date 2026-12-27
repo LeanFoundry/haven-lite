@@ -13,17 +13,14 @@
     <string name="connections_connect_without_saving">저장 없이 연결</string>
     <string name="common_disconnect">연결 해제</string>
     <string name="common_copy">복사</string>
-    <string name="common_paste">붙여넣기</string>
     <string name="common_label">라벨</string>
     <string name="common_password">비밀번호</string>
     <string name="common_port">포트</string>
     <string name="common_host">호스트</string>
     <string name="common_username">사용자 이름</string>
-    <string name="common_install">설치</string>
     <string name="common_reset">재설정</string>
     <string name="common_allow">허용</string>
     <string name="common_not_now">나중에</string>
-    <string name="common_unlock">잠금 해제</string>
 
     <!-- Common strings (shared across features) -->
 
@@ -51,7 +48,6 @@
     <string name="connections_menu_connect_with_password">비밀번호로 연결</string>
     <string name="connections_menu_sessions">세션</string>
     <string name="connections_menu_duplicate">복제</string>
-    <string name="connections_use_android_shell">기본 Android 셸 사용</string>
     <string name="connections_menu_disconnect">연결 해제</string>
     <string name="connections_menu_deploy_ssh_key">SSH 키 배포</string>
 
@@ -136,7 +132,6 @@
     <string name="connections_toggle_request_pty">터미널 요청(PTY)</string>
     <string name="connections_helper_post_login">로그인 후 전송됩니다.</string>
     <string name="connections_dropdown_none_direct">없음(직접)</string>
-    <string name="connections_dropdown_default_none">기본값(없음)</string>
     <string name="connections_dropdown_none">없음</string>
     <string name="connections_section_file_transport">파일 전송</string>
     <string name="connections_helper_file_transport">파일 탭이 이 서버와 데이터를 주고받는 방식입니다.</string>
@@ -193,8 +188,6 @@
     <string name="connections_helper_disable_alt_screen">screen/vim에서 스크롤백이 작동합니다. 프로그램 종료 시 출력이 스크롤백에 남습니다.</string>
     <string name="connections_toggle_forward_agent">SSH 에이전트 전달</string>
     <string name="connections_helper_forward_agent">암호화되지 않은 저장 SSH 키를 원격 호스트에 노출합니다(git push 등). 암호화된 키는 건너뜁니다.</string>
-    <string name="connections_field_ssh_key">SSH 키</string>
-    <string name="connections_ssh_key_any">아무거나(모든 키 시도)</string>
     <string name="connections_field_vnc_port">VNC 포트</string>
     <string name="connections_field_vnc_password">VNC 비밀번호</string>
     <string name="connections_field_vnc_color_depth">VNC 색상 깊이</string>
@@ -212,12 +205,9 @@
     <!-- #133 phase 2b: cert renewal status banner -->
     <string name="connections_renewing_cert">%2$s를 통해 %1$s의 인증서를 갱신하는 중…</string>
     <string name="connections_open_plain_shell">기본 셸 열기</string>
-    <string name="connections_action_back">뒤로</string>
     <string name="connections_action_cancel_oauth">OAuth 취소</string>
     <string name="connections_storage_connect_timeout">스토리지 연결 시간 초과 — 설정 → 연결 로그 확인</string>
-    <string name="connections_action_local_terminal">로컬 터미널</string>
     <string name="connections_action_reauthenticate">재인증</string>
-    <string name="connections_action_tunnels">터널</string>
     <string name="connections_deploy_button">배포</string>
     <string name="connections_deploy_field_key">SSH 키</string>
     <string name="connections_deploy_title">SSH 키 배포</string>
@@ -326,7 +316,6 @@
     <string name="connections_forget_password_message">\"%1$s\"의 저장된 SSH 비밀번호를 지울까요? 이후 연결 시 다시 입력하라는 메시지가 표시됩니다.</string>
     <string name="connections_toggle_password_only">비밀번호만 사용</string>
     <string name="connections_helper_password_only">저장된 SSH 키를 이 서버에 제공하지 않으며 비밀번호(키보드 대화형 포함)로만 인증합니다. 비밀번호 전용 서버에서 키 시도가 자동으로 실패하는 대신 비밀번호를 묻도록 합니다.</string>
-    <string name="connections_ssh_key_none_hint">SSH 키가 없습니다 — 키 탭에서 추가하거나 생성한 후 여기에 연결하세요.</string>
     <string name="connections_section_spa">단일 패킷 인증 (fwknop)</string>
     <string name="connections_field_spa_key">SPA 키 (Rijndael/AES)</string>
     <string name="connections_field_spa_hmac_key">HMAC 키 (선택 사항)</string>
@@ -344,7 +333,6 @@
     <string name="connections_helper_spa_blank">키 또는 접근을 비워 두면 비활성화됩니다.</string>
     <string name="connections_button_test_spa">SPA 테스트</string>
     <string name="connections_button_test_spa_running">전송 중…</string>
-    <string name="connections_spa_invalid">잘못된 SPA 설정: %1$s</string>
     <string name="connections_spa_host_blank">호스트가 비어 있습니다</string>
     <string name="connections_spa_success">%2$d ms 동안 %1$d바이트 SPA 패킷 전송됨</string>
     <string name="connections_spa_failed">%1$d ms 후 실패: %2$s</string>
@@ -415,7 +403,6 @@
     <string name="rclone_import_paste_label">rclone.conf 내용</string>
     <string name="rclone_import_parse">원격 찾기</string>
     <string name="rclone_import_encrypted">이 파일은 비밀번호로 암호화된 rclone 구성입니다. 데스크톱에서 “rclone config show”를 실행한 뒤 복호화된 출력을 붙여넣으세요.</string>
-    <string name="rclone_import_already_added">이미 추가됨</string>
     <string name="rclone_import_no_type">유형 없음</string>
     <string name="rclone_import_unsupported">지원되지 않음</string>
     <string name="rclone_import_select_count">원격 %1$d개 가져오기</string>

@@ -9,21 +9,8 @@
     <string name="common_ok">OK</string>
     <string name="common_delete">Delete</string>
     <string name="common_edit">Edit</string>
-    <string name="common_rename">Rename</string>
-    <string name="common_create">Create</string>
-    <string name="common_disconnect">Disconnect</string>
-    <string name="common_copy">Copy</string>
-    <string name="common_paste">Paste</string>
-    <string name="common_label">Label</string>
-    <string name="common_password">Password</string>
-    <string name="common_port">Port</string>
-    <string name="common_host">Host</string>
-    <string name="common_username">Username</string>
     <string name="common_install">Install</string>
     <string name="common_reset">Reset</string>
-    <string name="common_allow">Allow</string>
-    <string name="common_not_now">Not now</string>
-    <string name="common_unlock">Unlock</string>
 
     <!-- Top-level screen -->
     <string name="settings_title">Settings</string>
@@ -68,7 +55,6 @@
     <string name="settings_horizontal_padding_title">Horizontal padding</string>
     <string name="settings_horizontal_padding_subtitle">%1$d dp</string>
     <string name="settings_ambiwidth_title">Ambiguous width character handling</string>
-    <string name="settings_ambiwidth_subtitle">How East Asian Ambiguous characters (symbols, Greek) are rendered</string>
     <string name="settings_ambiwidth_mode_narrow">Narrow (1-cell)</string>
     <string name="settings_ambiwidth_mode_narrow_desc">Always 1 cell (standard Unix / XTerm, default)</string>
     <string name="settings_ambiwidth_mode_auto_narrow">Auto + Narrow</string>
@@ -110,8 +96,6 @@
     <string name="settings_right_click_subtitle">Send right-click to terminal instead of starting text selection. Useful for tmux context menus</string>
     <string name="settings_mouse_drag_title">One-finger drag forwards mouse drag</string>
     <string name="settings_mouse_drag_subtitle">Forward one-finger drags to mouse-mode TUI apps instead of scrolling; use two fingers for local scrollback</string>
-    <string name="settings_standard_keyboard_title">Voice input and autocomplete</string>
-    <string name="settings_standard_keyboard_subtitle">Disables secure keyboard flags (password mode, no suggestions). Enables voice input, swipe typing, and word predictions — but the IME may learn typed passwords</string>
 
     <!-- Appearance section -->
     <string name="settings_theme_title">Theme</string>
@@ -184,7 +168,6 @@
     <string name="settings_update_check_now_subtitle">Ask GitHub for the newest release</string>
     <string name="settings_update_checking">Checking\u2026</string>
     <string name="settings_update_open_release">Version %1$s is available</string>
-    <string name="settings_update_check_available">Tap to open the release page</string>
     <string name="settings_update_check_up_to_date">Up to date at %1$s</string>
     <string name="settings_update_check_failed">Check failed: %1$s</string>
     <string name="settings_update_check_other_channel">This copy was not installed from a GitHub release, so a release download cannot replace it. Update through wherever you installed haven-lite.</string>

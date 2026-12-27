@@ -4,25 +4,8 @@
     <string name="common_cancel">Cancel</string>
     <string name="common_save">Save</string>
     <string name="common_done">Done</string>
-    <string name="common_close">Close</string>
-    <string name="common_ok">OK</string>
     <string name="common_delete">Delete</string>
-    <string name="common_edit">Edit</string>
-    <string name="common_rename">Rename</string>
-    <string name="common_create">Create</string>
-    <string name="common_disconnect">Disconnect</string>
-    <string name="common_copy">Copy</string>
-    <string name="common_paste">Paste</string>
     <string name="common_label">Label</string>
-    <string name="common_password">Password</string>
-    <string name="common_port">Port</string>
-    <string name="common_host">Host</string>
-    <string name="common_username">Username</string>
-    <string name="common_install">Install</string>
-    <string name="common_reset">Reset</string>
-    <string name="common_allow">Allow</string>
-    <string name="common_not_now">Not now</string>
-    <string name="common_unlock">Unlock</string>
 
     <!-- KeysScreen -->
     <string name="keys_add_key">Add key</string>
@@ -133,7 +116,6 @@
     <string name="stepca_test_bad_root_cert">Invalid root cert: %1$s</string>
     <string name="stepca_test_http_error">HTTP %1$d: %2$s</string>
     <string name="stepca_test_network_error">Network error: %1$s</string>
-    <string name="stepca_empty_state">No certificate authorities configured.\nTap + to add one.</string>
     <string name="stepca_validation_required">%1$s is required</string>
     <string name="stepca_validation_url">%1$s must start with https://</string>
     <string name="stepca_validation_pem">Root certificate must be PEM-encoded</string>
@@ -160,8 +142,6 @@
     <string name="stepca_field_oidc_client_secret_hint">leave blank for public PKCE-only clients</string>
 
     <!-- FIDO2 resident-key discovery (#152) -->
-    <string name="keys_discover_from_security_key">Discover from security key</string>
-    <string name="keys_discover_from_security_key_hint">Enumerate resident SSH-SK credentials from an inserted/tapped security key. Skips ssh-keygen -K.</string>
     <string name="keys_discover_picker_title">Resident SSH keys</string>
     <string name="keys_discover_picker_body">Pick which resident credentials to import. Each becomes a new SSH key entry; the security key itself still holds the private material.</string>
     <string name="keys_discover_import_selected">Import selected</string>
@@ -183,7 +163,6 @@
     <string name="keys_register_on_security_key">Set up SSH key on security key</string>
     <string name="keys_register_on_security_key_body">Creates a resident sk-ssh-ed25519 credential on the security key. Then: plug it in over USB and press it, or tap &amp; hold it on the back for NFC.</string>
     <string name="keys_register_verify_required">Require PIN at every sign-in</string>
-    <string name="keys_register_verify_required_hint">On: the key asks for its PIN each time it signs an SSH login (verify-required — stronger). Off: touch only.</string>
     <string name="keys_register_pin">Security key PIN</string>
     <string name="keys_register_pin_confirm">Confirm PIN</string>
     <string name="keys_register_pin_hint">Choose a PIN if the key is new, or enter its existing PIN. 4+ characters.</string>

@@ -13,17 +13,14 @@
     <string name="connections_connect_without_saving">Ohne Speichern verbinden</string>
     <string name="common_disconnect">Trennen</string>
     <string name="common_copy">Kopieren</string>
-    <string name="common_paste">Einfügen</string>
     <string name="common_label">Bezeichnung</string>
     <string name="common_password">Passwort</string>
     <string name="common_port">Port</string>
     <string name="common_host">Host</string>
     <string name="common_username">Benutzername</string>
-    <string name="common_install">Installieren</string>
     <string name="common_reset">Zurücksetzen</string>
     <string name="common_allow">Erlauben</string>
     <string name="common_not_now">Nicht jetzt</string>
-    <string name="common_unlock">Entsperren</string>
 
     <!-- Common strings (shared across features) -->
 
@@ -106,7 +103,6 @@
     <string name="connections_menu_delete_group">Gruppe löschen</string>
     <string name="connections_new_group_action">Neue Gruppe</string>
     <string name="connections_menu_duplicate">Duplicate</string>
-    <string name="connections_use_android_shell">Native Android-Shell verwenden</string>
     <!-- Backfilled translations (i18n drift fix) -->
     <string name="connections_new_session_create">Erstellen</string>
 
@@ -118,8 +114,6 @@
     <string name="connections_helper_disable_alt_screen">Der Scrollback funktioniert in screen/vim. Die Programmausgabe bleibt beim Beenden im Scrollback.</string>
     <string name="connections_toggle_forward_agent">SSH-Agent weiterleiten</string>
     <string name="connections_helper_forward_agent">Macht gespeicherte, unverschlüsselte SSH-Schlüssel für den entfernten Host verfügbar (für git push usw.). Verschlüsselte Schlüssel werden übersprungen.</string>
-    <string name="connections_field_ssh_key">SSH Key</string>
-    <string name="connections_ssh_key_any">Beliebig (alle Schlüssel probieren)</string>
     <string name="connections_field_vnc_port">VNC port</string>
     <string name="connections_field_vnc_password">VNC password</string>
     <string name="connections_field_vnc_color_depth">VNC-Farbtiefe</string>
@@ -169,9 +163,6 @@
 
     <string name="connections_ki_submit">Submit</string>
 
-    <string name="connections_action_back">Back</string>
-    <string name="connections_action_local_terminal">Local terminal</string>
-    <string name="connections_action_tunnels">Tunnels</string>
     <string name="connections_action_reauthenticate">Re-authenticate</string>
     <string name="connections_action_cancel_oauth">Cancel OAuth</string>
     <string name="connections_storage_connect_timeout">Speicher-Verbindung abgelaufen — siehe Einstellungen → Verbindungsprotokoll</string>
@@ -236,7 +227,6 @@
     <string name="connections_toggle_request_pty">Terminal anfordern (PTY)</string>
     <string name="connections_helper_post_login">Wird nach der Anmeldung gesendet.</string>
     <string name="connections_dropdown_none_direct">Keine (direkt)</string>
-    <string name="connections_dropdown_default_none">Standard (Keine)</string>
     <string name="connections_dropdown_none">Keine</string>
     <string name="connections_section_file_transport">Dateiübertragung</string>
     <string name="connections_helper_file_transport">Wie der Dateien-Tab Daten zu/von diesem Server überträgt.</string>
@@ -334,7 +324,6 @@
     <string name="connections_forget_password_message">Gespeichertes SSH-Passwort für \"%1$s\" löschen? Zukünftige Verbindungen fragen erneut danach.</string>
     <string name="connections_toggle_password_only">Nur Passwort verwenden</string>
     <string name="connections_helper_password_only">Diesem Server niemals gespeicherte SSH-Schlüssel anbieten — nur mit Passwort (und Tastatur-interaktiv) authentifizieren. Für passwortbasierte Server verwenden, damit statt stiller Schlüsselversuche die Passworteingabe erscheint.</string>
-    <string name="connections_ssh_key_none_hint">Noch keine SSH-Schlüssel — füge einen im Tab „Schlüssel" hinzu oder erstelle einen und verknüpfe ihn hier.</string>
     <string name="connections_section_spa">Single Packet Authorization (fwknop)</string>
     <string name="connections_field_spa_key">SPA-Schlüssel (Rijndael/AES)</string>
     <string name="connections_field_spa_hmac_key">HMAC-Schlüssel (optional)</string>
@@ -352,7 +341,6 @@
     <string name="connections_helper_spa_blank">Schlüssel oder Zugriff leer lassen zum Deaktivieren.</string>
     <string name="connections_button_test_spa">SPA testen</string>
     <string name="connections_button_test_spa_running">Wird gesendet…</string>
-    <string name="connections_spa_invalid">Ungültige SPA-Konfiguration: %1$s</string>
     <string name="connections_spa_host_blank">Host ist leer</string>
     <string name="connections_spa_success">%1$d-Byte-SPA-Paket in %2$d ms gesendet</string>
     <string name="connections_spa_failed">Fehlgeschlagen nach %1$d ms: %2$s</string>
@@ -423,7 +411,6 @@
     <string name="rclone_import_paste_label">Inhalt der rclone.conf</string>
     <string name="rclone_import_parse">Remotes suchen</string>
     <string name="rclone_import_encrypted">Diese Datei ist eine passwortverschlüsselte rclone-Konfiguration. Führe auf dem Desktop-Rechner \"rclone config show\" aus und füge stattdessen die entschlüsselte Ausgabe ein.</string>
-    <string name="rclone_import_already_added">bereits hinzugefügt</string>
     <string name="rclone_import_no_type">kein Typ</string>
     <string name="rclone_import_unsupported">nicht unterstützt</string>
     <string name="rclone_import_select_count">%1$d Remote(s) importieren</string>

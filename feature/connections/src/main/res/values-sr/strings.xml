@@ -12,17 +12,14 @@
     <string name="connections_connect_without_saving">Повези без чувања</string>
     <string name="common_disconnect">Прекини везу</string>
     <string name="common_copy">Копирај</string>
-    <string name="common_paste">Налепи</string>
     <string name="common_label">Ознака</string>
     <string name="common_password">Лозинка</string>
     <string name="common_port">Порт</string>
     <string name="common_host">Хост</string>
     <string name="common_username">Корисничко име</string>
-    <string name="common_install">Инсталирај</string>
     <string name="common_reset">Ресетуј</string>
     <string name="common_allow">Дозволи</string>
     <string name="common_not_now">Не сада</string>
-    <string name="common_unlock">Откључај</string>
     <string name="connections_title">Везе</string>
     <string name="connections_add">Додај везу</string>
     <string name="connections_filter_or_connect_placeholder">Филтер или корисник@хост</string>
@@ -41,7 +38,6 @@
     <string name="connections_menu_connect_with_password">Повежи се уз лозинку</string>
     <string name="connections_menu_sessions">Сесије</string>
     <string name="connections_menu_duplicate">Дуплирај</string>
-    <string name="connections_use_android_shell">Користи својствену Андроид љуску</string>
     <string name="connections_menu_disconnect">Прекини везу</string>
     <string name="connections_menu_deploy_ssh_key">Постави SSH кључ</string>
     <string name="connections_forget_password">Заборави сачувану лозинку</string>
@@ -112,7 +108,6 @@
     <string name="connections_helper_session_command">Замењује команду за покретање менаџера сесија само за ову везу. {name} постаје име сесије. Користите када уграђена tmux/screen команда не може да се изврши, нпр. Windows домаћин: wsl -e sh -c \"tmux new-session -A -s {name}\". Ако је празно, користи се глобално подешавање.</string>
     <string name="connections_toggle_request_pty">Терминал захтева (PTY)</string>
     <string name="connections_dropdown_none_direct">Ништа (директно)</string>
-    <string name="connections_dropdown_default_none">Подразумевано (Ништа)</string>
     <string name="connections_dropdown_none">Ништа</string>
     <string name="connections_section_usb_forward">Прослеђивање USB уређаја</string>
     <string name="connections_helper_usb_forward">Извози USB уређај привезан на телефон овом хосту преко USB/IP приликом успостављања везе. На хосту се појављује YubiKey за ssh-keygen -t ed25519-sk, са додиром на телефону. За аутоматско привезивање је потребно да на хосту постоји usbip sudo без лозинке; у супротном извоз и тунел се успостављају и ви морате да извршите приказану команду за привезивање.</string>
@@ -177,9 +172,6 @@
     <string name="connections_helper_forward_agent">Излаже удаљеном хосту нешифроване ускладиштене SSH кључеве (за git push итд.). Шифровани кључеви се прескачу.</string>
     <string name="connections_toggle_password_only">Користи само лозинку</string>
     <string name="connections_helper_password_only">Овом серверу се никада не нуде сачувани SSH кључеви — потврда идентитета се врши само лозинком (и интерактивно, тастатуром). Употребите ово за сервер који користи само лозинке, тако да добијете питање за унос лозинке, уместо да се у тишини неуспешно покушава пријава кључем.</string>
-    <string name="connections_field_ssh_key">SSH кључ</string>
-    <string name="connections_ssh_key_any">Било који (покушавају се сви кључеви)</string>
-    <string name="connections_ssh_key_none_hint">Још увек нема SSH кључева — додајте или генеришите један у картици Кључеви, па га прикачите овде.</string>
     <string name="connections_field_vnc_port">VNC порт</string>
     <string name="connections_field_vnc_password">VNC лозинка</string>
     <string name="connections_field_vnc_color_depth">VNC дубина боја</string>
@@ -238,9 +230,6 @@
     <string name="connections_ki_response_fallback">Одговор</string>
     <string name="connections_ki_title_additional">Потребна је додатна провера идентитета</string>
     <string name="connections_ki_title_server">Одзив сервера</string>
-    <string name="connections_action_back">Назад</string>
-    <string name="connections_action_local_terminal">Локални терминал</string>
-    <string name="connections_action_tunnels">Тунели</string>
     <string name="connections_action_reauthenticate">Поново потврди идентитет</string>
     <string name="connections_action_cancel_oauth">Откажи OAuth</string>
     <string name="connections_storage_connect_timeout">Временско ограничење везе са складиштем је истекло — погледајте Подешавања → Дневник веза</string>
@@ -277,7 +266,6 @@
     <string name="connections_helper_spa_blank">Оставите кључ или приступ празно ако желите да искључите.</string>
     <string name="connections_button_test_spa">Тестирај SPA</string>
     <string name="connections_button_test_spa_running">Шаље се…</string>
-    <string name="connections_spa_invalid">Неисправна SPA конфиг: %1$s</string>
     <string name="connections_spa_host_blank">Хост је празан</string>
     <string name="connections_spa_success">Послат је %1$d-бајтни SPA пакет у %2$d ms</string>
     <string name="connections_spa_failed">Није успело након %1$d ms: %2$s</string>
@@ -318,7 +306,6 @@
     <string name="rclone_import_paste_label">садржај rclone.conf фајла</string>
     <string name="rclone_import_parse">Пронађи удаљене</string>
     <string name="rclone_import_encrypted">Тај фајл је rclone конфигурација шифрована лозинком. Извршите „rclone config show“ у десктопу, па уместо тога налепите дешифровани излаз.</string>
-    <string name="rclone_import_already_added">већ је додат</string>
     <string name="rclone_import_no_type">нема типа</string>
     <string name="rclone_import_unsupported">није подржано</string>
     <string name="rclone_import_select_count">Увози се %1$d удаљени(х)</string>

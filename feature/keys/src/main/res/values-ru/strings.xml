@@ -4,25 +4,8 @@
     <string name="common_cancel">Отмена</string>
     <string name="common_save">Сохранить</string>
     <string name="common_done">Готово</string>
-    <string name="common_close">Закрыть</string>
-    <string name="common_ok">OK</string>
     <string name="common_delete">Удалить</string>
-    <string name="common_edit">Изменить</string>
-    <string name="common_rename">Переименовать</string>
-    <string name="common_create">Создать</string>
-    <string name="common_disconnect">Отключить</string>
-    <string name="common_copy">Копировать</string>
-    <string name="common_paste">Вставить</string>
     <string name="common_label">Метка</string>
-    <string name="common_password">Пароль</string>
-    <string name="common_port">Порт</string>
-    <string name="common_host">Хост</string>
-    <string name="common_username">Имя пользователя</string>
-    <string name="common_install">Установить</string>
-    <string name="common_reset">Сбросить</string>
-    <string name="common_allow">Разрешить</string>
-    <string name="common_not_now">Не сейчас</string>
-    <string name="common_unlock">Разблокировать</string>
 
     <!-- KeysScreen -->
     <string name="keys_add_key">Добавить ключ</string>
@@ -107,7 +90,6 @@
     <string name="stepca_test_bad_root_cert">Недействительный корневой сертификат: %1$s</string>
     <string name="stepca_test_http_error">HTTP %1$d: %2$s</string>
     <string name="stepca_test_network_error">Ошибка сети: %1$s</string>
-    <string name="stepca_empty_state">Центры сертификации не настроены.\nНажмите +, чтобы добавить.</string>
     <string name="stepca_validation_required">Поле «%1$s» обязательно</string>
     <string name="stepca_validation_url">%1$s должен начинаться с https://</string>
     <string name="stepca_validation_pem">Корневой сертификат должен быть в формате PEM</string>
@@ -146,8 +128,6 @@
     <string name="stepca_manual_entry">Ручной ввод…</string>
     <string name="stepca_field_oidc_client_secret">Секрет клиента OIDC (необязательно)</string>
     <string name="stepca_field_oidc_client_secret_hint">оставьте пустым для публичных клиентов только с PKCE</string>
-    <string name="keys_discover_from_security_key">Обнаружить с ключа безопасности</string>
-    <string name="keys_discover_from_security_key_hint">Перечисляет резидентные учётные данные SSH-SK с подключённого или поднесённого ключа безопасности. Пропускает ssh-keygen -K.</string>
     <string name="keys_discover_picker_title">Резидентные SSH-ключи</string>
     <string name="keys_discover_picker_body">Выберите, какие резидентные учётные данные импортировать. Каждая становится новой записью SSH-ключа; закрытый материал остаётся на ключе безопасности.</string>
     <string name="keys_discover_import_selected">Импортировать выбранные</string>
@@ -181,7 +161,6 @@
     <string name="keys_register_on_security_key">Создать SSH-ключ на ключе безопасности</string>
     <string name="keys_register_on_security_key_body">Создаёт резидентные учётные данные sk-ssh-ed25519 на ключе безопасности. Затем: подключите его по USB и нажмите на него, либо приложите к задней панели телефона для NFC.</string>
     <string name="keys_register_verify_required">Запрашивать PIN при каждом входе</string>
-    <string name="keys_register_verify_required_hint">Включено: ключ запрашивает PIN при каждой подписи входа по SSH (verify-required — надёжнее). Выключено: только касание.</string>
     <string name="keys_register_pin">PIN ключа безопасности</string>
     <string name="keys_register_pin_confirm">Подтвердите PIN</string>
     <string name="keys_register_pin_hint">Выберите PIN, если ключ новый, или введите его текущий PIN. От 4 символов.</string>

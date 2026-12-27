@@ -7,8 +7,6 @@
     <string name="editor_word_wrap">ওয়ার্ড র‍্যাপ</string>
     <string name="editor_open_in_editor">এডিটরে খুলুন</string>
     <string name="editor_save">সংরক্ষণ</string>
-    <string name="editor_saved">%s সংরক্ষিত হয়েছে</string>
-    <string name="editor_save_failed">সংরক্ষণ ব্যর্থ: %s</string>
     <string name="editor_undo">পূর্বাবস্থায় ফেরান</string>
     <string name="editor_redo">পুনরায় করুন</string>
     <string name="editor_find">খুঁজুন</string>

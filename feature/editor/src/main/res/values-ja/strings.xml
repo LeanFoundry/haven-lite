@@ -7,8 +7,6 @@
     <string name="editor_word_wrap">折り返し</string>
     <string name="editor_open_in_editor">エディターで開く</string>
     <string name="editor_save">保存</string>
-    <string name="editor_saved">%s を保存しました</string>
-    <string name="editor_save_failed">保存に失敗: %s</string>
     <string name="editor_undo">元に戻す</string>
     <string name="editor_redo">やり直し</string>
     <string name="editor_find">検索</string>

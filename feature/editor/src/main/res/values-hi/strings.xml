@@ -7,8 +7,6 @@
     <string name="editor_word_wrap">वर्ड रैप</string>
     <string name="editor_open_in_editor">एडिटर में खोलें</string>
     <string name="editor_save">सहेजें</string>
-    <string name="editor_saved">%s सहेजा गया</string>
-    <string name="editor_save_failed">सहेजने में विफल: %s</string>
     <string name="editor_undo">पूर्ववत् करें</string>
     <string name="editor_redo">फिर से करें</string>
     <string name="editor_find">ढूँढें</string>

@@ -8,21 +8,8 @@
     <string name="common_ok">OK</string>
     <string name="common_delete">削除</string>
     <string name="common_edit">編集</string>
-    <string name="common_rename">名前変更</string>
-    <string name="common_create">作成</string>
-    <string name="common_disconnect">切断</string>
-    <string name="common_copy">コピー</string>
-    <string name="common_paste">貼り付け</string>
-    <string name="common_label">ラベル</string>
-    <string name="common_password">パスワード</string>
-    <string name="common_port">ポート</string>
-    <string name="common_host">ホスト</string>
-    <string name="common_username">ユーザー名</string>
     <string name="common_install">インストール</string>
     <string name="common_reset">リセット</string>
-    <string name="common_allow">許可</string>
-    <string name="common_not_now">後で</string>
-    <string name="common_unlock">ロック解除</string>
 
     <!-- Top-level screen -->
     <string name="settings_title">設定</string>
@@ -71,8 +58,6 @@
     <string name="settings_right_click_subtitle">テキスト選択の代わりにターミナルに右クリックを送信。tmuxコンテキストメニューに便利</string>
     <string name="settings_mouse_drag_title">1本指ドラッグでマウスドラッグを送信</string>
     <string name="settings_mouse_drag_subtitle">スクロールの代わりにマウス対応TUIアプリへ1本指ドラッグを転送します。ローカルスクロールバックは2本指で行えます</string>
-    <string name="settings_standard_keyboard_title">音声入力とオートコンプリート</string>
-    <string name="settings_standard_keyboard_subtitle">セキュアキーボードフラグを無効にします（パスワードモード、候補なし）。音声入力、スワイプ入力、単語予測を有効にしますが、IMEが入力したパスワードを学習する可能性があります</string>
 
     <!-- Appearance section -->
     <string name="settings_theme_title">テーマ</string>
@@ -418,7 +403,6 @@
     <string name="settings_update_check_now_subtitle">最新のリリースを GitHub に問い合わせます</string>
     <string name="settings_update_checking">確認中…</string>
     <string name="settings_update_open_release">バージョン %1$s が利用できます</string>
-    <string name="settings_update_check_available">タップしてリリースページを開く</string>
     <string name="settings_update_check_up_to_date">最新です（%1$s）</string>
     <string name="settings_update_check_failed">確認に失敗しました: %1$s</string>
     <string name="settings_update_check_other_channel">このコピーは GitHub リリースからインストールされていないため、リリースをダウンロードしても上書きインストールできません。haven-lite を入手した場所から更新してください。</string>
@@ -437,7 +421,6 @@ haven-lite にすでに保存されているすべての秘密鍶は、再びイ
     <string name="settings_inline_images_ask">確認</string>
     <string name="settings_inline_images_always">常に</string>
     <string name="settings_ambiwidth_title">曖昧幅文字の処理方式</string>
-    <string name="settings_ambiwidth_subtitle">東アジアの曖昧幅文字（記号、ギリシャ文字など）の描画方法</string>
     <string name="settings_ambiwidth_mode_narrow">Narrow (1セル)</string>
     <string name="settings_ambiwidth_mode_narrow_desc">常に1セル（標準Unix / XTerm、デフォルト）</string>
     <string name="settings_ambiwidth_mode_auto_narrow">Auto + Narrow</string>

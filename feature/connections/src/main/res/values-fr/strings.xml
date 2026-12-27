@@ -13,17 +13,14 @@
     <string name="connections_connect_without_saving">Connecter sans enregistrer</string>
     <string name="common_disconnect">Déconnecter</string>
     <string name="common_copy">Copier</string>
-    <string name="common_paste">Coller</string>
     <string name="common_label">Libellé</string>
     <string name="common_password">Mot de passe</string>
     <string name="common_port">Port</string>
     <string name="common_host">Hôte</string>
     <string name="common_username">Nom d\'utilisateur</string>
-    <string name="common_install">Installer</string>
     <string name="common_reset">Réinitialiser</string>
     <string name="common_allow">Autoriser</string>
     <string name="common_not_now">Pas maintenant</string>
-    <string name="common_unlock">Déverrouiller</string>
 
     <!-- Common strings (shared across features) -->
 
@@ -106,7 +103,6 @@
     <string name="connections_menu_delete_group">Supprimer le groupe</string>
     <string name="connections_new_group_action">Nouveau groupe</string>
     <string name="connections_menu_duplicate">Duplicate</string>
-    <string name="connections_use_android_shell">Utiliser le shell Android natif</string>
     <!-- Backfilled translations (i18n drift fix) -->
     <string name="connections_new_session_create">Créer</string>
 
@@ -118,8 +114,6 @@
     <string name="connections_helper_disable_alt_screen">Le défilement arrière fonctionne dans screen/vim. La sortie du programme reste dans l’historique après la fermeture.</string>
     <string name="connections_toggle_forward_agent">Transférer l’agent SSH</string>
     <string name="connections_helper_forward_agent">Expose à l’hôte distant les clés SSH enregistrées non chiffrées (pour git push, etc.). Les clés chiffrées sont ignorées.</string>
-    <string name="connections_field_ssh_key">SSH Key</string>
-    <string name="connections_ssh_key_any">N’importe laquelle (essayer toutes les clés)</string>
     <string name="connections_field_vnc_port">VNC port</string>
     <string name="connections_field_vnc_password">VNC password</string>
     <string name="connections_field_vnc_color_depth">Profondeur de couleur VNC</string>
@@ -169,9 +163,6 @@
 
     <string name="connections_ki_submit">Submit</string>
 
-    <string name="connections_action_back">Back</string>
-    <string name="connections_action_local_terminal">Local terminal</string>
-    <string name="connections_action_tunnels">Tunnels</string>
     <string name="connections_action_reauthenticate">Re-authenticate</string>
     <string name="connections_action_cancel_oauth">Cancel OAuth</string>
     <string name="connections_storage_connect_timeout">Délai de connexion au stockage dépassé — voir Paramètres → Journal des connexions</string>
@@ -236,7 +227,6 @@
     <string name="connections_toggle_request_pty">Demander un terminal (PTY)</string>
     <string name="connections_helper_post_login">Envoyée après la connexion.</string>
     <string name="connections_dropdown_none_direct">Aucun (direct)</string>
-    <string name="connections_dropdown_default_none">Par défaut (Aucun)</string>
     <string name="connections_dropdown_none">Aucun</string>
     <string name="connections_section_file_transport">Transfert de fichiers</string>
     <string name="connections_helper_file_transport">Comment l\'onglet Fichiers déplace les données vers/depuis ce serveur.</string>
@@ -334,7 +324,6 @@
     <string name="connections_forget_password_message">Effacer le mot de passe SSH enregistré pour \"%1$s\" ? Les prochaines connexions le demanderont à nouveau.</string>
     <string name="connections_toggle_password_only">Utiliser le mot de passe uniquement</string>
     <string name="connections_helper_password_only">Ne jamais proposer les clés SSH enregistrées à ce serveur — s\'authentifier avec le mot de passe (et le clavier interactif) uniquement. À utiliser pour un serveur sans clé afin d\'être invité à saisir le mot de passe plutôt que d\'échouer silencieusement.</string>
-    <string name="connections_ssh_key_none_hint">Aucune clé SSH — ajoutez ou générez-en une dans l\'onglet Clés, puis joignez-la ici.</string>
     <string name="connections_section_spa">Autorisation par paquet unique (fwknop)</string>
     <string name="connections_field_spa_key">Clé SPA (Rijndael/AES)</string>
     <string name="connections_field_spa_hmac_key">Clé HMAC (facultative)</string>
@@ -352,7 +341,6 @@
     <string name="connections_helper_spa_blank">Laissez la clé ou l\'accès vide pour désactiver.</string>
     <string name="connections_button_test_spa">Tester SPA</string>
     <string name="connections_button_test_spa_running">Envoi…</string>
-    <string name="connections_spa_invalid">Config SPA invalide : %1$s</string>
     <string name="connections_spa_host_blank">L\'hôte est vide</string>
     <string name="connections_spa_success">Paquet SPA de %1$d octets envoyé en %2$d ms</string>
     <string name="connections_spa_failed">Échec après %1$d ms : %2$s</string>
@@ -423,7 +411,6 @@
     <string name="rclone_import_paste_label">Contenu de rclone.conf</string>
     <string name="rclone_import_parse">Rechercher les dépôts distants</string>
     <string name="rclone_import_encrypted">Ce fichier est une configuration rclone chiffrée par mot de passe. Exécutez \"rclone config show\" sur l\'ordinateur et collez plutôt la sortie déchiffrée.</string>
-    <string name="rclone_import_already_added">déjà ajouté</string>
     <string name="rclone_import_no_type">aucun type</string>
     <string name="rclone_import_unsupported">non pris en charge</string>
     <string name="rclone_import_select_count">Importer %1$d dépôt(s) distant(s)</string>

@@ -2,30 +2,13 @@
 <resources>
     <!-- Common -->
     <string name="common_cancel">Cancel</string>
-    <string name="common_save">Save</string>
-    <string name="common_done">Done</string>
     <string name="common_close">Close</string>
     <string name="common_ok">OK</string>
-    <string name="common_delete">Delete</string>
-    <string name="common_edit">Edit</string>
     <string name="common_rename">Rename</string>
-    <string name="common_create">Create</string>
-    <string name="common_disconnect">Disconnect</string>
-    <string name="common_copy">Copy</string>
-    <string name="common_paste">Paste</string>
-    <string name="common_label">Label</string>
-    <string name="common_password">Password</string>
-    <string name="common_port">Port</string>
-    <string name="common_host">Host</string>
     <string name="terminal_dictate_unavailable">No voice input app is available on this device</string>
     <string name="terminal_shortcut_toolbar_show">Show shortcut toolbar</string>
     <string name="terminal_shortcut_toolbar_hide">Hide shortcut toolbar</string>
-    <string name="common_username">Username</string>
-    <string name="common_install">Install</string>
-    <string name="common_reset">Reset</string>
     <string name="common_allow">Allow</string>
-    <string name="common_not_now">Not now</string>
-    <string name="common_unlock">Unlock</string>
 
     <!-- Tab bar -->
     <string name="terminal_reconnecting">Reconnecting</string>

@@ -7,8 +7,6 @@
     <string name="editor_word_wrap">Quebra de linha</string>
     <string name="editor_open_in_editor">Abrir no editor</string>
     <string name="editor_save">Salvar</string>
-    <string name="editor_saved">%s salvo</string>
-    <string name="editor_save_failed">Falha ao salvar: %s</string>
     <string name="editor_undo">Desfazer</string>
     <string name="editor_redo">Refazer</string>
     <string name="editor_find">Buscar</string>

@@ -7,8 +7,6 @@
     <string name="editor_word_wrap">Обмотавање речи</string>
     <string name="editor_open_in_editor">Отвори у едитору</string>
     <string name="editor_save">Сачувај</string>
-    <string name="editor_saved">Сачуван је %s</string>
-    <string name="editor_save_failed">Није успело чување: %s</string>
     <string name="editor_undo">Поништи</string>
     <string name="editor_redo">Понови</string>
     <string name="editor_find">Пронађи</string>

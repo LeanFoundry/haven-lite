@@ -8,21 +8,8 @@
     <string name="common_ok">ঠিক আছে</string>
     <string name="common_delete">মুছুন</string>
     <string name="common_edit">সম্পাদনা</string>
-    <string name="common_rename">নাম পরিবর্তন</string>
-    <string name="common_create">তৈরি</string>
-    <string name="common_disconnect">সংযোগ বিচ্ছিন্ন</string>
-    <string name="common_copy">কপি</string>
-    <string name="common_paste">পেস্ট</string>
-    <string name="common_label">লেবেল</string>
-    <string name="common_password">পাসওয়ার্ড</string>
-    <string name="common_port">পোর্ট</string>
-    <string name="common_host">হোস্ট</string>
-    <string name="common_username">ব্যবহারকারীর নাম</string>
     <string name="common_install">ইনস্টল</string>
     <string name="common_reset">রিসেট</string>
-    <string name="common_allow">অনুমতি</string>
-    <string name="common_not_now">এখন নয়</string>
-    <string name="common_unlock">আনলক</string>
 
     <!-- Top-level screen -->
     <string name="settings_title">সেটিংস</string>
@@ -71,8 +58,6 @@
     <string name="settings_right_click_subtitle">টেক্সট সিলেকশনের বদলে টার্মিনালে রাইট-ক্লিক পাঠান। tmux কনটেক্সট মেনুর জন্য উপযোগী</string>
     <string name="settings_mouse_drag_title">এক আঙুলে টেনে মাউস ড্র্যাগ পাঠান</string>
     <string name="settings_mouse_drag_subtitle">স্ক্রল করার বদলে মাউস-মোড TUI অ্যাপে এক আঙুলের ড্র্যাগ পাঠান; লোকাল স্ক্রলব্যাকের জন্য দুই আঙুল ব্যবহার করুন</string>
-    <string name="settings_standard_keyboard_title">ভয়েস ইনপুট এবং স্বয়ংসম্পূর্ণ</string>
-    <string name="settings_standard_keyboard_subtitle">নিরাপদ কীবোর্ড ফ্ল্যাগ নিষ্ক্রিয় করে (পাসওয়ার্ড মোড, কোনো সাজেশন নেই)। ভয়েস ইনপুট, সোয়াইপ টাইপিং এবং শব্দ প্রেডিকশন সক্রিয় করে — তবে IME টাইপ করা পাসওয়ার্ড শিখতে পারে</string>
 
     <!-- Appearance section -->
     <string name="settings_theme_title">থিম</string>
@@ -418,7 +403,6 @@
     <string name="settings_update_check_now_subtitle">GitHub-এ সর্বশেষ রিলিজ জিজ্ঞাসা করুন</string>
     <string name="settings_update_checking">দেখা হচ্ছে…</string>
     <string name="settings_update_open_release">সংস্করণ %1$s পাওয়া যাচ্ছে</string>
-    <string name="settings_update_check_available">রিলিজ পেজ খুলতে ট্যাপ করুন</string>
     <string name="settings_update_check_up_to_date">%1$s-এ হালনাগাদ</string>
     <string name="settings_update_check_failed">যাচাই ব্যর্থ: %1$s</string>
     <string name="settings_update_check_other_channel">এই কপিটি GitHub রিলিজ থেকে ইনস্টল হয়নি, তাই রিলিজ ডাউনলোড এটি প্রতিস্থাপন করতে পারবে না। যেখান থেকে haven-lite ইনস্টল করেছিলেন সেখান থেকেই আপডেট করুন।</string>
@@ -437,7 +421,6 @@ haven-lite-এ ইম্মদ্য সংরক্ষিত প্রত্য
     <string name="settings_inline_images_ask">জিজ্ঞাসা করুন</string>
     <string name="settings_inline_images_always">সবসময়</string>
     <string name="settings_ambiwidth_title">অস্পষ্ট প্রস্থ অক্ষরের পরিচালনা</string>
-    <string name="settings_ambiwidth_subtitle">পূর্ব এশীয় অস্পষ্ট অক্ষরের (প্রতীক, গ্রীক) রেন্ডারিং পদ্ধতি</string>
     <string name="settings_ambiwidth_mode_narrow">সংকীর্ণ (১টি ঘর)</string>
     <string name="settings_ambiwidth_mode_narrow_desc">সর্বদা ১টি ঘর (স্ট্যান্ডার্ড ইউনিক্স / XTerm, ডিফল্ট)</string>
     <string name="settings_ambiwidth_mode_auto_narrow">অটো + সংকীর্ণ</string>

@@ -13,17 +13,14 @@
     <string name="connections_connect_without_saving">Connect without saving</string>
     <string name="common_disconnect">Disconnect</string>
     <string name="common_copy">Copy</string>
-    <string name="common_paste">Paste</string>
     <string name="common_label">Label</string>
     <string name="common_password">Password</string>
     <string name="common_port">Port</string>
     <string name="common_host">Host</string>
     <string name="common_username">Username</string>
-    <string name="common_install">Install</string>
     <string name="common_reset">Reset</string>
     <string name="common_allow">Allow</string>
     <string name="common_not_now">Not now</string>
-    <string name="common_unlock">Unlock</string>
 
     <!-- Common strings (shared across features) -->
 
@@ -54,7 +51,6 @@
     <string name="connections_menu_connect_with_password">Connect with password</string>
     <string name="connections_menu_sessions">Sessions</string>
     <string name="connections_menu_duplicate">Duplicate</string>
-    <string name="connections_use_android_shell">Use native Android shell</string>
     <string name="connections_menu_disconnect">Disconnect</string>
     <string name="connections_menu_deploy_ssh_key">Deploy SSH Key</string>
 
@@ -151,7 +147,6 @@
     <string name="connections_helper_session_command">Replaces the session-manager start command for this connection only. {name} becomes the session name. Use it when the built-in tmux/screen command cannot run, e.g. a Windows host: wsl -e sh -c "tmux new-session -A -s {name}". Blank uses the global setting.</string>
     <string name="connections_toggle_request_pty">Request terminal (PTY)</string>
     <string name="connections_dropdown_none_direct">None (direct)</string>
-    <string name="connections_dropdown_default_none">Default (None)</string>
     <string name="connections_dropdown_none">None</string>
     <string name="connections_section_usb_forward">USB device forwarding</string>
     <string name="connections_helper_usb_forward">Export a phone-attached USB device to this host over USB/IP (127.0.0.1:3240) and QEMU usbredir (127.0.0.1:4000) on connect. A YubiKey shows up on the host for ssh-keygen -t ed25519-sk, or a USB drive/device can be attached directly to a remote QEMU/KVM guest via -device usb-redir without root on the host.</string>
@@ -221,9 +216,6 @@
     <string name="connections_helper_forward_agent">Exposes non-encrypted stored SSH keys to the remote host (for git push etc.). Encrypted keys are skipped.</string>
     <string name="connections_toggle_password_only">Use password only</string>
     <string name="connections_helper_password_only">Never offer saved SSH keys to this server — authenticate with the password (and keyboard-interactive) only. Use this for a password-only server so you\'re prompted for the password instead of silently failing key attempts.</string>
-    <string name="connections_field_ssh_key">SSH Key</string>
-    <string name="connections_ssh_key_any">Any (try all keys)</string>
-    <string name="connections_ssh_key_none_hint">No SSH keys yet — add or generate one in the Keys tab, then attach it here.</string>
     <string name="connections_field_vnc_port">VNC port</string>
     <string name="connections_field_vnc_password">VNC password</string>
     <string name="connections_field_vnc_color_depth">VNC colour depth</string>
@@ -303,9 +295,6 @@
     <string name="connections_auth_banner_open_link">Open link</string>
 
     <!-- ConnectionsScreen top-level -->
-    <string name="connections_action_back">Back</string>
-    <string name="connections_action_local_terminal">Local terminal</string>
-    <string name="connections_action_tunnels">Tunnels</string>
     <string name="connections_action_reauthenticate">Re-authenticate</string>
     <string name="connections_action_cancel_oauth">Cancel OAuth</string>
     <string name="connections_storage_connect_timeout">Storage connection timed out — see Settings → View connection log</string>
@@ -348,7 +337,6 @@
     <string name="connections_helper_spa_blank">Leave key or access blank to disable.</string>
     <string name="connections_button_test_spa">Test SPA</string>
     <string name="connections_button_test_spa_running">Sending…</string>
-    <string name="connections_spa_invalid">Invalid SPA config: %1$s</string>
     <string name="connections_spa_host_blank">Host is blank</string>
     <string name="connections_spa_success">Sent %1$d-byte SPA packet in %2$d ms</string>
     <string name="connections_spa_failed">Failed after %1$d ms: %2$s</string>
@@ -393,7 +381,6 @@
     <string name="rclone_import_paste_label">rclone.conf contents</string>
     <string name="rclone_import_parse">Find remotes</string>
     <string name="rclone_import_encrypted">That file is a password-encrypted rclone config. Run \"rclone config show\" on the desktop and paste the decrypted output instead.</string>
-    <string name="rclone_import_already_added">already added</string>
     <string name="rclone_import_no_type">no type</string>
     <string name="rclone_import_unsupported">not supported</string>
     <string name="rclone_import_select_count">Import %1$d remote(s)</string>

@@ -7,8 +7,6 @@
     <string name="editor_word_wrap">自动换行</string>
     <string name="editor_open_in_editor">在编辑器中打开</string>
     <string name="editor_save">保存</string>
-    <string name="editor_saved">已保存 %s</string>
-    <string name="editor_save_failed">保存失败：%s</string>
     <string name="editor_undo">撤销</string>
     <string name="editor_redo">重做</string>
     <string name="editor_find">查找</string>

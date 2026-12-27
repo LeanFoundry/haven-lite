@@ -13,17 +13,14 @@
     <string name="connections_connect_without_saving">الاتصال دون حفظ</string>
     <string name="common_disconnect">قطع الاتصال</string>
     <string name="common_copy">نسخ</string>
-    <string name="common_paste">لصق</string>
     <string name="common_label">التسمية</string>
     <string name="common_password">كلمة المرور</string>
     <string name="common_port">المنفذ</string>
     <string name="common_host">المضيف</string>
     <string name="common_username">اسم المستخدم</string>
-    <string name="common_install">تثبيت</string>
     <string name="common_reset">إعادة تعيين</string>
     <string name="common_allow">سماح</string>
     <string name="common_not_now">ليس الآن</string>
-    <string name="common_unlock">فتح القفل</string>
 
     <!-- Common strings (shared across features) -->
 
@@ -106,7 +103,6 @@
     <string name="connections_menu_delete_group">حذف المجموعة</string>
     <string name="connections_new_group_action">مجموعة جديدة</string>
     <string name="connections_menu_duplicate">تكرار</string>
-    <string name="connections_use_android_shell">استخدام صدفة Android الأصلية</string>
     <!-- Backfilled translations (i18n drift fix) -->
     <string name="connections_new_session_create">إنشاء</string>
 
@@ -118,8 +114,6 @@
     <string name="connections_helper_disable_alt_screen">يعمل سجل التمرير في screen/vim. يبقى خرج البرنامج في السجل بعد الخروج.</string>
     <string name="connections_toggle_forward_agent">إعادة توجيه وكيل SSH</string>
     <string name="connections_helper_forward_agent">يُتيح مفاتيح SSH المخزّنة غير المشفّرة للمضيف البعيد (لـ git push وغيره). تُتخطّى المفاتيح المشفّرة.</string>
-    <string name="connections_field_ssh_key">مفتاح SSH</string>
-    <string name="connections_ssh_key_any">أي مفتاح (تجربة كل المفاتيح)</string>
     <string name="connections_field_vnc_port">منفذ VNC</string>
     <string name="connections_field_vnc_password">كلمة مرور VNC</string>
     <string name="connections_field_vnc_color_depth">عمق ألوان VNC</string>
@@ -169,9 +163,6 @@
 
     <string name="connections_ki_submit">إرسال</string>
 
-    <string name="connections_action_back">رجوع</string>
-    <string name="connections_action_local_terminal">طرفية محلية</string>
-    <string name="connections_action_tunnels">الأنفاق</string>
     <string name="connections_action_reauthenticate">إعادة المصادقة</string>
     <string name="connections_action_cancel_oauth">إلغاء OAuth</string>
     <string name="connections_storage_connect_timeout">انتهت مهلة اتصال التخزين — راجع الإعدادات ← سجل الاتصالات</string>
@@ -236,7 +227,6 @@
     <string name="connections_toggle_request_pty">طلب طرفية (PTY)</string>
     <string name="connections_helper_post_login">يُرسَل بعد تسجيل الدخول.</string>
     <string name="connections_dropdown_none_direct">بلا (مباشر)</string>
-    <string name="connections_dropdown_default_none">الافتراضي (بلا)</string>
     <string name="connections_dropdown_none">بلا</string>
     <string name="connections_section_file_transport">نقل الملفات</string>
     <string name="connections_helper_file_transport">كيف ينقل تبويب الملفات البيانات من/إلى هذا الخادم.</string>
@@ -334,7 +324,6 @@
     <string name="connections_forget_password_message">مسح كلمة مرور SSH المحفوظة لـ \"%1$s\"؟ ستطلبها الاتصالات المستقبلية مجددًا.</string>
     <string name="connections_toggle_password_only">استخدام كلمة المرور فقط</string>
     <string name="connections_helper_password_only">لا تُعرض مفاتيح SSH المحفوظة على هذا الخادم — المصادقة بكلمة المرور (والتفاعل عبر لوحة المفاتيح) فقط. استخدم هذا لخادم يقبل كلمة المرور فقط حتى لا تفشل محاولات المفاتيح بصمت.</string>
-    <string name="connections_ssh_key_none_hint">لا توجد مفاتيح SSH بعد — أضِف أو أنشئ واحدًا في تبويب المفاتيح، ثم أرفقه هنا.</string>
     <string name="connections_section_spa">تفويض الحزمة الواحدة (fwknop)</string>
     <string name="connections_field_spa_key">مفتاح SPA (Rijndael/AES)</string>
     <string name="connections_field_spa_hmac_key">مفتاح HMAC (اختياري)</string>
@@ -352,7 +341,6 @@
     <string name="connections_helper_spa_blank">اتركه فارغًا للتعطيل.</string>
     <string name="connections_button_test_spa">اختبار SPA</string>
     <string name="connections_button_test_spa_running">جارٍ الإرسال…</string>
-    <string name="connections_spa_invalid">إعداد SPA غير صالح: %1$s</string>
     <string name="connections_spa_host_blank">المضيف فارغ</string>
     <string name="connections_spa_success">تم إرسال حزمة SPA بحجم %1$d بايت في %2$d مللي ثانية</string>
     <string name="connections_spa_failed">فشل بعد %1$d مللي ثانية: %2$s</string>
@@ -423,7 +411,6 @@
     <string name="rclone_import_paste_label">محتوى rclone.conf</string>
     <string name="rclone_import_parse">البحث عن السجلات البعيدة</string>
     <string name="rclone_import_encrypted">هذا الملف هو تهيئة rclone مشفّرة بكلمة مرور. نفّذ \"rclone config show\" على الحاسوب والصق المخرجات المفكوكة التشفير بدلًا منه.</string>
-    <string name="rclone_import_already_added">أُضيف بالفعل</string>
     <string name="rclone_import_no_type">بدون نوع</string>
     <string name="rclone_import_unsupported">غير مدعوم</string>
     <string name="rclone_import_select_count">استيراد %1$d من السجلات البعيدة</string>

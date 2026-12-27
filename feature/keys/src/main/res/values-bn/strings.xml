@@ -4,25 +4,8 @@
     <string name="common_cancel">বাতিল</string>
     <string name="common_save">সংরক্ষণ</string>
     <string name="common_done">সম্পন্ন</string>
-    <string name="common_close">বন্ধ</string>
-    <string name="common_ok">ঠিক আছে</string>
     <string name="common_delete">মুছুন</string>
-    <string name="common_edit">সম্পাদনা</string>
-    <string name="common_rename">নাম পরিবর্তন</string>
-    <string name="common_create">তৈরি</string>
-    <string name="common_disconnect">সংযোগ বিচ্ছিন্ন</string>
-    <string name="common_copy">কপি</string>
-    <string name="common_paste">পেস্ট</string>
     <string name="common_label">লেবেল</string>
-    <string name="common_password">পাসওয়ার্ড</string>
-    <string name="common_port">পোর্ট</string>
-    <string name="common_host">হোস্ট</string>
-    <string name="common_username">ব্যবহারকারীর নাম</string>
-    <string name="common_install">ইনস্টল</string>
-    <string name="common_reset">রিসেট</string>
-    <string name="common_allow">অনুমতি</string>
-    <string name="common_not_now">এখন নয়</string>
-    <string name="common_unlock">আনলক</string>
 
     <!-- KeysScreen -->
     <string name="keys_add_key">কী যোগ</string>
@@ -107,7 +90,6 @@
     <string name="stepca_test_bad_root_cert">অবৈধ রুট সার্টিফিকেট: %1$s</string>
     <string name="stepca_test_http_error">HTTP %1$d: %2$s</string>
     <string name="stepca_test_network_error">নেটওয়ার্ক ত্রুটি: %1$s</string>
-    <string name="stepca_empty_state">কোনো সার্টিফিকেট অথরিটি কনফিগার করা নেই।\nএকটি যোগ করতে + ট্যাপ করুন।</string>
     <string name="stepca_validation_required">%1$s আবশ্যক</string>
     <string name="stepca_validation_url">%1$s অবশ্যই https:// দিয়ে শুরু হতে হবে</string>
     <string name="stepca_validation_pem">রুট সার্টিফিকেট PEM-এনকোডেড হতে হবে</string>
@@ -146,8 +128,6 @@
     <string name="stepca_manual_entry">ম্যানুয়াল এন্ট্রি…</string>
     <string name="stepca_field_oidc_client_secret">OIDC ক্লায়েন্ট সিক্রেট (ঐচ্ছিক)</string>
     <string name="stepca_field_oidc_client_secret_hint">পাবলিক শুধু-PKCE ক্লায়েন্টের জন্য খালি রাখুন</string>
-    <string name="keys_discover_from_security_key">সিকিউরিটি কী থেকে আবিষ্কার করুন</string>
-    <string name="keys_discover_from_security_key_hint">সংযুক্ত/ট্যাপ করা সিকিউরিটি কী থেকে রেসিডেন্ট SSH-SK শংসাপত্র তালিকাভুক্ত করে। ssh-keygen -K এড়িয়ে যায়।</string>
     <string name="keys_discover_picker_title">রেসিডেন্ট SSH কী</string>
     <string name="keys_discover_picker_body">কোন রেসিডেন্ট শংসাপত্রগুলি আমদানি করবেন তা নির্বাচন করুন। প্রতিটি একটি নতুন SSH কী এন্ট্রি হয়ে যায়; ব্যক্তিগত উপাদান সিকিউরিটি কী-তেই থাকে।</string>
     <string name="keys_discover_import_selected">নির্বাচিতগুলি আমদানি করুন</string>
@@ -181,7 +161,6 @@
     <string name="keys_register_on_security_key">সিকিউরিটি কী-তে SSH কী সেট করুন</string>
     <string name="keys_register_on_security_key_body">সিকিউরিটি কী-তে একটি রেসিডেন্ট sk-ssh-ed25519 শংসাপত্র তৈরি করে। তারপর: USB দিয়ে সংযুক্ত করে এটি চাপুন, অথবা NFC-এর জন্য ফোনের পেছনে ধরুন।</string>
     <string name="keys_register_verify_required">প্রতিবার সাইন ইনে PIN আবশ্যক করুন</string>
-    <string name="keys_register_verify_required_hint">চালু: প্রতিবার SSH লগইনে স্বাক্ষর করার সময় কী তার PIN চায় (verify-required — বেশি নিরাপদ)। বন্ধ: শুধু টাচ।</string>
     <string name="keys_register_pin">সিকিউরিটি কী PIN</string>
     <string name="keys_register_pin_confirm">PIN নিশ্চিত করুন</string>
     <string name="keys_register_pin_hint">কী নতুন হলে একটি PIN বেছে নিন, নয়তো এর বর্তমান PIN লিখুন। ন্যূনতম 4 অক্ষর।</string>

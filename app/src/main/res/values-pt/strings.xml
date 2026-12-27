@@ -5,27 +5,7 @@
     <!-- Common strings shared across modules -->
     <string name="common_cancel">Cancelar</string>
     <string name="common_save">Salvar</string>
-    <string name="common_done">Concluído</string>
     <string name="common_close">Fechar</string>
-    <string name="common_ok">OK</string>
-    <string name="common_delete">Excluir</string>
-    <string name="common_edit">Editar</string>
-    <string name="common_rename">Renomear</string>
-    <string name="common_create">Criar</string>
-    <string name="common_disconnect">Desconectar</string>
-    <string name="common_copy">Copiar</string>
-    <string name="common_paste">Colar</string>
-    <string name="common_label">Rótulo</string>
-    <string name="common_password">Senha</string>
-    <string name="common_port">Porta</string>
-    <string name="common_host">Host</string>
-    <string name="common_username">Usuário</string>
-    <string name="common_install">Instalar</string>
-    <string name="common_reset">Redefinir</string>
-    <string name="common_allow">Permitir</string>
-    <string name="common_not_now">Agora não</string>
-    <string name="common_github">GitHub</string>
-    <string name="common_support">Suporte</string>
     <string name="common_unlock">Desbloquear</string>
     <string name="share_intake_saved_one">Salvo em Downloads: %1$s</string>
     <string name="share_intake_saved_many">%1$d arquivos salvos em Downloads</string>
@@ -33,8 +13,6 @@
     <string name="share_intake_failed">Não foi possível salvar o arquivo compartilhado em Downloads</string>
 
     <!-- Battery optimization -->
-    <string name="battery_title">Manter conexões ativas?</string>
-    <string name="battery_message">O Android pode encerrar conexões SSH em segundo plano para economizar bateria. Desativar a otimização de bateria para o haven-lite evita isso.</string>
 
     <!-- Workspace profiles -->
     <string name="workspace_section_title">Espaços de trabalho</string>

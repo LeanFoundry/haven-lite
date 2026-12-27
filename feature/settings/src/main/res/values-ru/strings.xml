@@ -8,21 +8,8 @@
     <string name="common_ok">OK</string>
     <string name="common_delete">Удалить</string>
     <string name="common_edit">Изменить</string>
-    <string name="common_rename">Переименовать</string>
-    <string name="common_create">Создать</string>
-    <string name="common_disconnect">Отключить</string>
-    <string name="common_copy">Копировать</string>
-    <string name="common_paste">Вставить</string>
-    <string name="common_label">Метка</string>
-    <string name="common_password">Пароль</string>
-    <string name="common_port">Порт</string>
-    <string name="common_host">Хост</string>
-    <string name="common_username">Имя пользователя</string>
     <string name="common_install">Установить</string>
     <string name="common_reset">Сбросить</string>
-    <string name="common_allow">Разрешить</string>
-    <string name="common_not_now">Не сейчас</string>
-    <string name="common_unlock">Разблокировать</string>
 
     <!-- Top-level screen -->
     <string name="settings_title">Настройки</string>
@@ -71,8 +58,6 @@
     <string name="settings_right_click_subtitle">Отправлять правый клик в терминал вместо выделения текста. Полезно для контекстного меню tmux</string>
     <string name="settings_mouse_drag_title">Перетаскивание мышью одним пальцем</string>
     <string name="settings_mouse_drag_subtitle">Передавать перетаскивание одним пальцем в TUI-приложения вместо прокрутки; локальная прокрутка остаётся на двух пальцах</string>
-    <string name="settings_standard_keyboard_title">Голосовой ввод и автодополнение</string>
-    <string name="settings_standard_keyboard_subtitle">Отключает флаги защищённой клавиатуры (режим пароля, без подсказок). Включает голосовой ввод, свайп-набор и предсказание слов — но клавиатура может запоминать введённые пароли</string>
 
     <!-- Appearance section -->
     <string name="settings_theme_title">Тема</string>
@@ -418,7 +403,6 @@
     <string name="settings_update_check_now_subtitle">Запросить у GitHub последний выпуск</string>
     <string name="settings_update_checking">Проверка…</string>
     <string name="settings_update_open_release">Доступна версия %1$s</string>
-    <string name="settings_update_check_available">Нажмите, чтобы открыть страницу выпуска</string>
     <string name="settings_update_check_up_to_date">Установлена последняя версия %1$s</string>
     <string name="settings_update_check_failed">Не удалось проверить: %1$s</string>
     <string name="settings_update_check_other_channel">Эта копия установлена не из выпуска на GitHub, поэтому загрузка с GitHub её не заменит. Обновляйтесь там, где вы установили haven-lite.</string>
@@ -437,7 +421,6 @@
     <string name="settings_inline_images_ask">Спрашивать</string>
     <string name="settings_inline_images_always">Всегда</string>
     <string name="settings_ambiwidth_title">Обработка символов неоднозначной ширины</string>
-    <string name="settings_ambiwidth_subtitle">Как отображаются восточноазиатские символы неоднозначной ширины (знаки, греческие буквы)</string>
     <string name="settings_ambiwidth_mode_narrow">Узкий (1 ячейка)</string>
     <string name="settings_ambiwidth_mode_narrow_desc">Всегда 1 ячейка (стандартный Unix / XTerm, по умолчанию)</string>
     <string name="settings_ambiwidth_mode_auto_narrow">Авто + Узкий</string>

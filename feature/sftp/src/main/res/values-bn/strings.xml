@@ -3,26 +3,10 @@
     <!-- Common -->
     <string name="common_cancel">বাতিল</string>
     <string name="common_save">সংরক্ষণ</string>
-    <string name="common_done">সম্পন্ন</string>
-    <string name="common_close">বন্ধ</string>
     <string name="common_ok">ঠিক আছে</string>
     <string name="common_delete">মুছুন</string>
-    <string name="common_edit">সম্পাদনা</string>
     <string name="common_rename">নাম পরিবর্তন</string>
-    <string name="common_create">তৈরি</string>
-    <string name="common_disconnect">সংযোগ বিচ্ছিন্ন</string>
     <string name="common_copy">কপি</string>
-    <string name="common_paste">পেস্ট</string>
-    <string name="common_label">লেবেল</string>
-    <string name="common_password">পাসওয়ার্ড</string>
-    <string name="common_port">পোর্ট</string>
-    <string name="common_host">হোস্ট</string>
-    <string name="common_username">ব্যবহারকারীর নাম</string>
-    <string name="common_install">ইনস্টল</string>
-    <string name="common_reset">রিসেট</string>
-    <string name="common_allow">অনুমতি</string>
-    <string name="common_not_now">এখন নয়</string>
-    <string name="common_unlock">আনলক</string>
 
     <!-- SftpScreen navigation -->
     <string name="sftp_navigate_up">উপরে যান</string>
@@ -57,7 +41,6 @@
     <string name="sftp_path_copied">পাথ কপি হয়েছে</string>
 
     <!-- FileListItem -->
-    <string name="sftp_directory">ডিরেক্টরি</string>
     <string name="sftp_directory_icon">ডিরেক্টরি</string>
     <string name="sftp_folder_item_count">%d আইটেম</string>
     <string name="sftp_folder_item_count_plural">%d আইটেম</string>
@@ -113,15 +96,12 @@
     <string name="sftp_start_sync">শুরু করুন</string>
     <string name="sftp_preview">প্রিভিউ</string>
     <string name="sftp_dry_run_results">ড্রাই রানের ফলাফল</string>
-    <string name="sftp_start_for_real">সত্যিকারে শুরু করুন</string>
-    <string name="sftp_sync_cancelled">সিঙ্ক বাতিল হয়েছে</string>
     <!-- Rename dialog -->
     <string name="sftp_rename_title">নাম বদলান</string>
     <string name="sftp_new_name">নতুন নাম</string>
 
     <!-- Share link -->
     <string name="sftp_share_link">লিঙ্ক শেয়ার করুন</string>
-    <string name="sftp_link_copied">লিঙ্ক কপি হয়েছে</string>
 
     <!-- Folder size -->
     <string name="sftp_folder_size">ফোল্ডারের আকার</string>
@@ -201,9 +181,7 @@
     <!-- Backfill 2026-07: strings added since the last i18n pass -->
     <string name="sftp_new_sync">নতুন rclone সিঙ্ক</string>
     <string name="sftp_encrypt">এনক্রিপ্ট (age)</string>
-    <string name="sftp_encrypt_sub">একটি age কী-তে এনক্রিপ্ট করুন — age টুল দিয়ে যেকোনো জায়গায় পড়া যায়</string>
     <string name="sftp_decrypt">ডিক্রিপ্ট (age)</string>
-    <string name="sftp_decrypt_sub">সংরক্ষিত age পরিচয় দিয়ে ডিক্রিপ্ট করুন</string>
     <string name="sftp_encrypt_title">age দিয়ে এনক্রিপ্ট করুন</string>
     <string name="sftp_encrypt_recipient_hint">অথবা একজন প্রাপক পেস্ট করুন (age1…)</string>
     <string name="sftp_encrypt_action">এনক্রিপ্ট করুন</string>

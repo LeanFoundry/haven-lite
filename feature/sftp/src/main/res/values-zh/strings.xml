@@ -3,26 +3,10 @@
     <!-- Common -->
     <string name="common_cancel">取消</string>
     <string name="common_save">保存</string>
-    <string name="common_done">完成</string>
-    <string name="common_close">关闭</string>
     <string name="common_ok">确定</string>
     <string name="common_delete">删除</string>
-    <string name="common_edit">编辑</string>
     <string name="common_rename">重命名</string>
-    <string name="common_create">创建</string>
-    <string name="common_disconnect">断开</string>
     <string name="common_copy">复制</string>
-    <string name="common_paste">粘贴</string>
-    <string name="common_label">标签</string>
-    <string name="common_password">密码</string>
-    <string name="common_port">端口</string>
-    <string name="common_host">主机</string>
-    <string name="common_username">用户名</string>
-    <string name="common_install">安装</string>
-    <string name="common_reset">重置</string>
-    <string name="common_allow">允许</string>
-    <string name="common_not_now">暂不</string>
-    <string name="common_unlock">解锁</string>
 
     <!-- SftpScreen navigation -->
     <string name="sftp_navigate_up">向上导航</string>
@@ -57,7 +41,6 @@
     <string name="sftp_path_copied">路径已复制</string>
 
     <!-- FileListItem -->
-    <string name="sftp_directory">目录</string>
     <string name="sftp_directory_icon">目录</string>
     <string name="sftp_folder_item_count">%d 项</string>
     <string name="sftp_folder_item_count_plural">%d 项</string>
@@ -113,15 +96,12 @@
     <string name="sftp_start_sync">开始</string>
     <string name="sftp_preview">预览</string>
     <string name="sftp_dry_run_results">试运行结果</string>
-    <string name="sftp_start_for_real">正式开始</string>
-    <string name="sftp_sync_cancelled">同步已取消</string>
     <!-- Rename dialog -->
     <string name="sftp_rename_title">重命名</string>
     <string name="sftp_new_name">新名称</string>
 
     <!-- Share link -->
     <string name="sftp_share_link">分享链接</string>
-    <string name="sftp_link_copied">已复制链接</string>
 
     <!-- Folder size -->
     <string name="sftp_folder_size">文件夹大小</string>
@@ -201,9 +181,7 @@
     <!-- Backfill 2026-07: strings added since the last i18n pass -->
     <string name="sftp_new_sync">新建 rclone 同步</string>
     <string name="sftp_encrypt">加密（age）</string>
-    <string name="sftp_encrypt_sub">加密到 age 密钥——任何装有 age 工具的地方都能读取</string>
     <string name="sftp_decrypt">解密（age）</string>
-    <string name="sftp_decrypt_sub">使用已存储的 age 身份解密</string>
     <string name="sftp_encrypt_title">使用 age 加密</string>
     <string name="sftp_encrypt_recipient_hint">或粘贴接收者（age1…）</string>
     <string name="sftp_encrypt_action">加密</string>

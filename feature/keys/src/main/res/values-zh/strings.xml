@@ -4,25 +4,8 @@
     <string name="common_cancel">取消</string>
     <string name="common_save">保存</string>
     <string name="common_done">完成</string>
-    <string name="common_close">关闭</string>
-    <string name="common_ok">确定</string>
     <string name="common_delete">删除</string>
-    <string name="common_edit">编辑</string>
-    <string name="common_rename">重命名</string>
-    <string name="common_create">创建</string>
-    <string name="common_disconnect">断开</string>
-    <string name="common_copy">复制</string>
-    <string name="common_paste">粘贴</string>
     <string name="common_label">标签</string>
-    <string name="common_password">密码</string>
-    <string name="common_port">端口</string>
-    <string name="common_host">主机</string>
-    <string name="common_username">用户名</string>
-    <string name="common_install">安装</string>
-    <string name="common_reset">重置</string>
-    <string name="common_allow">允许</string>
-    <string name="common_not_now">暂不</string>
-    <string name="common_unlock">解锁</string>
 
     <!-- KeysScreen -->
     <string name="keys_add_key">添加密钥</string>
@@ -123,7 +106,6 @@
     <string name="stepca_test_bad_root_cert">根证书无效：%1$s</string>
     <string name="stepca_test_http_error">HTTP %1$d：%2$s</string>
     <string name="stepca_test_network_error">网络错误：%1$s</string>
-    <string name="stepca_empty_state">尚未配置证书颁发机构。\n点击 + 添加一个。</string>
     <string name="stepca_validation_required">%1$s 不能为空</string>
     <string name="stepca_validation_url">%1$s 必须以 https:// 开头</string>
     <string name="stepca_validation_pem">根证书必须为 PEM 编码</string>
@@ -148,8 +130,6 @@
     <string name="stepca_manual_entry">手动输入…</string>
     <string name="stepca_field_oidc_client_secret">OIDC client secret (可选)</string>
     <string name="stepca_field_oidc_client_secret_hint">公共 PKCE 客户端请留空</string>
-    <string name="keys_discover_from_security_key">从安全密钥发现</string>
-    <string name="keys_discover_from_security_key_hint">从插入或轻触的安全密钥枚举常驻 SSH-SK 凭据。跳过 ssh-keygen -K。</string>
     <string name="keys_discover_picker_title">常驻 SSH 密钥</string>
     <string name="keys_discover_picker_body">选择要导入的常驻凭据。每个都会成为新的 SSH 密钥条目；私钥材料仍保留在安全密钥本身。</string>
     <string name="keys_discover_import_selected">导入所选</string>
@@ -183,7 +163,6 @@
     <string name="keys_register_on_security_key">在安全密钥上设置 SSH 密钥</string>
     <string name="keys_register_on_security_key_body">在安全密钥上创建常驻 sk-ssh-ed25519 凭据。然后：通过 USB 插入并按下密钥，或将其贴在背面并长按以使用 NFC。</string>
     <string name="keys_register_verify_required">每次登录都要求 PIN</string>
-    <string name="keys_register_verify_required_hint">开启：密钥每次签名 SSH 登录时都会要求 PIN（verify-required——更安全）。关闭：仅需触摸。</string>
     <string name="keys_register_pin">安全密钥 PIN</string>
     <string name="keys_register_pin_confirm">确认 PIN</string>
     <string name="keys_register_pin_hint">若为新密钥请设置 PIN，否则输入其现有 PIN。至少 4 个字符。</string>

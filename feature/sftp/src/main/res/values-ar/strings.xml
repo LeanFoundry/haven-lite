@@ -3,26 +3,10 @@
     <!-- Common -->
     <string name="common_cancel">إلغاء</string>
     <string name="common_save">حفظ</string>
-    <string name="common_done">تم</string>
-    <string name="common_close">إغلاق</string>
     <string name="common_ok">موافق</string>
     <string name="common_delete">حذف</string>
-    <string name="common_edit">تعديل</string>
     <string name="common_rename">إعادة تسمية</string>
-    <string name="common_create">إنشاء</string>
-    <string name="common_disconnect">قطع الاتصال</string>
     <string name="common_copy">نسخ</string>
-    <string name="common_paste">لصق</string>
-    <string name="common_label">التسمية</string>
-    <string name="common_password">كلمة المرور</string>
-    <string name="common_port">المنفذ</string>
-    <string name="common_host">المضيف</string>
-    <string name="common_username">اسم المستخدم</string>
-    <string name="common_install">تثبيت</string>
-    <string name="common_reset">إعادة تعيين</string>
-    <string name="common_allow">سماح</string>
-    <string name="common_not_now">ليس الآن</string>
-    <string name="common_unlock">فتح القفل</string>
 
     <!-- SftpScreen navigation -->
     <string name="sftp_navigate_up">الانتقال للأعلى</string>
@@ -57,7 +41,6 @@
     <string name="sftp_path_copied">تم نسخ المسار</string>
 
     <!-- FileListItem -->
-    <string name="sftp_directory">مجلد</string>
     <string name="sftp_directory_icon">مجلد</string>
     <string name="sftp_folder_item_count">%d عنصر</string>
     <string name="sftp_folder_item_count_plural">%d عناصر</string>
@@ -113,15 +96,12 @@
     <string name="sftp_start_sync">بدء</string>
     <string name="sftp_preview">معاينة</string>
     <string name="sftp_dry_run_results">نتائج التشغيل التجريبي</string>
-    <string name="sftp_start_for_real">التنفيذ فعليًا</string>
-    <string name="sftp_sync_cancelled">أُلغيت المزامنة</string>
     <!-- Rename dialog -->
     <string name="sftp_rename_title">إعادة تسمية</string>
     <string name="sftp_new_name">الاسم الجديد</string>
 
     <!-- Share link -->
     <string name="sftp_share_link">مشاركة الرابط</string>
-    <string name="sftp_link_copied">تم نسخ الرابط</string>
 
     <!-- Folder size -->
     <string name="sftp_folder_size">حجم المجلد</string>
@@ -201,9 +181,7 @@
     <!-- Backfill 2026-07: strings added since the last i18n pass -->
     <string name="sftp_new_sync">مزامنة rclone جديدة</string>
     <string name="sftp_encrypt">تشفير (age)</string>
-    <string name="sftp_encrypt_sub">التشفير إلى مفتاح age — قابل للقراءة في أي مكان باستخدام أداة age</string>
     <string name="sftp_decrypt">فك التشفير (age)</string>
-    <string name="sftp_decrypt_sub">فك التشفير بهوية age مخزّنة</string>
     <string name="sftp_encrypt_title">التشفير باستخدام age</string>
     <string name="sftp_encrypt_recipient_hint">أو الصق مستلمًا (age1…)</string>
     <string name="sftp_encrypt_action">تشفير</string>

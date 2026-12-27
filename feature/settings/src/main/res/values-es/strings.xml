@@ -8,21 +8,8 @@
     <string name="common_ok">Aceptar</string>
     <string name="common_delete">Eliminar</string>
     <string name="common_edit">Editar</string>
-    <string name="common_rename">Renombrar</string>
-    <string name="common_create">Crear</string>
-    <string name="common_disconnect">Desconectar</string>
-    <string name="common_copy">Copiar</string>
-    <string name="common_paste">Pegar</string>
-    <string name="common_label">Etiqueta</string>
-    <string name="common_password">Contraseña</string>
-    <string name="common_port">Puerto</string>
-    <string name="common_host">Host</string>
-    <string name="common_username">Usuario</string>
     <string name="common_install">Instalar</string>
     <string name="common_reset">Restablecer</string>
-    <string name="common_allow">Permitir</string>
-    <string name="common_not_now">Ahora no</string>
-    <string name="common_unlock">Desbloquear</string>
 
     <!-- Top-level screen -->
     <string name="settings_title">Ajustes</string>
@@ -71,8 +58,6 @@
     <string name="settings_right_click_subtitle">Enviar clic derecho al terminal en vez de iniciar selección de texto. Útil para menús contextuales de tmux</string>
     <string name="settings_mouse_drag_title">Arrastrar con un dedo envía arrastre de ratón</string>
     <string name="settings_mouse_drag_subtitle">Reenviar el arrastre con un dedo a apps TUI con ratón en vez de desplazar; usa dos dedos para el historial local</string>
-    <string name="settings_standard_keyboard_title">Entrada de voz y autocompletar</string>
-    <string name="settings_standard_keyboard_subtitle">Desactiva los indicadores de teclado seguro (modo contraseña, sin sugerencias). Habilita entrada de voz, escritura por deslizamiento y predicción de palabras — pero el teclado puede aprender las contraseñas escritas</string>
 
     <!-- Appearance section -->
     <string name="settings_theme_title">Tema</string>
@@ -418,7 +403,6 @@
     <string name="settings_update_check_now_subtitle">Consultar la última versión en GitHub</string>
     <string name="settings_update_checking">Comprobando…</string>
     <string name="settings_update_open_release">La versión %1$s está disponible</string>
-    <string name="settings_update_check_available">Toca para abrir la página de la versión</string>
     <string name="settings_update_check_up_to_date">Actualizado a %1$s</string>
     <string name="settings_update_check_failed">Error al comprobar: %1$s</string>
     <string name="settings_update_check_other_channel">Esta copia no se instaló desde una versión de GitHub, así que una descarga de GitHub no puede reemplazarla. Actualiza desde donde instalaste haven-lite.</string>
@@ -437,7 +421,6 @@ Cada clave privada ya almacenada en haven-lite deberá importarse o generarse de
     <string name="settings_inline_images_ask">Preguntar</string>
     <string name="settings_inline_images_always">Siempre</string>
     <string name="settings_ambiwidth_title">Gestión de caracteres de ancho ambiguo</string>
-    <string name="settings_ambiwidth_subtitle">Cómo se representan los caracteres ambiguos de Asia oriental (símbolos, griego)</string>
     <string name="settings_ambiwidth_mode_narrow">Estrecho (1 celda)</string>
     <string name="settings_ambiwidth_mode_narrow_desc">Siempre 1 celda (Unix estándar / XTerm, predeterminado)</string>
     <string name="settings_ambiwidth_mode_auto_narrow">Automático + Estrecho</string>

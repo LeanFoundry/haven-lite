@@ -3,26 +3,10 @@
     <!-- Common -->
     <string name="common_cancel">Cancel</string>
     <string name="common_save">Save</string>
-    <string name="common_done">Done</string>
-    <string name="common_close">Close</string>
     <string name="common_ok">OK</string>
     <string name="common_delete">Delete</string>
-    <string name="common_edit">Edit</string>
     <string name="common_rename">Rename</string>
-    <string name="common_create">Create</string>
-    <string name="common_disconnect">Disconnect</string>
     <string name="common_copy">Copy</string>
-    <string name="common_paste">Paste</string>
-    <string name="common_label">Label</string>
-    <string name="common_password">Password</string>
-    <string name="common_port">Port</string>
-    <string name="common_host">Host</string>
-    <string name="common_username">Username</string>
-    <string name="common_install">Install</string>
-    <string name="common_reset">Reset</string>
-    <string name="common_allow">Allow</string>
-    <string name="common_not_now">Not now</string>
-    <string name="common_unlock">Unlock</string>
 
     <!-- SftpScreen navigation -->
     <string name="sftp_navigate_up">Navigate up</string>
@@ -91,8 +75,6 @@
     <string name="sftp_start_sync">Start</string>
     <string name="sftp_preview">Preview</string>
     <string name="sftp_dry_run_results">Dry Run Results</string>
-    <string name="sftp_start_for_real">Start for real</string>
-    <string name="sftp_sync_cancelled">Sync cancelled</string>
     <string name="sftp_saved_sync_label">Saved configuration</string>
     <string name="sftp_saved_sync_pick">Pick a saved configuration</string>
     <string name="sftp_saved_sync_save">Save</string>
@@ -101,16 +83,13 @@
     <string name="sftp_saved_sync_name">Name</string>
 
     <!-- FileListItem -->
-    <string name="sftp_directory">Directory</string>
     <string name="sftp_directory_icon">Directory</string>
     <string name="sftp_folder_item_count">%d item</string>
     <string name="sftp_folder_item_count_plural">%d items</string>
     <string name="sftp_file_icon">File</string>
     <string name="sftp_download">Download</string>
     <string name="sftp_encrypt">Encrypt (age)</string>
-    <string name="sftp_encrypt_sub">Encrypt to an age key — readable anywhere with the age tool</string>
     <string name="sftp_decrypt">Decrypt (age)</string>
-    <string name="sftp_decrypt_sub">Decrypt with a stored age identity</string>
     <string name="sftp_encrypt_title">Encrypt with age</string>
     <string name="sftp_encrypt_recipient_hint">Or paste a recipient (age1…)</string>
     <string name="sftp_encrypt_action">Encrypt</string>
@@ -181,7 +160,6 @@
 
     <!-- Share link -->
     <string name="sftp_share_link">Share link</string>
-    <string name="sftp_link_copied">Link copied</string>
 
     <!-- Folder size -->
     <string name="sftp_folder_size">Folder size</string>

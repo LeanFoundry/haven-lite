@@ -1,30 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="common_cancel">Откажи</string>
-    <string name="common_save">Сачувај</string>
-    <string name="common_done">Готово</string>
     <string name="common_close">Затвори</string>
     <string name="common_ok">ОК</string>
-    <string name="common_delete">Обриши</string>
-    <string name="common_edit">Уреди</string>
     <string name="common_rename">Преименуј</string>
-    <string name="common_create">Креирај</string>
-    <string name="common_disconnect">Раскини везу</string>
-    <string name="common_copy">Копирај</string>
-    <string name="common_paste">Налепи</string>
-    <string name="common_label">Ознака</string>
-    <string name="common_password">Лозинка</string>
-    <string name="common_port">Порт</string>
-    <string name="common_host">Хост</string>
     <string name="terminal_dictate_unavailable">На овом уређају нема апликације за унос гласом</string>
     <string name="terminal_shortcut_toolbar_show">Прикажи алатну линију пречица</string>
     <string name="terminal_shortcut_toolbar_hide">Сакриј алатну линију пречица</string>
-    <string name="common_username">Корисничко име</string>
-    <string name="common_install">Инсталирај</string>
-    <string name="common_reset">Ресетуј</string>
     <string name="common_allow">Дозволи</string>
-    <string name="common_not_now">Не сада</string>
-    <string name="common_unlock">Откључај</string>
     <string name="terminal_reconnecting">Поновно повезивање</string>
     <string name="terminal_no_contact">Нема контакта са сервером већ %1$ds — покушава се поново</string>
     <string name="terminal_attach_notice_unavailable">Менаџер сесија %1$s није покренут — налазите се у обичној шкољци. Проверите да ли је инсталиран на домаћину, или поставите Команду сесије у уређивачу везе (напредно).</string>

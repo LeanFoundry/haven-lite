@@ -8,21 +8,8 @@
     <string name="common_ok">OK</string>
     <string name="common_delete">Löschen</string>
     <string name="common_edit">Bearbeiten</string>
-    <string name="common_rename">Umbenennen</string>
-    <string name="common_create">Erstellen</string>
-    <string name="common_disconnect">Trennen</string>
-    <string name="common_copy">Kopieren</string>
-    <string name="common_paste">Einfügen</string>
-    <string name="common_label">Bezeichnung</string>
-    <string name="common_password">Passwort</string>
-    <string name="common_port">Port</string>
-    <string name="common_host">Host</string>
-    <string name="common_username">Benutzername</string>
     <string name="common_install">Installieren</string>
     <string name="common_reset">Zurücksetzen</string>
-    <string name="common_allow">Erlauben</string>
-    <string name="common_not_now">Nicht jetzt</string>
-    <string name="common_unlock">Entsperren</string>
 
     <!-- Top-level screen -->
     <string name="settings_title">Einstellungen</string>
@@ -71,8 +58,6 @@
     <string name="settings_right_click_subtitle">Rechtsklick ans Terminal senden statt Textauswahl. Nützlich für tmux-Kontextmenüs</string>
     <string name="settings_mouse_drag_title">Ein-Finger-Ziehen sendet Maus-Drag</string>
     <string name="settings_mouse_drag_subtitle">Ein-Finger-Ziehen an Maus-Modus-TUIs weiterleiten statt zu scrollen; zwei Finger scrollen lokal</string>
-    <string name="settings_standard_keyboard_title">Spracheingabe und Autovervollständigung</string>
-    <string name="settings_standard_keyboard_subtitle">Deaktiviert sichere Tastaturflags (Passwortmodus, keine Vorschläge). Aktiviert Spracheingabe, Wischtippen und Wortvorhersagen — die Tastatur kann jedoch eingegebene Passwörter lernen</string>
 
     <!-- Appearance section -->
     <string name="settings_theme_title">Design</string>
@@ -418,7 +403,6 @@
     <string name="settings_update_check_now_subtitle">GitHub nach der neuesten Version fragen</string>
     <string name="settings_update_checking">Wird geprüft…</string>
     <string name="settings_update_open_release">Version %1$s ist verfügbar</string>
-    <string name="settings_update_check_available">Zum Öffnen der Release-Seite tippen</string>
     <string name="settings_update_check_up_to_date">Aktuell auf %1$s</string>
     <string name="settings_update_check_failed">Prüfung fehlgeschlagen: %1$s</string>
     <string name="settings_update_check_other_channel">Diese Kopie wurde nicht aus einem GitHub-Release installiert, daher kann ein Release-Download sie nicht ersetzen. Aktualisiere dort, wo du haven-lite installiert hast.</string>
@@ -437,7 +421,6 @@ Jeder bereits in haven-lite gespeicherte private Schlüssel muss erneut importie
     <string name="settings_inline_images_ask">Nachfragen</string>
     <string name="settings_inline_images_always">Immer</string>
     <string name="settings_ambiwidth_title">Behandlung mehrdeutiger Zeichenbreiten</string>
-    <string name="settings_ambiwidth_subtitle">Darstellung ostasiatischer Zeichen mit mehrdeutiger Breite (Symbole, Griechisch)</string>
     <string name="settings_ambiwidth_mode_narrow">Schmal (1 Spalte)</string>
     <string name="settings_ambiwidth_mode_narrow_desc">Immer 1 Spalte (Standard-Unix / XTerm, Standard)</string>
     <string name="settings_ambiwidth_mode_auto_narrow">Auto + Schmal</string>

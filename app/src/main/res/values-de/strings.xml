@@ -5,27 +5,7 @@
     <!-- Common strings shared across modules -->
     <string name="common_cancel">Abbrechen</string>
     <string name="common_save">Speichern</string>
-    <string name="common_done">Fertig</string>
     <string name="common_close">Schließen</string>
-    <string name="common_ok">OK</string>
-    <string name="common_delete">Löschen</string>
-    <string name="common_edit">Bearbeiten</string>
-    <string name="common_rename">Umbenennen</string>
-    <string name="common_create">Erstellen</string>
-    <string name="common_disconnect">Trennen</string>
-    <string name="common_copy">Kopieren</string>
-    <string name="common_paste">Einfügen</string>
-    <string name="common_label">Bezeichnung</string>
-    <string name="common_password">Passwort</string>
-    <string name="common_port">Port</string>
-    <string name="common_host">Host</string>
-    <string name="common_username">Benutzername</string>
-    <string name="common_install">Installieren</string>
-    <string name="common_reset">Zurücksetzen</string>
-    <string name="common_allow">Erlauben</string>
-    <string name="common_not_now">Nicht jetzt</string>
-    <string name="common_github">GitHub</string>
-    <string name="common_support">Support</string>
     <string name="common_unlock">Entsperren</string>
     <string name="share_intake_saved_one">In Downloads gespeichert: %1$s</string>
     <string name="share_intake_saved_many">%1$d Dateien in Downloads gespeichert</string>
@@ -33,8 +13,6 @@
     <string name="share_intake_failed">Die freigegebene Datei konnte nicht in Downloads gespeichert werden</string>
 
     <!-- Battery optimization -->
-    <string name="battery_title">Verbindungen aufrechterhalten?</string>
-    <string name="battery_message">Android kann SSH-Hintergrundverbindungen zur Akkuschonung beenden. Das Deaktivieren der Akkuoptimierung für haven-lite verhindert dies.</string>
 
     <!-- Workspace profiles -->
     <string name="workspace_section_title">Arbeitsbereiche</string>

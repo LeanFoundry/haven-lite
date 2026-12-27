@@ -13,17 +13,14 @@
     <string name="connections_connect_without_saving">Подключиться без сохранения</string>
     <string name="common_disconnect">Отключить</string>
     <string name="common_copy">Копировать</string>
-    <string name="common_paste">Вставить</string>
     <string name="common_label">Метка</string>
     <string name="common_password">Пароль</string>
     <string name="common_port">Порт</string>
     <string name="common_host">Хост</string>
     <string name="common_username">Имя пользователя</string>
-    <string name="common_install">Установить</string>
     <string name="common_reset">Сбросить</string>
     <string name="common_allow">Разрешить</string>
     <string name="common_not_now">Не сейчас</string>
-    <string name="common_unlock">Разблокировать</string>
 
     <!-- Common strings (shared across features) -->
 
@@ -106,7 +103,6 @@
     <string name="connections_menu_delete_group">Удалить группу</string>
     <string name="connections_new_group_action">Новая группа</string>
     <string name="connections_menu_duplicate">Дублировать</string>
-    <string name="connections_use_android_shell">Использовать нативную оболочку Android</string>
     <!-- Backfilled translations (i18n drift fix) -->
     <string name="connections_new_session_create">Создать</string>
 
@@ -118,8 +114,6 @@
     <string name="connections_helper_disable_alt_screen">Прокрутка работает в screen/vim. Вывод программы остаётся в буфере прокрутки после выхода.</string>
     <string name="connections_toggle_forward_agent">Пробрасывать агент SSH</string>
     <string name="connections_helper_forward_agent">Открывает удалённому хосту сохранённые незашифрованные ключи SSH (для git push и т. п.). Зашифрованные ключи пропускаются.</string>
-    <string name="connections_field_ssh_key">Ключ SSH</string>
-    <string name="connections_ssh_key_any">Любой (пробовать все ключи)</string>
     <string name="connections_field_vnc_port">Порт VNC</string>
     <string name="connections_field_vnc_password">Пароль VNC</string>
     <string name="connections_field_vnc_color_depth">Глубина цвета VNC</string>
@@ -169,9 +163,6 @@
 
     <string name="connections_ki_submit">Отправить</string>
 
-    <string name="connections_action_back">Назад</string>
-    <string name="connections_action_local_terminal">Локальный терминал</string>
-    <string name="connections_action_tunnels">Туннели</string>
     <string name="connections_action_reauthenticate">Пройти проверку заново</string>
     <string name="connections_action_cancel_oauth">Отменить OAuth</string>
     <string name="connections_storage_connect_timeout">Тайм-аут подключения к хранилищу — см. Настройки → Журнал подключений</string>
@@ -236,7 +227,6 @@
     <string name="connections_toggle_request_pty">Запросить терминал (PTY)</string>
     <string name="connections_helper_post_login">Отправляется после входа.</string>
     <string name="connections_dropdown_none_direct">Нет (напрямую)</string>
-    <string name="connections_dropdown_default_none">По умолчанию (Нет)</string>
     <string name="connections_dropdown_none">Нет</string>
     <string name="connections_section_file_transport">Передача файлов</string>
     <string name="connections_helper_file_transport">Как вкладка «Файлы» перемещает данные на/с этого сервера.</string>
@@ -334,7 +324,6 @@
     <string name="connections_forget_password_message">Удалить сохранённый SSH-пароль для \"%1$s\"? При следующем подключении он будет запрошен снова.</string>
     <string name="connections_toggle_password_only">Использовать только пароль</string>
     <string name="connections_helper_password_only">Никогда не предлагать сохранённые SSH-ключи этому серверу — аутентифицироваться только по паролю (и клавиатурно-интерактивному методу). Используйте для сервера без ключей, чтобы запрашивался пароль, а не происходил молчаливый сбой попыток ключей.</string>
-    <string name="connections_ssh_key_none_hint">SSH-ключей пока нет — добавьте или создайте один на вкладке «Ключи», затем прикрепите его здесь.</string>
     <string name="connections_section_spa">Авторизация одним пакетом (fwknop)</string>
     <string name="connections_field_spa_key">Ключ SPA (Rijndael/AES)</string>
     <string name="connections_field_spa_hmac_key">Ключ HMAC (необязательно)</string>
@@ -352,7 +341,6 @@
     <string name="connections_helper_spa_blank">Оставьте ключ или доступ пустым, чтобы отключить.</string>
     <string name="connections_button_test_spa">Проверить SPA</string>
     <string name="connections_button_test_spa_running">Отправка…</string>
-    <string name="connections_spa_invalid">Неверная конфигурация SPA: %1$s</string>
     <string name="connections_spa_host_blank">Хост пуст</string>
     <string name="connections_spa_success">Отправлен SPA-пакет %1$d байт за %2$d мс</string>
     <string name="connections_spa_failed">Сбой через %1$d мс: %2$s</string>
@@ -423,7 +411,6 @@
     <string name="rclone_import_paste_label">Содержимое rclone.conf</string>
     <string name="rclone_import_parse">Найти удалённые хранилища</string>
     <string name="rclone_import_encrypted">Этот файл — конфигурация rclone, зашифрованная паролем. Выполните \"rclone config show\" на компьютере и вставьте расшифрованный вывод.</string>
-    <string name="rclone_import_already_added">уже добавлен</string>
     <string name="rclone_import_no_type">без типа</string>
     <string name="rclone_import_unsupported">не поддерживается</string>
     <string name="rclone_import_select_count">Импортировать хранилища (%1$d)</string>

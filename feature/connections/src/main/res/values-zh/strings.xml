@@ -13,17 +13,14 @@
     <string name="connections_connect_without_saving">不保存并连接</string>
     <string name="common_disconnect">断开</string>
     <string name="common_copy">复制</string>
-    <string name="common_paste">粘贴</string>
     <string name="common_label">标签</string>
     <string name="common_password">密码</string>
     <string name="common_port">端口</string>
     <string name="common_host">主机</string>
     <string name="common_username">用户名</string>
-    <string name="common_install">安装</string>
     <string name="common_reset">重置</string>
     <string name="common_allow">允许</string>
     <string name="common_not_now">暂不</string>
-    <string name="common_unlock">解锁</string>
 
     <!-- Common strings (shared across features) -->
 
@@ -106,7 +103,6 @@
     <string name="connections_menu_delete_group">删除分组</string>
     <string name="connections_new_group_action">新建分组</string>
     <string name="connections_menu_duplicate">复制连接</string>
-    <string name="connections_use_android_shell">使用原生 Android shell</string>
     <!-- Backfilled translations (i18n drift fix) -->
     <string name="connections_new_session_create">创建</string>
     <string name="connections_dialog_new">新建连接</string>
@@ -137,7 +133,6 @@
     <string name="connections_toggle_request_pty">请求终端（PTY）</string>
     <string name="connections_helper_post_login">登录后发送。</string>
     <string name="connections_dropdown_none_direct">无（直连）</string>
-    <string name="connections_dropdown_default_none">默认（无）</string>
     <string name="connections_dropdown_none">无</string>
     <string name="connections_section_file_transport">文件传输</string>
     <string name="connections_helper_file_transport">文件标签页传输该服务器数据的方式。</string>
@@ -191,8 +186,6 @@
     <string name="connections_helper_disable_alt_screen">在 screen/vim 中可滚动回看。程序退出后输出仍保留在回滚缓冲区中。</string>
     <string name="connections_toggle_forward_agent">转发 SSH 代理</string>
     <string name="connections_helper_forward_agent">将未加密的已存 SSH 密钥暴露给远程主机（用于 git push 等）。加密的密钥会被跳过。</string>
-    <string name="connections_field_ssh_key">SSH 密钥</string>
-    <string name="connections_ssh_key_any">任意（尝试所有密钥）</string>
     <string name="connections_field_vnc_port">VNC 端口</string>
     <string name="connections_field_vnc_password">VNC 密码</string>
     <string name="connections_field_vnc_color_depth">VNC 色深</string>
@@ -254,9 +247,6 @@
     <string name="connections_ki_title_additional">需要进一步的认证</string>
     <string name="connections_ki_title_server">服务器提示</string>
 
-    <string name="connections_action_back">返回</string>
-    <string name="connections_action_local_terminal">本地终端</string>
-    <string name="connections_action_tunnels">隧道</string>
     <string name="connections_action_reauthenticate">重新认证</string>
     <string name="connections_action_cancel_oauth">取消 OAuth</string>
     <string name="connections_storage_connect_timeout">存储连接超时 — 查看设置 → 连接日志</string>
@@ -332,7 +322,6 @@
     <string name="connections_forget_password_message">清除"%1$s"已保存的 SSH 密码？以后连接时将重新提示输入。</string>
     <string name="connections_toggle_password_only">仅使用密码</string>
     <string name="connections_helper_password_only">不向此服务器提供已保存的 SSH 密钥——仅使用密码（及键盘交互）进行身份验证。用于仅支持密码的服务器，避免静默失败的密钥尝试。</string>
-    <string name="connections_ssh_key_none_hint">暂无 SSH 密钥——请在密钥标签页添加或生成一个，然后在此处附加。</string>
     <string name="connections_section_spa">单包授权（fwknop）</string>
     <string name="connections_field_spa_key">SPA 密钥（Rijndael/AES）</string>
     <string name="connections_field_spa_hmac_key">HMAC 密钥（可选）</string>
@@ -350,7 +339,6 @@
     <string name="connections_helper_spa_blank">留空密钥或访问字段以禁用。</string>
     <string name="connections_button_test_spa">测试 SPA</string>
     <string name="connections_button_test_spa_running">发送中…</string>
-    <string name="connections_spa_invalid">SPA 配置无效：%1$s</string>
     <string name="connections_spa_host_blank">主机为空</string>
     <string name="connections_spa_success">已在 %2$d 毫秒内发送 %1$d 字节 SPA 包</string>
     <string name="connections_spa_failed">%1$d 毫秒后失败：%2$s</string>
@@ -421,7 +409,6 @@
     <string name="rclone_import_paste_label">rclone.conf 内容</string>
     <string name="rclone_import_parse">查找远程</string>
     <string name="rclone_import_encrypted">该文件是使用密码加密的 rclone 配置。请在桌面端运行 “rclone config show”，然后粘贴解密后的输出。</string>
-    <string name="rclone_import_already_added">已添加</string>
     <string name="rclone_import_no_type">无类型</string>
     <string name="rclone_import_unsupported">不支持</string>
     <string name="rclone_import_select_count">导入 %1$d 个远程</string>

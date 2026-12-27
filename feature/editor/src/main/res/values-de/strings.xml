@@ -7,8 +7,6 @@
     <string name="editor_word_wrap">Zeilenumbruch</string>
     <string name="editor_open_in_editor">Im Editor öffnen</string>
     <string name="editor_save">Speichern</string>
-    <string name="editor_saved">%s gespeichert</string>
-    <string name="editor_save_failed">Speichern fehlgeschlagen: %s</string>
     <string name="editor_undo">Rückgängig</string>
     <string name="editor_redo">Wiederherstellen</string>
     <string name="editor_find">Suchen</string>

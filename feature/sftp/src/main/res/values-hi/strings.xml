@@ -3,26 +3,10 @@
     <!-- Common -->
     <string name="common_cancel">रद्द करें</string>
     <string name="common_save">सहेजें</string>
-    <string name="common_done">हो गया</string>
-    <string name="common_close">बंद करें</string>
     <string name="common_ok">ठीक है</string>
     <string name="common_delete">हटाएँ</string>
-    <string name="common_edit">संपादित करें</string>
     <string name="common_rename">नाम बदलें</string>
-    <string name="common_create">बनाएँ</string>
-    <string name="common_disconnect">डिस्कनेक्ट करें</string>
     <string name="common_copy">कॉपी करें</string>
-    <string name="common_paste">पेस्ट करें</string>
-    <string name="common_label">लेबल</string>
-    <string name="common_password">पासवर्ड</string>
-    <string name="common_port">पोर्ट</string>
-    <string name="common_host">होस्ट</string>
-    <string name="common_username">उपयोगकर्ता नाम</string>
-    <string name="common_install">इंस्टॉल करें</string>
-    <string name="common_reset">रीसेट करें</string>
-    <string name="common_allow">अनुमति दें</string>
-    <string name="common_not_now">अभी नहीं</string>
-    <string name="common_unlock">अनलॉक करें</string>
 
     <!-- SftpScreen navigation -->
     <string name="sftp_navigate_up">ऊपर जाएँ</string>
@@ -57,7 +41,6 @@
     <string name="sftp_path_copied">पथ कॉपी हुआ</string>
 
     <!-- FileListItem -->
-    <string name="sftp_directory">निर्देशिका</string>
     <string name="sftp_directory_icon">निर्देशिका</string>
     <string name="sftp_folder_item_count">%d आइटम</string>
     <string name="sftp_folder_item_count_plural">%d आइटम</string>
@@ -113,15 +96,12 @@
     <string name="sftp_start_sync">शुरू करें</string>
     <string name="sftp_preview">पूर्वावलोकन</string>
     <string name="sftp_dry_run_results">ड्राई रन परिणाम</string>
-    <string name="sftp_start_for_real">वास्तव में शुरू करें</string>
-    <string name="sftp_sync_cancelled">सिंक रद्द किया गया</string>
     <!-- Rename dialog -->
     <string name="sftp_rename_title">नाम बदलें</string>
     <string name="sftp_new_name">नया नाम</string>
 
     <!-- Share link -->
     <string name="sftp_share_link">लिंक साझा करें</string>
-    <string name="sftp_link_copied">लिंक कॉपी हुआ</string>
 
     <!-- Folder size -->
     <string name="sftp_folder_size">फ़ोल्डर आकार</string>
@@ -201,9 +181,7 @@
     <!-- Backfill 2026-07: strings added since the last i18n pass -->
     <string name="sftp_new_sync">नया rclone सिंक</string>
     <string name="sftp_encrypt">एन्क्रिप्ट करें (age)</string>
-    <string name="sftp_encrypt_sub">किसी age कुंजी के लिए एन्क्रिप्ट करें — age टूल से कहीं भी पढ़ा जा सकता है</string>
     <string name="sftp_decrypt">डिक्रिप्ट करें (age)</string>
-    <string name="sftp_decrypt_sub">संग्रहीत age पहचान से डिक्रिप्ट करें</string>
     <string name="sftp_encrypt_title">age से एन्क्रिप्ट करें</string>
     <string name="sftp_encrypt_recipient_hint">या कोई प्राप्तकर्ता पेस्ट करें (age1…)</string>
     <string name="sftp_encrypt_action">एन्क्रिप्ट करें</string>

@@ -7,8 +7,6 @@
     <string name="editor_word_wrap">Перенос слов</string>
     <string name="editor_open_in_editor">Открыть в редакторе</string>
     <string name="editor_save">Сохранить</string>
-    <string name="editor_saved">%s сохранено</string>
-    <string name="editor_save_failed">Не удалось сохранить: %s</string>
     <string name="editor_undo">Отменить</string>
     <string name="editor_redo">Повторить</string>
     <string name="editor_find">Найти</string>

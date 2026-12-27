@@ -4,25 +4,8 @@
     <string name="common_cancel">Abbrechen</string>
     <string name="common_save">Speichern</string>
     <string name="common_done">Fertig</string>
-    <string name="common_close">Schließen</string>
-    <string name="common_ok">OK</string>
     <string name="common_delete">Löschen</string>
-    <string name="common_edit">Bearbeiten</string>
-    <string name="common_rename">Umbenennen</string>
-    <string name="common_create">Erstellen</string>
-    <string name="common_disconnect">Trennen</string>
-    <string name="common_copy">Kopieren</string>
-    <string name="common_paste">Einfügen</string>
     <string name="common_label">Bezeichnung</string>
-    <string name="common_password">Passwort</string>
-    <string name="common_port">Port</string>
-    <string name="common_host">Host</string>
-    <string name="common_username">Benutzername</string>
-    <string name="common_install">Installieren</string>
-    <string name="common_reset">Zurücksetzen</string>
-    <string name="common_allow">Erlauben</string>
-    <string name="common_not_now">Nicht jetzt</string>
-    <string name="common_unlock">Entsperren</string>
 
     <!-- KeysScreen -->
     <string name="keys_add_key">Schlüssel hinzufügen</string>
@@ -107,7 +90,6 @@
     <string name="stepca_test_bad_root_cert">Ungültiges Stammzertifikat: %1$s</string>
     <string name="stepca_test_http_error">HTTP %1$d: %2$s</string>
     <string name="stepca_test_network_error">Netzwerkfehler: %1$s</string>
-    <string name="stepca_empty_state">Keine Zertifizierungsstellen konfiguriert.\nTippe auf +, um eine hinzuzufügen.</string>
     <string name="stepca_validation_required">%1$s ist erforderlich</string>
     <string name="stepca_validation_url">%1$s must start with https://</string>
     <string name="stepca_validation_pem">Das Stammzertifikat muss PEM-codiert sein</string>
@@ -146,8 +128,6 @@
     <string name="stepca_manual_entry">Manuelle Eingabe…</string>
     <string name="stepca_field_oidc_client_secret">OIDC-Client-Secret (optional)</string>
     <string name="stepca_field_oidc_client_secret_hint">für öffentliche, reine PKCE-Clients leer lassen</string>
-    <string name="keys_discover_from_security_key">Über Sicherheitsschlüssel ermitteln</string>
-    <string name="keys_discover_from_security_key_hint">Listet residente SSH-SK-Anmeldedaten von einem eingesteckten/angetippten Sicherheitsschlüssel auf. Überspringt ssh-keygen -K.</string>
     <string name="keys_discover_picker_title">Residente SSH-Schlüssel</string>
     <string name="keys_discover_picker_body">Wählen Sie aus, welche residenten Anmeldedaten importiert werden sollen. Jeder wird zu einem neuen SSH-Schlüsseleintrag; das private Material verbleibt auf dem Sicherheitsschlüssel.</string>
     <string name="keys_discover_import_selected">Ausgewählte importieren</string>
@@ -181,7 +161,6 @@
     <string name="keys_register_on_security_key">SSH-Schlüssel auf Sicherheitsschlüssel einrichten</string>
     <string name="keys_register_on_security_key_body">Erstellt residente sk-ssh-ed25519-Anmeldedaten auf dem Sicherheitsschlüssel. Dann: per USB anschließen und drücken, oder zum NFC-Lesen hinten ans Telefon halten.</string>
     <string name="keys_register_verify_required">PIN bei jeder Anmeldung verlangen</string>
-    <string name="keys_register_verify_required_hint">An: Der Schlüssel verlangt seine PIN bei jeder Signatur einer SSH-Anmeldung (verify-required — sicherer). Aus: nur Berührung.</string>
     <string name="keys_register_pin">PIN des Sicherheitsschlüssels</string>
     <string name="keys_register_pin_confirm">PIN bestätigen</string>
     <string name="keys_register_pin_hint">Wähle eine PIN, wenn der Schlüssel neu ist, oder gib seine vorhandene PIN ein. 4+ Zeichen.</string>

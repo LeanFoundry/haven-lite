@@ -8,21 +8,8 @@
     <string name="common_ok">ОК</string>
     <string name="common_delete">Обриши</string>
     <string name="common_edit">Уреди</string>
-    <string name="common_rename">Преименуј</string>
-    <string name="common_create">Креирај</string>
-    <string name="common_disconnect">Прекини</string>
-    <string name="common_copy">Копирај</string>
-    <string name="common_paste">Налепи</string>
-    <string name="common_label">Ознака</string>
-    <string name="common_password">Лозинка</string>
-    <string name="common_port">Порт</string>
-    <string name="common_host">Хост</string>
-    <string name="common_username">Корисничко име</string>
     <string name="common_install">Инсталирај</string>
     <string name="common_reset">Ресетуј</string>
-    <string name="common_allow">Дозволи</string>
-    <string name="common_not_now">Не сада</string>
-    <string name="common_unlock">Откључај</string>
     <string name="settings_title">Подешавања</string>
     <string name="settings_biometric_title">Закључавање екрана</string>
     <string name="settings_biometric_subtitle">Потребна је провера идентитета за отварање апликације haven-lite</string>
@@ -87,8 +74,6 @@
     <string name="settings_right_click_subtitle">Уместо почетка избора текста, шаље терминалу десни клик. Корисно је за tmux контекстне меније</string>
     <string name="settings_mouse_drag_title">Превлачење једним прстом шаље превлачење миша</string>
     <string name="settings_mouse_drag_subtitle">Прослеђује превлачење једним прстом TUI програмима уместо скроловања; користите два прста за локалну историју</string>
-    <string name="settings_standard_keyboard_title">Унос гласом и аутодовршавање</string>
-    <string name="settings_standard_keyboard_subtitle">Искључује заставице безбедности тастатуре (режим лозинке, без предлога). Укључује унос гласом, куцање превлачењем и предвиђања речи — али IME може да научи откуцане лозинке</string>
     <string name="settings_theme_title">Тема</string>
     <string name="settings_language_title">Језик</string>
     <string name="settings_navigation_tabs_title">Навигационе картице</string>
@@ -151,7 +136,6 @@
     <string name="settings_update_check_now_subtitle">Проверава на GitHub постојање најновијег издања</string>
     <string name="settings_update_checking">Проверава се…</string>
     <string name="settings_update_open_release">Доступна је верзија %1$s</string>
-    <string name="settings_update_check_available">Тапните да се отвори страница издања</string>
     <string name="settings_update_check_up_to_date">Ажурно је на %1$s</string>
     <string name="settings_update_check_failed">Није успела провера: %1$s</string>
     <string name="settings_update_check_other_channel">Ова копија није инсталирана из GitHub издања, тако да преузимање издања не може да је замени. Ажурирајте кроз извор који се користили да инсталирате апликацију haven-lite.</string>
@@ -379,7 +363,6 @@
     <string name="settings_default_compose_mode_title">Подразумевани CJK режим композиције</string>
     <string name="settings_default_compose_mode_subtitle">Покрећите нове сесије терминала у режиму композиције (中) тако да кинески/јапански/корејски унос ради без пребацивања 中 сваке сесије. Тастер 中 на траци са алаткама га и даље искључује по сесији</string>
     <string name="settings_ambiwidth_title">Руковање знаковима двосмислене ширине</string>
-    <string name="settings_ambiwidth_subtitle">Како се приказују источноазијски знакови двосмислене ширине (симболи, грчки)</string>
     <string name="settings_ambiwidth_mode_narrow">Уско (1 ћелија)</string>
     <string name="settings_ambiwidth_mode_narrow_desc">Увек 1 ћелија (стандардни Unix / XTerm, подразумевано)</string>
     <string name="settings_ambiwidth_mode_auto_narrow">Ауто + Уско</string>

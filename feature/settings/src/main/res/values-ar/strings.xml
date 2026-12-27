@@ -8,21 +8,8 @@
     <string name="common_ok">موافق</string>
     <string name="common_delete">حذف</string>
     <string name="common_edit">تعديل</string>
-    <string name="common_rename">إعادة تسمية</string>
-    <string name="common_create">إنشاء</string>
-    <string name="common_disconnect">قطع الاتصال</string>
-    <string name="common_copy">نسخ</string>
-    <string name="common_paste">لصق</string>
-    <string name="common_label">التسمية</string>
-    <string name="common_password">كلمة المرور</string>
-    <string name="common_port">المنفذ</string>
-    <string name="common_host">المضيف</string>
-    <string name="common_username">اسم المستخدم</string>
     <string name="common_install">تثبيت</string>
     <string name="common_reset">إعادة تعيين</string>
-    <string name="common_allow">سماح</string>
-    <string name="common_not_now">ليس الآن</string>
-    <string name="common_unlock">فتح القفل</string>
 
     <!-- Top-level screen -->
     <string name="settings_title">الإعدادات</string>
@@ -71,8 +58,6 @@
     <string name="settings_right_click_subtitle">إرسال نقرة يمين للطرفية بدلاً من بدء تحديد النص. مفيد لقوائم tmux السياقية</string>
     <string name="settings_mouse_drag_title">السحب بإصبع واحد يمرّر سحب الفأرة</string>
     <string name="settings_mouse_drag_subtitle">تمرير السحب بإصبع واحد لتطبيقات TUI بدلاً من التمرير؛ استخدم إصبعين للتمرير المحلي</string>
-    <string name="settings_standard_keyboard_title">الإدخال الصوتي والإكمال التلقائي</string>
-    <string name="settings_standard_keyboard_subtitle">يعطّل أعلام لوحة المفاتيح الآمنة (وضع كلمة المرور، بدون اقتراحات). يتيح الإدخال الصوتي والكتابة بالسحب والتنبؤ بالكلمات — لكن لوحة المفاتيح قد تتعلم كلمات المرور المكتوبة</string>
 
     <!-- Appearance section -->
     <string name="settings_theme_title">المظهر</string>
@@ -418,7 +403,6 @@
     <string name="settings_update_check_now_subtitle">اسأل GitHub عن أحدث إصدار</string>
     <string name="settings_update_checking">جارٍ التحقق…</string>
     <string name="settings_update_open_release">الإصدار %1$s متاح</string>
-    <string name="settings_update_check_available">اضغط لفتح صفحة الإصدار</string>
     <string name="settings_update_check_up_to_date">مُحدَّث على %1$s</string>
     <string name="settings_update_check_failed">فشل التحقق: %1$s</string>
     <string name="settings_update_check_other_channel">لم تُثبَّت هذه النسخة من إصدار GitHub، لذا لا يمكن لتنزيل الإصدار أن يحل محلها. حدِّث من حيث ثبَّتَ haven-lite.</string>
@@ -437,7 +421,6 @@
     <string name="settings_inline_images_ask">اسأل</string>
     <string name="settings_inline_images_always">دائمًا</string>
     <string name="settings_ambiwidth_title">معالجة الأحرف ذات العرض الغامض</string>
-    <string name="settings_ambiwidth_subtitle">كيفية عرض أحرف شرق آسيا ذات العرض الغامض (الرموز، اليونانية)</string>
     <string name="settings_ambiwidth_mode_narrow">ضيق (خلية واحدة)</string>
     <string name="settings_ambiwidth_mode_narrow_desc">دائمًا خلية واحدة (يونكس القياسي / XTerm، الافتراضي)</string>
     <string name="settings_ambiwidth_mode_auto_narrow">تلقائي + ضيق</string>

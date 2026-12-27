@@ -13,17 +13,14 @@
     <string name="connections_connect_without_saving">सहेजे बिना कनेक्ट करें</string>
     <string name="common_disconnect">डिस्कनेक्ट करें</string>
     <string name="common_copy">कॉपी करें</string>
-    <string name="common_paste">पेस्ट करें</string>
     <string name="common_label">लेबल</string>
     <string name="common_password">पासवर्ड</string>
     <string name="common_port">पोर्ट</string>
     <string name="common_host">होस्ट</string>
     <string name="common_username">उपयोगकर्ता नाम</string>
-    <string name="common_install">इंस्टॉल करें</string>
     <string name="common_reset">रीसेट करें</string>
     <string name="common_allow">अनुमति दें</string>
     <string name="common_not_now">अभी नहीं</string>
-    <string name="common_unlock">अनलॉक करें</string>
 
     <!-- Common strings (shared across features) -->
 
@@ -106,7 +103,6 @@
     <string name="connections_menu_delete_group">समूह हटाएँ</string>
     <string name="connections_new_group_action">नया समूह</string>
     <string name="connections_menu_duplicate">डुप्लिकेट करें</string>
-    <string name="connections_use_android_shell">नेटिव Android शेल उपयोग करें</string>
     <!-- Backfilled translations (i18n drift fix) -->
     <string name="connections_new_session_create">बनाएँ</string>
 
@@ -118,8 +114,6 @@
     <string name="connections_helper_disable_alt_screen">screen/vim में स्क्रॉलबैक काम करता है। बाहर निकलने पर प्रोग्राम आउटपुट स्क्रॉलबैक में रहता है।</string>
     <string name="connections_toggle_forward_agent">SSH एजेंट फ़ॉरवर्ड करें</string>
     <string name="connections_helper_forward_agent">संग्रहीत गैर-एन्क्रिप्टेड SSH कुंजियाँ रिमोट होस्ट को उपलब्ध कराता है (git push आदि के लिए)। एन्क्रिप्टेड कुंजियाँ छोड़ दी जाती हैं।</string>
-    <string name="connections_field_ssh_key">SSH कुंजी</string>
-    <string name="connections_ssh_key_any">कोई भी (सभी कुंजियाँ आज़माएँ)</string>
     <string name="connections_field_vnc_port">VNC पोर्ट</string>
     <string name="connections_field_vnc_password">VNC पासवर्ड</string>
     <string name="connections_field_vnc_color_depth">VNC रंग गहराई</string>
@@ -169,9 +163,6 @@
 
     <string name="connections_ki_submit">सबमिट करें</string>
 
-    <string name="connections_action_back">वापस</string>
-    <string name="connections_action_local_terminal">स्थानीय टर्मिनल</string>
-    <string name="connections_action_tunnels">टनल</string>
     <string name="connections_action_reauthenticate">पुनः प्रमाणीकरण</string>
     <string name="connections_action_cancel_oauth">OAuth रद्द करें</string>
     <string name="connections_storage_connect_timeout">स्टोरेज कनेक्शन का समय समाप्त — सेटिंग्स → कनेक्शन लॉग देखें</string>
@@ -236,7 +227,6 @@
     <string name="connections_toggle_request_pty">टर्मिनल का अनुरोध करें (PTY)</string>
     <string name="connections_helper_post_login">लॉगिन के बाद भेजा गया।</string>
     <string name="connections_dropdown_none_direct">कोई नहीं (सीधा)</string>
-    <string name="connections_dropdown_default_none">डिफ़ॉल्ट (कोई नहीं)</string>
     <string name="connections_dropdown_none">कोई नहीं</string>
     <string name="connections_section_file_transport">फ़ाइल ट्रांसपोर्ट</string>
     <string name="connections_helper_file_transport">फ़ाइलें टैब इस सर्वर से/को डेटा कैसे ले जाता है।</string>
@@ -334,7 +324,6 @@
     <string name="connections_forget_password_message">\"%1$s\" का सहेजा SSH पासवर्ड मिटाएँ? भविष्य के कनेक्शन में फिर से पूछा जाएगा।</string>
     <string name="connections_toggle_password_only">केवल पासवर्ड उपयोग करें</string>
     <string name="connections_helper_password_only">इस सर्वर को कोई भी सहेजी SSH कुंजी नहीं दिखाई जाएगी — केवल पासवर्ड (और keyboard-interactive) से प्रमाणीकरण होगा। password-only सर्वर के लिए उपयोग करें ताकि मूक key attempts के बजाय पासवर्ड माँगा जाए।</string>
-    <string name="connections_ssh_key_none_hint">अभी कोई SSH कुंजी नहीं — Keys टैब में जोड़ें या बनाएँ, फिर यहाँ संलग्न करें।</string>
     <string name="connections_section_spa">Single Packet Authorization (fwknop)</string>
     <string name="connections_field_spa_key">SPA कुंजी (Rijndael/AES)</string>
     <string name="connections_field_spa_hmac_key">HMAC key (वैकल्पिक)</string>
@@ -352,7 +341,6 @@
     <string name="connections_helper_spa_blank">अक्षम करने के लिए key या access खाली छोड़ें।</string>
     <string name="connections_button_test_spa">SPA परखें</string>
     <string name="connections_button_test_spa_running">भेजा जा रहा है…</string>
-    <string name="connections_spa_invalid">अमान्य SPA config: %1$s</string>
     <string name="connections_spa_host_blank">होस्ट खाली है</string>
     <string name="connections_spa_success">%2$d ms में %1$d-byte SPA packet भेजा गया</string>
     <string name="connections_spa_failed">%1$d ms बाद विफल: %2$s</string>
@@ -423,7 +411,6 @@
     <string name="rclone_import_paste_label">rclone.conf की सामग्री</string>
     <string name="rclone_import_parse">रिमोट खोजें</string>
     <string name="rclone_import_encrypted">वह फ़ाइल पासवर्ड-एन्क्रिप्टेड rclone कॉन्फ़िग है। डेस्कटॉप पर \"rclone config show\" चलाएँ और उसकी डिक्रिप्टेड आउटपुट पेस्ट करें।</string>
-    <string name="rclone_import_already_added">पहले से जोड़ा गया</string>
     <string name="rclone_import_no_type">कोई प्रकार नहीं</string>
     <string name="rclone_import_unsupported">समर्थित नहीं</string>
     <string name="rclone_import_select_count">%1$d रिमोट आयात करें</string>

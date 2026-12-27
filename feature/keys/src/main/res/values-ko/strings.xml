@@ -4,25 +4,8 @@
     <string name="common_cancel">취소</string>
     <string name="common_save">저장</string>
     <string name="common_done">완료</string>
-    <string name="common_close">닫기</string>
-    <string name="common_ok">확인</string>
     <string name="common_delete">삭제</string>
-    <string name="common_edit">편집</string>
-    <string name="common_rename">이름 변경</string>
-    <string name="common_create">생성</string>
-    <string name="common_disconnect">연결 해제</string>
-    <string name="common_copy">복사</string>
-    <string name="common_paste">붙여넣기</string>
     <string name="common_label">라벨</string>
-    <string name="common_password">비밀번호</string>
-    <string name="common_port">포트</string>
-    <string name="common_host">호스트</string>
-    <string name="common_username">사용자 이름</string>
-    <string name="common_install">설치</string>
-    <string name="common_reset">재설정</string>
-    <string name="common_allow">허용</string>
-    <string name="common_not_now">나중에</string>
-    <string name="common_unlock">잠금 해제</string>
 
     <!-- KeysScreen -->
     <string name="keys_add_key">키 추가</string>
@@ -123,7 +106,6 @@
     <string name="stepca_test_bad_root_cert">잘못된 루트 인증서: %1$s</string>
     <string name="stepca_test_http_error">HTTP %1$d: %2$s</string>
     <string name="stepca_test_network_error">네트워크 오류: %1$s</string>
-    <string name="stepca_empty_state">구성된 인증 기관이 없습니다.\n+를 눌러 추가하세요.</string>
     <string name="stepca_validation_required">%1$s은(는) 필수입니다</string>
     <string name="stepca_validation_url">%1$s은(는) https://로 시작해야 합니다</string>
     <string name="stepca_validation_pem">루트 인증서는 PEM 형식이어야 합니다</string>
@@ -148,8 +130,6 @@
     <string name="stepca_manual_entry">직접 입력…</string>
     <string name="stepca_field_oidc_client_secret">OIDC 클라이언트 시크릿 (선택)</string>
     <string name="stepca_field_oidc_client_secret_hint">공개 PKCE 전용 클라이언트는 비워 두세요</string>
-    <string name="keys_discover_from_security_key">보안 키에서 검색</string>
-    <string name="keys_discover_from_security_key_hint">삽입하거나 탭한 보안 키에서 상주 SSH-SK 자격 증명을 열거합니다. ssh-keygen -K를 건너뜁니다.</string>
     <string name="keys_discover_picker_title">상주 SSH 키</string>
     <string name="keys_discover_picker_body">가져올 상주 자격 증명을 선택하세요. 각각 새 SSH 키 항목이 됩니다. 개인 키 자료는 보안 키 자체에 그대로 남습니다.</string>
     <string name="keys_discover_import_selected">선택 항목 가져오기</string>
@@ -183,7 +163,6 @@
     <string name="keys_register_on_security_key">보안 키에 SSH 키 설정</string>
     <string name="keys_register_on_security_key_body">보안 키에 상주 sk-ssh-ed25519 자격 증명을 만듭니다. 그런 다음 USB로 연결하고 누르거나, NFC는 휴대폰 뒷면에 갖다 대세요.</string>
     <string name="keys_register_verify_required">로그인할 때마다 PIN 요구</string>
-    <string name="keys_register_verify_required_hint">켜짐: SSH 로그인에 서명할 때마다 키가 PIN을 요구합니다(verify-required — 더 안전). 꺼짐: 터치만.</string>
     <string name="keys_register_pin">보안 키 PIN</string>
     <string name="keys_register_pin_confirm">PIN 확인</string>
     <string name="keys_register_pin_hint">키가 새 것이면 PIN을 선택하고, 아니면 기존 PIN을 입력하세요. 4자 이상.</string>

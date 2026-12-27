@@ -10,27 +10,7 @@
     <!-- Common strings shared across modules -->
     <string name="common_cancel">Cancel</string>
     <string name="common_save">Save</string>
-    <string name="common_done">Done</string>
     <string name="common_close">Close</string>
-    <string name="common_ok">OK</string>
-    <string name="common_delete">Delete</string>
-    <string name="common_edit">Edit</string>
-    <string name="common_rename">Rename</string>
-    <string name="common_create">Create</string>
-    <string name="common_disconnect">Disconnect</string>
-    <string name="common_copy">Copy</string>
-    <string name="common_paste">Paste</string>
-    <string name="common_label">Label</string>
-    <string name="common_password">Password</string>
-    <string name="common_port">Port</string>
-    <string name="common_host">Host</string>
-    <string name="common_username">Username</string>
-    <string name="common_install">Install</string>
-    <string name="common_reset">Reset</string>
-    <string name="common_allow">Allow</string>
-    <string name="common_not_now">Not now</string>
-    <string name="common_github">GitHub</string>
-    <string name="common_support">Support</string>
     <string name="common_unlock">Unlock</string>
 
     <!-- Share intake (#959) -->
@@ -40,8 +20,6 @@
     <string name="share_intake_failed">Could not save the shared file to Downloads</string>
 
     <!-- Battery optimization -->
-    <string name="battery_title">Keep connections alive?</string>
-    <string name="battery_message">Android may close background SSH connections to save battery. Disabling battery optimization for haven-lite prevents this.</string>
 
     <!-- Workspace profiles -->
     <string name="workspace_section_title">Workspaces</string>

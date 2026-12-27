@@ -4,25 +4,8 @@
     <string name="common_cancel">إلغاء</string>
     <string name="common_save">حفظ</string>
     <string name="common_done">تم</string>
-    <string name="common_close">إغلاق</string>
-    <string name="common_ok">موافق</string>
     <string name="common_delete">حذف</string>
-    <string name="common_edit">تعديل</string>
-    <string name="common_rename">إعادة تسمية</string>
-    <string name="common_create">إنشاء</string>
-    <string name="common_disconnect">قطع الاتصال</string>
-    <string name="common_copy">نسخ</string>
-    <string name="common_paste">لصق</string>
     <string name="common_label">التسمية</string>
-    <string name="common_password">كلمة المرور</string>
-    <string name="common_port">المنفذ</string>
-    <string name="common_host">المضيف</string>
-    <string name="common_username">اسم المستخدم</string>
-    <string name="common_install">تثبيت</string>
-    <string name="common_reset">إعادة تعيين</string>
-    <string name="common_allow">سماح</string>
-    <string name="common_not_now">ليس الآن</string>
-    <string name="common_unlock">فتح القفل</string>
 
     <!-- KeysScreen -->
     <string name="keys_add_key">إضافة مفتاح</string>
@@ -107,7 +90,6 @@
     <string name="stepca_test_bad_root_cert">شهادة جذرية غير صالحة: %1$s</string>
     <string name="stepca_test_http_error">HTTP %1$d: %2$s</string>
     <string name="stepca_test_network_error">خطأ في الشبكة: %1$s</string>
-    <string name="stepca_empty_state">لا توجد سلطات شهادات مُعدّة.\nاضغط + لإضافة واحدة.</string>
     <string name="stepca_validation_required">%1$s مطلوب</string>
     <string name="stepca_validation_url">يجب أن يبدأ %1$s بـ https://</string>
     <string name="stepca_validation_pem">يجب أن تكون الشهادة الجذرية بترميز PEM</string>
@@ -146,8 +128,6 @@
     <string name="stepca_manual_entry">إدخال يدوي…</string>
     <string name="stepca_field_oidc_client_secret">سر عميل OIDC (اختياري)</string>
     <string name="stepca_field_oidc_client_secret_hint">اتركه فارغًا للعملاء العامين الذين يستخدمون PKCE فقط</string>
-    <string name="keys_discover_from_security_key">الاكتشاف من مفتاح الأمان</string>
-    <string name="keys_discover_from_security_key_hint">يعدّد بيانات اعتماد SSH-SK المقيمة من مفتاح أمان مُدرَج أو مُلامَس. يتخطى ssh-keygen -K.</string>
     <string name="keys_discover_picker_title">مفاتيح SSH المقيمة</string>
     <string name="keys_discover_picker_body">اختر بيانات الاعتماد المقيمة المراد استيرادها. يصبح كل منها إدخال مفتاح SSH جديد؛ وتبقى المادة الخاصة على مفتاح الأمان نفسه.</string>
     <string name="keys_discover_import_selected">استيراد المحدد</string>
@@ -181,7 +161,6 @@
     <string name="keys_register_on_security_key">إعداد مفتاح SSH على مفتاح الأمان</string>
     <string name="keys_register_on_security_key_body">ينشئ بيانات اعتماد sk-ssh-ed25519 مقيمة على مفتاح الأمان. ثم: وصّله عبر USB واضغط عليه، أو ضعه على الجهة الخلفية للهاتف من أجل NFC.</string>
     <string name="keys_register_verify_required">طلب رمز PIN في كل تسجيل دخول</string>
-    <string name="keys_register_verify_required_hint">مفعّل: يطلب المفتاح رمز PIN في كل مرة يوقّع فيها تسجيل دخول SSH (verify-required — أكثر أمانًا). معطّل: اللمس فقط.</string>
     <string name="keys_register_pin">رمز PIN لمفتاح الأمان</string>
     <string name="keys_register_pin_confirm">تأكيد رمز PIN</string>
     <string name="keys_register_pin_hint">اختر رمز PIN إذا كان المفتاح جديدًا، أو أدخل رمزه الحالي. 4 أحرف فأكثر.</string>

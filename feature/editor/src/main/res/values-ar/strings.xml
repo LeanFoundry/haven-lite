@@ -7,8 +7,6 @@
     <string name="editor_word_wrap">التفاف الكلمات</string>
     <string name="editor_open_in_editor">فتح في المحرر</string>
     <string name="editor_save">حفظ</string>
-    <string name="editor_saved">تم حفظ %s</string>
-    <string name="editor_save_failed">فشل الحفظ: %s</string>
     <string name="editor_undo">تراجع</string>
     <string name="editor_redo">إعادة</string>
     <string name="editor_find">بحث</string>

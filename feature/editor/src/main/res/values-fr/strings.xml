@@ -7,8 +7,6 @@
     <string name="editor_word_wrap">Retour à la ligne</string>
     <string name="editor_open_in_editor">Ouvrir dans l’éditeur</string>
     <string name="editor_save">Enregistrer</string>
-    <string name="editor_saved">%s enregistré</string>
-    <string name="editor_save_failed">Échec de l’enregistrement : %s</string>
     <string name="editor_undo">Annuler</string>
     <string name="editor_redo">Rétablir</string>
     <string name="editor_find">Rechercher</string>

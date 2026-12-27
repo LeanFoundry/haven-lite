@@ -3,26 +3,10 @@
     <!-- Common -->
     <string name="common_cancel">Отмена</string>
     <string name="common_save">Сохранить</string>
-    <string name="common_done">Готово</string>
-    <string name="common_close">Закрыть</string>
     <string name="common_ok">OK</string>
     <string name="common_delete">Удалить</string>
-    <string name="common_edit">Изменить</string>
     <string name="common_rename">Переименовать</string>
-    <string name="common_create">Создать</string>
-    <string name="common_disconnect">Отключить</string>
     <string name="common_copy">Копировать</string>
-    <string name="common_paste">Вставить</string>
-    <string name="common_label">Метка</string>
-    <string name="common_password">Пароль</string>
-    <string name="common_port">Порт</string>
-    <string name="common_host">Хост</string>
-    <string name="common_username">Имя пользователя</string>
-    <string name="common_install">Установить</string>
-    <string name="common_reset">Сбросить</string>
-    <string name="common_allow">Разрешить</string>
-    <string name="common_not_now">Не сейчас</string>
-    <string name="common_unlock">Разблокировать</string>
 
     <!-- SftpScreen navigation -->
     <string name="sftp_navigate_up">Наверх</string>
@@ -57,7 +41,6 @@
     <string name="sftp_path_copied">Путь скопирован</string>
 
     <!-- FileListItem -->
-    <string name="sftp_directory">Директория</string>
     <string name="sftp_directory_icon">Директория</string>
     <string name="sftp_folder_item_count">%d элемент</string>
     <string name="sftp_folder_item_count_plural">%d элементов</string>
@@ -113,15 +96,12 @@
     <string name="sftp_start_sync">Начать</string>
     <string name="sftp_preview">Предпросмотр</string>
     <string name="sftp_dry_run_results">Результаты пробного запуска</string>
-    <string name="sftp_start_for_real">Запустить по-настоящему</string>
-    <string name="sftp_sync_cancelled">Синхронизация отменена</string>
     <!-- Rename dialog -->
     <string name="sftp_rename_title">Переименовать</string>
     <string name="sftp_new_name">Новое имя</string>
 
     <!-- Share link -->
     <string name="sftp_share_link">Поделиться ссылкой</string>
-    <string name="sftp_link_copied">Ссылка скопирована</string>
 
     <!-- Folder size -->
     <string name="sftp_folder_size">Размер папки</string>
@@ -201,9 +181,7 @@
     <!-- Backfill 2026-07: strings added since the last i18n pass -->
     <string name="sftp_new_sync">Новая синхронизация rclone</string>
     <string name="sftp_encrypt">Зашифровать (age)</string>
-    <string name="sftp_encrypt_sub">Шифрует для ключа age — можно прочитать где угодно с помощью инструмента age</string>
     <string name="sftp_decrypt">Расшифровать (age)</string>
-    <string name="sftp_decrypt_sub">Расшифровывает с помощью сохранённого идентификатора age</string>
     <string name="sftp_encrypt_title">Зашифровать с помощью age</string>
     <string name="sftp_encrypt_recipient_hint">Или вставьте получателя (age1…)</string>
     <string name="sftp_encrypt_action">Зашифровать</string>
