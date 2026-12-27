@@ -6,12 +6,13 @@ import java.io.File
 
 /**
  * Links the app opens or queries belong to this repository, not to upstream.
- * Comments may still cite upstream issues, so comment lines are skipped.
+ * Comments may still cite upstream issues, so comment lines are skipped, and
+ * the RDP error hints link to the upstream issues that hold the fix steps.
  */
 class UpstreamLinksTest {
 
     private val upstreamUrl =
-        Regex("""https://(github\.com/(GlassHaven|GlassOnTin)/|glass(haven|ontin)\.github\.io)""")
+        Regex("""https://(github\.com/(GlassHaven|GlassOnTin)/(?!Haven/issues/\d)|glass(haven|ontin)\.github\.io)""")
 
     private fun isComment(line: String) =
         line.trimStart().let { it.startsWith("//") || it.startsWith("*") || it.startsWith("/*") }
