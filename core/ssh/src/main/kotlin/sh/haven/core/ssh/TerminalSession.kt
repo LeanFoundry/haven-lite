@@ -25,7 +25,7 @@ class TerminalSession(
     @Volatile private var client: SshConnection,
     @Volatile private var onDataReceived: (ByteArray, Int, Int) -> Unit,
     /**
-     * Permanent, non-swappable mirror of every output chunk (the agent
+     * Permanent, non-swappable mirror of every output chunk (the
      * scrollback ring). Unlike [onDataReceived] it is NOT replaced by
      * [replaceDataCallback], so it survives terminal reattach — required now
      * that SSH sessions are created at connect time and the emulator attaches

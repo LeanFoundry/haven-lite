@@ -1,16 +1,14 @@
 package sh.haven.core.data.agent
 
 /**
- * UI-level commands the agent transport can post to drive the user's
- * existing surfaces. Distinct from [ConsentRequest] — these are
- * tap-equivalent navigation / state-promotion actions that reveal the
- * same UI the user already has access to. The agent layer publishes,
- * the UI layer collects (`HavenNavHost`, [sh.haven.feature.sftp.SftpViewModel]).
+ * UI-level commands posted to drive the user's existing surfaces from
+ * outside them (share intake, deep links, workspaces, notifications).
+ * These are tap-equivalent navigation / state-promotion actions. The UI
+ * layer collects them (`HavenNavHost`, [sh.haven.feature.sftp.SftpViewModel]).
  *
  * Sealed so the collector exhaustively handles every variant. Adding a
- * new verb is intentionally a multi-site change: a new variant here, a
- * matching MCP tool, and a collector branch in whichever screen owns
- * the surface.
+ * new verb is intentionally a multi-site change: a new variant here and a
+ * collector branch in whichever screen owns the surface.
  */
 sealed class AgentUiCommand {
     /**
@@ -38,36 +36,10 @@ sealed class AgentUiCommand {
      *
      * Tap-equivalent: same effect as the user tapping the Terminal tab
      * and tapping the right session header. No effect when no tab
-     * matches — agents discover live sessionIds via `list_sessions`,
-     * so a stale ID drops silently.
+     * matches, so a stale ID drops silently.
      */
     data class FocusTerminalSession(
         val sessionId: String,
-    ) : AgentUiCommand()
-
-    /**
-     * Stage a conversion job in the SFTP screen's convert dialog with
-     * the given form-field defaults. The user reviews and taps Convert
-     * to actually run ffmpeg — the agent suggests, the user confirms.
-     * Tap-equivalent because the destructive action (transcode) still
-     * requires the user's tap on the dialog's Convert button.
-     *
-     * Any of [container] / [videoEncoder] / [audioEncoder] may be null,
-     * in which case the dialog uses its existing defaults (extension-
-     * based for container, "copy" for encoders). The dialog's audio-
-     * only auto-correct still runs, so a video container suggested for
-     * an audio-only source self-corrects on probe.
-     *
-     * VISION.md §1a names this verb explicitly as the example for
-     * cross-tab agent-driven UI — opening a primitive's dialog with
-     * prefilled args.
-     */
-    data class OpenConvertDialog(
-        val profileId: String,
-        val sourcePath: String,
-        val container: String? = null,
-        val videoEncoder: String? = null,
-        val audioEncoder: String? = null,
     ) : AgentUiCommand()
 
     /**
@@ -142,21 +114,6 @@ sealed class AgentUiCommand {
     ) : AgentUiCommand()
 
     /**
-     * Open [path] (under [profileId]) in Haven's text editor. The
-     * collector switches the pager to the SFTP page; SftpViewModel
-     * selects the profile if needed, navigates to the parent directory,
-     * then calls `openInEditor` with a synthetic entry for [path].
-     *
-     * Tap-equivalent: same effect as the user navigating to the file's
-     * parent directory and tapping the file row's "Open in editor"
-     * action.
-     */
-    data class OpenInEditor(
-        val profileId: String,
-        val path: String,
-    ) : AgentUiCommand()
-
-    /**
      * Open [path] (under [profileId]) in Haven's archive-extraction overlay
      * (#959 Part B). The collector switches the pager to the SFTP page;
      * SftpViewModel selects the profile if needed, lands on the file's parent
@@ -181,15 +138,12 @@ sealed class AgentUiCommand {
      * using the same code path a UI tap would, so route-through,
      * stored passwords, and key auth all apply identically.
      *
-     * Used by the MCP `connect_profile` tool — the only sanctioned
-     * way for the agent to drive a connect, since this re-uses the
-     * existing UI password-prompt fallback when neither a stored
-     * password nor a key is configured.
+     * Re-uses the existing UI password-prompt fallback when neither a
+     * stored password nor a key is configured.
      *
      * [sessionName], when non-null, pre-selects a session-manager
      * (tmux/zellij/screen) session by name instead of surfacing the
-     * interactive session picker — the agent can't tap that picker, so a
-     * connect to a profile with existing sessions would otherwise stall.
+     * interactive session picker.
      * The name is attached if it already exists or created otherwise
      * (`new-session -A -s <name>`). Ignored for transports / profiles with
      * no session manager.
@@ -201,8 +155,7 @@ sealed class AgentUiCommand {
 
     /**
      * Connect from a `haven://connect` deep link that matched exactly one
-     * saved profile (#305). Unlike [ConnectProfile] (the MCP path, no
-     * prompt), this is routed through a confirmation step in
+     * saved profile (#305). Unlike [ConnectProfile] (no prompt), this is routed through a confirmation step in
      * [ConnectionsViewModel] before connecting: a BROWSABLE deep link can be
      * fired by an arbitrary web page, and the confirm blocks a drive-by
      * connect that would otherwise use the profile's stored credentials. On
@@ -230,58 +183,6 @@ sealed class AgentUiCommand {
         val port: Int?,
         val transport: String,
         val session: String?,
-    ) : AgentUiCommand()
-
-    /**
-     * Answer the password / key-passphrase prompt currently shown by
-     * ConnectionsViewModel (its `_passwordFallback` dialog): supply the secret
-     * a human would type, then re-drive the stalled connect through the same
-     * path. Used by the MCP `answer_auth_prompt` verb. No-op when no prompt is
-     * pending.
-     */
-    data class AnswerAuthPrompt(
-        val password: String,
-        val username: String? = null,
-        val rememberPassword: Boolean = false,
-    ) : AgentUiCommand()
-
-    /**
-     * Answer the session-manager picker currently shown by
-     * ConnectionsViewModel (its `_sessionSelection` dialog): pick an existing
-     * session by name, or pass [sessionName] = null to create a new one — then
-     * re-drive the stalled attach through `onSessionSelected`, the same path a
-     * human tap uses. Used by the MCP `answer_session_picker` verb. No-op when
-     * no picker is pending.
-     */
-    data class AnswerSessionSelection(
-        val sessionId: String,
-        val sessionName: String? = null,
-    ) : AgentUiCommand()
-
-    /**
-     * Encrypt the file at [path] on [profileId] to [recipients] (age
-     * `age1…` strings), producing `<name>.age` in the same folder. The
-     * collector ([sh.haven.feature.sftp.SftpViewModel]) selects the
-     * profile if needed and runs `encryptFile` — the same code path the
-     * file browser's Encrypt (age) action drives, so the user sees the
-     * progress and the result appear. Used by the MCP `encrypt_file`
-     * verb (VISION §2). Non-destructive: the original is kept.
-     */
-    data class EncryptFile(
-        val profileId: String,
-        val path: String,
-        val recipients: List<String>,
-    ) : AgentUiCommand()
-
-    /**
-     * Decrypt the `.age` file at [path] on [profileId] in place (strips
-     * `.age`) using any stored age identity. Collector runs `decryptFile`
-     * — same path as the file browser's Decrypt (age) action. Used by
-     * the MCP `decrypt_file` verb (VISION §2).
-     */
-    data class DecryptFile(
-        val profileId: String,
-        val path: String,
     ) : AgentUiCommand()
 
     data object OpenBackupPasswordDialog : AgentUiCommand()

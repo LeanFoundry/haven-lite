@@ -198,7 +198,7 @@ interface KeystoreSection {
 /**
  * Unified read-only view across every [KeystoreSection]. Composed at
  * the application layer (typically `core/data`) so the security audit
- * screen, agent transport, and any future export tooling all consult
+ * screen and any future export tooling all consult
  * the same surface.
  *
  * Adapters that convert between section-native shapes (e.g. [SshKey]

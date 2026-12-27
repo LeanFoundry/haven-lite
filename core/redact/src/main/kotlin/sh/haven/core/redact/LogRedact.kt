@@ -9,7 +9,7 @@ import java.security.SecureRandom
  * Haven logged hostnames, ports, usernames, profile labels and SSH key labels in
  * plain text. Since Android 4.1 another app cannot read our logcat, so the
  * exposure is not silent harvesting — it is **sharing**. `adb logcat` and
- * `adb bugreport` capture it, Haven shows logcat in Settings and over MCP, and
+ * `adb bugreport` capture it, Haven shows logcat in Settings, and
  * v5.87.3 actively asks users to paste crash reports into bug tickets. #518 was
  * filed by someone who had to hand-redact their own log to file it safely, which
  * is the whole argument in one sentence.

@@ -1519,7 +1519,7 @@ class DesktopManager @Inject constructor(
     }
 
     // ---- App windows: one GUI app in a cage kiosk, surfaced in the
-    //      present_media overlay (not a full desktop). Reuses the nested-
+    //      app-window overlay (not a full desktop). Reuses the nested-
     //      Wayland launch path with a per-call compositor command and is
     //      tracked by an opaque sessionId in a parallel registry, so it
     //      needs no compile-time DesktopEnvironment enum entry. ----

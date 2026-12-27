@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.emptyFlow
  * Pluggable keep-alive signal for the foreground connection service.
  *
  * Anything that needs the FGS to stay running but isn't a session
- * (e.g. the MCP agent endpoint or an active AnyConnect tunnel) implements
+ * (e.g. an active AnyConnect tunnel) implements
  * this interface and contributes it via Hilt `@IntoSet`.
  */
 interface ForegroundKeepAlive {

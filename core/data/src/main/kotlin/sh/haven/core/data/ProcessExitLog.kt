@@ -165,7 +165,7 @@ class ProcessExitLog(private val context: Context) {
      * The kills the user has not been told about yet — refreshes first, then
      * advances the notified marker past everything returned, so each death is
      * announced once. Only deaths that [ProcessExitRecord.tookActiveWork]
-     * qualify; cached-process housekeeping stays in [records] for MCP but is
+     * qualify; cached-process housekeeping stays in [records] but is
      * not worth a banner.
      */
     fun consumeUnnotified(): List<ProcessExitRecord> {

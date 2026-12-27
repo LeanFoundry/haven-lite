@@ -26,7 +26,7 @@ sealed class DesktopTab {
      * The protocol-neutral session driver, populated for tabs that
      * carry a remote desktop connection. Null for tabs without one
      * (e.g. native Wayland, which renders into a TextureView and
-     * has no agent-driveable input plane). #128.
+     * has no driveable input plane). #128.
      */
     abstract val remoteDesktop: RemoteDesktopSession?
 

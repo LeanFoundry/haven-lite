@@ -24,7 +24,6 @@ private const val TAG = "ReticulumSessionManager"
 @Singleton
 class ReticulumSessionManager @Inject constructor(
     private val transport: ReticulumTransport,
-    private val forwardServer: ReticulumForwardServer,
 ) {
 
     data class SessionState(
@@ -213,10 +212,6 @@ class ReticulumSessionManager @Inject constructor(
         val session = _sessions.value[sessionId] ?: return
         _sessions.update { it - sessionId }
         shellSessions.remove(sessionId)
-        // Tear down any port forwards if this was the profile's last session.
-        if (_sessions.value.values.none { it.profileId == session.profileId }) {
-            forwardServer.stopAllForProfile(session.profileId)
-        }
         scope.launch {
             try {
                 session.reticulumSession?.close()
@@ -228,19 +223,9 @@ class ReticulumSessionManager @Inject constructor(
         }
     }
 
-    /** Send [text] as UTF-8 to the rnsh session's input — sendInput contract, see #366. */
-    fun sendInput(sessionId: String, text: String) {
-        val session = _sessions.value[sessionId]
-            ?: throw IllegalStateException("No Reticulum session: $sessionId")
-        val rns = session.reticulumSession
-            ?: throw IllegalStateException("Reticulum session $sessionId has no live transport")
-        rns.sendInput(text.toByteArray(Charsets.UTF_8))
-    }
-
     fun removeAllSessionsForProfile(profileId: String) {
         val toRemove = _sessions.value.values.filter { it.profileId == profileId }
         _sessions.update { map -> map.filterValues { it.profileId != profileId } }
-        forwardServer.stopAllForProfile(profileId)
         scope.launch {
             toRemove.forEach { session ->
                 try {
@@ -258,7 +243,6 @@ class ReticulumSessionManager @Inject constructor(
         val snapshot = _sessions.value.values.toList()
         _sessions.update { emptyMap() }
         shellSessions.clear()
-        forwardServer.stopAll()
         scope.launch {
             snapshot.forEach { session ->
                 try {

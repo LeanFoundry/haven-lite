@@ -21,10 +21,8 @@ import javax.inject.Singleton
  * a terminal tab — and waits for the session to come up. Then types the
  * command straight into the PTY.
  *
- * Delivery is a direct [SshSessionManager.sendInput], NOT the agent input
- * queue: the queue waits for *new* prompt output after a running command, but
- * a freshly-connected shell already sits at its prompt, so the queue would
- * wait forever. A short settle delay lets the login shell render its prompt,
+ * Delivery is a direct [SshSessionManager.sendInput]. A short settle delay
+ * lets the login shell render its prompt,
  * and a brief retry covers the terminal tab attaching a beat after the session
  * reports CONNECTED.
  *

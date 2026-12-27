@@ -163,13 +163,6 @@ class BleSerialSessionManager @Inject constructor(
         }
     }
 
-    /** Send [text] as UTF-8 to the session (sendInput contract, #366). */
-    fun sendInput(sessionId: String, text: String) {
-        val session = _sessions.value[sessionId]?.session
-            ?: throw IllegalStateException("No live BLE-serial session: $sessionId")
-        session.sendInput(text.toByteArray(Charsets.UTF_8))
-    }
-
     // Close the terminal session if one exists (it owns the link), else the bare
     // link opened by connectSession before a terminal was created.
     private fun tearDown(state: SessionState) {

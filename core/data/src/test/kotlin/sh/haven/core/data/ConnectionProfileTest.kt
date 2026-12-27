@@ -1,7 +1,6 @@
 package sh.haven.core.data
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -218,21 +217,15 @@ class ConnectionProfileTest {
     // --- OPENAI connection type ---
 
     @Test
-    fun `isOpenai returns true when connectionType is OPENAI`() {
-        val p = ConnectionProfile(
-            label = "llama", host = "msi-z790", username = "u",
-            connectionType = "OPENAI",
-        )
-        assert(p.isOpenai) { "Expected isOpenai == true for connectionType=OPENAI" }
-    }
-
-    @Test
-    fun `OPENAI is not a terminal or desktop connection`() {
-        val p = ConnectionProfile(
+    fun `saved OPENAI profile is treated like an unknown connection type`() {
+        val openai = ConnectionProfile(
             label = "llama", host = "h", username = "u", connectionType = "OPENAI",
         )
-        assert(!p.isTerminal) { "Expected isTerminal == false for OPENAI" }
-        assert(!p.isDesktop) { "Expected isDesktop == false for OPENAI" }
+        val unknown = openai.copy(connectionType = "NOT_A_TYPE")
+        assertEquals(unknown.isTerminal, openai.isTerminal)
+        assert(openai.isTerminal) { "Unknown types fall through to the terminal/SSH branch" }
+        assert(!openai.isSsh) { "OPENAI must not be auto-connected as SSH" }
+        assert(!openai.isDesktop) { "Expected isDesktop == false for OPENAI" }
     }
 
     @Test
@@ -241,60 +234,13 @@ class ConnectionProfileTest {
         assertNull(p.openaiPathPrefix)
         assertNull(p.openaiApiKey)
         assertNull(p.aiProtocol)
-        assertFalse(p.isOpenai)
-    }
-
-    @Test
-    fun `openaiBaseUrl handles full https URLs, prefixes, and bare hosts`() {
-        assertEquals(
-            "https://openrouter.ai/api/v1",
-            ConnectionProfile(
-                label = "or",
-                host = "https://openrouter.ai/api/v1/",
-                port = 0,
-                username = "",
-                connectionType = "OPENAI",
-            ).openaiBaseUrl,
-        )
-        assertEquals(
-            "https://openrouter.ai/api",
-            ConnectionProfile(
-                label = "or",
-                host = "https://openrouter.ai",
-                port = 0,
-                username = "",
-                connectionType = "OPENAI",
-                openaiPathPrefix = "/api",
-            ).openaiBaseUrl,
-        )
-        assertEquals(
-            "https://openrouter.ai",
-            ConnectionProfile(
-                label = "or",
-                host = "openrouter.ai",
-                port = 443,
-                username = "",
-                connectionType = "OPENAI",
-            ).openaiBaseUrl,
-        )
-        assertEquals(
-            "http://192.168.1.20:80",
-            ConnectionProfile(
-                label = "local",
-                host = "192.168.1.20",
-                port = 0,
-                username = "",
-                connectionType = "OPENAI",
-            ).openaiBaseUrl,
-        )
     }
 
     @Test
     fun `aiProtocol is stored as the raw string`() {
         val p = ConnectionProfile(label = "t", host = "h", username = "u", aiProtocol = "ANTHROPIC")
         assertEquals("ANTHROPIC", p.aiProtocol)
-        // No entity-level normalisation — null/blank stays as written and is
-        // treated as OPENAI at the AiProtocol.fromStored boundary.
+        // No entity-level normalisation — null/blank stays as written.
         assertNull(ConnectionProfile(label = "t", host = "h", username = "u").aiProtocol)
     }
 

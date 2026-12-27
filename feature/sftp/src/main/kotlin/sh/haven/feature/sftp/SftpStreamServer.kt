@@ -26,8 +26,7 @@ private const val TAG = "SftpStreamServer"
  * Callers register one file at a time via [publish], passing a per-file
  * [Opener] that knows how to re-open an InputStream at a given byte
  * offset on whatever `ChannelSftp` they control. This keeps the server
- * independent of any specific session manager or profile lookup and lets
- * both the SFTP browser ViewModel and the MCP agent use the same server.
+ * independent of any specific session manager or profile lookup.
  *
  * SFTP channels are not safe to read from concurrently, so all body
  * writes are serialized on an internal lock. That's acceptable for

@@ -30,7 +30,6 @@
     <string name="common_reset">Reset</string>
     <string name="common_allow">Allow</string>
     <string name="common_not_now">Not now</string>
-    <string name="common_import">Import</string>
     <string name="common_add">Add</string>
     <string name="common_download">Download</string>
     <string name="common_github">GitHub</string>
@@ -74,7 +73,6 @@
     <string name="workspace_launch_dismiss">Dismiss</string>
     <string name="biometric_screen_lock_icon">Screen lock</string>
     <string name="desktop_screen_title">Desktop</string>
-    <string name="agent_deny">Deny</string>
 
     <!-- Biometric lock screen -->
     <string name="app_biometric_locked_title">haven-lite is locked</string>
@@ -316,62 +314,9 @@
     <string name="app_desktop_move_tab_left_cd">Move left</string>
     <string name="app_desktop_move_tab_right_cd">Move right</string>
 
-    <!-- Agent consent sheet -->
-    <string name="app_agent_pair_title">Pair MCP client?</string>
-    <string name="app_agent_action_requested">Agent action requested</string>
-    <string name="app_agent_from_client">From: %1$s</string>
-    <string name="app_agent_tool">Tool: %1$s</string>
-    <string name="app_agent_bypass_label">Allow all MCP requests from \'%1$s\' until haven-lite restarts</string>
-    <string name="app_agent_bypass_description">Includes destructive operations (terminal input, file write/delete, APK install). Cleared on app kill.</string>
-    <string name="app_agent_auto_allow_window">Auto-allow window:</string>
-    <string name="app_agent_minutes">%1$dm</string>
-    <string name="app_agent_allow_for_minutes">Allow for %1$dm</string>
-    <string name="app_agent_pair">Pair</string>
-    <string name="app_agent_block_client">Block</string>
-    <string name="app_agent_egress_title">Allow internet egress?</string>
-    <string name="app_agent_egress_scheme">Scheme: %1$s</string>
-    <string name="app_agent_egress_allow_once">Allow once</string>
-    <string name="app_agent_egress_allow_session">Allow session</string>
-
-    <!-- Agent presentation sheet -->
+    <!-- App window sheet -->
     <string name="app_present_app_missing_details">App window is missing its connection details.</string>
     <string name="app_window_scale_saved">Saved as this app\'s default size</string>
-    <string name="app_present_dismiss">Dismiss</string>
-    <string name="app_present_image_shared_cd">Image shared by agent</string>
-    <string name="app_present_pause">Pause</string>
-    <string name="app_present_play">Play</string>
-    <string name="app_present_preparing_audio">Preparing audio…</string>
-    <string name="app_present_minimize">Minimize</string>
-    <string name="app_present_pip">Picture-in-picture</string>
-
-    <!-- Agent Activity log — result summaries shown under each MCP call (#239). Tool names stay in English. -->
-    <string name="agent_summary_ok">ok</string>
-    <string name="agent_summary_entries_at">%1$d entries at %2$s:%3$s</string>
-    <string name="agent_summary_entries_via">%1$d entries via %2$s at %3$s</string>
-    <string name="agent_summary_version">version %1$s</string>
-    <string name="agent_summary_dispatched">dispatched %1$s</string>
-    <string name="agent_summary_bytes">%1$d bytes</string>
-    <string name="agent_summary_disconnected">disconnected</string>
-    <string name="agent_summary_pf_saved">saved</string>
-    <string name="agent_summary_pf_saved_activated">saved, activated</string>
-    <string name="agent_summary_pf_bound">%1$s, port %2$d</string>
-    <string name="agent_summary_pf_removed">removed</string>
-    <string name="agent_summary_pf_removed_deactivated">removed and deactivated</string>
-    <string name="agent_summary_uploaded_bytes">uploaded %1$d bytes</string>
-    <string name="agent_summary_served_bytes">served %1$d bytes from %2$s</string>
-    <string name="agent_summary_deleted">deleted</string>
-    <string name="agent_summary_uploaded_bytes_via">uploaded %1$d bytes via %2$s</string>
-    <string name="agent_summary_deleted_via">deleted via %1$s</string>
-    <string name="agent_summary_bytes_typed">%1$d bytes typed</string>
-    <string name="agent_summary_converted">%1$d KiB in %2$d ms</string>
-    <string name="agent_summary_kib_installed">%1$d KiB installed</string>
-    <string name="agent_summary_reused_existing">reused existing</string>
-    <string name="agent_summary_opened">opened</string>
-    <string name="agent_summary_mib_installed">%1$d MiB installed</string>
-    <string name="agent_summary_enabled_at">enabled at %1$s:%2$d</string>
-    <string name="agent_summary_enabled">enabled</string>
-    <string name="app_present_fullscreen">Fullscreen</string>
-    <string name="app_present_exit_fullscreen">Exit fullscreen</string>
 
     <!-- Tasker/MacroDroid plugin (#367) -->
     <string name="tasker_plugin_name">Run command on a haven-lite server</string>
@@ -405,22 +350,6 @@
     <string name="backup_pull_toast_failure">Backup pull failed: %1$s</string>
     <string name="backup_pull_started">Pulling backup in background…</string>
     <string name="backup_pull_no_password">No password saved. Opening haven-lite…</string>
-    <plurals name="app_agent_more_pending">
-        <item quantity="one">＋%1$d more request waiting behind this one — you’ll see it after this</item>
-        <item quantity="other">＋%1$d more requests waiting behind this one — you’ll see them after this</item>
-    </plurals>
-    <plurals name="agent_summary_connections">
-        <item quantity="one">%1$d connection</item>
-        <item quantity="other">%1$d connections</item>
-    </plurals>
-    <plurals name="agent_summary_sessions">
-        <item quantity="one">%1$d session</item>
-        <item quantity="other">%1$d sessions</item>
-    </plurals>
-    <plurals name="agent_summary_remotes">
-        <item quantity="one">%1$d remote</item>
-        <item quantity="other">%1$d remotes</item>
-    </plurals>
     <string name="update_notification_channel">App updates</string>
     <string name="update_notification_title">haven-lite %1$s is available</string>
     <string name="update_notification_text">Tap to open the release page.</string>

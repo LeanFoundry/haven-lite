@@ -6,7 +6,6 @@
     <string name="nav_keys">鍵</string>
     <string name="nav_sftp">ファイル</string>
     <string name="nav_settings">設定</string>
-    <string name="nav_chat">チャット</string>
     <string name="common_cancel">キャンセル</string>
     <string name="common_save">保存</string>
     <string name="common_done">完了</string>
@@ -29,7 +28,6 @@
     <string name="common_reset">リセット</string>
     <string name="common_allow">許可</string>
     <string name="common_not_now">後で</string>
-    <string name="common_import">インポート</string>
     <string name="common_add">追加</string>
     <string name="common_download">ダウンロード</string>
     <string name="common_github">GitHub</string>

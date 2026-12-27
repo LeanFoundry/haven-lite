@@ -6,7 +6,6 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -398,7 +397,7 @@ class LocalSessionManager @Inject constructor(
     /**
      * Auto-start the guest notification bridge (#851) when a local session
      * opens and the master opt-in is enabled, so `haven-notify` "just works"
-     * without an explicit MCP attach. Stages the helper (re-copy idiom) and
+     * without further setup. Stages the helper (re-copy idiom) and
      * binds the abstract socket; both are idempotent. The bridge is cheap (no
      * hardware engine), so it simply runs while started; detach/pref-off stops
      * it. Async on [prefScope] so session start is never blocked on DataStore.
@@ -469,11 +468,10 @@ class LocalSessionManager @Inject constructor(
     ): String {
         // Reap any superseded dead shells for this profile before minting a
         // fresh one. A local shell never reconnects, so a DISCONNECTED entry is
-        // dead forever — its only value is letting the agent read the final
-        // output, which is moot once a new shell opens on the same profile.
+        // dead forever.
         // Without this, every disconnect→reconnect (or a proot stream drop that
         // exits the PTY via LocalSession.onExited) leaves the old DISCONNECTED
-        // session and its ring behind, piling up in list_sessions.
+        // session and its ring behind.
         reapDeadSessionsForProfile(profileId)
         val sessionId = UUID.randomUUID().toString()
         _sessions.update { map ->
@@ -506,86 +504,8 @@ class LocalSessionManager @Inject constructor(
     }
 
     /**
-     * Find or seed the canonical unpinned `LOCAL` carrier profile for [shellMode]
-     * (never hijacking a distro-pinned PRoot profile, #863), and either reuse a
-     * connected session matching [ProotManager.activeDistroId] or register a new
-     * `CONNECTING` session ready for headless attachment (#555).
-     */
-    suspend fun resolveOrRegisterAgentShell(
-        connectionRepository: sh.haven.core.data.repository.ConnectionRepository,
-        shellMode: ConnectionProfile.LocalShellMode,
-        reuse: Boolean,
-        desktopEnv: Map<String, String>?,
-    ): Triple<ConnectionProfile, String, SessionState?> {
-        if (shellMode == ConnectionProfile.LocalShellMode.SHIZUKU) ensureShizukuReady()
-        val defaultLabel = when (shellMode) {
-            ConnectionProfile.LocalShellMode.SHIZUKU -> "Shizuku Shell"
-            ConnectionProfile.LocalShellMode.ANDROID_SHELL -> "Android Shell"
-            ConnectionProfile.LocalShellMode.PROOT -> "Local Shell"
-        }
-        val candidates = connectionRepository.getAll().filter {
-            it.connectionType == "LOCAL" &&
-                it.resolvedLocalShellMode == shellMode &&
-                (shellMode != ConnectionProfile.LocalShellMode.PROOT || it.prootDistroId.isNullOrBlank())
-        }
-        val profile = candidates.firstOrNull { it.label == defaultLabel }
-            ?: candidates.firstOrNull()
-            ?: run {
-                val seeded = ConnectionProfile(
-                    label = defaultLabel,
-                    host = "localhost",
-                    username = "",
-                    port = 0,
-                    connectionType = "LOCAL",
-                    useAndroidShell = shellMode == ConnectionProfile.LocalShellMode.ANDROID_SHELL,
-                    localShellMode = shellMode.name,
-                )
-                connectionRepository.save(seeded)
-                connectionRepository.getAll().firstOrNull {
-                    it.connectionType == "LOCAL" &&
-                        it.label == defaultLabel &&
-                        it.resolvedLocalShellMode == shellMode &&
-                        (shellMode != ConnectionProfile.LocalShellMode.PROOT || it.prootDistroId.isNullOrBlank())
-                } ?: seeded
-            }
-        val activeDistroId = prootManager.activeDistroId
-        val alive = if (reuse) {
-            getSessionsForProfile(profile.id).firstOrNull { session ->
-                session.status == SessionState.Status.CONNECTED &&
-                    (
-                        shellMode != ConnectionProfile.LocalShellMode.PROOT ||
-                            (session.prootDistroId ?: activeDistroId) == activeDistroId
-                        )
-            }
-        } else {
-            null
-        }
-        val sessionId = alive?.sessionId ?: run {
-            val sessionDistroId = if (shellMode == ConnectionProfile.LocalShellMode.PROOT) {
-                profile.prootDistroId ?: activeDistroId.takeIf { it.isNotBlank() }
-            } else {
-                profile.prootDistroId
-            }
-            registerSession(
-                profile.id,
-                profile.label,
-                shellMode == ConnectionProfile.LocalShellMode.ANDROID_SHELL,
-                sessionDistroId,
-                desktopEnv = desktopEnv,
-                localShellMode = shellMode,
-                localShellRoot = profile.localShellRoot,
-                localWorkingDir = profile.localWorkingDir,
-                localColorPrompt = profile.localColorPrompt,
-                localCustomPs1 = profile.localCustomPs1,
-                localShellCommand = profile.localShellCommand,
-            )
-        }
-        return Triple(profile, sessionId, alive)
-    }
-
-    /**
      * Remove DISCONNECTED (process-exited) local sessions for [profileId] and
-     * free their agent-scrollback rings. Live (CONNECTING / CONNECTED) sessions
+     * free their scrollback rings. Live (CONNECTING / CONNECTED) sessions
      * are untouched. Called from [registerSession] so dead shells for the
      * profile being (re)opened don't accumulate in the session list.
      */
@@ -622,7 +542,7 @@ class LocalSessionManager @Inject constructor(
      *
      * When [plain] is true the user's `sessionManager` preference is
      * ignored entirely and a bare login shell is execed — needed for
-     * agent-driven test sessions that depend on Haven's own scrollback
+     * sessions that depend on Haven's own scrollback
      * ring being filled (which a multiplexer's DECSTBM-based status bar
      * defeats).
      */
@@ -913,7 +833,7 @@ class LocalSessionManager @Inject constructor(
      * [registerSession]'s `desktopEnv` so the shell joins that desktop (#285).
      * Null when [deId] is null. Throws if the id is unknown or not running.
      * Suspend (the Wayland socket name is probed in-guest), so callers must be
-     * suspend — done in the UI/MCP entry points, not [createTerminalSession].
+     * suspend — done in the UI entry points, not [createTerminalSession].
      */
     suspend fun resolveDesktopEnv(deId: String?): Map<String, String>? {
         if (deId == null) return null
@@ -923,9 +843,8 @@ class LocalSessionManager @Inject constructor(
     }
 
     /**
-     * Serializes [createTerminalSession] and [startHeadlessShell] so concurrent
-     * UI-tab sync and MCP `open_local_shell` callers can never both pass the
-     * `session.localSession != null` check and fork two PTYs for one sessionId (#555).
+     * Serializes [createTerminalSession] so concurrent callers can never both
+     * pass the `session.localSession != null` check and fork two PTYs for one sessionId (#555).
      */
     private val sessionAttachLock = Any()
 
@@ -978,12 +897,9 @@ class LocalSessionManager @Inject constructor(
             null
         }
 
-        // Permanent agent-scope mirror of PTY stdout, wired here so EVERY local
-        // shell — UI-opened or headless — feeds the ring that
-        // read_terminal_scrollback consumes (matches SshSessionManager's
-        // permanent onMirror tee). Previously only startHeadlessShell created
-        // the ring, so a shell the user opened by tapping Terminal had no ring
-        // and the agent saw "No scrollback available".
+        // Permanent mirror of PTY stdout into the scrollback ring, replayed on
+        // reattach and quoted in the connection log on exit (matches
+        // SshSessionManager's permanent onMirror tee).
         val localSession = LocalSession(
             sessionId = sessionId,
             profileId = session.profileId,
@@ -998,7 +914,7 @@ class LocalSessionManager @Inject constructor(
                 // Mark DISCONNECTED and drop the dead LocalSession in one
                 // update so sendInput / getActiveSession stop routing to a
                 // closed fd (which would swallow writes and report a false
-                // success). The agent ring is left intact so the
+                // success). The scrollback ring is left intact so the
                 // final output stays readable after the process exits.
                 _sessions.update { map ->
                     val existing = map[sessionId] ?: return@update map
@@ -1045,8 +961,7 @@ class LocalSessionManager @Inject constructor(
     /**
      * The live [LocalSession] for [sessionId], or null if none is attached.
      * Distinct from [isReadyForTerminal]: this returns the session that's
-     * *already* attached (e.g. an agent-side headless shell started by
-     * `open_local_shell`), letting the UI tab adopt it instead of forking
+     * *already* attached, letting the UI tab adopt it instead of forking
      * a second PTY for the same session.
      */
     fun getActiveSession(sessionId: String): LocalSession? =
@@ -1074,8 +989,7 @@ class LocalSessionManager @Inject constructor(
         // restarted blank. The old emulator's callback is left in place — it
         // harmlessly feeds the now-dead emulator (the PTY reader guards against
         // it throwing) and the persistent scrollback ring until reattach swaps
-        // it. Agent-owned (headless) sessions are likewise undisturbed, so the
-        // registry emulator the agent reads keeps updating.
+        // it.
     }
 
     /**
@@ -1121,112 +1035,10 @@ class LocalSessionManager @Inject constructor(
         }
     }
 
-    // --- Agent transport entry points -----------------------------------
-    //
-    // The MCP open_local_shell tool wants to (a) start a real PTY without
-    // a UI tab on top of it and (b) read/write that PTY through stable
-    // sessionId-keyed APIs that mirror the SSH side. The trio below
-    // (agent scrollback ring + headless start + sendInput) provides that;
-    // each piece is intentionally narrow so a future first-class "shell
-    // session that renders nowhere" mode can subsume them cleanly.
-
     // The ring + tee maps and their byte cap live in [AgentSessionMirror],
     // shared with UmlGuestManager so console-side UI features land once for
     // both PTY transports instead of being rediscovered per transport.
     private val agentMirror = AgentSessionMirror()
-
-    /**
-     * Spin up the PTY for [sessionId] without an attached UI surface,
-     * mirroring stdout into [AgentSessionMirror] so
-     * [readAgentScrollback] can return what the agent would see.
-     * Idempotent — if a [LocalSession] already exists for [sessionId]
-     * (e.g. the user opened a terminal tab for it), this is a no-op.
-     *
-     * [extraOnData], when non-null, is invoked for every chunk of PTY
-     * output alongside the agent scrollback ring. Lets a caller
-     * (notably the MCP `open_local_shell` handler) tee the stream
-     * into a [TerminalEmulator] without losing the byte-ring that
-     * `read_terminal_scrollback` consumes.
-     */
-    fun startHeadlessShell(
-        sessionId: String,
-        extraOnData: ((ByteArray, Int, Int) -> Unit)? = null,
-        plain: Boolean = false,
-    ) {
-        synchronized(sessionAttachLock) {
-            val session = _sessions.value[sessionId] ?: return
-            if (session.status == SessionState.Status.CONNECTING) {
-                connectSession(sessionId)
-            }
-            // The agent-emulator tee is registered in [AgentSessionMirror] so it
-            // survives reattachTerminalSession's callback swap; the create/reattach
-            // mirrors invoke it alongside the scrollback ring. Registered even when
-            // a UI tab already owns the LocalSession (the early return below),
-            // atomically replaying any buffered scrollback before live output
-            // resumes (#555).
-            extraOnData?.let { agentMirror.setTee(sessionId, it) }
-            if (session.localSession != null) return
-            val ls = createTerminalSession(
-                sessionId,
-                onDataReceived = { _, _, _ -> },
-                plain = plain,
-            ) ?: return
-            // Default to a sensible PTY size; the UI will resize once a tab
-            // attaches. 80x24 keeps line wrapping predictable for an agent
-            // that's about to do `printf` glyph tests.
-            ls.start(rows = 24, cols = 80)
-        }
-    }
-
-    /**
-     * Send [text] as UTF-8 to the PTY for [sessionId]. Throws when no
-     * session exists or no [LocalSession] is attached — the agent
-     * transport surfaces those as JSON-RPC errors.
-     */
-    fun sendInput(sessionId: String, text: String) {
-        val session = _sessions.value[sessionId]
-            ?: throw IllegalStateException("No local session: $sessionId")
-        val localSession = session.localSession
-            ?: throw IllegalStateException(
-                "Local session $sessionId has ended — open_local_shell again")
-        // The reader thread may have hit EOF (process exited) a beat before
-        // onExited cleared the reference; reject loudly rather than writing
-        // into a closed fd that swallows the bytes and reports false success.
-        if (!localSession.isAlive()) {
-            throw IllegalStateException(
-                "Local session $sessionId has ended — open_local_shell again")
-        }
-        localSession.sendInput(text.toByteArray(Charsets.UTF_8))
-    }
-
-    /**
-     * Suspend until the agent scrollback ring for [sessionId] has received
-     * its first bytes (the shell printed its prompt/banner) or [timeoutMs]
-     * elapses. Returns true if any output arrived. Lets `open_local_shell`
-     * hand back a session that's immediately usable instead of racing the
-     * asynchronously-started PTY reader thread.
-     */
-    suspend fun awaitFirstOutput(sessionId: String, timeoutMs: Long = 1500L): Boolean {
-        val deadline = System.currentTimeMillis() + timeoutMs
-        fun hasOutput() = agentMirror.hasOutput(sessionId)
-        while (System.currentTimeMillis() < deadline) {
-            if (hasOutput()) return true
-            // A shell that exits instantly (e.g. a broken env) never prints a
-            // prompt — stop waiting once it's no longer connected.
-            val status = _sessions.value[sessionId]?.status
-            if (status != null && status != SessionState.Status.CONNECTED) break
-            delay(40)
-        }
-        return hasOutput()
-    }
-
-    /**
-     * Read the most recent [maxBytes] of stdout from the agent-scope
-     * ring for [sessionId], or null if no ring exists yet (no headless
-     * or UI tab has run on this session).
-     */
-    fun readAgentScrollback(sessionId: String, maxBytes: Int): ByteArray? =
-        agentMirror.read(sessionId, maxBytes)
 
     fun removeAllSessionsForProfile(profileId: String) {
         val toRemove = _sessions.value.values.filter { it.profileId == profileId }

@@ -23,7 +23,6 @@
     <string name="common_reset">Zurücksetzen</string>
     <string name="common_allow">Erlauben</string>
     <string name="common_not_now">Nicht jetzt</string>
-    <string name="common_import">Importieren</string>
     <string name="common_add">Hinzufügen</string>
     <string name="common_download">Herunterladen</string>
     <string name="common_unlock">Entsperren</string>
@@ -257,13 +256,10 @@
     <string name="sftp_attach_pick_profile">Verbundenes Profil auswählen</string>
     <string name="sftp_attach_local_no_upload">Remote-Profil auswählen — lokal können keine Uploads empfangen werden</string>
     <string name="sftp_attach_will_upload_into">Wird hochgeladen in: %1$s</string>
-    <string name="sftp_chat_attach_pick_file">Datei an den Chat anhängen</string>
-    <string name="sftp_chat_attach_will_pick_from">Auswählen aus: %1$s</string>
     <string name="sftp_attach_sending">%1$s wird gesendet…</string>
     <string name="sftp_storage_permission_title">Speicherzugriff erforderlich</string>
     <string name="sftp_storage_permission_body">Tippen, um Zugriff auf lokale Dateien zu gewähren — Medienfunktionen, Durchsuchen und Übertragungen benötigen diese Berechtigung.</string>
     <string name="sftp_paste_unfinished">Unvollständiges Einfügen</string>
-    <string name="sftp_agent_chip">Agent</string>
     <string name="sftp_convert_dest_downloads">Downloads (dieses Gerät)</string>
     <string name="sftp_convert_dest_same_folder_local">Gleicher Ordner wie Quelle</string>
     <string name="sftp_convert_dest_same_folder_cloud">Zurück zur Cloud (gleicher Ordner)</string>

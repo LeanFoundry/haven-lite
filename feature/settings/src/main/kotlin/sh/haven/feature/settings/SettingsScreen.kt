@@ -49,13 +49,10 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.VpnLock
-import androidx.compose.material.icons.filled.Devices
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.Hub
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.LockReset
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material.icons.filled.Reorder
@@ -95,7 +92,6 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenu
@@ -233,10 +229,6 @@ fun SettingsScreen(
     val verboseLoggingEnabled by viewModel.verboseLoggingEnabled.collectAsState()
     val rdpProgressiveUpgrade by viewModel.rdpProgressiveUpgrade.collectAsState()
     val rdpAvcEnabled by viewModel.rdpAvcEnabled.collectAsState()
-    val mcpAgentEndpointEnabled by viewModel.mcpAgentEndpointEnabled.collectAsState()
-    val agentAllowFileRead by viewModel.agentAllowFileRead.collectAsState()
-    val unseenAgentActivity by viewModel.unseenAgentActivity.collectAsState()
-    val requireAgentConsentForWrites by viewModel.requireAgentConsentForWrites.collectAsState()
     val mouseInputEnabled by viewModel.mouseInputEnabled.collectAsState()
     val remoteClipboardToLocal by viewModel.remoteClipboardToLocalEnabled.collectAsState()
     val sudoPromptDetectionEnabled by viewModel.sudoPromptDetectionEnabled.collectAsState()
@@ -277,9 +269,6 @@ fun SettingsScreen(
     val terminalLocale by viewModel.terminalLocale.collectAsState()
     var showAuditLog by remember { mutableStateOf(false) }
     var showProotInstallLog by remember { mutableStateOf(false) }
-    var showAgentActivity by remember { mutableStateOf(false) }
-    var showPairedClients by remember { mutableStateOf(false) }
-    var showMcpTools by remember { mutableStateOf(false) }
     var showFontUrlDialog by remember { mutableStateOf(false) }
     var showRecommendedFontsDialog by remember { mutableStateOf(false) }
     // Lifted to SettingsScreen scope so a dialog's confirm handler can
@@ -360,93 +349,6 @@ fun SettingsScreen(
     val fontInstallingToastTmpl = stringResource(R.string.settings_font_installing_toast)
     val fontNamedInstalledToastTmpl = stringResource(R.string.settings_font_named_installed_toast)
     val fontResetMsg = stringResource(R.string.settings_terminal_font_reset_toast)
-    val mcpUrlCopiedMsg = stringResource(R.string.settings_mcp_url_copied_toast)
-    val mcpConfigCopiedMsg = stringResource(R.string.settings_mcp_config_copied_toast)
-    val agentAllowsClearedMsg = stringResource(R.string.settings_agent_allows_cleared_toast)
-    val mcpCaExportedMsg = stringResource(R.string.settings_mcp_https_ca_exported_toast)
-    val mcpCaExportFailedMsg = stringResource(R.string.settings_mcp_https_ca_export_failed_toast)
-    val mcpP12ImportedMsg = stringResource(R.string.settings_mcp_https_p12_imported_toast)
-    val mcpP12ImportFailedTmpl = stringResource(R.string.settings_mcp_https_p12_import_failed_toast)
-    val mcpP12ClearedMsg = stringResource(R.string.settings_mcp_https_p12_cleared_toast)
-
-    // SAF launchers for MCP local HTTPS root CA export and custom PKCS#12 import (#735)
-    var pendingMcpPkcs12Uri by remember { mutableStateOf<Uri?>(null) }
-    var mcpPkcs12Password by remember { mutableStateOf("") }
-    val mcpCaExportLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument("application/x-x509-ca-cert"),
-    ) { uri ->
-        if (uri != null) {
-            viewModel.exportMcpLocalCaToUri(uri) { ok ->
-                Toast.makeText(
-                    context,
-                    if (ok) mcpCaExportedMsg else mcpCaExportFailedMsg,
-                    Toast.LENGTH_SHORT,
-                ).show()
-            }
-        }
-    }
-    val mcpPkcs12ImportLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenDocument(),
-    ) { uri ->
-        if (uri != null) {
-            mcpPkcs12Password = ""
-            pendingMcpPkcs12Uri = uri
-        }
-    }
-    pendingMcpPkcs12Uri?.let { targetUri ->
-        AlertDialog(
-            onDismissRequest = {
-                pendingMcpPkcs12Uri = null
-                mcpPkcs12Password = ""
-            },
-            title = { Text(stringResource(R.string.settings_mcp_https_import_p12_title)) },
-            text = {
-                sh.haven.core.ui.PasswordField(
-                    value = mcpPkcs12Password,
-                    onValueChange = { mcpPkcs12Password = it },
-                    label = stringResource(R.string.settings_mcp_https_p12_password_label),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        val pw = mcpPkcs12Password
-                        pendingMcpPkcs12Uri = null
-                        mcpPkcs12Password = ""
-                        viewModel.importMcpCustomPkcs12FromUri(targetUri, pw) { result ->
-                            result.fold(
-                                onSuccess = {
-                                    Toast.makeText(context, mcpP12ImportedMsg, Toast.LENGTH_SHORT).show()
-                                },
-                                onFailure = { err ->
-                                    val detail = err.message ?: err.javaClass.simpleName
-                                    Toast.makeText(
-                                        context,
-                                        String.format(mcpP12ImportFailedTmpl, detail),
-                                        Toast.LENGTH_LONG,
-                                    ).show()
-                                },
-                            )
-                        }
-                    },
-                ) {
-                    Text(stringResource(R.string.common_import))
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = {
-                        pendingMcpPkcs12Uri = null
-                        mcpPkcs12Password = ""
-                    },
-                ) {
-                    Text(stringResource(R.string.common_cancel))
-                }
-            },
-        )
-    }
-
     // SAF launchers for backup/restore
     var pendingPassword by remember { mutableStateOf("") }
     val exportLauncher = rememberLauncherForActivityResult(
@@ -523,18 +425,6 @@ fun SettingsScreen(
         ProotInstallLogScreen(onBack = { showProotInstallLog = false })
         return
     }
-    if (showAgentActivity) {
-        AgentActivityScreen(onBack = { showAgentActivity = false })
-        return
-    }
-    if (showPairedClients) {
-        PairedClientsScreen(onBack = { showPairedClients = false })
-        return
-    }
-    if (showMcpTools) {
-        McpToolsScreen(onBack = { showMcpTools = false })
-        return
-    }
     if (showFontUrlDialog) {
         FontFromUrlDialog(
             onInstall = { url ->
@@ -581,8 +471,7 @@ fun SettingsScreen(
     val settingsExpanded = remember {
         androidx.compose.runtime.mutableStateListOf(
             false, false, false, false, false, false, false, false, false, false,
-            false, // [10] AI agent (MCP)
-            false, // [11] Tunnels
+            false, // [10] Tunnels
         )
     }
     Column(modifier = Modifier.fillMaxSize()) {
@@ -1221,8 +1110,8 @@ fun SettingsScreen(
         if (onManageTunnels != null) {
             CollapsibleSettingsSection(
                 stringResource(R.string.settings_section_tunnels),
-                settingsExpanded[11],
-                { settingsExpanded[11] = !settingsExpanded[11] },
+                settingsExpanded[10],
+                { settingsExpanded[10] = !settingsExpanded[10] },
             ) {
                 SettingsItem(
                     icon = Icons.Filled.VpnLock,
@@ -1410,8 +1299,6 @@ fun SettingsScreen(
             onCheckedChange = viewModel::setRootShellInitMountNamespace,
         )
 
-        // Media extensions stays in Advanced (moved up from below the MCP
-        // block when the MCP/agent settings were split into their own section).
         // Which file extensions get ffmpeg previews and streaming.
         if (nativeFeatures.ffmpeg) {
             SettingsItem(
@@ -1423,403 +1310,6 @@ fun SettingsScreen(
         }
         }
 
-        // ── AI agent (MCP) — its own top-level section ──
-        // Every "lets an outside thing poke Haven via MCP" surface in one place:
-        // the endpoint master switch, per-capability gates, network exposure,
-        // trust-loopback, copy URL/config, paired clients and standing policies.
-        CollapsibleSettingsSection(stringResource(R.string.settings_section_mcp), settingsExpanded[10], { settingsExpanded[10] = !settingsExpanded[10] }) {
-        // MCP agent endpoint. OFF by default. Read tools run unprompted; write
-        // tools require a per-call (or per-session) bottom-sheet consent.
-        SettingsToggleItem(
-            icon = Icons.Filled.Hub,
-            title = stringResource(R.string.settings_agent_endpoint_title),
-            subtitle = if (mcpAgentEndpointEnabled) {
-                stringResource(R.string.settings_agent_endpoint_subtitle_on)
-            } else {
-                stringResource(R.string.settings_agent_endpoint_subtitle_off)
-            },
-            checked = mcpAgentEndpointEnabled,
-            onCheckedChange = viewModel::setMcpAgentEndpointEnabled,
-        )
-        if (mcpAgentEndpointEnabled) {
-            // Per-capability gate above per-call consent. Enabling the
-            // endpoint isn't enough on its own — raw file reads need
-            // this extra opt-in, because they let an agent exfiltrate
-            // any file in one call where other tools are scoped to
-            // narrower surfaces (terminal scrollback, list-only, etc.).
-            SettingsToggleItem(
-                icon = Icons.Filled.Hub,
-                title = stringResource(R.string.settings_agent_file_read_title),
-                subtitle = if (agentAllowFileRead) {
-                    stringResource(R.string.settings_agent_file_read_subtitle_on)
-                } else {
-                    stringResource(R.string.settings_agent_file_read_subtitle_off)
-                },
-                checked = agentAllowFileRead,
-                onCheckedChange = viewModel::setAgentAllowFileRead,
-            )
-
-            // Power-user gate for `queue_terminal_input` — lets agents
-            // type text + ENTER into any connected SSH session at the
-            // next matching prompt. Off by default; this is real
-            // keystroke injection.
-            val agentAllowTerminalInputQueue by viewModel.agentAllowTerminalInputQueue.collectAsState()
-            SettingsToggleItem(
-                icon = Icons.Filled.Hub,
-                title = stringResource(R.string.settings_agent_terminal_input_title),
-                subtitle = if (agentAllowTerminalInputQueue) {
-                    stringResource(R.string.settings_agent_terminal_input_subtitle_on)
-                } else {
-                    stringResource(R.string.settings_agent_terminal_input_subtitle_off)
-                },
-                checked = agentAllowTerminalInputQueue,
-                onCheckedChange = viewModel::setAgentAllowTerminalInputQueue,
-            )
-
-            // Dedicated reverse-tunnel endpoint. The MCP server only
-            // binds loopback on-device; to reach it from a laptop as the
-            // network roams, Haven brings up a headless, auto-reconnecting
-            // `-R` forward over the chosen SSH profile (decoupled from any
-            // interactive terminal session). Unset = on-device only.
-            val sshProfiles by viewModel.sshProfiles.collectAsState()
-            val mcpTunnelEndpointProfileId by viewModel.mcpTunnelEndpointProfileId.collectAsState()
-            var tunnelEndpointExpanded by remember { mutableStateOf(false) }
-            val selectedEndpointLabel = sshProfiles
-                .firstOrNull { it.id == mcpTunnelEndpointProfileId }?.label
-            Box {
-                SettingsItem(
-                    icon = Icons.Filled.Hub,
-                    title = stringResource(R.string.settings_reverse_tunnel_title),
-                    subtitle = selectedEndpointLabel?.let {
-                        stringResource(R.string.settings_reverse_tunnel_subtitle_set, it)
-                    } ?: stringResource(R.string.settings_reverse_tunnel_subtitle_unset),
-                    onClick = { tunnelEndpointExpanded = true },
-                )
-                DropdownMenu(
-                    expanded = tunnelEndpointExpanded,
-                    onDismissRequest = { tunnelEndpointExpanded = false },
-                ) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.settings_reverse_tunnel_none)) },
-                        onClick = {
-                            viewModel.setMcpTunnelEndpointProfileId(null)
-                            tunnelEndpointExpanded = false
-                        },
-                    )
-                    sshProfiles.forEach { option ->
-                        DropdownMenuItem(
-                            text = { Text(option.label) },
-                            onClick = {
-                                viewModel.setMcpTunnelEndpointProfileId(option.id)
-                                tunnelEndpointExpanded = false
-                            },
-                        )
-                    }
-                }
-            }
-
-            // Live status: is MCP actually riding a connected session right
-            // now? The picker above only says what's *configured* — this
-            // says what's actually open, so "why isn't MCP reaching my
-            // laptop" has an answer without checking logs.
-            val nearCarrierStatus by viewModel.mcpNearCarrierStatus.collectAsState()
-            val mcpHttpsEnabled by viewModel.mcpHttpsEnabled.collectAsState()
-            nearCarrierStatus.profileLabel?.let { label ->
-                val nearUrl = if (mcpHttpsEnabled && nearCarrierStatus.remoteHttpsPort != null) {
-                    "https://127.0.0.1:${nearCarrierStatus.remoteHttpsPort}/mcp"
-                } else {
-                    "http://127.0.0.1:${nearCarrierStatus.remotePort}/mcp"
-                }
-                Text(
-                    text = if (nearCarrierStatus.active) {
-                        "${stringResource(R.string.settings_reverse_tunnel_status_active, label)} ($nearUrl)"
-                    } else {
-                        stringResource(R.string.settings_reverse_tunnel_status_inactive, label)
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (nearCarrierStatus.active) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                    modifier = Modifier
-                        .padding(start = 24.dp, end = 24.dp, bottom = 8.dp)
-                        .let { mod ->
-                            if (nearCarrierStatus.active) {
-                                mod.clickable {
-                                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE)
-                                        as? android.content.ClipboardManager
-                                    clipboard?.setPrimaryClip(
-                                        android.content.ClipData.newPlainText(
-                                            "Haven Near MCP URL",
-                                            nearUrl,
-                                        ),
-                                    )
-                                    Toast.makeText(context, mcpUrlCopiedMsg, Toast.LENGTH_SHORT).show()
-                                }
-                            } else {
-                                mod
-                            }
-                        },
-                )
-            }
-
-            // Expose the endpoint on the active WireGuard tunnel too — a
-            // stable netstack address WG peers can reach across roams, no
-            // reverse forward. Off by default (wider surface than loopback).
-            val mcpWireguardEnabled by viewModel.mcpWireguardEnabled.collectAsState()
-            SettingsToggleItem(
-                icon = Icons.Filled.Hub,
-                title = stringResource(R.string.settings_mcp_wireguard_title),
-                subtitle = if (mcpWireguardEnabled) {
-                    stringResource(R.string.settings_mcp_wireguard_subtitle_on)
-                } else {
-                    stringResource(R.string.settings_mcp_wireguard_subtitle_off)
-                },
-                checked = mcpWireguardEnabled,
-                onCheckedChange = viewModel::setMcpWireguardEnabled,
-            )
-            if (mcpWireguardEnabled) {
-                McpTunnelCarrierDetailsSection(viewModel = viewModel)
-            }
-
-            // Warn when another app's system VPN holds the same address Haven's
-            // userspace WireGuard netstack binds — the kernel VPN shadows our
-            // listener so the WG endpoint is silently unreachable.
-            val mcpWireguardCollision by viewModel.mcpWireguardCollision.collectAsState()
-            mcpWireguardCollision?.takeIf { mcpWireguardEnabled }?.let { collision ->
-                androidx.compose.foundation.layout.Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = 24.dp, end = 24.dp, bottom = 8.dp),
-                    verticalAlignment = Alignment.Top,
-                ) {
-                    Icon(
-                        Icons.Filled.Warning,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.error,
-                        modifier = Modifier
-                            .padding(end = 12.dp, top = 2.dp)
-                            .size(20.dp),
-                    )
-                    Text(
-                        text = stringResource(
-                            R.string.settings_mcp_wireguard_collision,
-                            collision.vpnInterface,
-                            collision.address,
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error,
-                    )
-                }
-            }
-
-            // Also bind the device's Wi-Fi/LAN address so a same-network
-            // client reaches the endpoint directly (no WireGuard, no reverse
-            // forward). Off by default (wider surface than loopback, though
-            // still gated by client pairing).
-            val mcpLanBindEnabled by viewModel.mcpLanBindEnabled.collectAsState()
-            SettingsToggleItem(
-                icon = Icons.Filled.Wifi,
-                title = stringResource(R.string.settings_mcp_lan_title),
-                subtitle = if (mcpLanBindEnabled) {
-                    stringResource(R.string.settings_mcp_lan_subtitle_on)
-                } else {
-                    stringResource(R.string.settings_mcp_lan_subtitle_off)
-                },
-                checked = mcpLanBindEnabled,
-                onCheckedChange = viewModel::setMcpLanBindEnabled,
-            )
-
-            // Local HTTPS loopback listener (#735, #926): for on-device MCP
-            // clients (e.g. OPPO XiaoBu Next) that reject plain HTTP even on
-            // 127.0.0.1, and forwarded over MCP over SSH when connected.
-            val mcpHttpsEndpointUrl by viewModel.mcpHttpsEndpointUrl.collectAsState()
-            val mcpTlsSummary by viewModel.mcpTlsSummary.collectAsState()
-            LaunchedEffect(mcpHttpsEnabled) {
-                if (mcpHttpsEnabled) viewModel.refreshMcpTlsSummary()
-            }
-            val effectiveHttpsUrl = mcpHttpsEndpointUrl ?: "https://127.0.0.1:8750/mcp"
-            SettingsToggleItem(
-                icon = Icons.Filled.VpnLock,
-                title = stringResource(R.string.settings_mcp_https_title),
-                subtitle = if (mcpHttpsEnabled) {
-                    stringResource(R.string.settings_mcp_https_subtitle_on, effectiveHttpsUrl)
-                } else {
-                    stringResource(R.string.settings_mcp_https_subtitle_off)
-                },
-                checked = mcpHttpsEnabled,
-                onCheckedChange = viewModel::setMcpHttpsEnabled,
-            )
-            if (mcpHttpsEnabled) {
-                SettingsItem(
-                    icon = Icons.Filled.ContentCopy,
-                    title = stringResource(R.string.settings_mcp_https_copy_url_title),
-                    subtitle = effectiveHttpsUrl,
-                    onClick = {
-                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE)
-                            as? android.content.ClipboardManager
-                        clipboard?.setPrimaryClip(
-                            android.content.ClipData.newPlainText(
-                                "Haven MCP HTTPS endpoint",
-                                effectiveHttpsUrl,
-                            ),
-                        )
-                        Toast.makeText(context, mcpUrlCopiedMsg, Toast.LENGTH_SHORT).show()
-                    },
-                )
-                val shortCaFp = mcpTlsSummary?.caSha256Fingerprint?.take(23) ?: "…"
-                SettingsItem(
-                    icon = Icons.Filled.Download,
-                    title = stringResource(R.string.settings_mcp_https_export_ca_title),
-                    subtitle = stringResource(R.string.settings_mcp_https_export_ca_subtitle, shortCaFp),
-                    onClick = {
-                        mcpCaExportLauncher.launch("haven-local-mcp-ca.crt")
-                    },
-                )
-                val isCustomTls =
-                    mcpTlsSummary?.mode == sh.haven.core.security.McpLocalTlsManager.Mode.CUSTOM_PKCS12
-                SettingsItem(
-                    icon = if (isCustomTls) Icons.Filled.Refresh else Icons.Filled.CloudUpload,
-                    title = stringResource(R.string.settings_mcp_https_import_p12_title),
-                    subtitle = if (isCustomTls) {
-                        stringResource(
-                            R.string.settings_mcp_https_import_p12_subtitle_custom,
-                            mcpTlsSummary?.subjectDn ?: "",
-                        )
-                    } else {
-                        stringResource(R.string.settings_mcp_https_import_p12_subtitle_default)
-                    },
-                    onClick = {
-                        if (isCustomTls) {
-                            viewModel.clearMcpCustomPkcs12 {
-                                Toast.makeText(context, mcpP12ClearedMsg, Toast.LENGTH_SHORT).show()
-                            }
-                        } else {
-                            mcpPkcs12ImportLauncher.launch(arrayOf("application/x-pkcs12", "*/*"))
-                        }
-                    },
-                )
-            }
-
-            // Loopback auto-trust: local clients (127.0.0.1 via adb forward
-            // or on-device) skip pairing + per-call consent prompts. On by
-            // default — a local client is already as trusted as the device.
-            // LAN / WireGuard clients always keep the full gate. (#214)
-            val trustLoopbackMcpClients by viewModel.trustLoopbackMcpClients.collectAsState()
-            SettingsToggleItem(
-                icon = Icons.Filled.Devices,
-                title = stringResource(R.string.settings_mcp_trust_loopback_title),
-                subtitle = if (trustLoopbackMcpClients) {
-                    stringResource(R.string.settings_mcp_trust_loopback_subtitle_on)
-                } else {
-                    stringResource(R.string.settings_mcp_trust_loopback_subtitle_off)
-                },
-                checked = trustLoopbackMcpClients,
-                onCheckedChange = viewModel::setTrustLoopbackMcpClients,
-            )
-            McpPairingLockAndMutinyPeersSection(viewModel = viewModel)
-
-            // Resolve the active reachable MCP endpoint (#926): SSH reverse
-            // forward (actual remotePort) -> WireGuard/tunnel -> Wi-Fi/LAN ->
-            // device-local HTTPS -> bound device-local HTTP loopback.
-            val mcpTunnelEndpointUrl by viewModel.mcpTunnelEndpointUrl.collectAsState()
-            val mcpLanEndpointUrl by viewModel.mcpLanEndpointUrl.collectAsState()
-            val mcpLocalEndpointUrl by viewModel.mcpLocalEndpointUrl.collectAsState()
-            val activeMcpEndpoint = sh.haven.core.data.agent.resolveActiveMcpEndpoint(
-                nearCarrier = nearCarrierStatus,
-                tunnelUrl = mcpTunnelEndpointUrl.takeIf { mcpWireguardEnabled },
-                lanUrl = mcpLanEndpointUrl.takeIf { mcpLanBindEnabled },
-                httpsUrl = effectiveHttpsUrl.takeIf { mcpHttpsEnabled },
-                localUrl = mcpLocalEndpointUrl,
-            )
-            val endpointUrl = activeMcpEndpoint.url
-            val endpointSubtitle = when (activeMcpEndpoint.transport) {
-                sh.haven.core.data.agent.McpClientTransport.SSH_FORWARD ->
-                    activeMcpEndpoint.sshProfileLabel?.let {
-                        stringResource(R.string.settings_mcp_endpoint_scope_ssh, endpointUrl, it)
-                    } ?: endpointUrl
-                sh.haven.core.data.agent.McpClientTransport.DEVICE_LOCAL_HTTP,
-                sh.haven.core.data.agent.McpClientTransport.DEVICE_LOCAL_HTTPS ->
-                    stringResource(R.string.settings_mcp_endpoint_scope_local, endpointUrl)
-                else -> endpointUrl
-            }
-            val mcpConfigJson = sh.haven.core.data.agent.buildMcpClientConfigJson(endpointUrl)
-            SettingsItem(
-                icon = Icons.Filled.ContentCopy,
-                title = stringResource(R.string.settings_mcp_copy_url_title),
-                subtitle = endpointSubtitle,
-                onClick = {
-                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE)
-                        as? android.content.ClipboardManager
-                    clipboard?.setPrimaryClip(
-                        android.content.ClipData.newPlainText("Haven MCP endpoint", endpointUrl),
-                    )
-                    Toast.makeText(context, mcpUrlCopiedMsg, Toast.LENGTH_SHORT).show()
-                },
-            )
-            SettingsItem(
-                icon = Icons.Filled.ContentCopy,
-                title = stringResource(R.string.settings_mcp_copy_config_title),
-                subtitle = "${stringResource(R.string.settings_mcp_copy_config_subtitle)} ($endpointSubtitle)",
-                onClick = {
-                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE)
-                        as? android.content.ClipboardManager
-                    clipboard?.setPrimaryClip(
-                        android.content.ClipData.newPlainText(
-                            "Haven MCP server config",
-                            mcpConfigJson,
-                        ),
-                    )
-                    Toast.makeText(context, mcpConfigCopiedMsg, Toast.LENGTH_SHORT).show()
-                },
-            )
-            SettingsItem(
-                icon = Icons.Filled.Info,
-                title = stringResource(R.string.settings_mcp_proot_title),
-                subtitle = "~/.config/haven/mcp-servers.json",
-                onClick = {},
-            )
-            SettingsItem(
-                icon = Icons.Filled.History,
-                title = if (unseenAgentActivity)
-                    stringResource(R.string.settings_agent_activity_title) + "  ●"
-                else
-                    stringResource(R.string.settings_agent_activity_title),
-                subtitle = stringResource(R.string.settings_agent_activity_subtitle),
-                onClick = { showAgentActivity = true },
-            )
-            SettingsItem(
-                icon = Icons.Filled.Devices,
-                title = stringResource(R.string.settings_paired_clients_title),
-                subtitle = stringResource(R.string.settings_paired_clients_subtitle),
-                onClick = { showPairedClients = true },
-            )
-            SettingsItem(
-                icon = Icons.Filled.Tune,
-                title = stringResource(R.string.settings_mcp_tools_title),
-                subtitle = stringResource(R.string.settings_mcp_tools_subtitle),
-                onClick = { showMcpTools = true },
-            )
-            SettingsToggleItem(
-                icon = Icons.Filled.Fingerprint,
-                title = stringResource(R.string.settings_agent_confirm_destructive_title),
-                subtitle = stringResource(R.string.settings_agent_confirm_destructive_subtitle),
-                checked = requireAgentConsentForWrites,
-                onCheckedChange = viewModel::setRequireAgentConsentForWrites,
-            )
-            SettingsItem(
-                icon = Icons.Filled.LockReset,
-                title = stringResource(R.string.settings_agent_forget_allows_title),
-                subtitle = stringResource(R.string.settings_agent_forget_allows_subtitle),
-                onClick = {
-                    viewModel.forgetMemoisedAgentAllows()
-                    Toast.makeText(context, agentAllowsClearedMsg, Toast.LENGTH_SHORT).show()
-                },
-            )
-        }
-
-        }
         CollapsibleSettingsSection(stringResource(R.string.settings_section_backup), settingsExpanded[8], { settingsExpanded[8] = !settingsExpanded[8] }) {
         SettingsItem(
             icon = Icons.Filled.CloudUpload,
@@ -5180,9 +4670,8 @@ private fun FontFromUrlDialog(
  * Curated monospace coding fonts with verified direct-TTF URLs — jsDelivr
  * mirrors of each project's GitHub repo, pinned to a stable ref (each was
  * checked to return `200 font/ttf`). One-tap installs go through the same
- * [TerminalFontInstaller] download/validate path as the URL dialog and the
- * agent's `set_terminal_font_from_url` tool. Source Code Pro resolves #147;
- * the rest are common requests.
+ * [TerminalFontInstaller] download/validate path as the URL dialog.
+ * Source Code Pro resolves #147; the rest are common requests.
  */
 private val RECOMMENDED_TERMINAL_FONTS: List<Pair<String, String>> = listOf(
     "Source Code Pro" to "https://cdn.jsdelivr.net/gh/adobe-fonts/source-code-pro@release/TTF/SourceCodePro-Regular.ttf",

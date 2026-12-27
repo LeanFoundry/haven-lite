@@ -284,8 +284,8 @@ data class ToolbarLayout(val rows: List<List<ToolbarItem>>) {
  * scissors sheet also lists. Setting a snippet to "Off" in toolbar settings
  * moves it to the library instead of deleting it (#244); only the trash
  * action removes it outright. These pure helpers are the single source of
- * truth for that placement logic, shared by the live toolbar, the settings
- * editor and the MCP snippet tools.
+ * truth for that placement logic, shared by the live toolbar and the settings
+ * editor.
  */
 object SnippetOps {
     /** Every snippet reachable from the scissors sheet: the ones placed on the
@@ -314,29 +314,6 @@ object SnippetOps {
     ): Pair<ToolbarLayout, List<ToolbarItem.Custom>> =
         ToolbarLayout(layout.rows.map { row -> row.filterNot { it == item } }) to
             library.filterNot { it == item }
-
-    /**
-     * Move a snippet to [row] (0 = row 1, 1 = row 2, null = off-toolbar
-     * library). Strips it from wherever it currently sits first, then places
-     * it. A target row that doesn't exist yet is created empty.
-     */
-    fun place(
-        layout: ToolbarLayout,
-        library: List<ToolbarItem.Custom>,
-        item: ToolbarItem.Custom,
-        row: Int?,
-    ): Pair<ToolbarLayout, List<ToolbarItem.Custom>> {
-        val strippedRows = layout.rows.map { r -> r.filterNot { it == item } }
-        val strippedLib = library.filterNot { it == item }
-        if (row == null) {
-            return ToolbarLayout(strippedRows) to (strippedLib + item)
-        }
-        val rows = strippedRows.toMutableList()
-        val target = row.coerceAtLeast(0)
-        while (rows.size <= target) rows.add(emptyList())
-        rows[target] = rows[target] + item
-        return ToolbarLayout(rows) to strippedLib
-    }
 
     /** Serialise the library to JSON (`[{"label":..,"send":..}, …]`). */
     fun libraryToJson(items: List<ToolbarItem.Custom>): String {

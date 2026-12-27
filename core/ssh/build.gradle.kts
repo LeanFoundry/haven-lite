@@ -80,7 +80,7 @@ dependencies {
     testImplementation(libs.mockk)
     testImplementation(libs.coroutines.test)
     // Real org.json for unit tests (android.jar's is stubbed under
-    // unitTests.isReturnDefaultValues) — same recipe as core:mcp.
+    // unitTests.isReturnDefaultValues).
     testImplementation(libs.orgjson)
     // Embedded SSH server used to reproduce the v4.51.0 TOFU bypass bug (#75 follow-up)
     testImplementation(libs.sshd.core)

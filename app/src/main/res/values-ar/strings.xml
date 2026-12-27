@@ -26,7 +26,6 @@
     <string name="common_reset">إعادة تعيين</string>
     <string name="common_allow">سماح</string>
     <string name="common_not_now">ليس الآن</string>
-    <string name="common_import">استيراد</string>
     <string name="common_add">إضافة</string>
     <string name="common_download">تنزيل</string>
     <string name="common_github">GitHub</string>
@@ -68,7 +67,6 @@
     <string name="workspace_launch_dismiss">إغلاق</string>
     <string name="biometric_screen_lock_icon">قفل الشاشة</string>
     <string name="desktop_screen_title">سطح المكتب</string>
-    <string name="agent_deny">رفض</string>
 
     <!-- i18n sweep #210 -->
     <string name="app_biometric_locked_title">haven-lite مقفل</string>
@@ -139,27 +137,7 @@
     <string name="app_desktop_tab_label">%1$s %2$s</string>
     <string name="app_desktop_move_tab_left_cd">نقل لليسار</string>
     <string name="app_desktop_move_tab_right_cd">نقل لليمين</string>
-    <string name="app_agent_pair_title">إقران عميل MCP؟</string>
-    <string name="app_agent_action_requested">إجراء وكيل مطلوب</string>
-    <string name="app_agent_from_client">من: %1$s</string>
-    <string name="app_agent_tool">الأداة: %1$s</string>
-    <string name="app_agent_bypass_label">السماح لجميع طلبات MCP من \'%1$s\' حتى إعادة تشغيل haven-lite</string>
-    <string name="app_agent_bypass_description">يشمل العمليات التدميرية (إدخال الطرفية، كتابة/حذف الملفات، تثبيت APK). يُمسح عند إغلاق التطبيق.</string>
-    <string name="app_agent_auto_allow_window">نافذة السماح التلقائي:</string>
-    <string name="app_agent_minutes">%1$d د</string>
-    <string name="app_agent_allow_for_minutes">سماح لمدة %1$d د</string>
-    <string name="app_agent_pair">إقران</string>
-    <string name="app_agent_block_client">حظر</string>
-    <string name="app_agent_egress_title">هل تسمح بالاتصال بالإنترنت؟</string>
-    <string name="app_agent_egress_scheme">النظام: %1$s</string>
-    <string name="app_agent_egress_allow_once">السماح مرة واحدة</string>
-    <string name="app_agent_egress_allow_session">السماح للجلسة</string>
     <string name="app_present_app_missing_details">نافذة التطبيق تفتقر إلى تفاصيل الاتصال.</string>
-    <string name="app_present_dismiss">إغلاق</string>
-    <string name="app_present_image_shared_cd">صورة مشاركة من الوكيل</string>
-    <string name="app_present_pause">إيقاف مؤقت</string>
-    <string name="app_present_play">تشغيل</string>
-    <string name="app_present_preparing_audio">جارٍ تحضير الصوت…</string>
 
     <!-- i18n sweep #210 (follow-up batch) -->
     <string name="app_biometric_blocked_no_activity_title">haven-lite مقفل</string>
@@ -168,8 +146,6 @@
     <string name="app_biometric_not_enrolled_body">قفل تطبيق haven-lite مفعّل، لكن هذا الجهاز ليس به قفل شاشة أو بصمة مسجّلة. أعدّ واحدًا في إعدادات الجهاز للإلغاء.</string>
     <string name="app_biometric_no_hardware_title">المصادقة غير متاحة</string>
     <string name="app_biometric_no_hardware_body">يتعذّر على هذا الجهاز إجراء المصادقة (لا توجد أجهزة قياسات حيوية ولا بيانات اعتماد للجهاز). أعدّ رمز PIN أو كلمة مرور في الإعدادات للإلغاء.</string>
-    <string name="app_present_minimize">تصغير</string>
-    <string name="app_present_pip">صورة داخل صورة</string>
 
     <!-- Local Linux desktop manager -->
     <string name="app_desktop_manager_title">Linux الكامل (proot)</string>
@@ -246,33 +222,6 @@
     <string name="app_uml_desktop_start_cd">بدء سطح مكتب %1$s</string>
     <string name="app_window_scale_saved">تم الحفظ كحجم افتراضي لهذا التطبيق</string>
 
-    <!-- Agent Activity log — result summaries (#239) -->
-    <string name="agent_summary_ok">تم</string>
-    <string name="agent_summary_entries_at">%1$d إدخالات في %2$s:%3$s</string>
-    <string name="agent_summary_entries_via">%1$d إدخالات عبر %2$s في %3$s</string>
-    <string name="agent_summary_version">الإصدار %1$s</string>
-    <string name="agent_summary_dispatched">تم إرسال %1$s</string>
-    <string name="agent_summary_bytes">%1$d بايت</string>
-    <string name="agent_summary_disconnected">تم قطع الاتصال</string>
-    <string name="agent_summary_pf_saved">تم الحفظ</string>
-    <string name="agent_summary_pf_saved_activated">تم الحفظ والتفعيل</string>
-    <string name="agent_summary_pf_bound">%1$s، المنفذ %2$d</string>
-    <string name="agent_summary_pf_removed">تمت الإزالة</string>
-    <string name="agent_summary_pf_removed_deactivated">تمت الإزالة والتعطيل</string>
-    <string name="agent_summary_uploaded_bytes">تم رفع %1$d بايت</string>
-    <string name="agent_summary_served_bytes">تم تقديم %1$d بايت من %2$s</string>
-    <string name="agent_summary_deleted">تم الحذف</string>
-    <string name="agent_summary_uploaded_bytes_via">تم رفع %1$d بايت عبر %2$s</string>
-    <string name="agent_summary_deleted_via">تم الحذف عبر %1$s</string>
-    <string name="agent_summary_bytes_typed">تم إدخال %1$d بايت</string>
-    <string name="agent_summary_converted">%1$d KiB في %2$d مللي ثانية</string>
-    <string name="agent_summary_kib_installed">تم تثبيت %1$d KiB</string>
-    <string name="agent_summary_reused_existing">إعادة استخدام الموجود</string>
-    <string name="agent_summary_opened">تم الفتح</string>
-    <string name="agent_summary_mib_installed">تم تثبيت %1$d MiB</string>
-    <string name="agent_summary_enabled_at">تم التفعيل على %1$s:%2$d</string>
-    <string name="agent_summary_enabled">تم التفعيل</string>
-
     <!-- Backfill 2026-07: strings added since the last i18n pass -->
     <string name="app_desktop_compositor_title">المُركِّب (compositor)</string>
     <string name="app_desktop_mirror_title">مرآة الحزم</string>
@@ -328,8 +277,6 @@
     <string name="app_desktop_cancel">إلغاء</string>
     <string name="app_desktop_save">حفظ</string>
     <string name="app_desktop_open_terminal_cd">فتح طرفية في %1$s</string>
-    <string name="app_present_fullscreen">ملء الشاشة</string>
-    <string name="app_present_exit_fullscreen">الخروج من ملء الشاشة</string>
     <string name="tasker_plugin_name">تشغيل أمر على خادم haven-lite</string>
     <string name="tasker_edit_title">تشغيل أمر shell على اتصال SSH محفوظ في haven-lite.</string>
     <string name="tasker_loading">جارٍ تحميل الاتصالات…</string>
@@ -363,38 +310,6 @@
     <string name="backup_pull_toast_failure">فشل سحب النسخة الاحتياطية: %1$s</string>
     <string name="backup_pull_started">جارٍ سحب النسخة الاحتياطية في الخلفية…</string>
     <string name="backup_pull_no_password">لا توجد كلمة مرور محفوظة. يتم فتح haven-lite…</string>
-    <plurals name="app_agent_more_pending">
-        <item quantity="zero">＋لا توجد طلبات أخرى في الانتظار</item>
-        <item quantity="one">＋طلب واحد آخر في الانتظار خلف هذا — سيظهر بعده</item>
-        <item quantity="two">＋طلبان آخران في الانتظار خلف هذا — سيظهران بعده</item>
-        <item quantity="few">＋%1$d طلبات أخرى في الانتظار خلف هذا — ستظهر بعده</item>
-        <item quantity="many">＋%1$d طلبًا آخر في الانتظار خلف هذا — ستظهر بعده</item>
-        <item quantity="other">＋%1$d طلب آخر في الانتظار خلف هذا — ستظهر بعده</item>
-    </plurals>
-    <plurals name="agent_summary_connections">
-        <item quantity="zero">لا توجد اتصالات</item>
-        <item quantity="one">اتصال واحد</item>
-        <item quantity="two">اتصالان</item>
-        <item quantity="few">%1$d اتصالات</item>
-        <item quantity="many">%1$d اتصالًا</item>
-        <item quantity="other">%1$d اتصال</item>
-    </plurals>
-    <plurals name="agent_summary_sessions">
-        <item quantity="zero">لا توجد جلسات</item>
-        <item quantity="one">جلسة واحدة</item>
-        <item quantity="two">جلستان</item>
-        <item quantity="few">%1$d جلسات</item>
-        <item quantity="many">%1$d جلسة</item>
-        <item quantity="other">%1$d جلسة</item>
-    </plurals>
-    <plurals name="agent_summary_remotes">
-        <item quantity="zero">لا توجد مواقع بعيدة</item>
-        <item quantity="one">موقع بعيد واحد</item>
-        <item quantity="two">موقعان بعيدان</item>
-        <item quantity="few">%1$d مواقع بعيدة</item>
-        <item quantity="many">%1$d موقعًا بعيدًا</item>
-        <item quantity="other">%1$d موقع بعيد</item>
-    </plurals>
     <string name="update_notification_channel">تحديثات التطبيق</string>
     <string name="update_notification_title">haven-lite %1$s متاح</string>
     <string name="update_notification_text">اضغط لفتح صفحة الإصدار.</string>

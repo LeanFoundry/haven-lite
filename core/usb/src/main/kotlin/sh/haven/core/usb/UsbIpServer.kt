@@ -26,7 +26,7 @@ import kotlin.concurrent.thread
  * client's IMPORT request selecting one by busid ([export]/[unexport]) —
  * e.g. two concurrent on-device USB-drive VMs (#287). [start]/[stop] keep
  * the older single-device replace-everything behaviour for the remote-host
- * export MCP verbs. URBs are serialized **per (endpoint,
+ * export. URBs are serialized **per (endpoint,
  * direction)** lane: same endpoint runs in submission order (a multi-frame
  * CTAPHID write — init + continuation frames on interrupt-OUT — must reach the
  * device in order or it rejects the whole message as INVALID_LENGTH), while
@@ -53,30 +53,22 @@ class UsbIpServer @Inject constructor(
     // already carries it — describeForImport looks it up below). This is what
     // makes concurrent exports (e.g. two on-device USB-drive VMs) possible on
     // one port instead of one device monopolising the whole server (#287
-    // multi-drive). [start]/[stop] (used by the single-device remote-host export
-    // MCP verbs) keep their old replace-everything semantics on top of this map.
+    // multi-drive). [start]/[stop] (used by the single-device remote-host export)
+    // keep their old replace-everything semantics on top of this map.
     private val exported = java.util.concurrent.ConcurrentHashMap<String, String>()
 
     val isRunning: Boolean get() = serverSocket != null
     val boundPort: Int? get() = serverSocket?.localPort
 
-    /** The exported device's `/dev/bus/usb/...` name, when exactly one export is active. */
-    val exportedDeviceName: String? get() = exported.values.singleOrNull()
-
-    private val clients = java.util.concurrent.atomic.AtomicInteger(0)
-
     /** Live client sockets, so [stop] can close them and unblock their serve() threads. */
     private val clientSockets = java.util.concurrent.ConcurrentHashMap.newKeySet<Socket>()
-
-    /** Remote usbip clients currently connected (>0 ⇒ a host has attached). */
-    val clientCount: Int get() = clients.get()
 
     /**
      * Bind the usbip server for [deviceName] (already opened via
      * [UsbBroker.openDevice]), replacing whatever else was exported. [bindAddress]
      * null binds all interfaces (LAN + loopback); pass "127.0.0.1" to keep it
      * loopback-only behind a tunnel. Returns the bound port. For the
-     * single-device remote-host export path (MCP `start_usbip_export`); a
+     * single-device remote-host export path; a
      * concurrent multi-device export ([export]/[unexport]) collides with this
      * on the shared socket exactly like it did before this class supported
      * more than one device — not a new limitation.
@@ -156,13 +148,11 @@ class UsbIpServer @Inject constructor(
     }
 
     private fun serve(client: Socket) {
-        clients.incrementAndGet()
         clientSockets.add(client)
         try {
             serveConnection(client)
         } finally {
             clientSockets.remove(client)
-            clients.decrementAndGet()
         }
     }
 

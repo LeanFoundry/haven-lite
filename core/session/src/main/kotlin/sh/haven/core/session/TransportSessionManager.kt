@@ -25,22 +25,4 @@ interface TransportSessionManager {
 
     /** How many sessions are CONNECTED / CONNECTING / RECONNECTING. */
     val activeSessionCount: Int get() = 0
-
-    /**
-     * Display name for this transport in terminal-input errors, or null when
-     * it has no PTY-like input to write to. Doubles as the opt-in for
-     * [sendInput] — [SessionManagerRegistry] only offers a session id to
-     * transports that name themselves here.
-     */
-    val inputName: String? get() = null
-
-    /**
-     * Write raw input to [sessionId] if this transport owns it.
-     *
-     * @throws IllegalStateException when it does not. The message must start
-     *   with "No " for the not-mine case — the registry uses that prefix to
-     *   tell "never heard of this id" apart from the owner's real diagnosis.
-     */
-    fun sendInput(sessionId: String, text: String): Unit =
-        throw IllegalStateException("No $inputName session: $sessionId")
 }

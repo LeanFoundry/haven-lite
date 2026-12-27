@@ -64,13 +64,7 @@ class UsbRedirServer @Inject constructor(
     val isRunning: Boolean
         get() = synchronized(lock) { serverSocket != null && exportedDevice != null }
 
-    val exportedDeviceName: String?
-        get() = exportedDevice
-
     val activeClients: Int
-        get() = clients.get()
-
-    val clientCount: Int
         get() = clients.get()
 
     /**

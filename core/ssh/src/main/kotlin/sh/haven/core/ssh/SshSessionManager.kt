@@ -34,12 +34,10 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Soft cap on per-session terminal scrollback exposed to the agent
- * transport. The agent's `read_terminal_scrollback` tool returns
- * (a slice of) this buffer; everything older than 256 KiB rolls off.
- * Compose's terminal still keeps its own visual scrollback — this is a
- * separate, app-scoped mirror so the agent can read what the user sees
- * without going through activity-scoped state.
+ * Soft cap on the per-session terminal scrollback replayed on reattach;
+ * everything older than 256 KiB rolls off. Compose's terminal still keeps
+ * its own visual scrollback — this is a separate, app-scoped mirror that
+ * survives activity-scoped state.
  */
 private const val AGENT_SCROLLBACK_CAPACITY_BYTES = 256 * 1024
 
@@ -174,7 +172,7 @@ class SshSessionManager @Inject constructor(
         /**
          * When true, this forward is load-bearing for the session: if it
          * fails to (re-)bind, the session must NOT be considered healthy.
-         * Used for the MCP reverse tunnel (`-R`), where a server-side
+         * Meant for a reverse tunnel (`-R`), where a server-side
          * stale bind would otherwise leave a silently forward-less but
          * "CONNECTED" session. Mirrors OpenSSH `ExitOnForwardFailure`.
          */
@@ -184,7 +182,7 @@ class SshSessionManager @Inject constructor(
          * self-heal: over the (already-connected) SSH session, kill a stale
          * `sshd` process still holding this listen port on the endpoint host,
          * then retry the bind once. Used only for Haven's own dedicated
-         * reverse-tunnel ports (the MCP `-R` + multiplexed guest MCP ports),
+         * reverse-tunnel ports (the X11 and PulseAudio `-R` forwards),
          * where the holder can only be a stale instance of our own forward —
          * automating the manual `kill` that previously un-wedged the tunnel
          * after an app restart / WiFi roam. Never set on arbitrary user
@@ -248,9 +246,8 @@ class SshSessionManager @Inject constructor(
          */
         val tunnelDependents: Set<String> = emptySet(),
         /**
-         * True for tunnel-only sessions that intentionally have no shell
-         * (e.g. the dedicated MCP reverse tunnel). The reconnect path
-         * skips opening a shell channel for these, so a network blip
+         * True for tunnel-only sessions that intentionally have no
+         * shell. The reconnect path skips opening a shell channel for these, so a network blip
          * re-establishes the port forwards without spawning an unwanted
          * (and possibly server-rejected) shell. (#150 tunnel-only.)
          */
@@ -263,8 +260,8 @@ class SshSessionManager @Inject constructor(
     val sessions: StateFlow<Map<String, SessionState>> = _sessions.asStateFlow()
 
     /**
-     * Per-session app-scoped mirror of recent SSH stdout bytes for the
-     * agent transport's `read_terminal_scrollback` tool. Allocated lazily
+     * Per-session app-scoped mirror of recent SSH stdout bytes, replayed
+     * on reattach (see [snapshotScrollback]). Allocated lazily
      * when the first terminal session is created on a session, dropped
      * in [removeSession] so closed sessions don't leak. We keep this in
      * a separate map rather than [SessionState] so the data class shape
@@ -523,9 +520,9 @@ class SshSessionManager @Inject constructor(
         } else {
             emptyList()
         }
-        // Mirror raw SSH stdout into an app-scoped ring buffer so the
-        // agent transport can read the same bytes the emulator sees,
-        // without reaching into activity-scoped state.
+        // Mirror raw SSH stdout into an app-scoped ring buffer so a
+        // recreated ViewModel can replay it without reaching into
+        // activity-scoped state.
         val ring = agentScrollback.computeIfAbsent(sessionId) {
             ScrollbackRing(AGENT_SCROLLBACK_CAPACITY_BYTES)
         }
@@ -921,14 +918,14 @@ class SshSessionManager @Inject constructor(
      * Resolve a live [SshClient] to reuse for [profileId], coordinating with
      * an in-flight connect. Returns a CONNECTED session's client immediately
      * if one exists; otherwise, if a session for the profile is currently
-     * CONNECTING (e.g. the MCP carrier coming up on app launch), suspends
+     * CONNECTING (e.g. during app launch), suspends
      * until that connect resolves and returns its client (or null if it
      * failed). Returns null when nothing is live and nothing is in flight.
      * Bounded by [timeoutMs] so a stuck connect can't hang the caller.
      *
-     * This closes the app-launch race where a restored terminal tab and the
-     * MCP carrier both target the same tunnel-routed profile: without the
-     * wait, the tab's reuse check runs before the carrier reaches CONNECTED,
+     * This closes the app-launch race where a restored terminal tab and another
+     * connect both target the same tunnel-routed profile: without the
+     * wait, the tab's reuse check runs before the first reaches CONNECTED,
      * so it dials a second concurrent WireGuard flow the peer can't service
      * and times out. MUST be called BEFORE the caller registers its own
      * session, so it never waits on itself.
@@ -1095,8 +1092,8 @@ class SshSessionManager @Inject constructor(
      * Skips:
      *  - non-CONNECTED sessions (CONNECTING/RECONNECTING are already in flight;
      *    DISCONNECTED/ERROR are covered by [requestReconnect]/[requestReconnectAll]),
-     *  - headless tunnel sessions (e.g. the MCP reverse tunnel) — McpTunnelManager
-     *    owns those via its own watchdog and probing here would race its reconnect,
+     *  - headless tunnel sessions — whoever opened them owns their reconnect,
+     *    and probing here would race it,
      *  - sessions whose profile policy disables autoReconnect.
      */
     suspend fun probeAndReconnectStale(probeTimeoutMs: Long = 5_000L, profileId: String? = null) {
@@ -1314,15 +1311,12 @@ class SshSessionManager @Inject constructor(
                 }
 
                 // Open shell and reconnect terminal — skipped for headless
-                // tunnel-ONLY sessions (e.g. the MCP reverse tunnel), which
-                // carry port forwards and never had a shell. But a headless
-                // session that ALSO holds an interactive terminal (the "near"
-                // profile used as BOTH the MCP reverse-tunnel endpoint and a
-                // REPL tab — tunnel + REPL collapsed onto one session) must
-                // still reattach its shell, or the tunnel recovers on
-                // return-to-foreground (via McpTunnelManager.kickNow) while the
-                // terminal stays frozen. A pure tunnel has terminalSession ==
-                // null and still skips this.
+                // tunnel-ONLY sessions, which carry port forwards and never had
+                // a shell. But a headless session that ALSO holds an
+                // interactive terminal (tunnel + REPL collapsed onto one
+                // session) must still reattach its shell, or the tunnel
+                // recovers while the terminal stays frozen. A pure tunnel has
+                // terminalSession == null and still skips this.
                 val reconnecting = _sessions.value[sessionId]
                 if ((reconnecting?.terminalSession != null || reconnecting?.shellChannel != null) &&
                     (reconnecting.headless != true || reconnecting.terminalSession != null)
@@ -1354,10 +1348,10 @@ class SshSessionManager @Inject constructor(
                 //
                 // #888: keep both the primary session and all siblings in
                 // RECONNECTING until EVERY sibling shell channel has opened.
-                // Flipping a sibling to CONNECTED inside this loop wakes
-                // McpNearCarrier mid-loop, whose recordTunnelSshPid opens an
-                // `exec` channel on newClient and steals OpenSSH's 10th
-                // MaxSessions slot from the 10th tab.
+                // Flipping a sibling to CONNECTED inside this loop can wake
+                // an observer mid-loop that opens an `exec` channel on
+                // newClient and steals OpenSSH's 10th MaxSessions slot from
+                // the 10th tab.
                 val reattachedSiblingIds = mutableListOf<String>()
                 val failedSiblingIds = mutableListOf<String>()
                 val failedSiblingDetails = mutableListOf<Pair<String, String>>()
@@ -1438,8 +1432,8 @@ class SshSessionManager @Inject constructor(
                         val existing = map[sessionId] ?: return@update map
                         map + (sessionId to existing.copy(activeForwards = emptyList()))
                     }
-                    // ExitOnForwardFailure: if a critical forward (e.g. the
-                    // MCP -R tunnel) can't re-bind — typically because a
+                    // ExitOnForwardFailure: if a critical forward can't
+                    // re-bind — typically because a
                     // stale server-side bind hasn't timed out yet — tear the
                     // transport down and let the backoff loop retry rather
                     // than declaring a healthy-but-forward-less session.
@@ -1740,22 +1734,6 @@ class SshSessionManager @Inject constructor(
     }
 
     /**
-     * Read the most recent [maxBytes] of raw SSH stdout for [sessionId]
-     * from the agent-scope ring buffer, or null if no ring exists yet
-     * (no terminal session has been created on this SSH session).
-     *
-     * Bytes are returned in chronological order. ANSI escape sequences,
-     * OSC markers, and other control bytes are preserved — the agent is
-     * expected to parse them or ask the user to strip them.
-     */
-    fun readAgentScrollback(sessionId: String, maxBytes: Int): ByteArray? {
-        val ring = agentScrollback[sessionId] ?: return null
-        val full = ring.snapshot()
-        return if (full.size <= maxBytes) full
-        else full.copyOfRange(full.size - maxBytes, full.size)
-    }
-
-    /**
      * The full bytes buffered in [sessionId]'s agent scrollback ring (raw
      * SSH stdout, capped at the ring size), or null if empty — replayed
      * into a fresh emulator when a recreated ViewModel reattaches so the
@@ -1766,45 +1744,14 @@ class SshSessionManager @Inject constructor(
         agentScrollback[sessionId]?.snapshot()?.takeIf { it.isNotEmpty() }
 
     /**
-     * Monotonic count of bytes appended to a session's agent scrollback
-     * ring over its lifetime. Unlike the ring's [snapshot] size (which
-     * saturates at the ring capacity), this never saturates and never
-     * resets — so it's the right value to capture as a "baseline" if
-     * you want to detect "have new bytes arrived since this point?"
-     * Returns null when the session has no ring (i.e. never had a
-     * terminal channel attached). (#161)
-     */
-    fun agentScrollbackTotalBytes(sessionId: String): Long? =
-        agentScrollback[sessionId]?.totalBytesAppended
-
-    /**
-     * Identify the SSH session, if any, carrying a remote port-forward
-     * for [bindPort] on the loopback. By convention Haven uses 8730 for
-     * the MCP reverse tunnel — i.e. the session running the Claude Code
-     * REPL on the workstation. Used by the `queue_terminal_input` MCP
-     * tool to auto-detect which session to watch + type into. Returns
-     * the first match (there should be at most one in practice). (#161)
-     */
-    fun findRemoteForwardSession(bindPort: Int): String? =
-        _sessions.value.values.firstOrNull { state ->
-            // Skip the dedicated headless MCP tunnel — it carries the same
-            // `-R` but has no terminal to type into. The auto-detect wants
-            // the interactive session running the agent's REPL.
-            !state.headless && state.activeForwards.any {
-                it.type == PortForwardType.REMOTE && it.bindPort == bindPort
-            }
-        }?.sessionId
-
-    /**
      * Send [text] as UTF-8 bytes to the active terminal session for
      * [sessionId]. Throws [IllegalStateException] if there is no
-     * connected session with an attached terminal session — the agent
-     * transport surfaces that as a JSON-RPC error.
+     * connected session with an attached terminal session.
      *
      * Routed through [TerminalSession.sendToSsh] (rather than writing
      * the shell channel directly) so it shares the same back-pressure
-     * and serialised-write executor that user keystrokes use; an agent
-     * pasting a long block can't interleave bytes with a human typing.
+     * and serialised-write executor that user keystrokes use; a pasted
+     * long block can't interleave bytes with a human typing.
      */
     fun sendInput(sessionId: String, text: String) {
         val session = _sessions.value[sessionId]
@@ -2128,7 +2075,7 @@ class SshSessionManager @Inject constructor(
      *
      * A rule fails the call when its [PortForwardInfo.critical] flag is
      * set and the bind throws — this is the `ExitOnForwardFailure`
-     * semantics the MCP reverse tunnel relies on, so a stale server-side
+     * semantics a reverse tunnel relies on, so a stale server-side
      * `-R` bind surfaces as a failed (re)connect instead of a healthy
      * session with no working forward. Non-critical forwards keep the
      * previous best-effort behaviour (log and continue), so the return
@@ -2381,18 +2328,6 @@ class SshSessionManager @Inject constructor(
                 )
             }
         } catch (_: Exception) {
-        }
-    }
-
-    /**
-     * Remove any port forward with [ruleId] from [sessionId] (releasing the
-     * bind if connected and dropping it from [SessionState.activeForwards]).
-     */
-    fun forgetPortForward(sessionId: String, ruleId: String) {
-        val session = _sessions.value[sessionId] ?: return
-        val matching = session.activeForwards.filter { it.ruleId == ruleId }
-        for (fwd in matching) {
-            removePortForward(sessionId, fwd)
         }
     }
 

@@ -10,8 +10,8 @@ import java.io.InputStream
  *
  * Deliberately NOT registered in [TransportSelector.resolveFileBackend]: only
  * `SftpViewModel` resolves this backend when `UserPreferencesRepository.rootFilesEnabled`
- * is true and the user explicitly selects the `Root (/)` tab, keeping MCP agent
- * file tools and `HavenDocumentsProvider` isolated from UID-0 filesystem access.
+ * is true and the user explicitly selects the `Root (/)` tab, keeping
+ * `HavenDocumentsProvider` isolated from UID-0 filesystem access.
  */
 class RootFileBackend(
     private val client: RootFsClient,

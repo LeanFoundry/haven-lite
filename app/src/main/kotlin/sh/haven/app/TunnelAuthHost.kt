@@ -22,7 +22,7 @@ internal class TunnelAuthHostViewModel @Inject constructor(
 /**
  * Top-of-tree host for VPN sign-in questions (an AnyConnect SMS code, or a
  * password the tunnel doesn't store). Mounted from `MainActivity.setContent`
- * next to ConsentHost / BiometricGateHost, so it appears over whatever
+ * next to BiometricGateHost, so it appears over whatever
  * screen is showing — including when the question comes from a background
  * re-login and the user arrived via the broker's notification. Reuses the
  * SSH keyboard-interactive dialog: same shape (server text + one field).

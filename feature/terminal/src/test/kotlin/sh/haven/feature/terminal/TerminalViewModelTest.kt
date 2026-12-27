@@ -134,7 +134,6 @@ class TerminalViewModelTest {
         sh.haven.core.data.agent.AgentUiCommandBus(),
         sh.haven.core.data.message.UserMessageBus(),
         attachCoordinator,
-        sh.haven.feature.terminal.agent.TerminalSessionRegistry(),
         sshEmulatorOwner,
         mockk(relaxed = true), // BarcodeDecoder
         mockk(relaxed = true), // TextRecognizer
@@ -386,9 +385,7 @@ class TerminalViewModelTest {
             // resetMain and poison the next test. Keep it pending.
             every { shell.exitCode } returns kotlinx.coroutines.CompletableDeferred()
             coEvery { transport.openSession(any(), any(), any()) } returns shell
-            val rnsManager = sh.haven.core.reticulum.ReticulumSessionManager(
-                transport, mockk(relaxed = true),
-            )
+            val rnsManager = sh.haven.core.reticulum.ReticulumSessionManager(transport)
             // The RNS tab branch builds a real TerminalEmulator, whose default
             // looper arg reads Looper.getMainLooper() — null in a plain JVM
             // test, and the $default bridge evaluates it before dispatching to
@@ -495,9 +492,7 @@ class TerminalViewModelTest {
             kotlinx.coroutines.flow.MutableSharedFlow(extraBufferCapacity = 8)
         every { shell.exitCode } returns kotlinx.coroutines.CompletableDeferred()
         coEvery { transport.openSession(any(), any(), any()) } returns shell
-        val rnsManager = sh.haven.core.reticulum.ReticulumSessionManager(
-            transport, mockk(relaxed = true),
-        )
+        val rnsManager = sh.haven.core.reticulum.ReticulumSessionManager(transport)
         io.mockk.mockkStatic(android.os.Looper::class)
         every { android.os.Looper.getMainLooper() } returns mockk(relaxed = true)
         io.mockk.mockkObject(org.connectbot.terminal.TerminalEmulatorFactory.Companion)
@@ -789,7 +784,6 @@ class TerminalViewModelTest {
 
             val bundle1 = SshTerminalEmulatorOwner.Bundle(
                 sessionId = s1,
-                profileId = "p1",
                 label = "Server 1",
                 oscHandler = OscHandler(),
                 cwdFlow = MutableStateFlow(null),
@@ -798,12 +792,10 @@ class TerminalViewModelTest {
                 recorder = null,
             ).apply {
                 emulator = mockk(relaxed = true)
-                feedOutput = { _, _, _ -> }
                 session = sshSession1
             }
             val bundle2 = SshTerminalEmulatorOwner.Bundle(
                 sessionId = s2,
-                profileId = "p2",
                 label = "Server 2",
                 oscHandler = OscHandler(),
                 cwdFlow = MutableStateFlow(null),
@@ -812,7 +804,6 @@ class TerminalViewModelTest {
                 recorder = null,
             ).apply {
                 emulator = mockk(relaxed = true)
-                feedOutput = { _, _, _ -> }
                 session = sshSession2
             }
 
@@ -843,7 +834,6 @@ class TerminalViewModelTest {
 
             val bundle = SshTerminalEmulatorOwner.Bundle(
                 sessionId = s1,
-                profileId = "p1",
                 label = "Server 1",
                 oscHandler = OscHandler(),
                 cwdFlow = MutableStateFlow(null),
@@ -852,7 +842,6 @@ class TerminalViewModelTest {
                 recorder = null,
             ).apply {
                 emulator = mockk(relaxed = true)
-                feedOutput = { _, _, _ -> }
                 session = sshSession
             }
             bundle.sudoDetector.process("[sudo] password for ian: ".toByteArray(), 0, 25)
@@ -883,7 +872,6 @@ class TerminalViewModelTest {
 
             val bundle = SshTerminalEmulatorOwner.Bundle(
                 sessionId = s1,
-                profileId = "p1",
                 label = "Server 1",
                 oscHandler = OscHandler(),
                 cwdFlow = MutableStateFlow(null),
@@ -892,7 +880,6 @@ class TerminalViewModelTest {
                 recorder = null,
             ).apply {
                 emulator = mockk(relaxed = true)
-                feedOutput = { _, _, _ -> }
                 session = sshSession
             }
             every { sshEmulatorOwner.bundleFor(s1) } returns bundle
@@ -939,7 +926,6 @@ class TerminalViewModelTest {
 
             val bundle = SshTerminalEmulatorOwner.Bundle(
                 sessionId = s1,
-                profileId = "p1",
                 label = "Server 1",
                 oscHandler = OscHandler(),
                 cwdFlow = MutableStateFlow(null),
@@ -948,7 +934,6 @@ class TerminalViewModelTest {
                 recorder = null,
             ).apply {
                 emulator = mockk(relaxed = true)
-                feedOutput = { _, _, _ -> }
                 session = sshSession
             }
             bundle.sudoDetector.process("[sudo] password for ian: ".toByteArray(), 0, 25)
@@ -984,7 +969,6 @@ class TerminalViewModelTest {
                 sessionManager.updateStatus(sid, SshSessionManager.SessionState.Status.CONNECTED)
                 val bundle = SshTerminalEmulatorOwner.Bundle(
                     sessionId = sid,
-                    profileId = profileId,
                     label = label,
                     oscHandler = OscHandler(),
                     cwdFlow = MutableStateFlow(null),
@@ -993,7 +977,6 @@ class TerminalViewModelTest {
                     recorder = null,
                 ).apply {
                     emulator = mockk(relaxed = true)
-                    feedOutput = { _, _, _ -> }
                     session = sshSession
                 }
                 every { sshEmulatorOwner.bundleFor(sid) } returns bundle

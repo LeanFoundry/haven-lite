@@ -28,13 +28,11 @@
     <string name="common_reset">Redefinir</string>
     <string name="common_allow">Permitir</string>
     <string name="common_not_now">Agora não</string>
-    <string name="common_import">Importar</string>
     <string name="common_add">Adicionar</string>
     <string name="common_download">Baixar</string>
     <string name="common_github">GitHub</string>
     <string name="common_support">Suporte</string>
     <string name="common_unlock">Desbloquear</string>
-    <string name="nav_chat">Conversa</string>
     <string name="wayland_cd_session_menu">Menu da sessão</string>
     <string name="wayland_cd_reset_zoom">Redefinir zoom</string>
     <string name="wayland_cd_exit_fullscreen">Sair da tela cheia</string>

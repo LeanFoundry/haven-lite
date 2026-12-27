@@ -1672,8 +1672,7 @@ private fun ToolbarKeyButton(
             // Expose the key as an actionable button in the semantics tree. The
             // touch path below is a bare pointerInteropFilter (for press-and-hold
             // repeat), which leaves the key clickable:false — so TalkBack can't
-            // activate it and neither can node-based drivers (the MCP self-hosting
-            // loop). A merged onClick action makes the key operable both ways
+            // activate it and neither can node-based drivers. A merged onClick action makes the key operable both ways
             // without adding a competing gesture detector.
             .semantics(mergeDescendants = true) {
                 role = Role.Button

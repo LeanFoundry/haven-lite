@@ -141,7 +141,7 @@ class RcloneFileBackend(
      * For media files the existing rclone HTTP serve (used by the
      * frame-preview / HLS pipeline) is the lighter path; this method
      * exists so non-media files (PDFs, configs, source) can also be
-     * served via the MCP `serve_file` tool without per-backend special
+     * streamed without per-backend special
      * casing on the call site.
      */
     override suspend fun openInputStream(path: String, offset: Long): java.io.InputStream =

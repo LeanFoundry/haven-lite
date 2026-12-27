@@ -26,7 +26,6 @@
     <string name="common_reset">Reset</string>
     <string name="common_allow">Allow</string>
     <string name="common_not_now">Not now</string>
-    <string name="common_import">Import</string>
     <string name="common_add">Add</string>
     <string name="common_download">Download</string>
     <string name="common_unlock">Unlock</string>
@@ -193,7 +192,7 @@
     <string name="terminal_sudo_turn_off_action">Turn off</string>
     <string name="terminal_sudo_disabled_toast">Sudo prompt detection turned off (Settings → Security &amp; Privacy)</string>
     <string name="terminal_sudo_entry_title">Sudo password for %1$s</string>
-    <string name="terminal_sudo_entry_hint">No password is saved on this connection yet. Enter it once to send directly over SSH to this terminal. If saved, it stays encrypted in the Android Keystore on this device, requires per-use biometric unlock, and is never exposed to AI/MCP tools.</string>
+    <string name="terminal_sudo_entry_hint">No password is saved on this connection yet. Enter it once to send directly over SSH to this terminal. If saved, it stays encrypted in the Android Keystore on this device and requires per-use biometric unlock.</string>
     <string name="terminal_sudo_turn_off_detection">Turn off sudo prompt detection</string>
     <string name="terminal_sudo_send_action">Send</string>
 
@@ -202,23 +201,6 @@
     <string name="terminal_split_with_named">Split with %1$s</string>
     <string name="terminal_unsplit">Unsplit</string>
     <string name="terminal_resize_split_panes">Resize split panes</string>
-    <string name="terminal_mutiny_open_in">Open in Mutiny</string>
-    <string name="terminal_mutiny_present_menu">Present to Mutiny…</string>
-    <string name="terminal_mutiny_sessions_menu">Mutiny sessions…</string>
-    <string name="terminal_mutiny_sessions_title">Mutiny Desktop Sessions</string>
-    <string name="terminal_mutiny_loading">Querying Mutiny…</string>
-    <string name="terminal_mutiny_mux_heading">Multiplexer sessions (tap to attach SSH tab)</string>
-    <string name="terminal_mutiny_panes_heading">Live Mutiny panes (tap to inspect &amp; drive)</string>
-    <string name="terminal_mutiny_input_hint">Type command or text for remote pane…</string>
-    <string name="terminal_mutiny_present_title">Present to Mutiny</string>
-    <string name="terminal_mutiny_present_notice_label">Notice message or URL</string>
-    <string name="terminal_mutiny_present_media_label">Or remote image path on workstation (Kitty graphics)</string>
-    <string name="terminal_mutiny_present_send">Send</string>
-    <string name="terminal_mutiny_shared_offer">Mutiny (%1$s) shares tmux session “%2$s”</string>
-    <string name="terminal_mutiny_shared_pair">Pair</string>
-    <string name="terminal_mutiny_shared_dismiss">Dismiss</string>
-    <string name="terminal_mutiny_shared_pairing">Pairing with Mutiny (%1$s)…</string>
-    <string name="terminal_mutiny_shared_paired">Paired with Mutiny (%1$s)</string>
     <string name="terminal_session_security">Session security…</string>
     <string name="terminal_security_title">Session security — %1$s</string>
     <string name="terminal_security_unavailable">Negotiated SSH algorithms are not available for this session.</string>

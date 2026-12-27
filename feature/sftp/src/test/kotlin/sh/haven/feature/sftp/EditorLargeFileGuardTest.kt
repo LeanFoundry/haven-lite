@@ -75,8 +75,6 @@ class EditorLargeFileGuardTest {
             pasteQueueDao = mockk(relaxed = true),
             agentUiCommandBus = bus,
             attachCoordinator = mockk(relaxed = true),
-            chatAttachBroker = mockk(relaxed = true),
-            servedFileTracker = mockk(relaxed = true),
             rootFsClient = mockk(relaxed = true),
             localSessionManager = mockk(relaxed = true),
             appContext = app,
@@ -121,12 +119,12 @@ class EditorLargeFileGuardTest {
     }
 
     @Test
-    fun `agent-opened partial entry is stat'd and refused`() = runTest(dispatcher) {
+    fun `zero-size partial entry is stat'd and refused`() = runTest(dispatcher) {
         coEvery { fakeBackend.stat(any()) } returns entry(58L * 1024 * 1024)
         val vm = newViewModel()
         advanceUntilIdle()
 
-        // AgentUiCommand.OpenInEditor builds the entry with size=0.
+        // A partial entry carries size=0.
         vm.openInEditor(entry(0L))
         advanceUntilIdle()
 

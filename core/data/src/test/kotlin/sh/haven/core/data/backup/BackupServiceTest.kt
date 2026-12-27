@@ -188,7 +188,6 @@ class BackupServiceTest {
             it[intPreferencesKey("app_window_default_scale")] = 2
             it[intPreferencesKey("terminal_background_opacity")] = 1
             it[intPreferencesKey("update_check_last_run_ms")] = 12345
-            it[intPreferencesKey("last_viewed_agent_audit_timestamp")] = 67890
         }
 
         val repo = UserPreferencesRepository(mockk(relaxed = true), dataStore)
@@ -197,7 +196,6 @@ class BackupServiceTest {
         assertEquals(2.0f, repo.appWindowDefaultScale.first())
         assertEquals(1.0f, repo.terminalBackgroundOpacity.first())
         assertEquals(12345L, repo.updateCheckLastRunMs.first())
-        assertEquals(67890L, repo.lastViewedAgentAuditTimestamp.first())
     }
 
     @Test
@@ -1136,8 +1134,6 @@ class BackupServiceTest {
         val savedMsg = slot<sh.haven.core.data.db.entities.ChatMessage>()
         coEvery { chatRepository.saveConversation(capture(savedConv)) } returns Unit
         coEvery { chatRepository.saveMessage(capture(savedMsg)) } returns Unit
-        io.mockk.every { chatRepository.decryptSecretOrNull(any()) } answers { firstArg<String>().removePrefix("ENC:") }
-        io.mockk.every { chatRepository.encryptSecret(any()) } answers { "REENC:${firstArg<String>()}" }
         dataStore.updateData { prefs ->
             prefs.toMutablePreferences().apply {
                 this[androidx.datastore.preferences.core.stringPreferencesKey("chat_mcp_servers")] =
@@ -1158,12 +1154,9 @@ class BackupServiceTest {
         assertEquals("assistant", savedMsg.captured.role)
         assertEquals("Hello from deepseek:free", savedMsg.captured.content)
         assertEquals("deepseek/deepseek-chat:free", savedMsg.captured.model)
-        var restoredMcpRaw: String? = null
-        dataStore.updateData { prefs ->
-            restoredMcpRaw = prefs[androidx.datastore.preferences.core.stringPreferencesKey("chat_mcp_servers")]
-            prefs
-        }
-        assertTrue("expected re-encrypted token, got: $restoredMcpRaw", restoredMcpRaw?.contains("REENC:tok-77") == true)
+        // The removed AI chat's server list is Keystore-wrapped: never carried over.
+        val restored = dataStore.data.first()
+        assertEquals(null, restored[androidx.datastore.preferences.core.stringPreferencesKey("chat_mcp_servers")])
     }
 
     @Test
@@ -1366,10 +1359,10 @@ class BackupServiceTest {
         coEvery { knownHostDao.getAll() } returns emptyList()
         coEvery { portForwardRuleDao.getAll() } returns emptyList()
 
-        val disabledToolsKey = androidx.datastore.preferences.core.stringSetPreferencesKey("mcp_disabled_tools")
+        val pinnedKey = androidx.datastore.preferences.core.stringSetPreferencesKey("pinned_item_keys")
         val syncPassphraseKey = stringPreferencesKey("backup_sync_passphrase")
         dataStore.edit {
-            it[disabledToolsKey] = setOf("ssh_exec", "write_file")
+            it[pinnedKey] = setOf("first", "second")
             it[syncPassphraseKey] = "ENC:device-a-keystore-ciphertext"
         }
 
@@ -1382,7 +1375,7 @@ class BackupServiceTest {
         service.import(encrypted, "pw")
 
         val prefs = dataStore.data.first()
-        assertEquals(setOf("ssh_exec", "write_file"), prefs[disabledToolsKey])
+        assertEquals(setOf("first", "second"), prefs[pinnedKey])
         assertEquals("ENC:device-b-existing-ciphertext", prefs[syncPassphraseKey])
     }
 

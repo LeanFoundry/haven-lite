@@ -22,9 +22,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import sh.haven.core.data.db.entities.ConnectionLog
 import sh.haven.core.data.db.entities.ConnectionProfile
-import sh.haven.core.data.desktop.CursorSnapshot
-import sh.haven.core.data.desktop.DesktopFrameHandle
-import sh.haven.core.data.desktop.DesktopInputHandle
 import sh.haven.core.data.desktop.DesktopStatus
 import sh.haven.core.data.preferences.AppWindowDef
 import sh.haven.core.data.preferences.AppWindowOrigin
@@ -93,8 +90,6 @@ class DesktopViewModel @Inject constructor(
     private val umlDesktopManager: sh.haven.core.local.uml.UmlDesktopManager,
     private val tlsCertVerifier: sh.haven.core.data.agent.TlsCertVerifier,
     @dagger.hilt.android.qualifiers.ApplicationContext private val appContext: android.content.Context,
-    private val agentActivityHolder: sh.haven.core.data.agent.AgentActivityHolder =
-        sh.haven.core.data.agent.AgentActivityHolder(),
     private val biometricGate: sh.haven.core.data.keystore.BiometricGate =
         sh.haven.core.data.keystore.BiometricGate(),
 ) : ViewModel() {
@@ -136,9 +131,6 @@ class DesktopViewModel @Inject constructor(
             }
         }
     }
-
-    /** Per-connection timestamps of recent MCP agent activity, for the Desktop tab robot indicator. */
-    val agentActiveProfiles: StateFlow<Map<String, Long>> = agentActivityHolder.activeProfiles
 
     /**
      * Non-cancelled background scope dedicated to socket/tunnel teardown in
@@ -998,9 +990,7 @@ class DesktopViewModel @Inject constructor(
     }
 
     // --- Saved app windows (single-app cage kiosks; see AppWindowDefList) ---
-    // The user-facing half of the agent's present_app: define + launch app
-    // windows, and restart ones the agent launched. Both land in the same
-    // present_media overlay, so this mirrors McpTools.presentApp.
+    // Define + launch app windows; they land in the presentation overlay.
 
     /** Saved app windows, most-recently-used first, for the Desktop settings list. */
     val appWindowDefs: StateFlow<List<AppWindowDef>> =
@@ -1030,10 +1020,9 @@ class DesktopViewModel @Inject constructor(
     }
 
     /**
-     * Launch a saved app window into the present_media overlay — the same
-     * surface the agent's `present_app` uses. Delegates the cage start +
-     * present to [AppWindowLauncher] (shared with the home-screen shortcut
-     * path); this wrapper only adds the per-def launching spinner and
+     * Launch a saved app window into the presentation overlay. Delegates the
+     * cage start + present to [AppWindowLauncher] (shared with the home-screen
+     * shortcut path); this wrapper only adds the per-def launching spinner and
      * surfaces any returned message on the screen's snackbar.
      */
     fun launchAppWindow(def: AppWindowDef) {
@@ -1094,7 +1083,7 @@ class DesktopViewModel @Inject constructor(
 
     /**
      * One-tap installer for curated [sh.haven.core.local.proot.GuestAppCatalog] packs
-     * (music players, classic computer emulators, etc.). Mirrors McpTools.installAppPack.
+     * (music players, classic computer emulators, etc.).
      */
     fun installAppPack(pack: sh.haven.core.local.proot.GuestAppPack) {
         viewModelScope.launch(Dispatchers.IO) {
@@ -1677,9 +1666,8 @@ class DesktopViewModel @Inject constructor(
 
     /**
      * Open an in-app VNC viewer for any running desktop that doesn't have
-     * one yet. A desktop started outside the UI start path — notably via
-     * the MCP `start_desktop` tool, which brings up the compositor +
-     * wayvnc but can't open a viewer — leaves the Sessions view empty.
+     * one yet. A desktop started outside the UI start path brings up the
+     * compositor + wayvnc without a viewer and leaves the Sessions view empty.
      * Called when the Sessions/monitor view is shown so the
      * recently-started session actually connects. addVncSession dedupes
      * by host:port, so this is safe to call repeatedly and won't disturb
@@ -3022,44 +3010,9 @@ class DesktopViewModel @Inject constructor(
                 pauseAllExcept(_tabs.value.size - 1)
                 _activeTabIndex.value = _tabs.value.size - 1
                 desktopSessionRegistry.setStatus(profileId, DesktopStatus.CONNECTING)
-                // Expose the rendered frame + cursor to MCP capture_desktop_tab.
-                desktopSessionRegistry.registerFrameHandle(
-                    profileId,
-                    DesktopFrameHandle(
-                        protocol = "VNC",
-                        frame = { frame.value },
-                        cursor = { cursor.value?.let { CursorSnapshot(it.bitmap, it.hotspotX, it.hotspotY) } },
-                        pointer = { pointerPos.value },
-                    ),
-                )
-                // Expose mouse/clipboard input to the MCP remote-desktop tools.
-                desktopSessionRegistry.registerInputHandle(
-                    profileId,
-                    DesktopInputHandle(
-                        protocol = "VNC",
-                        // #723: the MCP input handle honours the tab's view-only flag.
-                        mouseMove = { x, y ->
-                            if (!newTab._viewOnly.value) {
-                                pointerPos.value = x to y
-                                newTab.remoteDesktop.sendMouseMove(x, y)
-                            }
-                        },
-                        mouseClick = { x, y, button ->
-                            if (!newTab._viewOnly.value) {
-                                pointerPos.value = x to y
-                                newTab.remoteDesktop.sendMouseClick(x, y, button)
-                            }
-                        },
-                        mouseWheel = { deltaY -> if (!newTab._viewOnly.value) newTab.remoteDesktop.sendMouseWheel(deltaY) },
-                        clipboard = { text -> if (!newTab._viewOnly.value) newTab.remoteDesktop.sendClipboardText(text) },
-                        typeText = { text -> if (!newTab._viewOnly.value) client.typeText(text) },
-                        mouseButton = { button, pressed ->
-                            if (!newTab._viewOnly.value) newTab.remoteDesktop.sendMouseButton(button, pressed)
-                        },
-                    ),
-                )
-                // Let MCP disconnect_profile close this tab even when there's
-                // no tunnel lease to cascade through (direct connections, #437).
+                // Let a disconnect from the Connections list close this tab even
+                // when there's no tunnel lease to cascade through (direct
+                // connections, #437).
                 desktopSessionRegistry.registerCloseHandle(profileId) {
                     viewModelScope.launch { closeTab(tabId) }
                 }
@@ -3441,49 +3394,9 @@ class DesktopViewModel @Inject constructor(
                 tabs.add(tab)
                 _tabs.value = tabs
                 _activeTabIndex.value = tabs.size - 1
-                // Expose the rendered frame + cursor to MCP capture_desktop_tab.
-                desktopSessionRegistry.registerFrameHandle(
-                    profileId,
-                    DesktopFrameHandle(
-                        protocol = "RDP",
-                        frame = { frame.value },
-                        cursor = { cursor.value?.let { CursorSnapshot(it.bitmap, it.hotspotX, it.hotspotY) } },
-                        pointer = { pointerPos.value },
-                    ),
-                )
-                // Expose mouse/clipboard input to the MCP remote-desktop tools.
-                desktopSessionRegistry.registerInputHandle(
-                    profileId,
-                    DesktopInputHandle(
-                        protocol = "RDP",
-                        mouseMove = { x, y ->
-                            pointerPos.value = x to y
-                            tab.remoteDesktop.sendMouseMove(x, y)
-                        },
-                        mouseClick = { x, y, button ->
-                            pointerPos.value = x to y
-                            tab.remoteDesktop.sendMouseClick(x, y, button)
-                        },
-                        mouseWheel = { deltaY -> tab.remoteDesktop.sendMouseWheel(deltaY) },
-                        clipboard = { text -> tab.remoteDesktop.sendClipboardText(text) },
-                        typeText = { text ->
-                            for (ch in text) {
-                                sh.haven.feature.rdp.typeRdpChar(
-                                    ch = ch,
-                                    sendKey = { sc, pressed -> session.sendKey(sc, pressed) },
-                                    sendUnicode = { codepoint ->
-                                        session.sendUnicodeKey(codepoint, true)
-                                        session.sendUnicodeKey(codepoint, false)
-                                    },
-                                    layoutKlid = layoutKlid,
-                                )
-                            }
-                        },
-                        mouseButton = { button, pressed -> tab.remoteDesktop.sendMouseButton(button, pressed) },
-                    ),
-                )
-                // Let MCP disconnect_profile close this tab even when there's
-                // no tunnel lease to cascade through (direct connections, #437).
+                // Let a disconnect from the Connections list close this tab even
+                // when there's no tunnel lease to cascade through (direct
+                // connections, #437).
                 desktopSessionRegistry.registerCloseHandle(profileId) {
                     viewModelScope.launch { closeTab(tabId) }
                 }
@@ -3676,44 +3589,9 @@ class DesktopViewModel @Inject constructor(
                 tabs.add(tab)
                 _tabs.value = tabs
                 _activeTabIndex.value = tabs.size - 1
-                desktopSessionRegistry.registerFrameHandle(
-                    profileId,
-                    DesktopFrameHandle(
-                        protocol = "SPICE",
-                        frame = { frame.value },
-                        cursor = { cursor.value?.let { CursorSnapshot(it.bitmap, it.hotspotX, it.hotspotY) } },
-                        pointer = { pointerPos.value },
-                    ),
-                )
-                desktopSessionRegistry.registerInputHandle(
-                    profileId,
-                    DesktopInputHandle(
-                        protocol = "SPICE",
-                        mouseMove = { x, y ->
-                            pointerPos.value = x to y
-                            tab.remoteDesktop.sendMouseMove(x, y)
-                        },
-                        mouseClick = { x, y, button ->
-                            pointerPos.value = x to y
-                            tab.remoteDesktop.sendMouseClick(x, y, button)
-                        },
-                        mouseWheel = { deltaY -> tab.remoteDesktop.sendMouseWheel(deltaY) },
-                        clipboard = null,
-                        typeText = { text ->
-                            for (ch in text) {
-                                sh.haven.feature.rdp.typeRdpChar(
-                                    ch = ch,
-                                    sendKey = { sc, pressed -> session.sendKey(sc, pressed) },
-                                    sendUnicode = { /* SPICE has no unicode-key verb */ },
-                                    layoutKlid = layoutKlid,
-                                )
-                            }
-                        },
-                        mouseButton = { button, pressed -> tab.remoteDesktop.sendMouseButton(button, pressed) },
-                    ),
-                )
-                // Let MCP disconnect_profile close this tab even when there's
-                // no tunnel lease to cascade through (direct connections, #437).
+                // Let a disconnect from the Connections list close this tab even
+                // when there's no tunnel lease to cascade through (direct
+                // connections, #437).
                 desktopSessionRegistry.registerCloseHandle(profileId) {
                     cleanupScope.launch { closeTab(tabId) }
                 }
@@ -3953,46 +3831,6 @@ class DesktopViewModel @Inject constructor(
                 _activeTabIndex.value = _tabs.value.size - 1
                 pauseAllExcept(_tabs.value.size - 1)
                 desktopSessionRegistry.setStatus(profileId, DesktopStatus.CONNECTING)
-                desktopSessionRegistry.registerFrameHandle(
-                    profileId,
-                    DesktopFrameHandle(
-                        protocol = "GLKVM",
-                        frame = { frame.value },
-                        cursor = { null },
-                        pointer = { pointerPos.value },
-                        refreshFrame = { force ->
-                            session.refreshFrameIfNeeded(force = force)
-                            frame.value
-                        },
-                        activeBounds = { session.activeLeftPx to session.activeWidthPx },
-                        wobbleExpected = { session.jigglerActive() },
-                        hidInactivity = { session.hidInactivitySeconds() },
-                        jigglerState = { session.jigglerState() },
-                    ),
-                )
-                desktopSessionRegistry.registerInputHandle(
-                    profileId,
-                    DesktopInputHandle(
-                        protocol = "GLKVM",
-                        mouseMove = { x, y ->
-                            pointerPos.value = x to y
-                            tab.remoteDesktop.sendMouseMove(x, y)
-                        },
-                        mouseClick = { x, y, button ->
-                            pointerPos.value = x to y
-                            tab.remoteDesktop.sendMouseClick(x, y, button)
-                        },
-                        mouseWheel = { deltaY -> tab.remoteDesktop.sendMouseWheel(deltaY) },
-                        clipboard = null,
-                        // GLKVM types as real keystrokes (layout table + kvmd
-                        // printer for the rest) — the one desktop protocol
-                        // with a text verb today; MCP's type_desktop_text
-                        // routes through this.
-                        typeText = { text -> session.typeText(text) },
-                        mouseButton = { button, pressed -> tab.remoteDesktop.sendMouseButton(button, pressed) },
-                        sendKey = { code, pressed -> session.sendKey(code, pressed) },
-                    ),
-                )
                 desktopSessionRegistry.registerCloseHandle(profileId) {
                     cleanupScope.launch { closeTab(tabId) }
                 }
@@ -4070,13 +3908,6 @@ class DesktopViewModel @Inject constructor(
         val tab = activeTab.value as? DesktopTab.Glkvm ?: return
         val code = GlkvmScancodes.codeFor(scancode)
         if (code != null) {
-            if (pressed) {
-                desktopSessionRegistry.recordUserInteraction(
-                    profileId = tab.profileId,
-                    type = "key",
-                    detail = code,
-                )
-            }
             inputLane.submit { tab.session.sendKey(code, pressed) }
         }
     }
@@ -4085,11 +3916,6 @@ class DesktopViewModel @Inject constructor(
         val tab = activeTab.value as? DesktopTab.Glkvm ?: return
         val session = tab.session
         val seq = sh.haven.core.glkvm.GlkvmLayout.keySequenceFor(ch, targetLayout)
-        desktopSessionRegistry.recordUserInteraction(
-            profileId = tab.profileId,
-            type = "text",
-            detail = ch.toString(),
-        )
         if (seq == null) {
             inputLane.submit { session.typeText(ch.toString()) }
             return
@@ -4120,11 +3946,6 @@ class DesktopViewModel @Inject constructor(
         }
         val tab = activeTab.value as? DesktopTab.Glkvm ?: return
         val session = tab.session
-        desktopSessionRegistry.recordUserInteraction(
-            profileId = tab.profileId,
-            type = "text",
-            detail = text,
-        )
         inputLane.submit {
             session.typeText(text)
         }
@@ -4165,8 +3986,8 @@ class DesktopViewModel @Inject constructor(
     /** Submit [event] for the active tab's session, resolved now rather than when it runs. */
     /**
      * #723: true when the active tab is a view-only VNC session. All input
-     * dispatch (UI gestures, keyboard, remote-clipboard writes, MCP input
-     * handles) is dropped while set; the frame stream keeps running.
+     * dispatch (UI gestures, keyboard, remote-clipboard writes) is dropped
+     * while set; the frame stream keeps running.
      */
     private fun activeTabIsViewOnly(): Boolean =
         (activeTab.value as? DesktopTab.Vnc)?._viewOnly?.value == true
@@ -4198,23 +4019,11 @@ class DesktopViewModel @Inject constructor(
 
     fun sendPointer(x: Int, y: Int) {
         mirrorPointer(x, y)
-        desktopSessionRegistry.recordUserInteraction(
-            profileId = activeTab.value?.profileId,
-            type = "move",
-            x = x,
-            y = y,
-        )
         sendToActive { it.sendMouseMove(x, y) }
     }
 
     fun sendPointerDelta(dx: Int, dy: Int) {
         if (dx == 0 && dy == 0) return
-        desktopSessionRegistry.recordUserInteraction(
-            profileId = activeTab.value?.profileId,
-            type = "move_delta",
-            x = dx,
-            y = dy,
-        )
         sendToActive { it.sendMouseDelta(dx, dy) }
     }
 
@@ -4228,50 +4037,15 @@ class DesktopViewModel @Inject constructor(
 
     fun sendClick(x: Int, y: Int, button: Int = 1) {
         mirrorPointer(x, y)
-        val kind = when (button) {
-            2 -> "middle_click"
-            3 -> "right_click"
-            else -> "click"
-        }
-        desktopSessionRegistry.recordUserInteraction(
-            profileId = activeTab.value?.profileId,
-            type = kind,
-            x = x,
-            y = y,
-        )
         sendToActive { it.sendMouseClick(x, y, button) }
     }
 
     fun scrollUp() {
-        val (px, py) = activePointerPos()
-        desktopSessionRegistry.recordUserInteraction(
-            profileId = activeTab.value?.profileId,
-            type = "scroll",
-            x = px,
-            y = py,
-            detail = "up",
-        )
         sendToActive { it.sendMouseWheel(deltaY = 1) }
     }
 
     fun scrollDown() {
-        val (px, py) = activePointerPos()
-        desktopSessionRegistry.recordUserInteraction(
-            profileId = activeTab.value?.profileId,
-            type = "scroll",
-            x = px,
-            y = py,
-            detail = "down",
-        )
         sendToActive { it.sendMouseWheel(deltaY = -1) }
-    }
-
-    private fun activePointerPos(): Pair<Int?, Int?> = when (val tab = activeTab.value) {
-        is DesktopTab.Vnc -> tab._pointerPos.value.let { it.first to it.second }
-        is DesktopTab.Rdp -> tab._pointerPos.value.let { it.first to it.second }
-        is DesktopTab.Spice -> tab._pointerPos.value.let { it.first to it.second }
-        is DesktopTab.Glkvm -> tab._pointerPos.value.let { it.first to it.second }
-        else -> null to null
     }
 
     fun sendVncKey(keySym: Int, pressed: Boolean) {
@@ -4537,8 +4311,6 @@ class DesktopViewModel @Inject constructor(
                 }
                 releaseSshTunnelDependent(profileId)
                 desktopSessionRegistry.clear(profileId)
-                desktopSessionRegistry.clearFrameHandle(profileId)
-                desktopSessionRegistry.clearInputHandle(profileId)
                 desktopSessionRegistry.clearCloseHandle(profileId)
             }
             when (tab) {

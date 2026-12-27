@@ -191,10 +191,8 @@ fun ConnectionsScreen(
     // composed (fixes Retry / connect_profile reliability, #121).
     onNavigateToSmb: (profileId: String) -> Unit = {},
     onNavigateToRclone: (profileId: String) -> Unit = {},
-    onNavigateToChat: (profileId: String) -> Unit = {},
     onNavigateToWayland: () -> Unit = {},
     onNavigateToConnections: () -> Unit = {},
-    onNavigateToAgentActivity: () -> Unit = {},
     /**
      * Slot for the Workspaces section, supplied by the host (HavenNavHost
      * provides it via WorkspaceSection). Rendered as the first item in
@@ -226,8 +224,6 @@ fun ConnectionsScreen(
     }
     // (showDesktopsScreen removed in 3c — Desktops UI moved to top-level Desktop tab.)
     val profileStatuses by viewModel.profileStatuses.collectAsState()
-    val mcpExposure by viewModel.mcpExposure.collectAsState()
-    val agentActiveProfiles by viewModel.agentActiveProfiles.collectAsState()
     val sessions by viewModel.sessions.collectAsState()
 
     // Derive profile colors matching terminal tab colors (by session registration order)
@@ -258,7 +254,6 @@ fun ConnectionsScreen(
     val navigateToTerminal by viewModel.navigateToTerminal.collectAsState()
     val navigateToSmb by viewModel.navigateToSmb.collectAsState()
     val navigateToRclone by viewModel.navigateToRclone.collectAsState()
-    val navigateToChat by viewModel.navigateToChat.collectAsState()
     val navigateToWayland by viewModel.navigateToWayland.collectAsState()
     val navigateBackToConnections by viewModel.navigateToConnections.collectAsState()
     val deploySuccess by viewModel.deploySuccess.collectAsState()
@@ -310,13 +305,6 @@ fun ConnectionsScreen(
     LaunchedEffect(navigateToRclone) {
         navigateToRclone?.let { profileId ->
             onNavigateToRclone(profileId)
-            viewModel.onNavigated()
-        }
-    }
-
-    LaunchedEffect(navigateToChat) {
-        navigateToChat?.let { profileId ->
-            onNavigateToChat(profileId)
             viewModel.onNavigated()
         }
     }
@@ -625,9 +613,8 @@ fun ConnectionsScreen(
                 showAddDialog = false
                 prefillDraft = null
             },
-            onSave = { profile, cfTunnel, mcpTunnel, stunnelBlob ->
+            onSave = { profile, cfTunnel, stunnelBlob ->
                 viewModel.saveProfileWithEmbeddedCloudflareTunnel(profile, cfTunnel, stunnelBlob)
-                viewModel.reconcileMcpReverseTunnel(profile.id, mcpTunnel)
                 showAddDialog = false
                 prefillDraft = null
             },
@@ -781,9 +768,6 @@ fun ConnectionsScreen(
         ) {
             value = viewModel.embeddedCloudflareTunnelFor(profile.id)
         }
-        val mcpReverseTunnel = produceState(initialValue = false, key1 = profile.id) {
-            value = viewModel.hasMcpReverseTunnel(profile.id)
-        }
         // #274: stored credential fields are pre-filled with the decrypted
         // secret, so gate the eye-reveal behind a biometric prompt.
         val revealTitle = stringResource(R.string.connections_reveal_password_title)
@@ -805,7 +789,6 @@ fun ConnectionsScreen(
             onSetShareStorageWithGuest = { viewModel.setShareStorageWithGuest(it) },
             usbDevices = availableUsbDevices,
             embeddedCloudflareTunnel = embeddedCf.value,
-            mcpReverseTunnelEnabled = mcpReverseTunnel.value,
             onManageTunnels = { preselect ->
                 pendingTunnelAddType = preselect
                 showTunnelsScreen = true
@@ -832,9 +815,8 @@ fun ConnectionsScreen(
                 viewModel.testSpa(host, config)
             },
             onDismiss = { editingProfileId = null },
-            onSave = { updated, cfTunnel, mcpTunnel, stunnelBlob ->
+            onSave = { updated, cfTunnel, stunnelBlob ->
                 viewModel.saveProfileWithEmbeddedCloudflareTunnel(updated, cfTunnel, stunnelBlob)
-                viewModel.reconcileMcpReverseTunnel(updated.id, mcpTunnel)
                 editingProfileId = null
             },
         )
@@ -904,8 +886,7 @@ fun ConnectionsScreen(
             onDismiss = { viewModel.dismissPasswordFallback() },
             onConnect = { username, password, rememberPassword ->
                 // Tunnel-mode (#121a) vs normal SSH login + the dismiss are all
-                // handled inside answerPasswordFallback, shared with the MCP
-                // answer_auth_prompt verb so both paths stay identical.
+                // handled inside answerPasswordFallback.
                 viewModel.answerPasswordFallback(
                     password,
                     username = username,
@@ -1174,12 +1155,6 @@ fun ConnectionsScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.connections_title)) },
                 actions = {
-                    // Lit when the MCP transport has been called in the
-                    // last 30s; absent entirely until the audit table
-                    // has its first row. Tapping jumps to the audit
-                    // log. Driven off the same Room table the
-                    // AgentActivityScreen reads from.
-                    AgentActiveChip(onClick = onNavigateToAgentActivity)
                     // (Local Shell quick-launch icon removed in 3c — local
                     // shells are now a normal Connection +, no special
                     // topbar entrypoint needed.)
@@ -1558,9 +1533,6 @@ fun ConnectionsScreen(
                                     indent = 0,
                                     isLastChild = false,
                                     profileStatuses = profileStatuses,
-                                    mcpExposure = mcpExposure,
-                                    agentActiveProfiles = agentActiveProfiles,
-                                    onToggleMcp = { enabled -> viewModel.toggleMcpEnabled(profile.id, enabled) },
                                     profileColors = profileColors,
                                     isConnecting = connectingProfileId == profile.id ||
                                         groupLaunchState?.connectingIds?.contains(profile.id) == true,
@@ -1581,7 +1553,7 @@ fun ConnectionsScreen(
                                         onTapProfile(
                                             profile, profileStatuses[profile.id], sshKeys,
                                             id != null && (id.keyId != null || id.password != null),
-                                            viewModel, onNavigateToSmb, onNavigateToRclone, onNavigateToChat,
+                                            viewModel, onNavigateToSmb, onNavigateToRclone,
                                             onOpenPortForwards = { portForwardProfile = profile },
                                         ) { connectingProfile = profile }
                                     },
@@ -1692,9 +1664,6 @@ fun ConnectionsScreen(
                                         indent = depIndent,
                                         isLastChild = isLastAtLevel,
                                         profileStatuses = profileStatuses,
-                                        mcpExposure = mcpExposure,
-                                        agentActiveProfiles = agentActiveProfiles,
-                                        onToggleMcp = { enabled -> viewModel.toggleMcpEnabled(dep.id, enabled) },
                                         profileColors = profileColors,
                                         isConnecting = connectingProfileId == dep.id ||
                                             groupLaunchState?.connectingIds?.contains(dep.id) == true,
@@ -1715,7 +1684,7 @@ fun ConnectionsScreen(
                                             onTapProfile(
                                                 dep, profileStatuses[dep.id], sshKeys,
                                                 id != null && (id.keyId != null || id.password != null),
-                                                viewModel, onNavigateToSmb, onNavigateToRclone, onNavigateToChat,
+                                                viewModel, onNavigateToSmb, onNavigateToRclone,
                                                 onOpenPortForwards = { portForwardProfile = dep },
                                             ) { connectingProfile = dep }
                                         },
@@ -2015,7 +1984,6 @@ private fun onTapProfile(
     viewModel: ConnectionsViewModel,
     onNavigateToSmb: (String) -> Unit,
     onNavigateToRclone: (String) -> Unit,
-    onNavigateToChat: (String) -> Unit,
     onOpenPortForwards: () -> Unit = {},
     showPasswordDialog: () -> Unit,
 ) {
@@ -2033,8 +2001,6 @@ private fun onTapProfile(
         // the profile. connectTelnet dedups itself, so this is safe in both
         // states and there are no port forwards to open.
         viewModel.connect(profile, "")
-    } else if (profileStatus == ProfileStatus.CONNECTED && profile.isOpenai) {
-        onNavigateToChat(profile.id)
     } else if (profileStatus == ProfileStatus.CONNECTED && profile.isRclone) {
         onNavigateToRclone(profile.id)
     } else if (profileStatus == ProfileStatus.CONNECTED && profile.isSmb) {
@@ -2084,10 +2050,6 @@ private fun onTapProfile(
         }
     } else if (profile.isReticulum) {
         viewModel.connect(profile, "")
-    } else if (profile.isOpenai) {
-        // OPENAI profiles carry their own (optional) API key on the profile —
-        // connectOpenAI verifies via /v1/models, so no password dialog.
-        viewModel.connect(profile, "")
     } else if (profile.isRclone) {
         // Rclone profiles don't take a Haven-side password — credentials
         // live inside rclone's own config, and OAuth providers run their
@@ -2128,9 +2090,6 @@ private fun ConnectionTreeItem(
     indent: Int,
     isLastChild: Boolean,
     profileStatuses: Map<String, ProfileStatus>,
-    mcpExposure: Map<String, McpExposureKind>,
-    agentActiveProfiles: Map<String, Long>,
-    onToggleMcp: (Boolean) -> Unit,
     profileColors: Map<String, Color>,
     isConnecting: Boolean,
     hasKeys: Boolean,
@@ -2386,13 +2345,6 @@ private fun ConnectionTreeItem(
                         Text("Telnet \u2022 ${profile.host}:${profile.port}")
                     } else if (profile.isTls) {
                         Text("TLS \u2022 ${profile.host}:${profile.port}")
-                    } else if (profile.isOpenai) {
-                        val via = when {
-                            jumpHostLabel != null && indent == 0 -> " " + stringResource(R.string.connections_list_via, jumpHostLabel)
-                            profile.proxyType != null && !profile.proxyHost.isNullOrBlank() && indent == 0 -> " " + stringResource(R.string.connections_list_via, profile.proxyType.toString())
-                            else -> ""
-                        }
-                        Text("${profile.openaiBaseUrl}$via")
                     } else {
                         val via = when {
                             jumpHostLabel != null && indent == 0 -> " " + stringResource(R.string.connections_list_via, jumpHostLabel)
@@ -2403,17 +2355,6 @@ private fun ConnectionTreeItem(
                     }
                 }
             }
-
-            // The single per-connection MCP element (the old "carries the MCP
-            // endpoint" badge was dropped in favour of robot-only): a tri-state
-            // robot — hidden when the agent has never used this connection, a
-            // slashed grey robot when MCP is disabled for it, and red-eyed while
-            // the agent is operating on it. Tap toggles MCP access.
-            ConnectionMcpIndicator(
-                lastActiveAt = agentActiveProfiles[profile.id],
-                mcpEnabled = profile.mcpEnabled,
-                onToggle = { onToggleMcp(!profile.mcpEnabled) },
-            )
 
             // Drag handle (hidden when filtering), at the end of the row for
             // top-level connections and dependents alike. That leaves the status

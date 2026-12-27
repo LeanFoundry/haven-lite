@@ -25,10 +25,6 @@ private const val DOWNLOAD_BUFFER_BYTES = 8 * 1024
 
 /**
  * Single source of truth for installing a custom terminal font (#123).
- * Both the user-facing Settings flow and the agent-facing MCP tool call
- * the same routines here, so the two surfaces can never diverge — VISION
- * §85's "shared viewport" rule applies to the install path too, not just
- * the read/observe path.
  *
  * Owns:
  *  - URL download / SAF copy with size cap and timeout.
@@ -49,8 +45,7 @@ class TerminalFontInstaller @Inject constructor(
     /**
      * Outcome of an install attempt. Modeled as a sealed interface so
      * call sites can pattern-match instead of stringly checking.
-     * [Failure.message] is suitable for direct surfacing in a Toast or
-     * an MCP error code.
+     * [Failure.message] is suitable for direct surfacing in a Toast.
      */
     sealed interface Result {
         data class Success(val path: String, val bytesInstalled: Long) : Result

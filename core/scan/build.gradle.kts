@@ -42,7 +42,7 @@ dependencies {
 
     // ONNX Runtime Android (MIT license, Maven Central) runs the RapidOCR
     // PP-OCRv4 text-detection (DBNet) and text-recognition (SVTR/CRNN) ONNX
-    // models for both terminal attach OCR and remote-desktop MCP OCR.
+    // models for terminal attach OCR.
     implementation(libs.onnxruntime.android)
 
     implementation(libs.hilt.android)

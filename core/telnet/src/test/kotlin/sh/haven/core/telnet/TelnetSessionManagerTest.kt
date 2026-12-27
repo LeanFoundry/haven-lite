@@ -237,16 +237,9 @@ class TelnetSessionManagerTest {
         m.connectSession(id)
         m.createTerminalSession(id) { _, _, _ -> }
 
-        m.sendInput(id, "help\n")
+        m.sessions.value[id]!!.session!!.sendInput("help\n".toByteArray())
 
         assertArrayEquals("help\n".toByteArray(), link.writes.toByteArray())
-    }
-
-    @Test
-    fun `sendInput on a session with no terminal throws`() {
-        val m = TelnetSessionManager()
-        val id = m.registerSession("p1", "router", "10.0.0.1", 23)
-        assertTrue(runCatching { m.sendInput(id, "x") }.isFailure)
     }
 
     @Test

@@ -7,8 +7,8 @@ import java.util.concurrent.ConcurrentHashMap
  * Agent-scope mirror of PTY output, shared by the two PTY-backed session
  * managers ([LocalSessionManager] for LOCAL and
  * [sh.haven.core.local.uml.UmlGuestManager] for GUEST): a scrollback ring per
- * session that `read_terminal_scrollback` consumes, plus a permanent
- * agent-emulator tee that survives the UI's replaceable data-callback swap.
+ * session, plus a permanent
+ * headless-emulator tee that survives the UI's replaceable data-callback swap.
  *
  * Both transports build their [LocalSession]s with [mirror] as the data
  * callback, so EVERY session — UI-opened or headless — feeds the ring even
@@ -25,7 +25,7 @@ class AgentSessionMirror(private val scrollbackBytes: Int = 256 * 1024) {
      * SAME mirrors (create + reattach). It must NOT live inside the replaceable
      * data callback: reattachTerminalSession (#272) swaps that callback for the
      * new UI tab's pipeline, which silently disconnected the headless emulator
-     * the MCP snapshot tools read (found testing #226).
+     * (found testing #226).
      */
     private val tees = ConcurrentHashMap<String, (ByteArray, Int, Int) -> Unit>()
 

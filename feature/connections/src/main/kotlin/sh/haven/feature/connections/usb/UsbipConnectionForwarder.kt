@@ -34,8 +34,7 @@ const val SSH_USBREDIR_QEMU_ARGS =
  * comes back, since the device node on the host vanishes when the tunnel drops.
  *
  * One forwarded device at a time. [server] and [redirServer] are the shared DI
- * singletons, so this never fights the MCP `start_usbip_export` /
- * `start_usbredir_export` paths for the ports.
+ * singletons.
  */
 @Singleton
 class UsbipConnectionForwarder @Inject constructor(

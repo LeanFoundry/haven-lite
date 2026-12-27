@@ -24,7 +24,7 @@ import java.util.concurrent.TimeUnit
 class ReticulumSessionManagerStackTest {
 
     private fun manager(transport: ReticulumTransport) =
-        ReticulumSessionManager(transport, ReticulumForwardServer(transport))
+        ReticulumSessionManager(transport)
 
     @Test
     fun `removing the last session shuts the stack down`() {

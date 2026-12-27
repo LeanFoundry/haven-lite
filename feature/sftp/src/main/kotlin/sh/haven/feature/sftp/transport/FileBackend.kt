@@ -75,9 +75,8 @@ interface FileBackend {
     suspend fun writeBytes(path: String, data: ByteArray)
 
     /**
-     * Stat a single entry without listing its parent directory. Used by
-     * the MCP `serve_file` tool to size the file for HTTP `Content-Length`,
-     * and elsewhere where a callsite only has the path. Implementations
+     * Stat a single entry without listing its parent directory. Used where
+     * a callsite only has the path. Implementations
      * throw on missing entries rather than returning a sentinel — callers
      * should expect `IOException`/`FileNotFoundException` or backend-specific
      * variants and catch broadly.
@@ -88,8 +87,8 @@ interface FileBackend {
      * Open a streaming [InputStream] over the file at [path], optionally
      * starting at byte [offset]. Caller owns the stream and must close it.
      *
-     * Used by the MCP `serve_file` tool (and by `SftpStreamServer` callers
-     * that want a backend-agnostic Range-capable opener). Unlike
+     * Used by `SftpStreamServer` callers
+     * that want a backend-agnostic Range-capable opener. Unlike
      * [readBytes], this is the right primitive for files of arbitrary
      * size — backends that genuinely can't seek (e.g. SCP) throw rather
      * than silently buffering the whole prefix.

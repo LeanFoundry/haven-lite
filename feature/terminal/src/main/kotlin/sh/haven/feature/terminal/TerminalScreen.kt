@@ -352,29 +352,6 @@ private fun TabActionsMenu(
     LaunchedEffect(expanded) {
         if (expanded) viewModel.refreshRemoteSessions()
     }
-    val pairedMutinyPeers by viewModel.pairedMutinyPeers.collectAsState()
-    var showMutinySessions by remember { mutableStateOf(false) }
-    var showPresentToMutiny by remember { mutableStateOf(false) }
-
-    if (showMutinySessions) {
-        MutinySessionsDialog(
-            viewModel = viewModel,
-            fallbackProfileId = tab.profileId,
-            onDismiss = { showMutinySessions = false },
-        )
-    }
-    if (showPresentToMutiny) {
-        val ctx = LocalContext.current
-        val initialClip = remember {
-            val cb = ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
-            cb?.primaryClip?.getItemAt(0)?.coerceToText(ctx)?.toString().orEmpty()
-        }
-        PresentToMutinyDialog(
-            viewModel = viewModel,
-            initialText = initialClip,
-            onDismiss = { showPresentToMutiny = false },
-        )
-    }
     DropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismiss,
@@ -630,33 +607,6 @@ private fun TabActionsMenu(
                 )
             }
         }
-        if (pairedMutinyPeers.isNotEmpty()) {
-            HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.terminal_mutiny_open_in)) },
-                leadingIcon = { Icon(Icons.Filled.Terminal, null, modifier = Modifier.size(16.dp)) },
-                onClick = {
-                    onDismiss()
-                    viewModel.handoffTabToMutiny(tab.sessionId)
-                },
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.terminal_mutiny_present_menu)) },
-                leadingIcon = { Icon(Icons.Filled.Cable, null, modifier = Modifier.size(16.dp)) },
-                onClick = {
-                    onDismiss()
-                    showPresentToMutiny = true
-                },
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.terminal_mutiny_sessions_menu)) },
-                leadingIcon = { Icon(Icons.Filled.Add, null, modifier = Modifier.size(16.dp)) },
-                onClick = {
-                    onDismiss()
-                    showMutinySessions = true
-                },
-            )
-        }
     }
 }
 
@@ -769,10 +719,6 @@ fun TerminalScreen(
     viewModel: TerminalViewModel = hiltViewModel(),
 ) {
     var reorderMode by remember { mutableStateOf(false) }
-    val mutinyPaneDriver by viewModel.mutinyPaneDriver.collectAsState()
-    mutinyPaneDriver?.let { driverState ->
-        MutinyRemotePaneDialog(state = driverState, viewModel = viewModel)
-    }
     // Fullscreen state — survives rotation via rememberSaveable.
     // Setting this true tells the parent to hide the bottom nav / side
     // rail and tells us to hide the tab bar; LaunchedEffect below also
@@ -925,7 +871,7 @@ fun TerminalScreen(
     // state are hoisted ABOVE the key(activeTab.sessionId) block below: the
     // dialog itself renders *inside* key() so its send closure can never
     // outlive its tab (a non-tap active-tab change — session death clamping
-    // the index, an MCP selectTabBySessionId — tears the dialog down instead
+    // the index, a selectTabBySessionId — tears the dialog down instead
     // of silently re-binding typed text to the wrong session), while the
     // per-tab draft map up here means switching back to a tab restores what
     // was typed there. rememberSaveable (not remember) because drafts are
@@ -2454,7 +2400,7 @@ fun TerminalScreen(
 
                     // Floating text-input dialog — MUST stay inside the
                     // key(activeTab.sessionId) block: an active-tab change of
-                    // any kind (tap, session death clamping the index, MCP
+                    // any kind (tap, session death clamping the index,
                     // selectTabBySessionId) then tears it down and recreates
                     // it, so a send can never fire into a tab other than the
                     // one it was opened for. The draft itself lives in the
@@ -2824,18 +2770,10 @@ private fun TerminalPaneHost(
                 onSelectionControllerAvailable = {
                     localSelectionController = it
                     selectionControllers[tab.sessionId] = it
-                    viewModel.terminalSessionRegistry.setSelectionController(tab.sessionId, it)
-                },
-                onScrollControllerAvailable = {
-                    viewModel.terminalSessionRegistry.setScrollController(tab.sessionId, it)
-                },
-                onGestureInjectorReady = {
-                    viewModel.terminalSessionRegistry.setGestureInjector(tab.sessionId, it)
                 },
                 onComposeControllerAvailable = {
                     localComposeController = it
                     composeControllers[tab.sessionId] = it
-                    viewModel.terminalSessionRegistry.setComposeController(tab.sessionId, it)
                     // #872: start new sessions in compose (中) mode when the
                     // user defaults to it, so CJK input works without toggling
                     // 中 each session. Compose mode is sticky within a session;
@@ -2918,12 +2856,6 @@ private fun TerminalPaneHost(
                     android.widget.Toast.makeText(view.context, sudoDisabledToast, android.widget.Toast.LENGTH_SHORT).show()
                 },
                 onDismiss = { viewModel.dismissSudoPrompt(tab.sessionId) },
-            )
-            SharedMutinyOfferBanner(
-                offerFlow = viewModel.sharedMutinyOffer,
-                sessionId = tab.sessionId,
-                onPair = { viewModel.acceptSharedMutinyOffer() },
-                onDismiss = { viewModel.dismissSharedMutinyOffer() },
             )
         }
     }
@@ -3772,69 +3704,6 @@ private fun SudoPromptBanner(
                     Icon(
                         Icons.Filled.Close,
                         contentDescription = stringResource(R.string.terminal_attach_notice_dismiss),
-                        modifier = Modifier.size(16.dp),
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SharedMutinyOfferBanner(
-    offerFlow: kotlinx.coroutines.flow.StateFlow<TerminalViewModel.SharedMutinyOffer?>,
-    sessionId: String,
-    onPair: () -> Unit,
-    onDismiss: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val offer by offerFlow.collectAsState()
-    val visible = offer != null && offer?.sessionId == sessionId
-    AnimatedVisibility(
-        visible = visible,
-        enter = fadeIn() + slideInVertically { -it },
-        exit = fadeOut() + slideOutVertically { -it },
-        modifier = modifier,
-    ) {
-        val current = offer ?: return@AnimatedVisibility
-        Surface(
-            color = MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-            shape = MaterialTheme.shapes.small,
-            tonalElevation = 4.dp,
-            shadowElevation = 4.dp,
-            modifier = Modifier.padding(8.dp),
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
-            ) {
-                Icon(
-                    Icons.Filled.Info,
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp),
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = stringResource(
-                        R.string.terminal_mutiny_shared_offer,
-                        current.label,
-                        current.sessionName,
-                    ),
-                    style = MaterialTheme.typography.labelMedium,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
-                Spacer(Modifier.width(4.dp))
-                TextButton(onClick = onPair) {
-                    Text(stringResource(R.string.terminal_mutiny_shared_pair))
-                }
-                IconButton(
-                    onClick = onDismiss,
-                    modifier = Modifier.size(24.dp),
-                ) {
-                    Icon(
-                        Icons.Filled.Close,
-                        contentDescription = stringResource(R.string.terminal_mutiny_shared_dismiss),
                         modifier = Modifier.size(16.dp),
                     )
                 }

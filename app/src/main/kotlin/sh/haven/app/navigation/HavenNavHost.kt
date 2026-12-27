@@ -27,7 +27,6 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -46,7 +45,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -84,11 +82,8 @@ import sh.haven.core.data.repository.ConnectionRepository
 import androidx.activity.compose.LocalActivity
 import androidx.hilt.navigation.compose.hiltViewModel
 import sh.haven.app.desktop.DesktopViewModel
-import sh.haven.feature.connections.AGENT_ACTIVE_WINDOW_MS
 import sh.haven.feature.connections.ConnectionsScreen
 import sh.haven.feature.connections.ConnectionsViewModel
-import sh.haven.feature.connections.RobotEyesIcon
-import sh.haven.feature.chat.ChatScreen
 import sh.haven.feature.keys.KeysScreen
 import sh.haven.feature.settings.SettingsScreen
 import androidx.compose.ui.unit.dp
@@ -107,8 +102,6 @@ fun HavenNavHost(
     sshKeyRepository: sh.haven.core.data.repository.SshKeyRepository,
     agentUiCommandBus: sh.haven.core.data.agent.AgentUiCommandBus,
     userMessageBus: sh.haven.core.data.message.UserMessageBus,
-    openAiSessionManager: sh.haven.core.openai.OpenAiSessionManager,
-    mcpStatusHolder: sh.haven.core.data.agent.McpStatusHolder,
     updateChecker: sh.haven.core.data.update.UpdateChecker? = null,
 ) {
     val latestUpdateResult = if (updateChecker != null) {
@@ -121,41 +114,6 @@ fun HavenNavHost(
         latestUpdateResult is sh.haven.core.data.update.UpdateChecker.Result.Available
     // Desktop multi-session ViewModel — hoisted to nav scope so it survives tab switches
     val desktopViewModel: DesktopViewModel = hiltViewModel()
-    val desktopTabsForAgent by desktopViewModel.tabs.collectAsState()
-    val desktopAgentProfiles by desktopViewModel.agentActiveProfiles.collectAsState()
-    var agentNowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(desktopAgentProfiles.isNotEmpty()) {
-        if (desktopAgentProfiles.isEmpty()) return@LaunchedEffect
-        while (true) {
-            agentNowMs = System.currentTimeMillis()
-            kotlinx.coroutines.delay(1_000L)
-        }
-    }
-    val isDesktopAgentActive = desktopTabsForAgent.any { tab ->
-        val pid = tab.profileId ?: return@any false
-        val ts = desktopAgentProfiles[pid] ?: return@any false
-        (agentNowMs - ts) in 0L..AGENT_ACTIVE_WINDOW_MS
-    }
-
-    // Agent activity audit overlay — opened by the AgentActiveChip on the
-    // Connections top bar, dismissed via the screen's back arrow. Lifted
-    // here so the chip can deep-link directly instead of jumping to
-    // Settings as a fallback. Settings still has its own entry; both
-    // surfaces render the same screen.
-    var showAgentActivityOverlay by remember { mutableStateOf(false) }
-
-    // Notification "Agent log" action → open the audit overlay. Latched state
-    // on the holder (not a bus event) so a tap that cold-starts the app, or
-    // lands while the biometric lock delays composition, isn't dropped;
-    // consumed once shown so back-dismiss sticks (#239).
-    val openAgentLogRequested by mcpStatusHolder.openActivityLog.collectAsState()
-    LaunchedEffect(openAgentLogRequested) {
-        if (openAgentLogRequested) {
-            showAgentActivityOverlay = true
-            mcpStatusHolder.consumeOpenActivityLog()
-        }
-    }
-
     // Native Wayland desktop — observe compositor transitions reactively
     // without spinning an unconditional 500ms JNI poll timer.
     val waylandRunning by sh.haven.core.wayland.WaylandBridge.compositorRunning.collectAsState()
@@ -185,13 +143,6 @@ fun HavenNavHost(
         .collectAsState(initial = 1f)
 
     val hasTerminalProfiles = connections.orEmpty().any { it.isTerminal }
-    // The Chat tab tracks live sessions, not saved profiles: it appears while
-    // an OpenAI endpoint connection is open, hides on disconnect.
-    val openAiSessions by openAiSessionManager.sessions.collectAsState()
-    val hasOpenChatSession = openAiSessions.values.any {
-        it.status == sh.haven.core.openai.OpenAiSessionManager.SessionState.Status.CONNECTED
-    }
-
     val screenOrderLoaded by preferencesRepository.screenOrder
         .collectAsState(initial = null)
     val screenOrderPref = screenOrderLoaded.orEmpty()
@@ -200,14 +151,12 @@ fun HavenNavHost(
     val screens = remember(
         screenOrderPref,
         hasTerminalProfiles,
-        hasOpenChatSession,
         tabVisibility,
     ) {
         visibleScreens(
             screenOrder = screenOrderPref,
             tabVisibility = tabVisibility,
             hasTerminalProfiles = hasTerminalProfiles,
-            hasOpenChatSession = hasOpenChatSession,
         )
     }
     // Separate mutable list for nav bar visual order during drag (pager untouched)
@@ -308,9 +257,9 @@ fun HavenNavHost(
     // Desktop (VNC/RDP) navigation is collected HERE, at the always-composed
     // nav-host level, rather than inside ConnectionsScreen — so a desktop tab is
     // created the instant the connect emits, no matter which screen is on-screen.
-    // This is what makes the lost-connection Retry button and the MCP
-    // connect_profile tool reliably open the desktop even when the Connections
-    // screen isn't composed (it isn't, from the Desktop tab). (#121)
+    // This is what makes the lost-connection Retry button reliably open the
+    // desktop even when the Connections screen isn't composed (it isn't, from
+    // the Desktop tab). (#121)
     val connectionsViewModel: ConnectionsViewModel = hiltViewModel()
     val navigateToVncEvent by connectionsViewModel.navigateToVnc.collectAsState()
     val navigateToRdpEvent by connectionsViewModel.navigateToRdp.collectAsState()
@@ -386,8 +335,8 @@ fun HavenNavHost(
         }
     }
 
-    // Agent UI commands — when an MCP tool posts a navigation verb, switch
-    // the pager to the right tab so the user lands where the agent asked.
+    // UI commands — when a navigation verb is posted on the bus, switch the
+    // pager to the right tab so the user lands where it points.
     // The matching feature ViewModel collects the same bus and adjusts its
     // internal state in parallel.
     LaunchedEffect(agentUiCommandBus, screens) {
@@ -403,17 +352,13 @@ fun HavenNavHost(
             .collect { command ->
             val screen = when (command) {
                 is sh.haven.core.data.agent.AgentUiCommand.NavigateToSftpPath -> Screen.Sftp
-                is sh.haven.core.data.agent.AgentUiCommand.OpenConvertDialog -> Screen.Sftp
                 is sh.haven.core.data.agent.AgentUiCommand.FocusTerminalSession -> Screen.Terminal
                 is sh.haven.core.data.agent.AgentUiCommand.OpenTerminalSession -> Screen.Terminal
                 is sh.haven.core.data.agent.AgentUiCommand.OpenRemoteDesktop -> Screen.Desktop
                 is sh.haven.core.data.agent.AgentUiCommand.OpenWaylandDesktop -> Screen.Desktop
                 is sh.haven.core.data.agent.AgentUiCommand.OpenUsbDrive -> Screen.Desktop
                 is sh.haven.core.data.agent.AgentUiCommand.RegenerateStepCaCert -> Screen.Keys
-                is sh.haven.core.data.agent.AgentUiCommand.OpenInEditor -> Screen.Sftp
                 is sh.haven.core.data.agent.AgentUiCommand.OpenArchiveExtraction -> Screen.Sftp
-                is sh.haven.core.data.agent.AgentUiCommand.EncryptFile -> Screen.Sftp
-                is sh.haven.core.data.agent.AgentUiCommand.DecryptFile -> Screen.Sftp
                 is sh.haven.core.data.agent.AgentUiCommand.ConnectProfile ->
                     // Connect lands the user on the Connections tab so they
                     // can see the connecting → connected status flip.
@@ -425,14 +370,6 @@ fun HavenNavHost(
                 is sh.haven.core.data.agent.AgentUiCommand.PrefillNewConnection ->
                     // haven://connect with no saved match: open the New
                     // Connection editor (on the Connections tab) pre-filled.
-                    Screen.Connections
-                is sh.haven.core.data.agent.AgentUiCommand.AnswerAuthPrompt ->
-                    // Answering the password/passphrase fallback re-drives the
-                    // connect — same as ConnectProfile, show the Connections tab.
-                    Screen.Connections
-                is sh.haven.core.data.agent.AgentUiCommand.AnswerSessionSelection ->
-                    // Answering the session picker re-drives the attach — same
-                    // as ConnectProfile, show the Connections tab.
                     Screen.Connections
                 is sh.haven.core.data.agent.AgentUiCommand.OpenBackupPasswordDialog ->
                     Screen.Settings
@@ -602,9 +539,6 @@ fun HavenNavHost(
     // Rclone auto-connect params
     var pendingRcloneProfileId by rememberSaveable { mutableStateOf<String?>(null) }
 
-    // Profile id an OPENAI connect landed on; consumed by the Chat screen on first show.
-    var pendingChatProfileId by rememberSaveable { mutableStateOf<String?>(null) }
-
     // Local-shell open requests from the Desktop → Manage shell button (#168).
     // Always-composed HavenNavHost collects them, sets the pending profile,
     // and animates to the Terminal page; TerminalScreen creates the tab once
@@ -755,12 +689,6 @@ fun HavenNavHost(
                             requestScreen(Screen.Sftp)
                         }
                     },
-                    onNavigateToChat = { profileId ->
-                        pendingChatProfileId = profileId
-                        coroutineScope.launch {
-                            requestScreen(Screen.Chat)
-                        }
-                    },
                     onNavigateToWayland = {
                         desktopViewModel.addWaylandTab()
                         coroutineScope.launch {
@@ -772,7 +700,6 @@ fun HavenNavHost(
                             requestScreen(Screen.Connections)
                         }
                     },
-                    onNavigateToAgentActivity = { showAgentActivityOverlay = true },
                     workspaceSection = { sh.haven.app.workspace.ui.WorkspaceSection() },
                 )
                 Screen.Terminal -> {
@@ -957,7 +884,6 @@ fun HavenNavHost(
                             fullscreen = desktopFullscreen,
                             onFullscreenChanged = { desktopFullscreen = it },
                             onConnectedChanged = { desktopConnected = it },
-                            onNavigateToAgentActivity = { showAgentActivityOverlay = true },
                         )
                     }
                 }
@@ -1006,13 +932,6 @@ fun HavenNavHost(
                                 requestScreen(Screen.Terminal)
                             }
                         },
-                        onChatAttachFinished = {
-                            // Once the chat pick resolves, land back on the
-                            // Chat page where the staged image is waiting.
-                            coroutineScope.launch {
-                                requestScreen(Screen.Chat)
-                            }
-                        },
                         onOpenUsbDrive = { desktopViewModel.openUsbDrive() },
                         viewModel = sftpViewModel,
                     )
@@ -1024,22 +943,6 @@ fun HavenNavHost(
                     LaunchedEffect(pendingRcloneProfileId) {
                         if (pendingRcloneProfileId != null) {
                             pendingRcloneProfileId = null
-                        }
-                    }
-                }
-                Screen.Chat -> {
-                    ChatScreen(
-                        pendingProfileId = pendingChatProfileId,
-                        onOpenFilesTab = {
-                            coroutineScope.launch {
-                                requestScreen(Screen.Sftp)
-                            }
-                        },
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                    LaunchedEffect(pendingChatProfileId) {
-                        if (pendingChatProfileId != null) {
-                            pendingChatProfileId = null
                         }
                     }
                 }
@@ -1130,13 +1033,7 @@ fun HavenNavHost(
                         val isDragged = index == navDragIndex
                         NavigationBarItem(
                             icon = {
-                                if (screen == Screen.Desktop && isDesktopAgentActive) {
-                                    RobotEyesIcon(
-                                        active = true,
-                                        baseTint = LocalContentColor.current,
-                                        contentDescription = stringResource(screen.labelRes),
-                                    )
-                                } else if (screen == Screen.Settings && hasAvailableUpdate) {
+                                if (screen == Screen.Settings && hasAvailableUpdate) {
                                     BadgedBox(badge = { Badge() }) {
                                         Icon(screen.icon, contentDescription = stringResource(screen.labelRes))
                                     }
@@ -1267,13 +1164,7 @@ fun HavenNavHost(
                             if (pageIndex >= 0) {
                                 NavigationRailItem(
                                     icon = {
-                                        if (screen == Screen.Desktop && isDesktopAgentActive) {
-                                            RobotEyesIcon(
-                                                active = true,
-                                                baseTint = LocalContentColor.current,
-                                                contentDescription = stringResource(screen.labelRes),
-                                            )
-                                        } else if (screen == Screen.Settings && hasAvailableUpdate) {
+                                        if (screen == Screen.Settings && hasAvailableUpdate) {
                                             BadgedBox(badge = { Badge() }) {
                                                 Icon(screen.icon, contentDescription = stringResource(screen.labelRes))
                                             }
@@ -1308,15 +1199,6 @@ fun HavenNavHost(
                     .imePadding(),
             )
         }
-    }
-
-    // Agent-activity audit overlay — rendered above the pager when the
-    // chip on the Connections top bar (or any future deep-link) toggles
-    // it on. Dismissed via the screen's back arrow.
-    if (showAgentActivityOverlay) {
-        sh.haven.feature.settings.AgentActivityScreen(
-            onBack = { showAgentActivityOverlay = false },
-        )
     }
 }
 
@@ -1423,9 +1305,6 @@ internal fun visibleScreens(
     screenOrder: List<String>,
     tabVisibility: Map<String, TabVisibility>,
     hasTerminalProfiles: Boolean,
-    // Defaulted so the existing positional test constructions keep compiling;
-    // the production caller passes the live chat-session check.
-    hasOpenChatSession: Boolean = false,
 ): List<Screen> {
     val ordered = if (screenOrder.isNotEmpty()) {
         val byRoute = screenOrder.mapNotNull { route ->
@@ -1454,9 +1333,6 @@ internal fun visibleScreens(
                     // SFTP file browser is useful even with no remote storage
                     // (local file paths work).
                     Screen.Sftp -> true
-                    // Chat shows only while an OpenAI endpoint connection is
-                    // open (a live CONNECTED session).
-                    Screen.Chat -> hasOpenChatSession
                     // Terminal hides until there's any SSH/Mosh/ET/Reticulum
                     // profile (ConnectionProfile.isTerminal covers them all).
                     Screen.Terminal -> hasTerminalProfiles

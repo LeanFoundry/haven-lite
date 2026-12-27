@@ -426,10 +426,6 @@ data class TerminalTab(
      *  arrows are SS3-encoded (ESC O A) instead of CSI (ESC [ A). (#255) */
     val cursorKeyAppMode: StateFlow<Boolean>,
     val oscHandler: OscHandler,
-    /** Injects raw bytes through this tab's real output pipeline (OSC scan
-     *  → mouse-mode scan → emulator), as if received from the remote.
-     *  Used by the MCP agent's feed_terminal_output test tool. */
-    val feedOutput: (ByteArray, Int, Int) -> Unit,
     val cwd: StateFlow<String?>,
     val hyperlinkUri: StateFlow<String?>,
     val isReconnecting: StateFlow<Boolean>,
@@ -533,78 +529,11 @@ class TerminalViewModel @Inject constructor(
     private val agentUiCommandBus: sh.haven.core.data.agent.AgentUiCommandBus,
     private val userMessageBus: sh.haven.core.data.message.UserMessageBus,
     val attachCoordinator: sh.haven.feature.sftp.attach.TerminalAttachCoordinator,
-    val terminalSessionRegistry: sh.haven.feature.terminal.agent.TerminalSessionRegistry,
     private val sshEmulatorOwner: SshTerminalEmulatorOwner,
     private val barcodeDecoder: sh.haven.core.scan.BarcodeDecoder,
     private val textRecognizer: sh.haven.core.scan.TextRecognizer,
     private val sudoPasswordUnlocker: SudoPasswordUnlocker,
-    private val pairedMutinyPeerRepository: sh.haven.core.data.agent.PairedMutinyPeerRepository?,
-    private val mutinyPeerClient: sh.haven.core.tunnel.mutiny.MutinyPeerClient?,
-    private val mcpStatusHolder: sh.haven.core.data.agent.McpStatusHolder?,
 ) : ViewModel() {
-
-    internal constructor(
-        appContext: android.content.Context,
-        sessionManager: SshSessionManager,
-        sshSessionAttacher: sh.haven.core.ssh.SshSessionAttacher,
-        reticulumSessionManager: ReticulumSessionManager,
-        moshSessionManager: MoshSessionManager,
-        etSessionManager: EtSessionManager,
-        btSerialSessionManager: sh.haven.core.btserial.BtSerialSessionManager,
-        bleSerialSessionManager: sh.haven.core.bleserial.BleSerialSessionManager,
-        usbSerialSessionManager: sh.haven.core.usbserial.UsbSerialSessionManager,
-        telnetSessionManager: sh.haven.core.telnet.TelnetSessionManager,
-        usbBroker: sh.haven.core.usb.UsbBroker,
-        localSessionManager: sh.haven.core.local.LocalSessionManager,
-        umlGuestManager: sh.haven.core.local.uml.UmlGuestManager,
-        hostKeyVerifier: HostKeyVerifier,
-        fidoAuthenticator: sh.haven.core.fido.FidoAuthenticator,
-        keystoreSshKeySigner: sh.haven.core.ssh.KeystoreSshKeySigner,
-        preferencesRepository: UserPreferencesRepository,
-        inlineImageConsent: InlineImageConsentRegistry,
-        connectionRepository: sh.haven.core.data.repository.ConnectionRepository,
-        tunnelResolver: sh.haven.core.tunnel.TunnelResolver,
-        agentUiCommandBus: sh.haven.core.data.agent.AgentUiCommandBus,
-        userMessageBus: sh.haven.core.data.message.UserMessageBus,
-        attachCoordinator: sh.haven.feature.sftp.attach.TerminalAttachCoordinator,
-        terminalSessionRegistry: sh.haven.feature.terminal.agent.TerminalSessionRegistry,
-        sshEmulatorOwner: SshTerminalEmulatorOwner,
-        barcodeDecoder: sh.haven.core.scan.BarcodeDecoder,
-        textRecognizer: sh.haven.core.scan.TextRecognizer,
-        sudoPasswordUnlocker: SudoPasswordUnlocker,
-    ) : this(
-        appContext,
-        sessionManager,
-        sshSessionAttacher,
-        reticulumSessionManager,
-        moshSessionManager,
-        etSessionManager,
-        btSerialSessionManager,
-        bleSerialSessionManager,
-        usbSerialSessionManager,
-        telnetSessionManager,
-        usbBroker,
-        localSessionManager,
-        umlGuestManager,
-        hostKeyVerifier,
-        fidoAuthenticator,
-        keystoreSshKeySigner,
-        preferencesRepository,
-        inlineImageConsent,
-        connectionRepository,
-        tunnelResolver,
-        agentUiCommandBus,
-        userMessageBus,
-        attachCoordinator,
-        terminalSessionRegistry,
-        sshEmulatorOwner,
-        barcodeDecoder,
-        textRecognizer,
-        sudoPasswordUnlocker,
-        pairedMutinyPeerRepository = null,
-        mutinyPeerClient = null,
-        mcpStatusHolder = null,
-    )
 
     private val _sudoPasswordEntryPrompt = MutableStateFlow<SudoPasswordEntryRequest?>(null)
     val sudoPasswordEntryPrompt: StateFlow<SudoPasswordEntryRequest?> = _sudoPasswordEntryPrompt.asStateFlow()
@@ -807,7 +736,7 @@ class TerminalViewModel @Inject constructor(
         viewModelScope.launch {
             preferencesRepository.verboseLoggingEnabled.collect { verboseLoggingCached = it }
         }
-        // Cross-tab agent verbs: focus an existing tab (focus_terminal_session)
+        // Cross-tab UI commands: focus an existing tab (FocusTerminalSession)
         // or open a new one for a profile (workspace launcher's
         // OpenTerminalSession). The matching pager switch happens in
         // HavenNavHost.
@@ -894,37 +823,8 @@ class TerminalViewModel @Inject constructor(
                 "BLESERIAL" -> bleSerialSessionManager.detachTerminalSession(tab.sessionId)
                 "USBSERIAL" -> usbSerialSessionManager.detachTerminalSession(tab.sessionId)
                 "TELNET" -> telnetSessionManager.detachTerminalSession(tab.sessionId)
-                "LOCAL" -> {
-                    localSessionManager.detachTerminalSession(tab.sessionId)
-                    // Two teardown shapes (#555): a tab the agent opened
-                    // headless hands the registry entry back to its retained
-                    // agent shell — the session stays registered, so the
-                    // structured tools keep working while no UI exists, the
-                    // LOCAL/GUEST counterpart of the SSH resetSinks branch.
-                    // A UI-opened session has no agent shell behind it; drop
-                    // the stale emulator so a recreated ViewModel reattaches
-                    // (fresh emulator + scrollback replay + live rewire)
-                    // instead of re-adopting this torn-down emulator (#272).
-                    // Because the registry is @Singleton and every tab
-                    // registers into it, the adoption path always found an
-                    // entry and short-circuited the reattach path — leaving
-                    // the proot terminal blank on return-from-background
-                    // despite the shell staying alive.
-                    if (!terminalSessionRegistry.restoreAgentHandles(tab.sessionId)) {
-                        terminalSessionRegistry.unregister(tab.sessionId)
-                    }
-                }
-                "GUEST" -> {
-                    umlGuestManager.detachTerminalSession(tab.sessionId)
-                    // Same reasoning as LOCAL: restore the agent shell if one
-                    // is behind this tab, otherwise drop the stale emulator
-                    // so the recreated ViewModel reattaches with a fresh
-                    // emulator and a scrollback replay instead of adopting
-                    // the dead grid.
-                    if (!terminalSessionRegistry.restoreAgentHandles(tab.sessionId)) {
-                        terminalSessionRegistry.unregister(tab.sessionId)
-                    }
-                }
+                "LOCAL" -> localSessionManager.detachTerminalSession(tab.sessionId)
+                "GUEST" -> umlGuestManager.detachTerminalSession(tab.sessionId)
             }
         }
         trackedSessionIds.clear()
@@ -1687,7 +1587,6 @@ class TerminalViewModel @Inject constructor(
                     altScreen = mouseTracker.altScreen,
                     cursorKeyAppMode = mouseTracker.cursorKeyAppMode,
                     oscHandler = oscHandler,
-                    feedOutput = feedOutput,
                     cwd = cwdFlow,
                     hyperlinkUri = hyperlinkFlow,
                     isReconnecting = MutableStateFlow(false),
@@ -1811,7 +1710,6 @@ class TerminalViewModel @Inject constructor(
                     altScreen = mouseTracker.altScreen,
                     cursorKeyAppMode = mouseTracker.cursorKeyAppMode,
                     oscHandler = oscHandler,
-                    feedOutput = feedOutput,
                     cwd = cwdFlow,
                     hyperlinkUri = hyperlinkFlow,
                     isReconnecting = MutableStateFlow(false),
@@ -1864,7 +1762,7 @@ class TerminalViewModel @Inject constructor(
 
     /**
      * The shared tab builder for the two PTY-backed transports (LOCAL and GUEST).
-     * One loop, three attach branches (agent adoption, UI reattach, fresh),
+     * One loop, two attach branches (UI reattach, fresh),
      * driven entirely by the [PtyTabSource] adapter.
      */
     private fun buildPtyTabs(
@@ -1875,88 +1773,14 @@ class TerminalViewModel @Inject constructor(
     ) {
         for (sessionId in source.activeIds) {
             if (sessionId in trackedSessionIds) continue
-            // Adoption path: the MCP agent's `open_local_shell` may already
-            // have started a headless LocalSession and registered its
-            // TerminalEmulator with [terminalSessionRegistry]. In that case
-            // [isReadyForTerminal] is false (a PTY is attached) and we
-            // can't legally re-create the session. Reuse the existing
-            // emulator + LocalSession so the UI tab presents the same byte
-            // stream the agent sees, and so this tab's HavenTerminal mounts
-            // the SelectionController / ScrollController the agent transport
-            // needs for `start_selection` / `drag_selection_to` to operate.
-            //
-            // OSC 7 / OSC 8 tracking is not retroactively wired — the
-            // LocalSession's onDataReceived callback was set when the agent
-            // started it headlessly and can't be teed into additional
-            // handlers here. Mouse / bracketed-paste modes ARE live: the
-            // agent's own MouseModeTracker sits on the PTY tee (#336) and
-            // its flows are reused below. libvterm's native OSC 133 dispatch
-            // still works because that runs inside the adopted emulator.
-            val existingHeadless = source.getActive(sessionId)
-            val agentRegistryEntry = if (existingHeadless != null) terminalSessionRegistry.get(sessionId) else null
-            if (existingHeadless != null && agentRegistryEntry != null) {
-                val session = source.sessionOf(sessionId) ?: continue
-                val tabLabel = generateTabLabel(session.label, session.profileId, currentTabs)
-                val localProfile = profilesById[session.profileId]
-                val localScheme = effectiveColorScheme(localProfile)
-                // The adopted headless session's real onDataReceived belongs
-                // to the agent transport and can't be teed here, so OSC /
-                // mouse tracking aren't wired to the live stream. These
-                // handlers exist only so the agent's feed_terminal_output
-                // test tool still has a working pipeline on this tab.
-                val adoptedOscHandler = OscHandler()
-                val adoptedWriteBuffer = registerWriteBuffer(sessionId, EmulatorWriteBuffer({ agentRegistryEntry.emulator }))
-                val adoptedFeedOutput: (ByteArray, Int, Int) -> Unit = { data, offset, length ->
-                    synchronized(adoptedOscHandler) {
-                        adoptedOscHandler.process(data, offset, length)
-                        val len = adoptedOscHandler.outputLen
-                        if (len > 0) {
-                            adoptedWriteBuffer.append(adoptedOscHandler.outputBuf, 0, len)
-                        }
-                    }
-                }
-                currentTabs.add(
-                    TerminalTab(
-                        sessionId = session.sessionId,
-                        profileId = session.profileId,
-                        colorTag = localProfile?.colorTag ?: 0,
-                        label = tabLabel,
-                        transportType = source.transportType,
-                        emulator = agentRegistryEntry.emulator,
-                        // The agent's headless shell runs its own MouseModeTracker
-                        // on the PTY tee (#336) — reuse those flows so the tab's
-                        // paste-wrapping / mouse routing track the live stream.
-                        // Dead stubs only when the entry predates mode tracking.
-                        mouseMode = agentRegistryEntry.mouseMode ?: MutableStateFlow(false),
-                        activeMouseMode = agentRegistryEntry.activeMouseMode ?: MutableStateFlow<Int?>(null),
-                        bracketPasteMode = agentRegistryEntry.bracketPasteMode ?: MutableStateFlow(false),
-                        altScreen = agentRegistryEntry.altScreen ?: MutableStateFlow(false),
-                        cursorKeyAppMode = agentRegistryEntry.cursorKeyAppMode ?: MutableStateFlow(false),
-                        oscHandler = adoptedOscHandler,
-                        feedOutput = adoptedFeedOutput,
-                        cwd = MutableStateFlow(null),
-                        hyperlinkUri = MutableStateFlow(null),
-                        isReconnecting = MutableStateFlow(false),
-                        stallSeconds = NEVER_STALLS,
-                        sendInput = { data -> existingHeadless.sendInput(data) },
-                        resize = { cols, rows -> existingHeadless.resize(cols, rows) },
-                        close = { existingHeadless.close() },
-                        colorScheme = localScheme,
-                        backgroundOpacity = effectiveOpacity(localProfile),
-                    )
-                )
-                trackedSessionIds.add(sessionId)
-                continue
-            }
-
             // UI reattach: the proot PTY survived a ViewModel teardown (Activity
             // destroyed while the process stayed alive). The shell is still
             // running but its old emulator died with the previous ViewModel.
             // Build a fresh emulator, replay the buffered output so the screen +
             // scrollback are restored, and rewire the live stream to it — instead
             // of killing the shell and starting a blank one (#272). Detected by a
-            // live LocalSession with no agent-registry entry (handled above) and
-            // isReadyForTerminal == false (a PTY is still attached).
+            // live LocalSession and isReadyForTerminal == false (a PTY is still
+            // attached).
             if (source.getActive(sessionId) != null &&
                 !source.isReady(sessionId)
             ) {
@@ -2036,7 +1860,6 @@ class TerminalViewModel @Inject constructor(
                         altScreen = reMouseTracker.altScreen,
                         cursorKeyAppMode = reMouseTracker.cursorKeyAppMode,
                         oscHandler = reOscHandler,
-                        feedOutput = reFeedOutput,
                         cwd = reCwdFlow,
                         hyperlinkUri = reHyperlinkFlow,
                         isReconnecting = MutableStateFlow(false),
@@ -2135,7 +1958,6 @@ class TerminalViewModel @Inject constructor(
                     altScreen = localMouseTracker.altScreen,
                     cursorKeyAppMode = localMouseTracker.cursorKeyAppMode,
                     oscHandler = localOscHandler,
-                    feedOutput = localFeedOutput,
                     cwd = localCwdFlow,
                     hyperlinkUri = localHyperlinkFlow,
                     isReconnecting = MutableStateFlow(false),
@@ -2360,7 +2182,6 @@ class TerminalViewModel @Inject constructor(
                     altScreen = b.mouseTracker.altScreen,
                     cursorKeyAppMode = b.mouseTracker.cursorKeyAppMode,
                     oscHandler = b.oscHandler,
-                    feedOutput = b.feedOutput,
                     cwd = b.cwdFlow,
                     hyperlinkUri = b.hyperlinkFlow,
                     isReconnecting = reconnectingFlow,
@@ -2380,9 +2201,6 @@ class TerminalViewModel @Inject constructor(
                 )
             )
             trackedSessionIds.add(sessionId)
-            if (session.sessionManager == SessionManager.TMUX && !session.chosenSessionName.isNullOrBlank()) {
-                probeAndAdvertiseSharedTmuxPeer(sessionId, session.profileId, session.chosenSessionName!!)
-            }
         }
 
         // Create tabs for new Reticulum sessions
@@ -2470,7 +2288,6 @@ class TerminalViewModel @Inject constructor(
                     altScreen = rnsMouseTracker.altScreen,
                     cursorKeyAppMode = rnsMouseTracker.cursorKeyAppMode,
                     oscHandler = rnsOscHandler,
-                    feedOutput = rnsFeedOutput,
                     cwd = rnsCwdFlow,
                     hyperlinkUri = rnsHyperlinkFlow,
                     isReconnecting = MutableStateFlow(false),
@@ -2648,82 +2465,7 @@ class TerminalViewModel @Inject constructor(
                 .onFailure { Log.w(TAG, "Closing emulator for ${tab.sessionId} failed", it) }
         }
 
-        // Mirror tab → registry so the MCP agent can find each tab's
-        // emulator by sessionId. Selection / scroll controllers come in
-        // separately from the Compose layer's onXxxControllerAvailable
-        // callbacks (see TerminalScreen.kt).
         val liveIds = currentTabs.map { it.sessionId }.toSet()
-        for (tab in currentTabs) {
-            val existing = terminalSessionRegistry.get(tab.sessionId)
-            when {
-                existing == null -> {
-                    terminalSessionRegistry.register(tab.sessionId, tab.emulator)
-                    terminalSessionRegistry.setAgentHandles(
-                        tab.sessionId,
-                        tab.mouseMode,
-                        tab.activeMouseMode,
-                        tab.bracketPasteMode,
-                        tab.altScreen,
-                        tab.cursorKeyAppMode,
-                        tab.oscHandler,
-                        tab.feedOutput,
-                    )
-                }
-                existing.emulator !== tab.emulator -> {
-                    // The entry holds an emulator that is NOT the one this tab
-                    // renders — open_local_shell claimed the registry while this
-                    // tab was being built (fresh-app-start race, #378). The tab's
-                    // emulator is on screen, resized, and fed by its own pipeline;
-                    // repoint the agent handles at it so feed_terminal_output /
-                    // read_terminal_snapshot see what the user sees. The agent
-                    // tee deliberately stays armed: the retained agent shell
-                    // keeps consuming PTY output behind the tab, so its
-                    // emulator is current when this tab's ViewModel teardown
-                    // hands the entry back to it (#555). The double-feed it
-                    // costs is one bounded-emulator write per PTY chunk.
-                    terminalSessionRegistry.adoptTabHandles(
-                        tab.sessionId,
-                        tab.emulator,
-                        tab.mouseMode,
-                        tab.activeMouseMode,
-                        tab.bracketPasteMode,
-                        tab.altScreen,
-                        tab.cursorKeyAppMode,
-                        tab.oscHandler,
-                        tab.feedOutput,
-                    )
-                }
-                existing.oscHandler == null -> {
-                    // Agent-headless entry adopted by a UI tab sharing the SAME
-                    // emulator: attach the tab's OSC handler but keep the entry's
-                    // feedOutput and mode flows — the agent's MouseModeTracker
-                    // sits on the PTY tee (#336) and its feed writes to the shared
-                    // emulator; a tab stub would leave bracketPasteMode dead.
-                    terminalSessionRegistry.setAgentHandles(
-                        tab.sessionId,
-                        existing.mouseMode ?: tab.mouseMode,
-                        existing.activeMouseMode ?: tab.activeMouseMode,
-                        existing.bracketPasteMode ?: tab.bracketPasteMode,
-                        existing.altScreen ?: tab.altScreen,
-                        existing.cursorKeyAppMode ?: tab.cursorKeyAppMode,
-                        tab.oscHandler,
-                        existing.feedOutput ?: tab.feedOutput,
-                    )
-                }
-            }
-        }
-        // Unregister registry entries whose underlying *session* has
-        // disconnected — not just entries without a UI tab. Headless
-        // shells opened by the MCP agent (open_local_shell) live in
-        // localSessions but never appear in currentTabs; sweeping by
-        // tab presence alone tore those out immediately and broke
-        // every snapshot-style MCP tool against agent-owned shells.
-        val knownSessionIds = sshSessions.keys + rnsSessions.keys +
-            moshSessions.keys + etSessions.keys + btSerialSessions.keys + bleSerialSessions.keys + usbSerialSessions.keys +
-            localSessions.keys + guestSessions.keys + telnetSessions.keys
-        for (id in terminalSessionRegistry.sessions.value.keys.toList()) {
-            if (id !in knownSessionIds) terminalSessionRegistry.unregister(id)
-        }
 
         // Reconcile split-pane layout (#141) before clamping activeTabIndex so
         // closing or disconnecting one side of a split collapses cleanly to the
@@ -3150,8 +2892,7 @@ class TerminalViewModel @Inject constructor(
      *
      * Worth having in reach: a multiplexer's status bar reserves the bottom row with DECSTBM,
      * which defeats Haven's own scrollback capture, and a wedged multiplexer is easiest to
-     * debug from a shell that is not inside it. The agent-facing open_local_shell has had
-     * `plain` since #285; this is the same thing for the person holding the phone.
+     * debug from a shell that is not inside it.
      */
     fun addPlainShellTab(sessionId: String) {
         localSessionManager.sessions.value[sessionId]?.let { localSession ->
@@ -3518,8 +3259,8 @@ class TerminalViewModel @Inject constructor(
                 connectionRepository.getById(profileId)?.tunnelConfigId != null ||
                 sshSessionMgr.listCommand != null
             ) {
-                // awaitReusableClient also waits for an in-flight connect (the MCP
-                // carrier on app launch) so a restored tab reuses it instead of
+                // awaitReusableClient also waits for an in-flight connect (e.g. one
+                // started on app launch) so a restored tab reuses it instead of
                 // racing a second dial.
                 sessionManager.awaitReusableClient(profileId)
             } else null
@@ -3781,8 +3522,8 @@ class TerminalViewModel @Inject constructor(
                 connectionRepository.getById(profileId)?.tunnelConfigId != null ||
                 sshSessionMgr.listCommand != null
             ) {
-                // awaitReusableClient also waits for an in-flight connect (the MCP
-                // carrier on app launch) so a restored tab reuses it instead of
+                // awaitReusableClient also waits for an in-flight connect (e.g. one
+                // started on app launch) so a restored tab reuses it instead of
                 // racing a second dial.
                 sessionManager.awaitReusableClient(profileId)
             } else null
@@ -4588,354 +4329,4 @@ class TerminalViewModel @Inject constructor(
             null
         }
     }
-
-    // --- Bidirectional Mutiny Desktop Peering (Slice 2B) ---
-
-    val pairedMutinyPeers: StateFlow<List<sh.haven.core.data.agent.PairedMutinyPeer>> =
-        pairedMutinyPeerRepository?.peers ?: MutableStateFlow(emptyList())
-
-    data class MutinyPaneDriverState(
-        val peer: sh.haven.core.data.agent.PairedMutinyPeer,
-        val paneId: Long,
-        val title: String,
-        val screenText: String,
-        val loading: Boolean = false,
-    )
-
-    private val _mutinySessionTree = MutableStateFlow<sh.haven.core.tunnel.mutiny.MutinySessionTree?>(null)
-    val mutinySessionTree: StateFlow<sh.haven.core.tunnel.mutiny.MutinySessionTree?> = _mutinySessionTree.asStateFlow()
-
-    private val _mutinyTreeLoading = MutableStateFlow(false)
-    val mutinyTreeLoading: StateFlow<Boolean> = _mutinyTreeLoading.asStateFlow()
-
-    private val _mutinyPaneDriver = MutableStateFlow<MutinyPaneDriverState?>(null)
-    val mutinyPaneDriver: StateFlow<MutinyPaneDriverState?> = _mutinyPaneDriver.asStateFlow()
-    private val mutinyPaneRequestGate = MutinyPaneRequestGate()
-
-    private fun postInfoMessage(text: String) {
-        userMessageBus.emit(
-            sh.haven.core.data.message.UserMessage(
-                text = text,
-                severity = sh.haven.core.data.message.UserMessage.Severity.INFO,
-            ),
-        )
-    }
-
-    fun loadMutinySessionTree(peerIdOrLabel: String = "", refresh: Boolean = true) {
-        val client = mutinyPeerClient ?: return
-        viewModelScope.launch {
-            _mutinyTreeLoading.value = true
-            runCatching { client.getSessionTree(peerIdOrLabel, refresh) }
-                .onSuccess { _mutinySessionTree.value = it }
-                .onFailure { userMessageBus.error(it.message ?: "Mutiny session tree failed") }
-            _mutinyTreeLoading.value = false
-        }
-    }
-
-    fun dismissMutinySessionTree() {
-        _mutinySessionTree.value = null
-    }
-
-    fun handoffTabToMutiny(sessionId: String, peerIdOrLabel: String = "") {
-        val client = mutinyPeerClient ?: return
-        val tab = _tabs.value.firstOrNull { it.sessionId == sessionId }
-        val sshSession = sessionManager.getSession(sessionId)
-        val muxName = sshSession?.chosenSessionName?.takeIf { it.isNotBlank() }
-            ?: tab?.multiplexerName?.takeIf { it.isNotBlank() }
-        val muxKind = sshSession?.sessionManager?.name?.lowercase()?.let {
-            if ("zellij" in it) "zellij" else "tmux"
-        } ?: "tmux"
-        viewModelScope.launch {
-            val result = runCatching {
-                if (muxName != null) {
-                    client.openSession(peerIdOrLabel = peerIdOrLabel, name = muxName, kind = muxKind, mode = "tab")
-                    muxName
-                } else {
-                    val cwd = tab?.cwd?.value
-                    client.spawnPane(peerIdOrLabel = peerIdOrLabel, mode = "tab", cwd = cwd)
-                    tab?.label ?: "tab"
-                }
-            }
-            result.fold(
-                onSuccess = { opened -> postInfoMessage("Opened '$opened' in Mutiny") },
-                onFailure = { err -> userMessageBus.error(err.message ?: "Mutiny handoff failed") },
-            )
-        }
-    }
-
-    fun attachMutinyMuxSession(
-        peer: sh.haven.core.data.agent.PairedMutinyPeer,
-        mux: sh.haven.core.tunnel.mutiny.MutinyMuxSession,
-        fallbackProfileId: String?,
-    ) {
-        viewModelScope.launch {
-            val target = resolveMutinyAttachTarget(connectionRepository, peer, mux, fallbackProfileId)
-            if (target == null) {
-                val host = mux.host?.trim().orEmpty()
-                if (host.isNotEmpty()) {
-                    userMessageBus.error("No SSH profile matches '${mux.host}' for ${mux.muxKind} session '${mux.name}'")
-                } else {
-                    userMessageBus.error("Set a default SSH profile on '${peer.label}' or open from an active SSH tab")
-                }
-                return@launch
-            }
-            openRemoteSession(target.profileId, mux.name, target.sessionManager)
-        }
-    }
-
-    fun openMutinyRemotePane(
-        peer: sh.haven.core.data.agent.PairedMutinyPeer,
-        paneId: Long,
-        title: String,
-    ) {
-        val client = mutinyPeerClient ?: return
-        val request = mutinyPaneRequestGate.next()
-        _mutinyPaneDriver.value = MutinyPaneDriverState(
-            peer = peer,
-            paneId = paneId,
-            title = title,
-            screenText = "",
-            loading = true,
-        )
-        viewModelScope.launch {
-            runCatching { client.readPaneSnapshot(peer.id, paneId, maxLines = 80) }
-                .onSuccess { snap ->
-                    if (mutinyPaneRequestGate.isCurrent(request)) {
-                        _mutinyPaneDriver.value = MutinyPaneDriverState(
-                            peer = peer,
-                            paneId = paneId,
-                            title = snap.title.ifBlank { title },
-                            screenText = snap.screenText,
-                            loading = false,
-                        )
-                    }
-                }
-                .onFailure { err ->
-                    if (mutinyPaneRequestGate.isCurrent(request)) {
-                        _mutinyPaneDriver.value = _mutinyPaneDriver.value?.copy(
-                            screenText = "Error: ${err.message}",
-                            loading = false,
-                        )
-                    }
-                }
-        }
-    }
-
-    fun refreshMutinyRemotePane() {
-        val current = _mutinyPaneDriver.value ?: return
-        openMutinyRemotePane(current.peer, current.paneId, current.title)
-    }
-
-    fun sendMutinyRemotePaneInput(text: String?, keys: List<String> = emptyList()) {
-        val client = mutinyPeerClient ?: return
-        val current = _mutinyPaneDriver.value ?: return
-        val request = mutinyPaneRequestGate.next()
-        viewModelScope.launch {
-            runCatching {
-                client.sendTerminalInput(
-                    peerIdOrLabel = current.peer.id,
-                    paneId = current.paneId,
-                    text = text,
-                    keys = keys,
-                    returnSnapshot = true,
-                ) ?: client.readPaneSnapshot(current.peer.id, current.paneId, maxLines = 80)
-            }.onSuccess { snap ->
-                if (mutinyPaneRequestGate.isCurrent(request)) {
-                    _mutinyPaneDriver.value = current.copy(
-                        title = snap.title.ifBlank { current.title },
-                        screenText = snap.screenText,
-                        loading = false,
-                    )
-                }
-            }.onFailure { err ->
-                userMessageBus.error(err.message ?: "Mutiny input failed")
-            }
-        }
-    }
-
-    data class SharedMutinyOffer(
-        val sessionId: String,
-        val label: String,
-        val url: String,
-        val sessionName: String,
-        val tunnelConfigId: String?,
-        val sshProfileId: String,
-        val isRemoteLoopback: Boolean,
-        val port: Int,
-    )
-
-    private val _sharedMutinyOffer = MutableStateFlow<SharedMutinyOffer?>(null)
-    val sharedMutinyOffer: StateFlow<SharedMutinyOffer?> = _sharedMutinyOffer.asStateFlow()
-
-    private val dismissedMutinyOfferUrls = mutableSetOf<String>()
-    private val probedSharedSessions = mutableSetOf<String>()
-
-    private fun probeAndAdvertiseSharedTmuxPeer(
-        sessionId: String,
-        profileId: String,
-        muxSessionName: String,
-    ) {
-        if (!probedSharedSessions.add(sessionId)) return
-        val repo = pairedMutinyPeerRepository ?: return
-        viewModelScope.launch(Dispatchers.IO) {
-            // Brief settle so the tmux server and near reverse-tunnel carrier are live.
-            kotlinx.coroutines.delay(1_200)
-            val near = mcpStatusHolder?.nearCarrier?.value
-            val havenUrl = when {
-                near != null && near.active && near.profileId == profileId ->
-                    "http://127.0.0.1:${near.remotePort}/mcp"
-                else -> mcpStatusHolder?.tunnelEndpointUrl?.value
-            }
-            val cmd = sh.haven.core.tunnel.mutiny.SharedSessionBeacon.buildTmuxProbeAndAdvertiseCommand(
-                havenUrl = havenUrl,
-                havenLabel = android.os.Build.MODEL ?: "Haven",
-            )
-            val stdout = sessionManager.execCommandOnSession(sessionId, cmd) ?: return@launch
-            val advertised = sh.haven.core.tunnel.mutiny.SharedSessionBeacon.parseMutinyBeaconOutput(stdout)
-                ?: return@launch
-            if (advertised.url in dismissedMutinyOfferUrls) return@launch
-            val existing = runCatching { repo.getAll() }.getOrDefault(emptyList())
-            val alreadyPaired = existing.any { peer ->
-                peer.url.trimEnd('/') == advertised.url.trimEnd('/') ||
-                    peer.label.equals(advertised.label, ignoreCase = true)
-            }
-            if (alreadyPaired) return@launch
-
-            val sshProfile = runCatching { connectionRepository.getById(profileId) }.getOrNull()
-            val tunnelConfigId = if (advertised.isRemoteLoopback) null else sshProfile?.tunnelConfigId
-            _sharedMutinyOffer.value = SharedMutinyOffer(
-                sessionId = sessionId,
-                label = advertised.label,
-                url = advertised.url,
-                sessionName = muxSessionName,
-                tunnelConfigId = tunnelConfigId,
-                sshProfileId = profileId,
-                isRemoteLoopback = advertised.isRemoteLoopback,
-                port = advertised.port,
-            )
-        }
-    }
-
-    fun dismissSharedMutinyOffer() {
-        _sharedMutinyOffer.value?.let { dismissedMutinyOfferUrls.add(it.url) }
-        _sharedMutinyOffer.value = null
-    }
-
-    fun acceptSharedMutinyOffer() {
-        val offer = _sharedMutinyOffer.value ?: return
-        val client = mutinyPeerClient ?: return
-        dismissedMutinyOfferUrls.add(offer.url)
-        _sharedMutinyOffer.value = null
-        viewModelScope.launch {
-            postInfoMessage(appContext.getString(R.string.terminal_mutiny_shared_pairing, offer.label))
-            val result = runCatching {
-                val pairUrl = establishSharedMutinyForward(sessionManager, offer)
-                client.pairPeer(
-                    label = offer.label,
-                    url = pairUrl,
-                    tunnelConfigId = offer.tunnelConfigId,
-                    defaultSshProfileId = offer.sshProfileId,
-                    preSharedToken = null,
-                    clientName = "Haven (${android.os.Build.MODEL ?: "Android"})",
-                )
-            }
-            result.fold(
-                onSuccess = { peer ->
-                    postInfoMessage(appContext.getString(R.string.terminal_mutiny_shared_paired, peer.label))
-                },
-                onFailure = { err ->
-                    userMessageBus.error(err.message ?: "Mutiny pairing failed")
-                },
-            )
-        }
-    }
-
-    fun closeMutinyRemotePane() {
-        mutinyPaneRequestGate.next()
-        _mutinyPaneDriver.value = null
-    }
-
-    fun presentToMutiny(
-        peerIdOrLabel: String,
-        messageOrUrl: String?,
-        remoteMediaPath: String?,
-    ) {
-        val client = mutinyPeerClient ?: return
-        viewModelScope.launch {
-            val res = runCatching {
-                if (!remoteMediaPath.isNullOrBlank()) {
-                    client.presentMedia(peerIdOrLabel, remoteMediaPath.trim())
-                } else {
-                    client.presentNotice(peerIdOrLabel, messageOrUrl?.trim())
-                }
-            }
-            res.fold(
-                onSuccess = { postInfoMessage("Presented on Mutiny") },
-                onFailure = { err -> userMessageBus.error(err.message ?: "Mutiny present failed") },
-            )
-        }
-    }
-}
-
-internal fun establishSharedMutinyForward(
-    sessionManager: SshSessionManager,
-    offer: TerminalViewModel.SharedMutinyOffer,
-): String {
-    if (!offer.isRemoteLoopback) return offer.url
-    val fwd = SshSessionManager.PortForwardInfo(
-        ruleId = "mutiny-shared-${offer.port}",
-        type = SshSessionManager.PortForwardType.LOCAL,
-        bindAddress = "127.0.0.1",
-        bindPort = offer.port,
-        targetHost = "127.0.0.1",
-        targetPort = offer.port,
-        critical = true,
-        selfHealOnBindFailure = true,
-    )
-    val applied = sessionManager.applyPortForwards(offer.sessionId, listOf(fwd))
-    val boundPort = sessionManager.getSession(offer.sessionId)
-        ?.activeForwards
-        ?.firstOrNull { it.ruleId == fwd.ruleId }
-        ?.actualBoundPort
-    if (!applied || boundPort == null || boundPort <= 0) {
-        throw IllegalStateException("Mutiny SSH forward did not bind a usable local port")
-    }
-    val uri = java.net.URI(offer.url)
-    return java.net.URI(uri.scheme, uri.userInfo, uri.host, boundPort, uri.path, uri.query, uri.fragment).toString()
-}
-
-internal class MutinyPaneRequestGate {
-    private var generation = 0L
-    fun next(): Long = ++generation
-    fun isCurrent(token: Long): Boolean = token == generation
-}
-
-internal data class MutinyAttachTarget(
-    val profileId: String,
-    val sessionManager: SessionManager,
-)
-
-internal suspend fun resolveMutinyAttachTarget(
-    connectionRepository: sh.haven.core.data.repository.ConnectionRepository,
-    peer: sh.haven.core.data.agent.PairedMutinyPeer,
-    mux: sh.haven.core.tunnel.mutiny.MutinyMuxSession,
-    fallbackProfileId: String?,
-): MutinyAttachTarget? {
-    val manager = when (mux.muxKind.trim().lowercase()) {
-        "tmux" -> SessionManager.TMUX
-        "zellij" -> SessionManager.ZELLIJ
-        else -> return null
-    }
-    val host = mux.host?.trim().orEmpty()
-    if (host.isNotEmpty()) {
-        val candidates = runCatching { connectionRepository.getAll() }.getOrDefault(emptyList())
-            .filter { it.connectionType == "SSH" }
-        val match = candidates.firstOrNull { it.id == host }
-            ?: candidates.firstOrNull { it.label.equals(host, ignoreCase = true) }
-            ?: candidates.firstOrNull { it.host.equals(host, ignoreCase = true) }
-            ?: candidates.firstOrNull { "${it.host}:${it.port}".equals(host, ignoreCase = true) }
-        return match?.let { MutinyAttachTarget(it.id, manager) }
-    }
-    val profileId = peer.defaultSshProfileId ?: fallbackProfileId
-    return profileId?.takeIf { it.isNotBlank() }?.let { MutinyAttachTarget(it, manager) }
 }

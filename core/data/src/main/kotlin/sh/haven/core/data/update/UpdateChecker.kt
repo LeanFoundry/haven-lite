@@ -149,7 +149,7 @@ class UpdateChecker @Inject constructor(
 
     /**
      * Most recent [check] outcome observed in this process, whether triggered by
-     * [checkOnLaunch], Settings -> About -> Check now, or MCP `check_for_update`.
+     * [checkOnLaunch] or Settings -> About -> Check now.
      * Drives the quiet update indicator on Settings / About (#874).
      */
     val latestResult: StateFlow<Result?> = _latestResult.asStateFlow()

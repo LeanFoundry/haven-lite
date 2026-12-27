@@ -89,39 +89,15 @@ class AgentUiCommandBusTest {
         job.cancel()
     }
 
-    @Test
-    fun `OpenConvertDialog round-trips with prefill args`() = runTest(UnconfinedTestDispatcher()) {
-        val bus = AgentUiCommandBus()
-        val received = mutableListOf<AgentUiCommand>()
-        val job = launch { bus.commands.collect { received.add(it) } }
-
-        val cmd = AgentUiCommand.OpenConvertDialog(
-            profileId = "p1",
-            sourcePath = "/var/media/clip.mkv",
-            container = "mp4",
-            videoEncoder = "libx264",
-            audioEncoder = "aac",
-        )
-        assertTrue(bus.emit(cmd))
-
-        assertEquals(listOf(cmd), received)
-        // Optional fields stay nullable so a missing arg from the agent
-        // doesn't force the dialog into a wrong default.
-        val nullArgs = AgentUiCommand.OpenConvertDialog(profileId = "p1", sourcePath = "/x.mp4")
-        assertTrue(bus.emit(nullArgs))
-        assertEquals(listOf(cmd, nullArgs), received)
-        job.cancel()
-    }
-
     // ── Cold-start latch (SFTP-targeted commands) ───────────────────────
 
     @Test
     fun `SFTP command emitted before subscription is held in the latch`() {
-        // The cold-start race: an agent verb emits before SftpViewModel has
+        // The cold-start race: a command is emitted before SftpViewModel has
         // mounted. replay=0 means a late subscriber misses it — but the latch
         // retains it so the collector can drain it on subscription.
         val bus = AgentUiCommandBus()
-        val cmd = AgentUiCommand.EncryptFile("p1", "/a/doc.bin", listOf("age1xyz"))
+        val cmd = AgentUiCommand.NavigateToSftpPath("p1", "/a/dir")
         bus.emit(cmd)
         assertEquals(cmd, bus.takePendingSftpCommand())
     }
@@ -146,7 +122,7 @@ class AgentUiCommandBusTest {
     @Test
     fun `takePendingSftpCommand is single-consume`() {
         val bus = AgentUiCommandBus()
-        bus.emit(AgentUiCommand.DecryptFile("p1", "/a/doc.bin.age"))
+        bus.emit(AgentUiCommand.OpenArchiveExtraction("p1", "/a/data.zip"))
         assertTrue(bus.takePendingSftpCommand() != null)
         // A second drain (e.g. a rotation remount) must not re-fire it.
         assertEquals(null, bus.takePendingSftpCommand())
@@ -177,7 +153,7 @@ class AgentUiCommandBusTest {
         // If peek consumed, the SftpViewModel would mount to an empty latch and
         // the cold-start command would be lost again.
         val bus = AgentUiCommandBus()
-        val cmd = AgentUiCommand.EncryptFile("p1", "/a/doc.bin", listOf("age1xyz"))
+        val cmd = AgentUiCommand.OpenArchiveExtraction("p1", "/a/data.zip")
         bus.emit(cmd)
         assertEquals(cmd, bus.peekPendingSftpCommand())
         // Peek again — still there.

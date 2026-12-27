@@ -5,9 +5,8 @@ package sh.haven.core.data.preferences
  *
  * Each screen (tab) is independently configurable:
  *  - [AUTO]: the default. Visibility follows the built-in usage rule —
- *    e.g. Terminal shows only when a terminal profile exists, Chat only
- *    while an OpenAI session is connected, Desktop/Keys/Files are always
- *    shown. This is the pre-existing behaviour.
+ *    e.g. Terminal shows only when a terminal profile exists,
+ *    Desktop/Keys/Files are always shown. This is the pre-existing behaviour.
  *  - [SHOW]: force the tab visible regardless of usage.
  *  - [HIDE]: force the tab hidden (removed from the nav bar and the pager).
  *

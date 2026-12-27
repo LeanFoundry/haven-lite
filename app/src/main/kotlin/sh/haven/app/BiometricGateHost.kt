@@ -18,10 +18,9 @@ import javax.inject.Inject
 
 /**
  * ViewModel pass-through for [BiometricGate] so [BiometricGateHost] can
- * subscribe via the standard `hiltViewModel()` idiom — same pattern as
- * `ConsentHostViewModel`. Both pieces (the manager and the
- * [BiometricAuthenticator]) are app-scoped, the ViewModel just observes
- * and forwards.
+ * subscribe via the standard `hiltViewModel()` idiom. Both pieces (the
+ * manager and the [BiometricAuthenticator]) are app-scoped, the ViewModel
+ * just observes and forwards.
  */
 @HiltViewModel
 internal class BiometricGateHostViewModel @Inject constructor(

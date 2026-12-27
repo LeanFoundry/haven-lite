@@ -803,28 +803,6 @@ class SshSessionManagerTest {
         assertTrue(manager.getSession(sid)!!.headless)
     }
 
-    @Test
-    fun `findRemoteForwardSession skips the headless MCP tunnel and finds the interactive session`() {
-        val tunnelClient = mockk<SshClient>(relaxed = true)
-        val replClient = mockk<SshClient>(relaxed = true)
-        val tunnelSid = manager.registerSession("p-tunnel", "MCP tunnel", tunnelClient, headless = true)
-        val replSid = manager.registerSession("p-repl", "Laptop", replClient)
-        manager.applyPortForwards(tunnelSid, listOf(criticalRemoteForward(8730)))
-        manager.applyPortForwards(replSid, listOf(criticalRemoteForward(8730)))
-
-        // The interactive (non-headless) session is the typing target.
-        assertEquals(replSid, manager.findRemoteForwardSession(8730))
-    }
-
-    @Test
-    fun `findRemoteForwardSession returns null when only the headless tunnel carries the forward`() {
-        val tunnelClient = mockk<SshClient>(relaxed = true)
-        val tunnelSid = manager.registerSession("p-tunnel", "MCP tunnel", tunnelClient, headless = true)
-        manager.applyPortForwards(tunnelSid, listOf(criticalRemoteForward(8730)))
-
-        assertNull(manager.findRemoteForwardSession(8730))
-    }
-
     private fun criticalRemoteForward(port: Int) = SshSessionManager.PortForwardInfo(
         ruleId = "mcp-reverse-tunnel",
         type = SshSessionManager.PortForwardType.REMOTE,

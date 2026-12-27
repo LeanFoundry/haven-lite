@@ -1,16 +1,16 @@
 package sh.haven.core.data.terminal
 
 /**
- * Fixed-capacity byte ring used as the agent transport's per-session
- * mirror of recent SSH stdout. Once full, every new byte evicts the
+ * Fixed-capacity byte ring used as the per-session mirror of recent
+ * terminal output. Once full, every new byte evicts the
  * oldest one. Concurrent appends from the SSH reader thread are
  * serialised against [snapshot] reads via a single intrinsic lock — the
  * volume here is per-session terminal output, not a hot path, so the
  * lock cost is unmeasurable next to the SSH I/O it gates.
  *
  * Bytes are stored verbatim: ANSI escape sequences, OSC markers, and
- * other control bytes flow through unchanged so the agent (or a tool
- * that strips ANSI) can decide what to do with them.
+ * other control bytes flow through unchanged so the consumer can decide
+ * what to do with them.
  */
 class ScrollbackRing(private val capacity: Int) {
 
@@ -30,10 +30,9 @@ class ScrollbackRing(private val capacity: Int) {
     /**
      * Total bytes appended over the lifetime of the ring. Monotonic;
      * never resets, never saturates (Long is enough for any sensible
-     * session). Used by the agent's out-of-turn message queue to
-     * detect "have new bytes arrived since I enqueued?" — [size]
-     * saturates at [capacity] and so isn't usable for that check
-     * once the ring is full.
+     * session). Answers "have any bytes arrived?" — [size]
+     * saturates at [capacity] and so isn't a count once the ring is
+     * full.
      */
     @Volatile
     var totalBytesAppended: Long = 0L

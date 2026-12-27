@@ -23,7 +23,6 @@
     <string name="common_reset">재설정</string>
     <string name="common_allow">허용</string>
     <string name="common_not_now">나중에</string>
-    <string name="common_import">가져오기</string>
     <string name="common_add">추가</string>
     <string name="common_download">다운로드</string>
     <string name="common_unlock">잠금 해제</string>
@@ -271,13 +270,10 @@
     <string name="sftp_attach_pick_profile">사용할 연결된 프로필 선택</string>
     <string name="sftp_attach_local_no_upload">원격 프로필을 선택하세요 — 로컬은 업로드를 받을 수 없습니다</string>
     <string name="sftp_attach_will_upload_into">업로드 위치: %1$s</string>
-    <string name="sftp_chat_attach_pick_file">채팅에 파일 첨부</string>
-    <string name="sftp_chat_attach_will_pick_from">선택 위치: %1$s</string>
     <string name="sftp_attach_sending">%1$s 전송 중…</string>
     <string name="sftp_storage_permission_title">저장소 접근 권한 필요</string>
     <string name="sftp_storage_permission_body">탭하여 로컬 파일 접근 권한 부여 — 미디어 기능, 파일 탐색 및 전송에 이 권한이 필요합니다.</string>
     <string name="sftp_paste_unfinished">완료되지 않은 붙여넣기</string>
-    <string name="sftp_agent_chip">에이전트</string>
     <string name="sftp_convert_dest_downloads">다운로드 (이 기기)</string>
     <string name="sftp_convert_dest_same_folder_local">원본과 같은 폴더</string>
     <string name="sftp_convert_dest_same_folder_cloud">클라우드로 (같은 폴더)</string>

@@ -7,14 +7,13 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Singleton dispatch channel for [AgentUiCommand]. The agent transport
- * (`McpTools`) publishes here when the user — via an MCP client —
- * invokes a navigation/state-promotion verb. UI collectors (`HavenNavHost`,
- * `SftpViewModel`, future feature ViewModels) subscribe and react.
+ * Singleton dispatch channel for [AgentUiCommand]. Publishers (share
+ * intake, deep links, workspaces, notifications) emit here; UI collectors
+ * (`HavenNavHost`, `SftpViewModel`, future feature ViewModels) subscribe
+ * and react.
  *
  * Modeled on [sh.haven.app.navigation.DebugNavEvents] but Hilt-scoped
- * because it has real (not debug-only) wiring and needs to be injectable
- * into MCP tool handlers.
+ * because it has real (not debug-only) wiring.
  *
  * ### Buffering
  *
@@ -39,8 +38,8 @@ class AgentUiCommandBus @Inject constructor() {
 
     /**
      * Single-consume latch for SFTP-targeted commands, to close the
-     * **cold-start race**: when an agent verb (e.g. `encrypt_file`,
-     * `navigate_sftp_browser`) emits before the file-browser screen — and
+     * **cold-start race**: when a command (e.g.
+     * [AgentUiCommand.OpenArchiveExtraction] from share intake) emits before the file-browser screen — and
      * thus [sh.haven.feature.sftp.SftpViewModel] — has mounted, only the
      * always-present app-level nav collector (`HavenNavHost`) sees the
      * `replay = 0` emission; it switches to the Files tab, but the
@@ -80,11 +79,7 @@ class AgentUiCommandBus @Inject constructor() {
 
     private fun AgentUiCommand.isSftpTargeted(): Boolean = when (this) {
         is AgentUiCommand.NavigateToSftpPath,
-        is AgentUiCommand.OpenConvertDialog,
-        is AgentUiCommand.OpenInEditor,
         is AgentUiCommand.OpenArchiveExtraction,
-        is AgentUiCommand.EncryptFile,
-        is AgentUiCommand.DecryptFile,
         -> true
         else -> false
     }

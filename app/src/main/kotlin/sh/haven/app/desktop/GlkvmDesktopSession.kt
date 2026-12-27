@@ -15,8 +15,6 @@ import kotlinx.coroutines.launch
 import sh.haven.core.glkvm.GlkvmCertMismatch
 import sh.haven.core.glkvm.GlkvmClient
 import sh.haven.core.glkvm.GlkvmException
-import org.json.JSONArray
-import org.json.JSONObject
 import java.io.Closeable
 
 /**
@@ -48,14 +46,11 @@ class GlkvmDesktopSession(
     private val onConnected: () -> Unit,
     private val onError: (Throwable) -> Unit,
     private val onDisconnected: () -> Unit,
-    /** Optional test hook overriding the single-frame snapshot fetch+decode. */
-    private val pollSnap: (() -> Unit)? = null,
 ) : RemoteDesktopSession, Closeable {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var pollJob: Job? = null
     private val pollLock = Any()
-    private val eventSeq = java.util.concurrent.atomic.AtomicLong(0L)
 
     @Volatile
     private var paused = false
@@ -66,23 +61,7 @@ class GlkvmDesktopSession(
     @Volatile
     private var closed = false
 
-    @Volatile
-    private var lastFrameSeq = 0L
-
-    @Volatile
-    private var lastInputSeq = 0L
-
-    @Volatile
-    private var lastFrameAtMs = 0L
-
-    @Volatile
-    private var lastInputAtMs = 0L
-
     private val activeInputs = java.util.concurrent.atomic.AtomicInteger(0)
-
-    /** Detected active horizontal bounds `[activeLeftPx, activeLeftPx + activeWidthPx]` within the captured frame. */
-    val activeLeftPx: Int get() = client.activeLeftPx
-    val activeWidthPx: Int get() = client.activeWidthPx
 
     /** Launch the snapshot poll loop. Non-blocking (unlike SPICE's blocking start()). */
     fun start() {
@@ -93,38 +72,6 @@ class GlkvmDesktopSession(
     /** One snapshot fetch+decode+dispatch. */
     @Throws(Exception::class)
     internal fun fetchAndDispatchFrame() = pollOnce()
-
-    /**
-     * Ensure the latest frame reflects recent input or a paused tab before an
-     * MCP capture/OCR call reads it. If an input completed after (or within
-     * [minSettleMs] before) the last fetched snapshot, waits the remaining
-     * settle window so the target OS has rendered the change, then pulls one
-     * fresh snapshot synchronously.
-     */
-    internal fun refreshFrameIfNeeded(
-        force: Boolean = false,
-        minSettleMs: Long = GLKVM_INPUT_SETTLE_MS,
-    ) {
-        if (closed) return
-        // Wait briefly if an input call is still in flight on another thread.
-        val waitDeadline = System.currentTimeMillis() + 500L
-        while (activeInputs.get() > 0 && System.currentTimeMillis() < waitDeadline) {
-            Thread.sleep(15)
-        }
-        val now = System.currentTimeMillis()
-        val inputSinceLastFrame = lastInputSeq > lastFrameSeq ||
-            (lastInputAtMs > 0L && lastFrameAtMs < lastInputAtMs + minSettleMs)
-        val needsRefresh = force || paused || lastFrameSeq == 0L || inputSinceLastFrame
-        if (!needsRefresh) return
-
-        if (lastInputAtMs > 0L && minSettleMs > 0L) {
-            val elapsed = System.currentTimeMillis() - lastInputAtMs
-            if (elapsed in 0 until minSettleMs) {
-                Thread.sleep(minSettleMs - elapsed)
-            }
-        }
-        runCatching { pollOnce() }
-    }
 
     private suspend fun pollLoop() {
         try {
@@ -175,13 +122,6 @@ class GlkvmDesktopSession(
     }
 
     private fun pollOnce(): Unit = synchronized(pollLock) {
-        val custom = pollSnap
-        if (custom != null) {
-            custom()
-            lastFrameSeq = eventSeq.incrementAndGet()
-            lastFrameAtMs = System.currentTimeMillis()
-            return@synchronized
-        }
         client.ensureStreamSession()
         val jpeg = try {
             val raw = client.snapshot()
@@ -207,8 +147,6 @@ class GlkvmDesktopSession(
             ?: throw GlkvmException("snapshot JPEG failed to decode (${jpeg.size} bytes)")
         updateFrameGeometry(bmp)
         onFrame(bmp)
-        lastFrameSeq = eventSeq.incrementAndGet()
-        lastFrameAtMs = System.currentTimeMillis()
     }
 
     /**
@@ -313,33 +251,6 @@ class GlkvmDesktopSession(
     // kvmd has no remote-clipboard verb; keep the no-op explicit.
     override fun sendClipboardText(text: String) {}
 
-    /**
-     * Whether the server-side mouse jiggler ("wobble") is currently active.
-     * Gates the OCR tile-cache wobble-ignore heuristic so small non-text changes
-     * are only dismissed when the jiggler is actually running. False on firmware
-     * that does not expose the jiggler (e.g. stock PiKVM without it enabled).
-     */
-    fun jigglerActive(): Boolean =
-        runCatching { client.jigglerState().optBoolean("active", false) }.getOrDefault(false)
-
-    /**
-     * Seconds since the last target HID input from any source (this client, a
-     * human at the KVM console, or another kvmd client). Null on firmware without
-     * the endpoint — the GL fork 404s it, so this is an upstream-PiKVM signal.
-     * Note the mouse jiggler's own events also reset this counter.
-     */
-    fun hidInactivitySeconds(): Double? =
-        runCatching { client.hidInactivitySeconds() }.getOrNull()
-
-    /** Jiggler state {enabled, active, interval, schedule} for management. */
-    fun jigglerState(): JSONObject =
-        runCatching { client.jigglerState() }.getOrDefault(JSONObject())
-
-    /** Persist + activate a jiggler schedule (HH:MM day-windows); survives reboots. */
-    fun setJigglerSchedule(periods: JSONArray) {
-        client.setJigglerSchedule(periods)
-    }
-
     override fun pause() {
         paused = true
     }
@@ -359,8 +270,7 @@ class GlkvmDesktopSession(
     /**
      * Press or release a key by KeyboardEvent.code name. Physical-key
      * dispatch converts Android key events → codes; IME text should use the
-     * [sh.haven.core.glkvm.GlkvmLayout] sequences (phase-2 MCP verb, not the
-     * UI lane).
+     * [sh.haven.core.glkvm.GlkvmLayout] sequences.
      */
     fun sendKey(code: String, pressed: Boolean) = runCatchingInput {
         client.sendKey(code, pressed)
@@ -391,8 +301,6 @@ class GlkvmDesktopSession(
             // swallow and log so the lane keeps draining other tabs.
             Log.w(TAG, "GLKVM input dropped: ${e.message}")
         } finally {
-            lastInputSeq = eventSeq.incrementAndGet()
-            lastInputAtMs = System.currentTimeMillis()
             activeInputs.decrementAndGet()
         }
     }
@@ -408,9 +316,6 @@ class GlkvmDesktopSession(
 
         /** ~4 fps default snapshot cadence — configurable at construction. */
         const val GLKVM_POLL_INTERVAL_MS = 250L
-
-        /** Minimum target render-settle window after HID input before an on-demand MCP capture. */
-        const val GLKVM_INPUT_SETTLE_MS = 120L
 
         /** Idle threshold after which sendMouseWheel re-asserts lastTargetMouseX/Y against hardware mouse-wobbler drift. */
         const val GLKVM_WOBBLE_REASSERT_MS = 750L

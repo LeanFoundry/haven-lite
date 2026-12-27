@@ -9,7 +9,7 @@ import sh.haven.core.data.db.entities.ConnectionProfile
 class ConnectionsWidgetModelTest {
 
     @Test
-    fun `excludes ephemeral and openai profiles and preserves saved sortOrder`() {
+    fun `excludes ephemeral profiles and preserves saved sortOrder`() {
         val profiles = listOf(
             ConnectionProfile(
                 id = "b",
@@ -27,14 +27,6 @@ class ConnectionsWidgetModelTest {
                 username = "root",
                 sortOrder = 1,
                 useMosh = true,
-            ),
-            ConnectionProfile(
-                id = "ai",
-                label = "Local Ollama",
-                host = "127.0.0.1",
-                port = 11434,
-                username = "",
-                connectionType = "OPENAI",
             ),
             ConnectionProfile(
                 id = "tmp",

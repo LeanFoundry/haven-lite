@@ -1,6 +1,6 @@
 package sh.haven.core.usb
 
-/** Endpoint descriptor as surfaced to the agent. */
+/** Endpoint descriptor. */
 data class UsbEndpointInfo(
     /** bEndpointAddress (bit 7 = direction). */
     val address: Int,
@@ -11,7 +11,7 @@ data class UsbEndpointInfo(
     val maxPacketSize: Int,
 )
 
-/** Interface descriptor as surfaced to the agent. */
+/** Interface descriptor. */
 data class UsbInterfaceInfo(
     val id: Int,
     val interfaceClass: Int,

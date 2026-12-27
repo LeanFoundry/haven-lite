@@ -72,8 +72,6 @@ import sh.haven.core.fido.FidoTouchPrompt
 import sh.haven.core.local.LocalSessionManager
 import sh.haven.core.rclone.RcloneClient
 import sh.haven.core.rclone.RcloneSessionManager
-import sh.haven.core.openai.OpenAiConnectParams
-import sh.haven.core.openai.OpenAiSessionManager
 import sh.haven.core.reticulum.DiscoveredDestination
 import sh.haven.core.reticulum.ReticulumSessionManager
 import sh.haven.core.reticulum.ReticulumIdentityImport
@@ -185,29 +183,14 @@ internal fun jumpConnectPassword(
 /**
  * How long a host-key accept/reject prompt waits for an on-screen tap before
  * giving up. Without a bound, a prompt raised while Connections isn't the
- * composed/visible screen (a background reconnect, an MCP-triggered
- * connect_profile) blocks the connect forever with no error and no further
+ * composed/visible screen (a background reconnect, a command-triggered
+ * connect) blocks the connect forever with no error and no further
  * log output — reproduced live via a USB-drive-VM profile hanging 5+ minutes.
  */
 private const val HOST_KEY_PROMPT_TIMEOUT_MS = 90_000L
 
-/**
- * Port the MCP server binds (first free in 8730..8739). The reverse-tunnel
- * rule maps this 1:1 so an MCP client on the SSH server reaches Haven at
- * `http://127.0.0.1:8730/mcp`.
- */
-private const val MCP_REVERSE_TUNNEL_PORT = 8730
-
 /** Unified connection status that maps both SSH and Reticulum states. */
 enum class ProfileStatus { CONNECTING, CONNECTED, RECONNECTING, DISCONNECTED, ERROR }
-
-/**
- * How a connection exposes Haven's MCP server to its sessions. INTERACTIVE = a
- * per-connection reverse-tunnel rule (rides the user's own sessions); HEADLESS
- * = the designated always-on endpoint (a dedicated self-healing tunnel).
- * Absence from the [ConnectionsViewModel.mcpExposure] map = not exposed.
- */
-enum class McpExposureKind { INTERACTIVE, HEADLESS }
 
 data class GroupLaunchState(
     val groupId: String,
@@ -222,7 +205,6 @@ data class GroupLaunchState(
 class ConnectionsViewModel @Inject constructor(
     @ApplicationContext private val appContext: Context,
     private val repository: ConnectionRepository,
-    private val agentActivityHolder: sh.haven.core.data.agent.AgentActivityHolder,
     private val connectionGroupDao: sh.haven.core.data.db.ConnectionGroupDao,
     private val sshIdentityRepository: sh.haven.core.data.repository.SshIdentityRepository,
     private val portForwardRepository: PortForwardRepository,
@@ -238,12 +220,9 @@ class ConnectionsViewModel @Inject constructor(
     private val telnetSessionManager: sh.haven.core.telnet.TelnetSessionManager,
     private val usbBroker: sh.haven.core.usb.UsbBroker,
     private val reticulumTransport: ReticulumTransport,
-    private val reticulumForwardServer: sh.haven.core.reticulum.ReticulumForwardServer,
     private val smbSessionManager: SmbSessionManager,
     private val rcloneSessionManager: RcloneSessionManager,
     private val rcloneClient: RcloneClient,
-    private val openAiSessionManager: OpenAiSessionManager,
-    private val aiRouteRegistry: sh.haven.core.openai.AiRouteRegistry,
     private val fidoAuthenticator: FidoAuthenticator,
     /** Security-chip SSH keys sign through the Keystore + biometric ceremony. */
     private val keystoreSshKeySigner: KeystoreSshKeySigner,
@@ -266,8 +245,6 @@ class ConnectionsViewModel @Inject constructor(
     private val hostRediscovery: HostRediscovery,
     private val usbipForwarder: sh.haven.feature.connections.usb.UsbipConnectionForwarder,
     private val biometricGate: sh.haven.core.data.keystore.BiometricGate,
-    private val pendingAuthPromptHolder: sh.haven.core.data.agent.PendingAuthPromptHolder,
-    private val sessionSelectionHolder: sh.haven.core.data.agent.SessionSelectionHolder,
     private val connectionPreflight: sh.haven.core.data.repository.ConnectionPreflight,
     private val stunnelProfileSessionManager: sh.haven.core.tunnel.StunnelProfileSessionManager,
 ) : ViewModel() {
@@ -425,7 +402,7 @@ class ConnectionsViewModel @Inject constructor(
                 }
             }
         }
-        // Agent-driven connect: MCP `connect_profile` tool posts here.
+        // Command-driven connect (workspaces, Tasker, shortcuts) posts here.
         // Look up the profile and dispatch through the unified connect()
         // entry so route-through, stored passwords, and key auth all
         // apply identically to a UI tap.
@@ -437,21 +414,6 @@ class ConnectionsViewModel @Inject constructor(
                         connect(profile, password = "", sessionName = command.sessionName)
                     } else {
                         Log.w(TAG, "ConnectProfile: profile ${command.profileId} not found")
-                    }
-                } else if (command is sh.haven.core.data.agent.AgentUiCommand.AnswerAuthPrompt) {
-                    // MCP answer_auth_prompt: supply the secret to the live
-                    // password/passphrase fallback and re-drive the connect.
-                    answerPasswordFallback(
-                        command.password,
-                        username = command.username,
-                        rememberPassword = command.rememberPassword,
-                    )
-                } else if (command is sh.haven.core.data.agent.AgentUiCommand.AnswerSessionSelection) {
-                    // MCP answer_session_picker: choose a session (or null =
-                    // create new) on the live picker and re-drive the attach,
-                    // exactly as a human tap on the picker would.
-                    if (_sessionSelection.value != null) {
-                        onSessionSelected(command.sessionId, command.sessionName)
                     }
                 } else if (command is sh.haven.core.data.agent.AgentUiCommand.ConnectFromDeepLink) {
                     // haven://connect matched a saved profile (#305). Show a
@@ -635,33 +597,6 @@ class ConnectionsViewModel @Inject constructor(
 
     val sessions: StateFlow<Map<String, SshSessionManager.SessionState>> = sshSessionManager.sessions
 
-    /**
-     * Which connections expose Haven's MCP to their sessions, and how:
-     * INTERACTIVE = a per-connection reverse-tunnel rule; HEADLESS = the
-     * designated always-on endpoint ([UserPreferencesRepository.mcpTunnelEndpointProfileId]).
-     * Absence = not exposed. Drives the connections-row MCP badge so it's clear
-     * which connection serves `:8730` to all of its sessions.
-     */
-    /** `profileId → last-agent-activity-millis`, for the per-connection MCP indicator glow. */
-    val agentActiveProfiles: StateFlow<Map<String, Long>> = agentActivityHolder.activeProfiles
-
-    /** Toggle whether the MCP agent may operate on [profileId]. */
-    fun toggleMcpEnabled(profileId: String, enabled: Boolean) {
-        viewModelScope.launch { repository.updateMcpEnabled(profileId, enabled) }
-    }
-
-    val mcpExposure: StateFlow<Map<String, McpExposureKind>> =
-        combine(
-            portForwardRepository.observeAll(),
-            preferencesRepository.mcpTunnelEndpointProfileId,
-        ) { rules, endpointId ->
-            val map = mutableMapOf<String, McpExposureKind>()
-            rules.filter { it.isMcpReverseTunnel() }
-                .forEach { map[it.profileId] = McpExposureKind.INTERACTIVE }
-            endpointId?.let { map[it] = McpExposureKind.HEADLESS }
-            map.toMap()
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
-
     /** Derive profile-level statuses for the connections list UI (merges SSH + Reticulum + Mosh + ET). */
     val profileStatuses: StateFlow<Map<String, ProfileStatus>> =
         combine(
@@ -678,12 +613,9 @@ class ConnectionsViewModel @Inject constructor(
                 umlGuestManager.sessions,
             ) { smb, local, rclone, guest -> arrayOf(smb, local, rclone, guest) },
             desktopSessionRegistry.statuses,
-            combine(
-                openAiSessionManager.sessions,
-                stunnelProfileSessionManager.sessions,
-            ) { oa, tls -> oa to tls },
+            stunnelProfileSessionManager.sessions,
             telnetSessionManager.sessions,
-        ) { base, extra, deskMap, oaAndTls, telnetMap ->
+        ) { base, extra, deskMap, tlsSessions, telnetMap ->
             @Suppress("UNCHECKED_CAST")
             val sshMap = base[0] as Map<String, SshSessionManager.SessionState>
             @Suppress("UNCHECKED_CAST")
@@ -700,10 +632,6 @@ class ConnectionsViewModel @Inject constructor(
             val rcloneMap = extra[2] as Map<String, RcloneSessionManager.SessionState>
             @Suppress("UNCHECKED_CAST")
             val guestMap = extra[3] as Map<String, sh.haven.core.local.uml.UmlGuestManager.SessionState>
-            @Suppress("UNCHECKED_CAST")
-            val openaiMap = oaAndTls.first as Map<String, sh.haven.core.openai.OpenAiSessionManager.SessionState>
-            @Suppress("UNCHECKED_CAST")
-            val tlsMap = oaAndTls.second as Map<String, sh.haven.core.tunnel.StunnelProfileSessionManager.SessionState>
             val result = mutableMapOf<String, ProfileStatus>()
 
             // Track which profiles have transport-specific sessions (Mosh/ET/RNS/Local).
@@ -712,8 +640,7 @@ class ConnectionsViewModel @Inject constructor(
             val transportProfiles = mutableSetOf<String>()
 
             // SSH statuses (base — may be overridden by transport-specific status).
-            // Exclude headless background tunnel sessions (e.g. McpTunnelManager's
-            // adb/guest-service forwarder) so they don't make the user profile card
+            // Exclude headless background tunnel sessions so they don't make the user profile card
             // show CONNECTED or route card taps into ensureShellForProfile on the
             // headless session.
             sshMap.values.filter { !it.headless }.groupBy { it.profileId }.forEach { (profileId, states) ->
@@ -824,27 +751,8 @@ class ConnectionsViewModel @Inject constructor(
                 }
             }
 
-            // OpenAI/chat statuses (merge — an OPENAI profile has no transport
-            // session of its own, so like SMB/Local this only fills an empty
-            // slot). Without this an OPENAI profile never reaches CONNECTED, so
-            // its row shows no status dot and tapping it falls through to the
-            // SSH password prompt instead of opening the chat.
-            openaiMap.values.groupBy { it.profileId }.forEach { (profileId, states) ->
-                val statuses = states.map { it.status }
-                val openaiStatus = when {
-                    sh.haven.core.openai.OpenAiSessionManager.SessionState.Status.CONNECTED in statuses -> ProfileStatus.CONNECTED
-                    sh.haven.core.openai.OpenAiSessionManager.SessionState.Status.CONNECTING in statuses -> ProfileStatus.CONNECTING
-                    sh.haven.core.openai.OpenAiSessionManager.SessionState.Status.ERROR in statuses -> ProfileStatus.ERROR
-                    else -> ProfileStatus.DISCONNECTED
-                }
-                val existing = result[profileId]
-                if (existing == null || openaiStatus.ordinal < existing.ordinal) {
-                    result[profileId] = openaiStatus
-                }
-            }
-
             // TLS (stunnel) background tunnel profiles (#937)
-            tlsMap.values.groupBy { it.profileId }.forEach { (profileId, states) ->
+            tlsSessions.values.groupBy { it.profileId }.forEach { (profileId, states) ->
                 val statuses = states.map { it.status }
                 val tlsStatus = when {
                     sh.haven.core.tunnel.StunnelProfileSessionManager.SessionState.Status.CONNECTED in statuses -> ProfileStatus.CONNECTED
@@ -949,30 +857,6 @@ class ConnectionsViewModel @Inject constructor(
     /** When non-null, key auth failed and the UI should show a password dialog as fallback. */
     private val _passwordFallback = MutableStateFlow<ConnectionProfile?>(null)
     val passwordFallback: StateFlow<ConnectionProfile?> = _passwordFallback.asStateFlow()
-
-    // Mirror the password/passphrase fallback dialog to a process-wide holder so
-    // the MCP agent can observe it (get_pending_auth_prompt) and answer it
-    // (answer_auth_prompt) without a human tap. This init block is declared
-    // AFTER _passwordFallback so the collector never captures the field before
-    // it's initialised (Main.immediate runs init collectors synchronously).
-    init {
-        viewModelScope.launch {
-            _passwordFallback.collect { profile ->
-                pendingAuthPromptHolder.set(
-                    profile?.let {
-                        val encrypted = it.keyId?.let { id ->
-                            sshKeyRepository.getById(id)?.isEncrypted
-                        } ?: false
-                        sh.haven.core.data.agent.PendingAuthPrompt(
-                            profileId = it.id,
-                            label = it.label,
-                            requiresPassphrase = encrypted,
-                        )
-                    }
-                )
-            }
-        }
-    }
 
     /**
      * VNC/RDP/SMB-over-SSH-tunnel paths used to fail silently when the
@@ -1224,7 +1108,7 @@ class ConnectionsViewModel @Inject constructor(
      * accept/reject on first contact or key change. Throws if rejected, or if
      * nobody answers within [HOST_KEY_PROMPT_TIMEOUT_MS] — a prompt raised
      * while Connections isn't the visible screen (background reconnect,
-     * MCP-triggered connect_profile) would otherwise await a tap that can
+     * command-triggered connect) would otherwise await a tap that can
      * never come, hanging the connect forever with no error and no further
      * log output (reproduced live).
      *
@@ -1538,9 +1422,6 @@ class ConnectionsViewModel @Inject constructor(
     private val _navigateToRclone = MutableStateFlow<String?>(null)
     val navigateToRclone: StateFlow<String?> = _navigateToRclone.asStateFlow()
 
-    private val _navigateToChat = MutableStateFlow<String?>(null)
-    val navigateToChat: StateFlow<String?> = _navigateToChat.asStateFlow()
-
     /** Emitted to open a new session (new tab) on an already-connected profile. */
     private val _newSessionProfileId = MutableStateFlow<String?>(null)
     val newSessionProfileId: StateFlow<String?> = _newSessionProfileId.asStateFlow()
@@ -1603,28 +1484,7 @@ class ConnectionsViewModel @Inject constructor(
         _prefillNewConnection.value = null
     }
 
-    // Mirror the session-manager picker to a process-wide holder so the MCP
-    // agent can observe it (get_pending_session_picker) and answer it
-    // (answer_session_picker) without a human tap. Declared AFTER
-    // _sessionSelection so the Main.immediate init collector never captures the
-    // field before it's set (same gotcha as the _passwordFallback mirror).
     init {
-        viewModelScope.launch {
-            _sessionSelection.collect { sel ->
-                sessionSelectionHolder.set(
-                    sel?.let {
-                        sh.haven.core.data.agent.PendingSessionSelection(
-                            profileId = it.profileId,
-                            sessionId = it.sessionId,
-                            managerLabel = it.managerLabel,
-                            sessionNames = it.sessionNames,
-                            previousSessionNames = it.previousSessionNames,
-                            suggestedNewName = it.suggestedNewName,
-                        )
-                    }
-                )
-            }
-        }
         // #421: a mosh session that died unexpectedly (transport declared it dead
         // while online, or a fatal local error) is reconnected with the same
         // bootstrap the user's manual close-and-reconnect runs, which recovers
@@ -1753,7 +1613,6 @@ class ConnectionsViewModel @Inject constructor(
         _navigateToGlkvm.value = null
         _navigateToSmb.value = null
         _navigateToRclone.value = null
-        _navigateToChat.value = null
         _navigateToConnections.value = false
         _newSessionProfileId.value = null
     }
@@ -1762,7 +1621,7 @@ class ConnectionsViewModel @Inject constructor(
      * Consume just the desktop (VNC/RDP) navigation events. Collected at the
      * always-composed nav-host level so a desktop tab is created the instant the
      * connect emits, independent of which screen is on-screen — fixes Retry /
-     * MCP connect_profile failing to open a tab when the Connections screen
+     * a command-driven connect failing to open a tab when the Connections screen
      * isn't composed (#121). Separate from [onNavigated] so it doesn't clobber a
      * concurrent terminal/SMB navigation owned by the Connections screen.
      */
@@ -2237,7 +2096,6 @@ class ConnectionsViewModel @Inject constructor(
         val sessions = sshSessionManager.getSessionsForProfile(updated.id)
         for (session in sessions) {
             if (session.headless) continue
-            if (session.activeForwards.any { it.ruleId == "mcp-reverse-tunnel" }) continue
             sshSessionManager.removeSession(session.sessionId)
         }
         if (previous.tunnelConfigId != null && previous.tunnelConfigId != updated.tunnelConfigId) {
@@ -2602,7 +2460,6 @@ class ConnectionsViewModel @Inject constructor(
         profile.isGlkvm -> false
         profile.isSmb -> false
         profile.isSaf -> false
-        profile.isOpenai -> false
         profile.isEternalTerminal || profile.isMosh || profile.isSsh ->
             !profile.sshPassword.isNullOrBlank() || (!profile.ignoreSavedKeys && keys.isNotEmpty()) || profile.keyId != null
         else -> false
@@ -2804,8 +2661,7 @@ class ConnectionsViewModel @Inject constructor(
     /**
      * Answer the active password / key-passphrase fallback prompt with
      * [password] (and optional [username] / [rememberPassword]) and re-drive
-     * the stalled connect — the same logic the dialog's onConnect runs. Used by
-     * both the UI dialog and the MCP `answer_auth_prompt` verb. No-op when no
+     * the stalled connect — the same logic the dialog's onConnect runs. No-op when no
      * prompt is pending.
      */
     fun answerPasswordFallback(
@@ -3103,8 +2959,8 @@ class ConnectionsViewModel @Inject constructor(
         }
         if (profile.isSaf) {
             // SAF "local folder" locations (#415) have no connection to open — they're
-            // browsed straight from the Files tab. No-op so a connect-by-id path (MCP
-            // connect_profile, a deep link) can't misroute this host-less profile to SSH.
+            // browsed straight from the Files tab. No-op so a connect-by-id path (a
+            // workspace, a deep link) can't misroute this host-less profile to SSH.
             return
         }
         if (profile.isBtSerial) {
@@ -3142,10 +2998,6 @@ class ConnectionsViewModel @Inject constructor(
         }
         if (profile.isRclone) {
             connectRclone(profile)
-            return
-        }
-        if (profile.isOpenai) {
-            connectOpenAI(profile)
             return
         }
         if (profile.isReticulum) {
@@ -3717,61 +3569,6 @@ class ConnectionsViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Connect an OPENAI profile: tunnel resolve (fail closed, R7) → register
-     * session → `GET /v1/models` verify (populates the model list) → navigate
-     * to the chat screen. No credential prompt: the API key lives on the
-     * profile, and a keyless endpoint (llama-server) is legitimate.
-     */
-    private fun connectOpenAI(profile: ConnectionProfile) {
-        viewModelScope.launch {
-            _connectingProfileId.value = profile.id
-            val startedAt = System.currentTimeMillis()
-            try {
-                repository.markConnected(profile.id)
-                // AI route carrier first: the SSH forward / mesh bridge must
-                // be listening before the endpoint is probed through it. An
-                // unrouted profile gets [AiRouteSetup.Direct] and falls
-                // straight through to the per-profile tunnel resolution.
-                val route = setupAiRoute(profile)
-                if (route is AiRouteSetup.PasswordPrompt) {
-                    // Password prompt raised for the carrier's jump host; the
-                    // user's answer replays connect via the tunnel-dependent
-                    // path. Nothing failed — leave the dialog standing.
-                    _connectingProfileId.value = null
-                    return@launch
-                }
-                val params = buildOpenAiParams(profile, route as AiRouteSetup)
-                val sessionId = openAiSessionManager.registerSession(profile.id, profile.label)
-                openAiSessionManager.connectSession(sessionId, params)
-                _navigateToChat.value = profile.id
-                connectionLogRepository.logEvent(
-                    profileId = profile.id,
-                    status = ConnectionLog.Status.CONNECTED,
-                    durationMs = System.currentTimeMillis() - startedAt,
-                    details = "OpenAI endpoint connected (${openAiSessionManager.modelsForProfile(profile.id).size} models" +
-                        ((route as? AiRouteSetup.Routed)?.let { ", routed via ${it.routeType} carrier" } ?: "") + ")",
-                )
-            } catch (e: Exception) {
-                Log.e(TAG, "Failed to connect OpenAI endpoint", e)
-                // Route setup failures are surfaced by their own path (the
-                // password prompt, or a specific carrier message) — don't
-                // paper over them with the generic endpoint error.
-                if (e !is AiRouteSilentFailure) {
-                    _error.value = "AI endpoint: ${e.message}"
-                }
-                connectionLogRepository.logEvent(
-                    profileId = profile.id,
-                    status = ConnectionLog.Status.FAILED,
-                    durationMs = System.currentTimeMillis() - startedAt,
-                    details = e.message,
-                )
-            } finally {
-                _connectingProfileId.value = null
-            }
-        }
-    }
-
     private fun connectTls(profile: ConnectionProfile) {
         viewModelScope.launch {
             _connectingProfileId.value = profile.id
@@ -3877,207 +3674,6 @@ class ConnectionsViewModel @Inject constructor(
         is java.io.EOFException ->
             "the server closed the connection"
         else -> e.message ?: e.javaClass.simpleName
-    }
-
-    /** One live AI route carrier per routed OPENAI profile (in-memory). */
-    private sealed interface AiRouteSetup {
-        /** Unrouted profile — dial per-profile tunnel or direct as usual. */
-        data object Direct : AiRouteSetup
-        /** Carrier's jump host raised the password prompt; connect aborts and replays. */
-        data object PasswordPrompt : AiRouteSetup
-        /** Carrier established; the endpoint dials this loopback bind. */
-        data class Routed(val routeType: String, val factory: sh.haven.core.tunnel.LoopbackSocketFactory) : AiRouteSetup
-    }
-
-    /** Route setup failure whose message was already surfaced to the user. */
-    private class AiRouteSilentFailure(message: String) : Exception(message)
-
-    /**
-     * Establish the AI route carrier for a routed OPENAI profile. SSH
-     * mirrors [connectSmb]'s tunnel setup (jump-host auth incl. the
-     * password-prompt replay, LOCAL forward on a random port, tunnel lease);
-     * Reticulum mirrors [sh.haven.app.agent.McpTools]'s forward activation.
-     *
-     * Reticulum carriers must already be connected — a forward-only consumer
-     * can't keep the RNS stack alive without a session of its own, and
-     * silently dialling the carrier would spawn a visible terminal tab. So
-     * the route fails closed with an instruction rather than auto-dialling.
-     */
-    private suspend fun setupAiRoute(profile: ConnectionProfile): AiRouteSetup {
-        val routeType = profile.aiRouteType
-        val carrierId = profile.aiRouteProfileId
-        if (!sh.haven.core.openai.AiRoute.isRouted(routeType, carrierId)) {
-            if (routeType != null && !sh.haven.core.openai.AiRoute.isKnownRouteType(routeType)) {
-                throw IllegalStateException("Unknown AI route carrier type '$routeType' — refusing to connect.")
-            }
-            return AiRouteSetup.Direct
-        }
-        // A retry (password replay, or a second connect without a
-        // disconnect in between) must not mint a second forward — the old
-        // one would leak until the carrier goes away.
-        aiRouteRegistry.release(profile.id)
-        val carrier = repository.getById(carrierId ?: return AiRouteSetup.Direct)
-            ?: throw IllegalStateException("AI route carrier profile not found")
-        val (targetHost, targetPort) = sh.haven.core.openai.AiRoute
-            .endpointHostPort(profile.host, profile.port)
-        return when (routeType) {
-            "SSH" -> setupSshAiRoute(profile, carrier, targetHost, targetPort)
-            "RETICULUM" -> setupReticulumAiRoute(profile, carrier, targetHost, targetPort)
-            else -> AiRouteSetup.Direct // unreachable — isRouted checked above
-        }
-    }
-
-    private suspend fun setupSshAiRoute(
-        profile: ConnectionProfile,
-        carrier: ConnectionProfile,
-        targetHost: String,
-        targetPort: Int,
-    ): AiRouteSetup {
-        if (!carrier.isSsh) {
-            throw IllegalStateException("AI route carrier '${carrier.label}' is not an SSH profile")
-        }
-        val needsPrompt = jumpHostNeedsPasswordPrompt(carrier.id)
-        if (needsPrompt != null) {
-            // Same tunnel-mode prompt the VNC/RDP/SMB rows use (#121a): the
-            // answer replays connect(dependent) through
-            // [connectTunnelDependentAfterAuth].
-            _pendingTunnelDependent.value = profile
-            _passwordFallback.value = needsPrompt
-            return AiRouteSetup.PasswordPrompt
-        }
-        val sshSessionId = try {
-            connectJumpHost(carrier.id, "", tunnelOwnerProfileId = profile.id).first
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to connect AI route carrier (SSH)", e)
-            handleTunnelJumpFailure(e, profile, carrier.id)
-            throw AiRouteSilentFailure("AI route carrier connect failed: ${e.message}")
-        }
-        val sshClient = sshSessionManager.sessions.value[sshSessionId]?.client
-            ?: throw IllegalStateException("AI route carrier session not found")
-        val tunnelPort = withContext(Dispatchers.IO) {
-            sshClient.setPortForwardingL("127.0.0.1", 0, targetHost, targetPort)
-        }
-        val lease = sshSessionManager.acquireTunnelLease(
-            sshSessionId,
-            profile.id,
-            tunnelPort,
-            onParentGone = {
-                // Carrier session gone (user disconnect, network death,
-                // jump cascade): every route the carrier carried is dead —
-                // release them and fail their sessions rather than leaving
-                // a green dot over a dead forward. Runs on the removeSession
-                // caller thread.
-                viewModelScope.launch { aiRouteRegistry.carrierGone(carrier.id) }
-            },
-        )
-        aiRouteRegistry.register(
-            sh.haven.core.openai.AiRouteRegistry.Handle(
-                ownerProfileId = profile.id,
-                carrierProfileId = carrier.id,
-                release = { lease.close() },
-                onUnreachable = {
-                    openAiSessionManager.failSessionsForProfile(
-                        profile.id,
-                        "AI route SSH carrier session ended — the routed endpoint is unreachable.",
-                    )
-                },
-            ),
-        )
-        Log.d(TAG, "AI route (SSH): 127.0.0.1:$tunnelPort -> ${LogRedact.host(targetHost, targetPort)} via ${LogRedact.of(carrier.label)}")
-        return AiRouteSetup.Routed("SSH", sh.haven.core.tunnel.LoopbackSocketFactory(tunnelPort))
-    }
-
-    private suspend fun setupReticulumAiRoute(
-        profile: ConnectionProfile,
-        carrier: ConnectionProfile,
-        targetHost: String,
-        targetPort: Int,
-    ): AiRouteSetup {
-        if (!carrier.isReticulum) {
-            throw IllegalStateException("AI route carrier '${carrier.label}' is not a Reticulum profile")
-        }
-        // Fail closed when the carrier isn't live: a forward registered
-        // against a carrier with zero sessions dies with the RNS stack
-        // teardown, and auto-dialling the carrier here would open a
-        // terminal tab the user never asked for.
-        val connected = reticulumSessionManager.getSessionsForProfile(carrier.id)
-            .firstOrNull { it.status == ReticulumSessionManager.SessionState.Status.CONNECTED }
-            ?: throw IllegalStateException(
-                "Reticulum carrier '${carrier.label}' is not connected — connect it first (the mesh stack cannot be started for a chat route alone).",
-            )
-        val bound = reticulumForwardServer.startLocalForward(
-            carrier.id, connected.destinationHash, "127.0.0.1", 0, targetHost, targetPort,
-        )
-        aiRouteRegistry.register(
-            sh.haven.core.openai.AiRouteRegistry.Handle(
-                ownerProfileId = profile.id,
-                carrierProfileId = carrier.id,
-                release = { reticulumForwardServer.stopForward(carrier.id, bound) },
-                onUnreachable = {
-                    openAiSessionManager.failSessionsForProfile(
-                        profile.id,
-                        "AI route Reticulum carrier session ended — the routed endpoint is unreachable.",
-                    )
-                },
-            ),
-        )
-        Log.d(TAG, "AI route (Reticulum): 127.0.0.1:$bound -> ${LogRedact.host(targetHost, targetPort)} via ${LogRedact.of(carrier.label)}")
-        return AiRouteSetup.Routed("RETICULUM", sh.haven.core.tunnel.LoopbackSocketFactory(bound))
-    }
-
-    /** Tear down the AI route carrier [profileId] owns, if any. Idempotent. */
-    private fun releaseAiRoute(profileId: String) = aiRouteRegistry.release(profileId)
-
-    /**
-     * AI route teardown from the disconnect path: release the routes
-     * [profileId] owns (it's the endpoint) and cascade the ones it carries
-     * (it's the carrier — the routed endpoints' sessions must not sit green
-     * over a dead forward).
-     */
-    private fun teardownAiRoutesFor(profileId: String) {
-        aiRouteRegistry.teardownFor(profileId)
-    }
-
-    /**
-     * AI-endpoint transport: route HTTP through the AI route carrier when
-     * one is configured (never also through the profile's own tunnel — the
-     * carrier IS the transport, and stacking both is a double-hop), else
-     * through the per-profile tunnel via a JVM [javax.net.SocketFactory].
-     * Fail closed (R7) when a configured route yields no factory.
-     */
-    private suspend fun buildOpenAiParams(
-        profile: ConnectionProfile,
-        route: AiRouteSetup,
-    ): OpenAiConnectParams {
-        val dial = if (route is AiRouteSetup.Routed) {
-            sh.haven.core.openai.AiRoute.dialFactory(
-                routed = true,
-                routeFactory = route.factory,
-                tunnelFactory = null,
-                tunnelConfigured = false,
-            )
-        } else {
-            val tunnelFactory = tunnelResolver.socketFactory(profile)
-            sh.haven.core.openai.AiRoute.dialFactory(
-                routed = false,
-                routeFactory = null,
-                tunnelFactory = tunnelFactory,
-                tunnelConfigured = profile.tunnelConfigId != null,
-            )
-        }
-        val factory = when (dial) {
-            is sh.haven.core.openai.AiRoute.Dial.Refused -> throw IllegalStateException(dial.reason)
-            is sh.haven.core.openai.AiRoute.Dial.Via -> dial.factory
-        }
-        return OpenAiConnectParams(
-            baseUrl = profile.openaiBaseUrl,
-            pathPrefix = profile.openaiPathPrefix?.trim()?.ifBlank { null },
-            apiKey = profile.openaiApiKey?.ifBlank { null },
-            protocol = sh.haven.core.openai.AiProtocol.fromStored(profile.aiProtocol),
-            socketFactory = factory,
-            tunnelConfigured = route !is AiRouteSetup.Routed && profile.tunnelConfigId != null,
-            routeType = (route as? AiRouteSetup.Routed)?.routeType,
-        )
     }
 
     val desktopSetupState: StateFlow<sh.haven.core.local.ProotManager.DesktopSetupState> =
@@ -4483,7 +4079,7 @@ class ConnectionsViewModel @Inject constructor(
                 btSerialSessionManager.removeSession(sessionId)
                 _error.value = reason
                 // App-global toast: the connect may have been driven from a screen
-                // other than Connections (MCP, workspace launch), where _error is
+                // other than Connections (workspace launch), where _error is
                 // never shown. UserMessageBus renders over any screen (#406).
                 userMessageBus.error("${profile.label}: $reason")
             } finally {
@@ -4789,7 +4385,7 @@ class ConnectionsViewModel @Inject constructor(
             // profiles so direct connections keep independent-per-tab semantics.
             // awaitReusableClient (not getSshClientForProfile) also waits for an
             // in-flight connect to the same profile — closing the app-launch race
-            // where this restore runs before the MCP carrier reaches CONNECTED.
+            // where this restore runs before that connect reaches CONNECTED.
             val engineProfile = resolveEffectiveEngineProfile(profile)
             val reuseClient = if (profile.tunnelConfigId != null) {
                 sshSessionManager.awaitReusableClient(profile.id)
@@ -4997,9 +4593,8 @@ class ConnectionsViewModel @Inject constructor(
                 // Drain verbose log now (before session picker might return from the coroutine)
                 drainVerboseOrBanner(verboseLogger)?.let { pendingVerboseLogs[sessionId] = it }
 
-                // Agent-supplied session name (connect_profile sessionName): attach
-                // or create it directly and skip the interactive picker, which the
-                // agent can't tap. tmux/zellij "new-session -A -s <name>" attaches
+                // Caller-supplied session name (ConnectProfile.sessionName): attach
+                // or create it directly and skip the interactive picker. tmux/zellij "new-session -A -s <name>" attaches
                 // if the session exists and creates it otherwise.
                 if (preselectedSessionName != null) {
                     sshSessionManager.setChosenSessionName(sessionId, preselectedSessionName)
@@ -6257,13 +5852,7 @@ class ConnectionsViewModel @Inject constructor(
             sshSessionManager.getSession(sessionId)?.activeForwards.isNullOrEmpty()
         ) {
             withContext(Dispatchers.IO) {
-                val mcpEndpointId = preferencesRepository.mcpTunnelEndpointProfileId.first()
-                val rules = (portForwardRepository.getEnabledForProfile(profileId) + ephemeralPortForwards[profileId].orEmpty())
-                    // One :8730 owner per host: when this profile is the designated
-                    // always-on (headless) MCP endpoint, the dedicated McpTunnelManager
-                    // tunnel owns the -R 8730 — skip the per-connection rule so the two
-                    // don't collide on the remote sshd bind.
-                    .filterNot { mcpEndpointId == profileId && it.isMcpReverseTunnel() }
+                val rules = portForwardRepository.getEnabledForProfile(profileId) + ephemeralPortForwards[profileId].orEmpty()
                 val profileForMedia = ephemeralProfiles[profileId] ?: repository.getById(profileId)
                 val forwardX11 = sh.haven.core.ssh.sshForwardX11FromOptionsText(profileForMedia?.sshOptions)
                 val forwardPulse = sh.haven.core.ssh.sshForwardPulseAudioFromOptionsText(profileForMedia?.sshOptions)
@@ -7272,50 +6861,6 @@ class ConnectionsViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Identifies the MCP reverse-tunnel rule: a `-R` forward mapping
-     * [MCP_REVERSE_TUNNEL_PORT] on the server back to the same port on
-     * the phone's loopback.
-     */
-    private fun PortForwardRule.isMcpReverseTunnel(): Boolean =
-        type == PortForwardRule.Type.REMOTE &&
-            bindPort == MCP_REVERSE_TUNNEL_PORT &&
-            targetPort == MCP_REVERSE_TUNNEL_PORT &&
-            targetHost == "127.0.0.1"
-
-    /** True if [profileId] carries the MCP reverse-tunnel port-forward rule. */
-    suspend fun hasMcpReverseTunnel(profileId: String): Boolean =
-        portForwardRepository.observeForProfile(profileId).first()
-            .any { it.isMcpReverseTunnel() }
-
-    /**
-     * Bring [profileId]'s MCP reverse-tunnel rule in line with [enabled]:
-     * create the `-R 8730:127.0.0.1:8730` rule when enabling and it's
-     * missing, delete it when disabling. Reuses [savePortForwardRule] /
-     * [deletePortForwardRule] so a connected session is updated live.
-     */
-    fun reconcileMcpReverseTunnel(profileId: String, enabled: Boolean) {
-        viewModelScope.launch {
-            val existing = portForwardRepository.observeForProfile(profileId).first()
-                .firstOrNull { it.isMcpReverseTunnel() }
-            when {
-                enabled && existing == null -> savePortForwardRule(
-                    PortForwardRule(
-                        profileId = profileId,
-                        type = PortForwardRule.Type.REMOTE,
-                        bindAddress = "127.0.0.1",
-                        bindPort = MCP_REVERSE_TUNNEL_PORT,
-                        targetHost = "127.0.0.1",
-                        targetPort = MCP_REVERSE_TUNNEL_PORT,
-                        enabled = true,
-                    ),
-                )
-                !enabled && existing != null ->
-                    deletePortForwardRule(existing.id, profileId)
-            }
-        }
-    }
-
     private fun PortForwardRule.toForwardInfo() = SshSessionManager.PortForwardInfo(
         ruleId = id,
         type = when (type) {
@@ -7354,12 +6899,6 @@ class ConnectionsViewModel @Inject constructor(
                 }
             }
         }
-        // AI route teardown: release this profile's own route carrier (it's
-        // the OPENAI endpoint) and cascade the routes it carries (it's the
-        // carrier — routed endpoints fail closed rather than sitting green
-        // over a dead forward). Before the registry so the carrier's
-        // transports can't vanish first and leave the forward orphaned.
-        teardownAiRoutesFor(profileId)
         sessionManagerRegistry.disconnectProfile(profileId)
         // Tear down this profile's tunnel-dependent resources: close its VNC/
         // RDP Desktop tab (via the lease's parent-gone callback) AND release
@@ -7386,7 +6925,7 @@ class ConnectionsViewModel @Inject constructor(
             }
         // Direct (non-tunnelled) VNC/RDP/SPICE tabs have no SSH tunnel lease
         // to cascade through — close them via the tab's registered close
-        // handle, matching McpTools.disconnectProfile (#437).
+        // handle (#437).
         desktopSessionRegistry.closeHandle(profileId)?.invoke()
         // Drop the WireGuard / Tailscale refcount this profile may have
         // acquired via TunnelResolver. No-op if the profile didn't go

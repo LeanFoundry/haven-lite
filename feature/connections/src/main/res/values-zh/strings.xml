@@ -24,7 +24,6 @@
     <string name="common_reset">重置</string>
     <string name="common_allow">允许</string>
     <string name="common_not_now">暂不</string>
-    <string name="common_import">导入</string>
     <string name="common_add">添加</string>
     <string name="common_download">下载</string>
     <string name="common_unlock">解锁</string>
@@ -354,8 +353,6 @@
     <string name="connections_section_embedded_vnc">嵌入式 VNC</string>
     <string name="connections_section_reticulum">Reticulum</string>
     <string name="connections_section_routing">路由</string>
-    <string name="connections_toggle_mcp_tunnel">公开 haven-lite 的 MCP 服务器</string>
-    <string name="connections_helper_mcp_tunnel">将 haven-lite 的 MCP 开放给此连接的每个会话——它们可访问 http://127.0.0.1:8730/mcp，并（通过环回）跳过配对与同意。连接时生效。如需在不打开会话的情况下常驻访问，请在 设置 → 代理端点 中将其设为常驻 MCP 连接。</string>
     <string name="connections_section_reconnect">重新连接</string>
     <string name="connections_local_shell_android_desc">运行原生 Android shell (/system/bin/sh)。可访问 Android 命令、文件系统和 root（如果可用）。</string>
     <string name="connections_local_shell_proot_desc">通过 PRoot 在本地运行 Alpine Linux shell。首次使用时下载最小 rootfs（约 4MB）。无需 root 或网络连接。</string>
@@ -366,13 +363,6 @@
     <string name="connections_rclone_configured_ok">远程已配置并验证。</string>
     <string name="connections_dropdown_select_ssh">选择 SSH 连接</string>
     <string name="connections_helper_add_ssh_first">请先添加一个 SSH 连接</string>
-    <string name="connections_ai_route_section">AI 路由载体</string>
-    <string name="connections_ai_route_via_ssh">经 SSH</string>
-    <string name="connections_ai_route_via_reticulum">经 Reticulum</string>
-    <string name="connections_field_ai_route_carrier">载体连接</string>
-    <string name="connections_dropdown_select_carrier">选择连接</string>
-    <string name="connections_helper_ai_route">通过载体路由端点：SSH 经载体会话打开本地转发，Reticulum 经网格搭建桥梁。Reticulum 路由要求载体已连接。</string>
-    <string name="connections_helper_add_reticulum_first">请先添加一个 Reticulum 连接</string>
     <string name="connections_toggle_rdp_nla">网络级身份验证 (NLA)</string>
     <string name="connections_helper_mosh_required">需要远程主机上的 mosh-server</string>
     <string name="connections_helper_et_required">需要远程主机上的 etserver（端口 %1$s）</string>
@@ -430,8 +420,6 @@
     <string name="connections_spa_host_blank">主机为空</string>
     <string name="connections_spa_success">已在 %2$d 毫秒内发送 %1$d 字节 SPA 包</string>
     <string name="connections_spa_failed">%1$d 毫秒后失败：%2$s</string>
-    <string name="connections_agent_active">代理活动中</string>
-    <string name="connections_agent_activity">代理活动</string>
     <string name="connections_pf_type_local">本地</string>
     <string name="connections_pf_type_remote">远程</string>
     <string name="connections_pf_type_dynamic">动态（SOCKS5）</string>
@@ -478,25 +466,15 @@
     <string name="connections_auth_confirm_otp_desc">显示生成的验证码供一键确认，而非自动提交。</string>
     <string name="connections_vm_copied_short">已复制</string>
     <string name="connections_vm_terminal_not_found">未找到终端应用</string>
-    <string name="connections_mcp_badge">MCP</string>
     <string name="connections_local_distro_label">在系统中打开</string>
     <string name="connections_local_share_storage_title">共享设备存储</string>
     <string name="connections_local_share_storage_description">将你的共享存储挂载到客户机的 /storage 和 /sdcard，使其能够访问你的文件。下次启动时对所有本地 shell 生效。关闭可向客户机隐藏你的照片和下载内容。</string>
     <string name="connections_local_distro_active_default">活动发行版（默认）</string>
 
-    <string name="connections_section_openai">AI 端点</string>
-    <string name="connections_field_openai_host">服务器地址</string>
-    <string name="connections_field_openai_host_hint">IP、主机名或完整的 http:// URL</string>
-    <string name="connections_field_openai_api_key">API 密钥（可选）</string>
-    <string name="connections_field_openai_api_key_hint">以 Bearer 令牌发送。无需密钥的服务器请留空。</string>
-    <string name="connections_field_openai_path_prefix">路径前缀（可选）</string>
-    <string name="connections_field_openai_path_prefix_hint">插入在 /v1 之前 — 例如 /api</string>    <string name="connections_field_openai_protocol">协议</string>
-    <string name="connections_field_openai_protocol_hint">默认兼容 OpenAI；Ollama、Anthropic 和 Gemini 会改变路径与鉴权方式。</string>
 
-    <string name="connections_openai_url_preview">端点 URL：%1$s</string>
     <!-- Email account (embedded mail) -->
 
-    <!-- USB forwarding, deploy password, FIDO auth, MCP toggle (#250) -->
+    <!-- USB forwarding, deploy password, FIDO auth (#250) -->
     <string name="connections_section_usb_forward">USB 设备转发</string>
     <string name="connections_helper_usb_forward">连接时通过 USB/IP 将手机上连接的 USB 设备导出到此主机。YubiKey 会出现在主机上供 ssh-keygen -t ed25519-sk 使用，触摸在手机上完成。自动挂载需要主机上有 usbip 和免密码 sudo；否则会建立导出和隧道，由您运行所示的挂载命令。</string>
     <string name="connections_field_usb_forward">转发 USB 设备</string>
@@ -506,10 +484,6 @@
     <string name="connections_deploy_password_hint">留空则使用此配置已保存的密钥进行部署。仅当服务器使用密码认证（或需要解锁密钥口令/跳板机）时才需要密码。</string>
     <string name="connections_auth_key_picker">密钥：%1$s ▾</string>
     <string name="connections_auth_key_only">✓ 仅使用此密钥</string>
-    <string name="connections_mcp_active">代理正在此连接上操作——点击可为其禁用 MCP</string>
-    <string name="connections_mcp_disabled">此连接已禁用 MCP——点击可启用</string>
-    <string name="connections_toggle_mcp_enabled">允许 MCP 代理使用此连接</string>
-    <string name="connections_helper_mcp_enabled">关闭时，针对此连接的 AI 代理（MCP）工具将被拒绝。该连接对您仍可正常使用。</string>
 
     <!-- Backfill 2026-07: strings added since the last i18n pass -->
     <string name="connections_android_shell_label">原生 Android shell</string>
@@ -535,7 +509,6 @@
     <string name="rclone_import_reset_confirm">移除已保存的 rclone 连接并清空 rclone.conf？SSH 密钥和其他连接将保留。</string>
     <string name="rclone_import_reset_done">已清除 %1$d 个存储连接和 %2$d 个 rclone.conf 远程。</string>
     <string name="connections_section_spice">SPICE 设置</string>
-    <string name="connections_section_mcp">AI 代理（MCP）</string>
     <string name="connections_rclone_configure_first">请先点按“配置并验证”保存此远程，然后才能保存连接。</string>
     <string name="connections_helper_spice_auth">SPICE 使用单个可选的票据/密码。服务器未启用票据时请留空。</string>
     <string name="connections_auth_any_hardware_key">任意硬件密钥（FIDO）</string>

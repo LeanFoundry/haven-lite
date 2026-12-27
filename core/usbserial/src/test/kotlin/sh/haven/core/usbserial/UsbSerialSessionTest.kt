@@ -151,7 +151,7 @@ class UsbSerialSessionTest {
         assertTrue(session != null)
         assertTrue(mgr.isProfileConnected("p1"))
 
-        mgr.sendInput(id, "M115\n")
+        mgr.sessions.value[id]!!.session!!.sendInput("M115\n".toByteArray())
         assertArrayEquals("M115\n".toByteArray(), link.appToDevice.toByteArray())
 
         mgr.removeSession(id)

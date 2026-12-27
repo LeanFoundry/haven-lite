@@ -119,9 +119,9 @@ class TelnetSessionManager @Inject constructor() {
      * When a session is already attached its callback is rewired to the new sink
      * and the same session returned, rather than failing the way
      * [sh.haven.core.local.LocalSessionManager.createTerminalSession] does. That
-     * manager returns null because an agent may already own a headless PTY and
-     * the UI has to adopt it instead; telnet has no agent-owned sessions yet, so
-     * there is nothing to adopt and rewiring is the simpler correct answer.
+     * manager returns null because a headless PTY may already exist and the UI
+     * has to adopt it instead; telnet has no headless sessions, so there is
+     * nothing to adopt and rewiring is the simpler correct answer.
      */
     fun createTerminalSession(
         sessionId: String,
@@ -215,13 +215,6 @@ class TelnetSessionManager @Inject constructor() {
                 error = message,
             ))
         }
-    }
-
-    /** Send [text] as UTF-8 to the session (sendInput contract, #366). */
-    fun sendInput(sessionId: String, text: String) {
-        val session = _sessions.value[sessionId]?.session
-            ?: throw IllegalStateException("No live telnet session: $sessionId")
-        session.sendInput(text.toByteArray(Charsets.UTF_8))
     }
 
     // Close the terminal session if one exists (it owns the link), else the bare

@@ -207,7 +207,7 @@ private fun Transport.toWorkspaceKind(): WorkspaceItem.Kind? = when (this) {
     Transport.SMB -> WorkspaceItem.Kind.FILE_BROWSER
     Transport.RDP -> WorkspaceItem.Kind.DESKTOP
     Transport.RCLONE -> null
-    // OPENAI is an HTTP chat session and TLS is a background stunnel forwarder —
+    // TLS is a background stunnel forwarder —
     // no terminal, no file tree; not captured into workspaces.
-    Transport.OPENAI, Transport.TLS -> null
+    Transport.TLS -> null
 }

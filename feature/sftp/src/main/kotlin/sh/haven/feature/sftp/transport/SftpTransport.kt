@@ -85,8 +85,8 @@ class SftpTransport(
 
     /**
      * Direct streaming download at an arbitrary byte offset. Used by
-     * [SftpStreamServer]'s opener and the MCP `serve_file` tool — both
-     * want a fresh InputStream without the [download] progress overhead.
+     * [SftpStreamServer]'s opener, which
+     * wants a fresh InputStream without the [download] progress overhead.
      */
     override suspend fun openInputStream(path: String, offset: Long): java.io.InputStream =
         sessionProvider().openInputStream(path, offset)

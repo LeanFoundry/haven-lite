@@ -61,12 +61,9 @@ data class WorkspaceShortcut(
  * lastConnected, never-connected profiles after — Room's stable listing
  * order), then workspaces most-recently-updated, alternating so neither
  * category can evict the other from the launcher's ~4–5 visible slots.
- * OpenAI endpoints are excluded — a launcher tap
- * dials a terminal/desktop session, and those are neither.
  *
  * Connection taps route through [ACTION_LAUNCH_CONNECTION] and the
- * existing `AgentUiCommand.ConnectProfile` dial (same command an MCP
- * `connect_profile` uses), which connects straight away — unlike the
+ * existing `AgentUiCommand.ConnectProfile` dial, which connects straight away — unlike the
  * `haven://connect` deep link there is no confirm sheet, matching the
  * workspace shortcut precedent (the intent is app-issued, so a web page
  * cannot fire it by tapping a link).
@@ -189,7 +186,7 @@ class LauncherShortcutManager @Inject constructor(
         ): List<LauncherShortcut> {
             val limit = maxShortcuts.coerceIn(0, MAX_SHORTCUTS)
             if (limit == 0) return emptyList()
-            val recentConnections = connections.filterNot { it.connectionType == "OPENAI" }
+            val recentConnections = connections
                 .sortedByDescending { it.lastConnected ?: 0L }
             val recentWorkspaces = workspaces.sortedByDescending { it.updatedAt }
             val merged = interleave(

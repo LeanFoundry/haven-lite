@@ -35,11 +35,11 @@ import javax.inject.Singleton
  *
  * This is the Android side of Haven's USB Layer-B primitive: a non-rooted
  * phone denies `/dev/bus/usb` to both the app uid and the proot tracee, so the
- * only way a Linux guest (or the agent) can touch a USB device is through an
+ * only way a Linux guest can touch a USB device is through an
  * Android [UsbManager] app that owns the connection. [UsbBroker] is that owner.
  *
- * Slice 1 exposes enumeration + runtime permission + raw control/bulk transfers
- * directly to the MCP agent. Later slices add a userspace proxy socket that a
+ * Slice 1 exposes enumeration + runtime permission + raw control/bulk
+ * transfers. Later slices add a userspace proxy socket that a
  * guest shim ([sh.haven.core.usb] over an abstract `LocalSocket`) speaks, so
  * unmodified guest apps reach the device through these same transfers.
  *

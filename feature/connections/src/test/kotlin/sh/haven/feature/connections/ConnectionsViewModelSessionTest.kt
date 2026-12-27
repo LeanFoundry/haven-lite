@@ -90,8 +90,6 @@ class ConnectionsViewModelSessionTest {
     private lateinit var localSessionManager: LocalSessionManager
     private lateinit var rcloneSessionManager: sh.haven.core.rclone.RcloneSessionManager
     private lateinit var rcloneClient: sh.haven.core.rclone.RcloneClient
-    private lateinit var openAiSessionManager: sh.haven.core.openai.OpenAiSessionManager
-    private val openAiSessions = MutableStateFlow<Map<String, sh.haven.core.openai.OpenAiSessionManager.SessionState>>(emptyMap())
     private lateinit var prootManager: ProotManager
     private lateinit var desktopManager: DesktopManager
     private lateinit var sessionManagerRegistry: SessionManagerRegistry
@@ -153,10 +151,6 @@ class ConnectionsViewModelSessionTest {
         rcloneSessionManager = mockk(relaxed = true) {
             every { sessions } returns MutableStateFlow(emptyMap())
         }
-        openAiSessionManager = mockk(relaxed = true) {
-            every { sessions } returns openAiSessions
-            every { activeSessions } returns emptyList()
-        }
         // Since #510 the registry takes contributed transports rather than
         // naming each manager, so the bindings that :app provides in
         // TransportSessionManagerModule are stood up here as thin fakes that
@@ -172,9 +166,6 @@ class ConnectionsViewModelSessionTest {
                 disconnectable(Transport.LOCAL) { localSessionManager.removeAllSessionsForProfile(it) },
                 disconnectable(Transport.RDP) { desktopSessionRegistry.close(it) },
                 disconnectable(Transport.RCLONE) { rcloneSessionManager.removeAllSessionsForProfile(it) },
-                // OPENAI was missing from this set, so disconnect left the chat
-                // session CONNECTED forever (the same #363 shape as rclone).
-                disconnectable(Transport.OPENAI) { openAiSessionManager.removeAllSessionsForProfile(it) },
                 // The three serial transports were anonymous mocks here before
                 // and nothing asserts them; they stay no-ops.
                 disconnectable(Transport.BTSERIAL) {},
@@ -241,7 +232,6 @@ class ConnectionsViewModelSessionTest {
             reticulumTransport = mockk(relaxed = true) {
                 every { discoveredDestinations } returns kotlinx.coroutines.flow.MutableStateFlow(emptyList())
             },
-            reticulumForwardServer = mockk(relaxed = true),
             smbSessionManager = smbSessionManager,
             rcloneSessionManager = rcloneSessionManager,
             rcloneClient = rcloneClient,
@@ -279,19 +269,12 @@ class ConnectionsViewModelSessionTest {
             agentUiCommandBus = mockk(relaxed = true) {
                 every { commands } returns kotlinx.coroutines.flow.MutableSharedFlow()
             },
-            agentActivityHolder = mockk(relaxed = true) {
-                every { activeProfiles } returns MutableStateFlow(emptyMap())
-            },
             userMessageBus = sh.haven.core.data.message.UserMessageBus(),
             hostRediscovery = mockk(relaxed = true) {
                 coEvery { rediscover(any()) } returns null
             },
             usbipForwarder = mockk(relaxed = true),
             biometricGate = biometricGate,
-            pendingAuthPromptHolder = mockk(relaxed = true),
-            sessionSelectionHolder = mockk(relaxed = true),
-            openAiSessionManager = openAiSessionManager,
-            aiRouteRegistry = sh.haven.core.openai.AiRouteRegistry(),
             connectionPreflight = mockk(relaxed = true) {
                 coEvery { beforeConnect(any()) } answers {
                     sh.haven.core.data.repository.ConnectionPreflight.Result.Proceed(firstArg())
@@ -361,29 +344,6 @@ class ConnectionsViewModelSessionTest {
         verify { smbSessionManager.removeAllSessionsForProfile("profile1") }
         verify { localSessionManager.removeAllSessionsForProfile("profile1") }
         verify { rcloneSessionManager.removeAllSessionsForProfile("profile1") }
-        verify { openAiSessionManager.removeAllSessionsForProfile("profile1") }
-    }
-
-    // A connected OPENAI/chat profile must surface CONNECTED in profileStatuses,
-    // otherwise the connections-list row shows no status dot and tapping it falls
-    // through to the SSH password prompt instead of opening the chat.
-    @Test
-    fun `connected openai session surfaces CONNECTED profile status`() = runTest {
-        openAiSessions.value = mapOf(
-            "s1" to sh.haven.core.openai.OpenAiSessionManager.SessionState(
-                sessionId = "s1",
-                profileId = "openai1",
-                label = "local model",
-                status = sh.haven.core.openai.OpenAiSessionManager.SessionState.Status.CONNECTED,
-            ),
-        )
-        backgroundScope.launch { viewModel.profileStatuses.collect { } }
-        testDispatcher.scheduler.advanceUntilIdle()
-
-        org.junit.Assert.assertEquals(
-            sh.haven.feature.connections.ProfileStatus.CONNECTED,
-            viewModel.profileStatuses.value["openai1"],
-        )
     }
 
     @Test
@@ -392,6 +352,20 @@ class ConnectionsViewModelSessionTest {
         // reaches the SSH fallback, which asks for the missing username.
         val profile = ConnectionProfile(
             id = "mail1", label = "Inbox", host = "h", username = "", connectionType = "EMAIL",
+        )
+
+        viewModel.connect(profile, "")
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        assertEquals(profile, viewModel.passwordFallback.value)
+    }
+
+    @Test
+    fun `connecting a saved OPENAI profile takes the unknown-type SSH path`() = runTest {
+        // The AI chat is gone, so a stored OPENAI row is an unknown type: it
+        // reaches the SSH fallback, which asks for the missing username.
+        val profile = ConnectionProfile(
+            id = "ai1", label = "Local LLM", host = "h", username = "", connectionType = "OPENAI",
         )
 
         viewModel.connect(profile, "")
@@ -1706,7 +1680,7 @@ class ConnectionsViewModelSessionTest {
     }
 
     @Test
-    fun `launchGroup forwards useAndroidShell and prootDistroId and never routes OPENAI to SSH`() = runTest {
+    fun `launchGroup forwards useAndroidShell and prootDistroId and never routes a saved OPENAI profile to SSH`() = runTest {
         val localProfile = ConnectionProfile(
             id = "local-android",
             label = "Android Shell",
@@ -1862,7 +1836,6 @@ class ConnectionsViewModelSessionTest {
         every { sshSessionManager.getSession("qc-socks-sess") } returns null
         every { sshSessionManager.getConnectionConfigForProfile(ephemeral.id) } returns null
         every { sshSessionManager.applyPortForwards(eq("qc-socks-sess"), any()) } returns true
-        every { preferencesRepository.mcpTunnelEndpointProfileId } returns flowOf(null)
         coEvery { portForwardRepository.getEnabledForProfile(ephemeral.id) } returns emptyList()
         viewModel.clientFactory = { _ ->
             mockk<sh.haven.core.ssh.SshConnection>(relaxed = true).also {

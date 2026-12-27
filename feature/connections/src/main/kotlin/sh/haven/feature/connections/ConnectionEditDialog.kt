@@ -157,13 +157,6 @@ fun ConnectionEditDialog(
      */
     embeddedCloudflareTunnel: sh.haven.core.data.db.entities.TunnelConfig? = null,
     /**
-     * Whether [existing] currently carries the MCP reverse-tunnel
-     * port-forward rule (`-R 8730:127.0.0.1:8730`). Drives the initial
-     * state of the SSH "Expose MCP server" toggle; the resolved value is
-     * handed back through [onSave]'s third argument.
-     */
-    mcpReverseTunnelEnabled: Boolean = false,
-    /**
      * Opens the Tunnels screen. When the preselect is non-null, the
      * destination should auto-open its Add dialog with that type
      * pre-selected. Used by the Route-through dropdown's quick-add
@@ -205,13 +198,10 @@ fun ConnectionEditDialog(
      * upsert a hidden tunnel row owned by it", null means "save the
      * profile and drop any embedded tunnel previously owned by it".
      * Wired via [ConnectionsViewModel.saveProfileWithEmbeddedCloudflareTunnel].
-     * The third argument is the MCP reverse-tunnel toggle state, reconciled
-     * into a port-forward rule by the screen.
      */
     onSave: (
         ConnectionProfile,
         EmbeddedCloudflareTunnelInput?,
-        Boolean,
         sh.haven.core.tunnel.StunnelConfigBlob?,
     ) -> Unit,
     /**
@@ -219,8 +209,8 @@ fun ConnectionEditDialog(
      * gains a second action that dials the form's profile as a one-off
      * ([ConnectionProfile.ephemeral]) instead of writing it. The screen wires
      * this only for the add/prefill call site — editing an existing profile
-     * keeps its Save semantics. The Cloudflare-tunnel and MCP-reverse-tunnel
-     * options are save-only and are not carried by a quick connect.
+     * keeps its Save semantics. The Cloudflare-tunnel options are
+     * save-only and are not carried by a quick connect.
      */
     onQuickConnect: ((ConnectionProfile) -> Unit)? = null,
 ) {
@@ -241,7 +231,6 @@ fun ConnectionEditDialog(
         seed?.isGlkvm == true -> "GLKVM"
         seed?.isSmb == true -> "SMB"
         seed?.isRclone == true -> "RCLONE"
-        seed?.isOpenai == true -> "OPENAI"
         seed?.isTls == true -> "TLS"
         seed?.isTelnet == true -> "TELNET"
         seed?.isEternalTerminal == true -> "ET"
@@ -264,7 +253,6 @@ fun ConnectionEditDialog(
         "GLKVM" -> "GLKVM"
         "SMB" -> "SMB"
         "RCLONE" -> "RCLONE"
-        "OPENAI" -> "OPENAI"
         "TLS" -> "TLS"
         "TELNET" -> "TELNET"
         else -> "SSH"
@@ -298,7 +286,6 @@ fun ConnectionEditDialog(
                 seed?.isSpice == true -> (seed.spicePort ?: 5900).toString()
                 seed?.isGlkvm == true -> (seed.glkvmPort ?: 443).toString()
                 seed?.isSmb == true -> seed.smbPort.toString()
-                seed?.isOpenai == true -> seed.port.takeIf { it > 0 }?.toString() ?: ""
                 else -> seed?.port?.toString() ?: "22"
             }
         )
@@ -501,18 +488,6 @@ fun ConnectionEditDialog(
     // null = follow the active distro (the default). Set to a distro id to
     // pin this LOCAL profile to a specific OS. (#per-distro-local)
     var prootDistroId by rememberSaveable { mutableStateOf(existing?.prootDistroId) }
-    // Backed by a port-forward rule, not a profile field — see onSave's
-    // third argument and ConnectionsViewModel.reconcileMcpReverseTunnel.
-    // The caller queries hasMcpReverseTunnel asynchronously and the value
-    // arrives after the first composition, so a plain rememberSaveable on
-    // the initial parameter would lock in the pre-query default (false)
-    // and the dialog would render OFF for a profile that actually has the
-    // rule — saving then deletes it. Sync from mcpReverseTunnelEnabled
-    // whenever it changes so the first non-default value seeds the state.
-    var mcpReverseTunnel by rememberSaveable { mutableStateOf(mcpReverseTunnelEnabled) }
-    LaunchedEffect(mcpReverseTunnelEnabled) {
-        mcpReverseTunnel = mcpReverseTunnelEnabled
-    }
     var forwardAgent by rememberSaveable { mutableStateOf(existing?.forwardAgent ?: false) }
     var addressFamily by rememberSaveable { mutableStateOf(existing?.addressFamily ?: defaultAddressFamily) }
     var bindAddress by rememberSaveable { mutableStateOf(existing?.bindAddress ?: "") }
@@ -538,24 +513,6 @@ fun ConnectionEditDialog(
     // Existing rclone profiles are already configured; a new one isn't until
     // Configure succeeds, and editing a credential field invalidates it.
     var rcloneConfigured by rememberSaveable { mutableStateOf(existing?.connectionType == "RCLONE") }
-    // OPENAI endpoint fields: host/port carry the base URL (a full
-    // http:// URL is allowed and wins over host+port), the rest are
-    // type-prefixed columns on the profile.
-    var openaiApiKey by rememberSaveable { mutableStateOf(existing?.openaiApiKey ?: "") }
-    var openaiPathPrefix by rememberSaveable { mutableStateOf(existing?.openaiPathPrefix ?: "") }
-    var openaiProtocol by rememberSaveable {
-        mutableStateOf(existing?.aiProtocol?.takeIf { it.isNotBlank() } ?: "OPENAI")
-    }
-    var openaiProtocolExpanded by rememberSaveable { mutableStateOf(false) }
-    // AI route carrier: the OPENAI counterpart of the desktops' flag+carrier
-    // rows. Editor mode ("NONE"/"SSH"/"RETICULUM") + the carrier profile id;
-    // a stale stored pair reads Direct via [aiRouteInitialMode]'s guard.
-    var aiRouteMode by rememberSaveable {
-        mutableStateOf(aiRouteInitialMode(existing?.aiRouteType, existing?.aiRouteProfileId))
-    }
-    var aiRouteCarrierId by rememberSaveable {
-        mutableStateOf(existing?.aiRouteProfileId ?: "")
-    }
     var rnsPort by rememberSaveable { mutableStateOf(existing?.reticulumPort?.toString() ?: "4242") }
     var rnsNetworkName by rememberSaveable { mutableStateOf(existing?.reticulumNetworkName ?: "") }
     var rnsPassphrase by rememberSaveable { mutableStateOf(existing?.reticulumPassphrase ?: "") }
@@ -580,7 +537,6 @@ fun ConnectionEditDialog(
         mutableStateOf(existing?.reconnectOnNetworkChange ?: true)
     }
     var tunnelOnly by rememberSaveable { mutableStateOf(existing?.tunnelOnly ?: false) }
-    var mcpEnabled by rememberSaveable { mutableStateOf(existing?.mcpEnabled ?: true) }
     // Port knocking — see core/knock module. Stored on ConnectionProfile,
     // applied per-protocol at the transport layer (ConnectionsViewModel
     // and DesktopViewModel). Honoured only on the direct-dial path.
@@ -663,7 +619,6 @@ fun ConnectionEditDialog(
                                     proxyHost = ""
                                     tunnelConfigId = null
                                     useCloudflareTunnel = false
-                                    aiRouteMode = "NONE"
                                     proxyExpanded = false
                                 },
                             )
@@ -691,10 +646,6 @@ fun ConnectionEditDialog(
                                         proxyType = kind
                                         tunnelConfigId = null
                                         useCloudflareTunnel = false
-                                        // The Route-through proxy and the AI
-                                        // route carrier are mutually
-                                        // exclusive transports.
-                                        aiRouteMode = "NONE"
                                         if (kind == "HTTP" && proxyPort == "1080") {
                                             proxyPort = "8080"
                                         } else if (kind != "HTTP" && proxyPort == "8080") {
@@ -727,9 +678,6 @@ fun ConnectionEditDialog(
                                             proxyType = null
                                             proxyHost = ""
                                             useCloudflareTunnel = false
-                                            // Same exclusivity for the
-                                            // WireGuard / Tailscale tunnels.
-                                            aiRouteMode = "NONE"
                                             proxyExpanded = false
                                         },
                                     )
@@ -1234,7 +1182,6 @@ fun ConnectionEditDialog(
                     "GLKVM" to "GLKVM / PiKVM (Desktop)",
                     "SMB" to "SMB (File Share)",
                     "RCLONE" to "Cloud Storage (rclone)",
-                    "OPENAI" to "AI Endpoint (OpenAI-compatible)",
                     "RETICULUM" to "Reticulum",
                 )
                 // #510: the terminal build ships no RDP or SPICE client, so
@@ -1301,7 +1248,6 @@ fun ConnectionEditDialog(
                                         "RDP" -> "3389"
                                         "SPICE" -> "5900"
                                         "SMB" -> "445"
-                                        "OPENAI" -> ""
                                         "ET" -> "22"
                                         "TELNET" -> "23"
                                         else -> "22"
@@ -1331,7 +1277,6 @@ fun ConnectionEditDialog(
                                 "GLKVM" -> "My KVM"
                                 "SMB" -> "My File Share"
                                 "RCLONE" -> "My Google Drive"
-                                "OPENAI" -> "My AI Endpoint"
                                 "TLS" -> "My TLS Tunnel"
                                 "TELNET" -> "My Telnet Device"
                                 "RETICULUM" -> "My Node"
@@ -1795,136 +1740,6 @@ fun ConnectionEditDialog(
                             )
                         }
                     }
-                } else if (connectionType == "OPENAI") {
-                    ConnectionSection(stringResource(R.string.connections_section_openai))
-                    // Base URL = host (+ optional full http:// URL, which wins
-                    // over host+port) + optional path prefix before /v1 —
-                    // mirrors ConnectionProfile.openaiBaseUrl.
-                    OutlinedTextField(
-                        value = host,
-                        onValueChange = { host = it },
-                        label = { Text(stringResource(R.string.connections_field_openai_host)) },
-                        placeholder = { Text("https://openrouter.ai/api/v1") },
-                        singleLine = true,
-                        supportingText = {
-                            Text(stringResource(R.string.connections_field_openai_host_hint))
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    if (!host.contains("://")) {
-                        Spacer(Modifier.height(4.dp))
-                        OutlinedTextField(
-                            value = port,
-                            onValueChange = { port = it.filter { c -> c.isDigit() } },
-                            label = { Text(stringResource(R.string.connections_field_port)) },
-                            placeholder = { Text("80") },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            modifier = Modifier.width(120.dp),
-                        )
-                    }
-                    Spacer(Modifier.height(4.dp))
-                    sh.haven.core.ui.PasswordField(
-                        value = openaiApiKey,
-                        onValueChange = { openaiApiKey = it },
-                        label = stringResource(R.string.connections_field_openai_api_key),
-                        modifier = Modifier.fillMaxWidth(),
-                        onRevealRequest = onRevealSavedSecret,
-                    )
-                    Text(
-                        stringResource(R.string.connections_field_openai_api_key_hint),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 2.dp),
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    OutlinedTextField(
-                        value = openaiPathPrefix,
-                        onValueChange = { openaiPathPrefix = it },
-                        label = { Text(stringResource(R.string.connections_field_openai_path_prefix)) },
-                        placeholder = { Text("/api") },
-                        singleLine = true,
-                        supportingText = {
-                            Text(stringResource(R.string.connections_field_openai_path_prefix_hint))
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    // Wire protocol: OpenAI-compatible by default; Ollama,
-                    // Anthropic and Gemini change paths, auth headers and
-                    // payload/stream shapes in the client.
-                    ExposedDropdownMenuBox(
-                        expanded = openaiProtocolExpanded,
-                        onExpandedChange = { openaiProtocolExpanded = it },
-                    ) {
-                        OutlinedTextField(
-                            value = openaiProtocol,
-                            onValueChange = {},
-                            readOnly = true,
-                            label = { Text(stringResource(R.string.connections_field_openai_protocol)) },
-                            supportingText = {
-                                Text(stringResource(R.string.connections_field_openai_protocol_hint))
-                            },
-                            trailingIcon = {
-                                ExposedDropdownMenuDefaults.TrailingIcon(expanded = openaiProtocolExpanded)
-                            },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
-                        )
-                        ExposedDropdownMenu(
-                            expanded = openaiProtocolExpanded,
-                            onDismissRequest = { openaiProtocolExpanded = false },
-                        ) {
-                            listOf("OPENAI", "OLLAMA", "ANTHROPIC", "GEMINI").forEach { p ->
-                                DropdownMenuItem(
-                                    text = { Text(p) },
-                                    onClick = {
-                                        openaiProtocol = p
-                                        openaiProtocolExpanded = false
-                                    },
-                                )
-                            }
-                        }
-                    }
-                    val openaiPreview = run {
-                        val trimmedHost = host.trim().trimEnd('/')
-                        val portInt = port.toIntOrNull() ?: 0
-                        val base = when {
-                            trimmedHost.contains("://") -> trimmedHost
-                            portInt == 443 -> "https://$trimmedHost"
-                            else -> "http://$trimmedHost:${if (portInt > 0) port else "80"}".trimEnd('/')
-                        }
-                        val prefix = openaiPathPrefix.trim().trim('/')
-                        if (prefix.isEmpty() || base.endsWith("/$prefix") || base.endsWith("/$prefix/v1")) base
-                        else "$base/$prefix"
-                    }
-                    Text(
-                        stringResource(R.string.connections_openai_url_preview, openaiPreview),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 4.dp),
-                    )
-                    // AI route carrier: route the endpoint's HTTP through an
-                    // SSH forward or a Reticulum bridge, like the desktops'
-                    // Tunnel-through-SSH rows. Picking a carrier here clears
-                    // the Route-through tunnel below (the carrier IS the
-                    // transport — stacking both is a double-hop).
-                    Spacer(Modifier.height(4.dp))
-                    AiRouteBlock(
-                        mode = aiRouteMode,
-                        carrierId = aiRouteCarrierId,
-                        profiles = sshProfiles,
-                        onModeChange = { mode ->
-                            aiRouteMode = mode
-                            if (mode != "NONE") {
-                                tunnelConfigId = null
-                                proxyType = null
-                                proxyHost = ""
-                            }
-                        },
-                        onCarrierChange = { aiRouteCarrierId = it },
-                    )
                 } else if (connectionType == "VNC") {
                     ConnectionSection(stringResource(R.string.connections_section_vnc))
                     // VNC: tunnel toggle first (it changes what Host means),
@@ -3847,39 +3662,7 @@ fun ConnectionEditDialog(
                     spaBody()
                     }
 
-                    CollapsibleSection("Reliability & MCP", secReliabilityExpanded, { secReliabilityExpanded = !secReliabilityExpanded }) {
-                        // ── AI agent (MCP) ── both directions grouped together.
-                        Text(
-                            stringResource(R.string.connections_section_mcp),
-                            style = MaterialTheme.typography.titleSmall,
-                        )
-                        Spacer(Modifier.height(4.dp))
-                        // Inbound: can the agent read / drive this connection. Off =
-                        // agent tools that target it are refused (its row robot shows a
-                        // slash). Lets you pre-disable a connection the agent never touched.
-                        BooleanToggleRow(
-                            label = stringResource(R.string.connections_toggle_mcp_enabled),
-                            checked = mcpEnabled,
-                            // Turning inbound MCP off also drops the reverse exposure —
-                            // exposing Haven to a host you won't let the agent drive
-                            // makes no sense, so toggle 2 is gated on this one.
-                            onCheckedChange = { mcpEnabled = it; if (!it) mcpReverseTunnel = false },
-                            description = stringResource(R.string.connections_helper_mcp_enabled),
-                        )
-                        // Outbound exposure: reverse-tunnel Haven's own MCP back to the
-                        // remote host. SSH only (mosh/ET can't carry an SSH -R forward);
-                        // disabled while inbound MCP is off.
-                        if (selectedTransport == "SSH") {
-                            Spacer(Modifier.height(8.dp))
-                            BooleanToggleRow(
-                                label = stringResource(R.string.connections_toggle_mcp_tunnel),
-                                checked = mcpReverseTunnel,
-                                onCheckedChange = { mcpReverseTunnel = it },
-                                description = stringResource(R.string.connections_helper_mcp_tunnel),
-                                enabled = mcpEnabled,
-                            )
-                        }
-                        Spacer(Modifier.height(12.dp))
+                    CollapsibleSection("Reliability", secReliabilityExpanded, { secReliabilityExpanded = !secReliabilityExpanded }) {
                         // ── Reliability ──
                         // Tunnel-only mode (#150): bring up the SSH transport +
                         // port forwards without opening a terminal. Pair with
@@ -4191,11 +3974,11 @@ fun ConnectionEditDialog(
                 // Port knocking. Visible for any profile with a remote
                 // TCP host — skipped for LOCAL (no host), RCLONE (its own
                 // protocol), and RETICULUM (mesh, not TCP).
-                if (connectionType in setOf("VNC", "RDP", "SPICE", "GLKVM", "SMB", "OPENAI")) {
+                if (connectionType in setOf("VNC", "RDP", "SPICE", "GLKVM", "SMB")) {
                     ConnectionSection(stringResource(R.string.connections_section_routing))
                     routingBody()
                 }
-                if (connectionType in setOf("VNC", "RDP", "SPICE", "GLKVM", "SMB", "OPENAI", "TLS")) {
+                if (connectionType in setOf("VNC", "RDP", "SPICE", "GLKVM", "SMB", "TLS")) {
                     ConnectionSection(stringResource(R.string.connections_section_port_knock))
                     portKnockBody()
                     ConnectionSection(stringResource(R.string.connections_section_spa))
@@ -4225,7 +4008,6 @@ fun ConnectionEditDialog(
                 null
             }
             val proxyOk = (connectionType == "SSH" && useCloudflareTunnel) ||
-                (connectionType == "OPENAI" && aiRouteMode != "NONE") ||
                 connectionType in setOf("LOCAL", "GUEST", "BTSERIAL", "BLESERIAL", "USBSERIAL", "RCLONE", "RETICULUM", "TLS", "TELNET") ||
                 proxyComplete(proxyType, proxyHost)
             val canSave = knockOk && proxyOk && when (connectionType) {
@@ -4244,7 +4026,6 @@ fun ConnectionEditDialog(
                 // other provider must have its remote written via Configure first (#295).
                 "RCLONE" -> rcloneProvider.isNotBlank() &&
                     (rcloneProvider in sh.haven.core.rclone.RCLONE_OAUTH_PROVIDERS || rcloneConfigured)
-                "OPENAI" -> host.isNotBlank() && aiRouteComplete(aiRouteMode, aiRouteCarrierId)
                 "TLS" -> validatedStunnelBlob != null
                 "TELNET" -> host.isNotBlank() && (port.toIntOrNull() ?: 0) in 1..65535
                 else -> destinationHash.length == 32 && (localSideband || rnsHost.isNotBlank())
@@ -4541,49 +4322,6 @@ fun ConnectionEditDialog(
                                 groupId = groupId,
                                 identityId = identityId,
                             )
-                        } else if (connectionType == "OPENAI") {
-                            (existing ?: ConnectionProfile(
-                                label = label,
-                                host = host,
-                                username = "",
-                            )).copy(
-                                label = label.ifBlank { "AI Endpoint" },
-                                host = host,
-                                port = port.toIntOrNull()?.takeIf { it in 1..65535 } ?: 0,
-                                username = "",
-                                connectionType = "OPENAI",
-                                openaiApiKey = openaiApiKey.ifBlank { null },
-                                openaiPathPrefix = openaiPathPrefix.trim().ifBlank { null },
-                                aiProtocol = openaiProtocol.takeIf { it != "OPENAI" },
-                                colorTag = colorTag,
-                                groupId = groupId,
-                                identityId = identityId,
-                                tunnelConfigId = tunnelConfigId,
-                                portKnockSequence = portKnockSequence.ifBlank { null },
-                                portKnockDelayMs = portKnockDelayMs.toIntOrNull()
-                                    ?.coerceAtLeast(0) ?: KnockSequence.DEFAULT_DELAY_MS,
-                                spaKey = spaKey.ifBlank { null },
-                                spaKeyBase64 = spaKeyBase64,
-                                spaHmacKey = spaHmacKey.ifBlank { null },
-                                spaHmacKeyBase64 = spaHmacKeyBase64,
-                                spaAccessSpec = spaAccessSpec.ifBlank { null },
-                                spaAllowMode = spaAllowMode,
-                                spaExplicitIp = spaExplicitIp.ifBlank { null },
-                                spaPort = spaPort.toIntOrNull()?.takeIf { it in 1..65535 }
-                                    ?: SpaConfig.DEFAULT_SPA_PORT,
-                            ).withRoutingSelection(
-                                proxyType = if (aiRouteMode == "NONE") proxyType else null,
-                                proxyHost = proxyHost,
-                                proxyPort = proxyPort,
-                                proxyUser = proxyUser,
-                                proxyPassword = proxyPassword,
-                                tunnelConfigId = if (aiRouteMode == "NONE") tunnelConfigId else null,
-                            ).copy(
-                                // One (type, carrier) pair, self-exclusive: a
-                                // saved profile can never carry two carriers.
-                                aiRouteType = aiRouteTypeForSave(aiRouteMode),
-                                aiRouteProfileId = aiRouteCarrierForSave(aiRouteMode, aiRouteCarrierId),
-                            )
                         } else if (connectionType == "SMB") {
                             val smbPortInt = port.toIntOrNull() ?: 445
                             (existing ?: ConnectionProfile(
@@ -4738,7 +4476,6 @@ fun ConnectionEditDialog(
                                 reconnectMaxAttempts = reconnectMaxAttempts.toIntOrNull()?.coerceAtLeast(0) ?: 5,
                                 reconnectOnNetworkChange = reconnectOnNetworkChange,
                                 tunnelOnly = tunnelOnly,
-                                mcpEnabled = mcpEnabled,
                                 sessionManager = selectedSessionManager,
                                 useMosh = selectedTransport == "MOSH",
                                 useEternalTerminal = selectedTransport == "ET",
@@ -4834,15 +4571,9 @@ fun ConnectionEditDialog(
                                 jumpDestination = cfJumpDestination,
                             )
                         } else null
-                        // MCP reverse tunnel only applies to plain SSH, and only
-                        // when inbound MCP is allowed for this connection (the
-                        // toggle is gated on mcpEnabled). For other transports or
-                        // when MCP is off, report false so the screen tears down
-                        // any stale rule.
                         onSave(
                             profile,
                             cfInput,
-                            mcpReverseTunnel && mcpEnabled && selectedTransport == "SSH",
                             validatedStunnelBlob,
                         )
                     },
@@ -5102,15 +4833,12 @@ private fun SshTunnelBlock(
     sshProfiles: List<ConnectionProfile>,
     onEnabledChange: (Boolean) -> Unit,
     onCarrierChange: (String) -> Unit,
-    showToggle: Boolean = true,
 ) {
-    if (showToggle) {
-        BooleanToggleRow(
-            label = stringResource(R.string.connections_field_tunnel_through_ssh),
-            checked = enabled,
-            onCheckedChange = onEnabledChange,
-        )
-    }
+    BooleanToggleRow(
+        label = stringResource(R.string.connections_field_tunnel_through_ssh),
+        checked = enabled,
+        onCheckedChange = onEnabledChange,
+    )
     if (!enabled) return
     val sshCandidates = sshProfiles.filter { it.isSsh }
     if (sshCandidates.isNotEmpty()) {
@@ -5152,118 +4880,6 @@ private fun SshTunnelBlock(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.error,
         )
-    }
-}
-
-/**
- * AI route carrier picker: the OPENAI counterpart of [SshTunnelBlock].
- * Three-way mode (Direct / Via SSH / Via Reticulum), then the carrier
- * dropdown for the chosen kind. Save is gated by [aiRouteComplete] — a
- * picked mode without a carrier can't be saved.
- */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun AiRouteBlock(
-    mode: String,
-    carrierId: String?,
-    profiles: List<ConnectionProfile>,
-    onModeChange: (String) -> Unit,
-    onCarrierChange: (String) -> Unit,
-) {
-    var modeExpanded by remember { mutableStateOf(false) }
-    val modeOptions = listOf(
-        "NONE" to stringResource(R.string.connections_dropdown_none_direct),
-        "SSH" to stringResource(R.string.connections_ai_route_via_ssh),
-        "RETICULUM" to stringResource(R.string.connections_ai_route_via_reticulum),
-    )
-    ExposedDropdownMenuBox(
-        expanded = modeExpanded,
-        onExpandedChange = { modeExpanded = it },
-    ) {
-        OutlinedTextField(
-            value = modeOptions.firstOrNull { it.first == mode }?.second
-                ?: stringResource(R.string.connections_dropdown_none_direct),
-            onValueChange = {},
-            readOnly = true,
-            label = { Text(stringResource(R.string.connections_ai_route_section)) },
-            supportingText = { Text(stringResource(R.string.connections_helper_ai_route)) },
-            trailingIcon = {
-                ExposedDropdownMenuDefaults.TrailingIcon(expanded = modeExpanded)
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
-        )
-        ExposedDropdownMenu(
-            expanded = modeExpanded,
-            onDismissRequest = { modeExpanded = false },
-        ) {
-            modeOptions.forEach { (value, label) ->
-                DropdownMenuItem(
-                    text = { Text(label) },
-                    onClick = {
-                        onModeChange(value)
-                        modeExpanded = false
-                    },
-                )
-            }
-        }
-    }
-    when (mode) {
-        "SSH" -> SshTunnelBlock(
-            enabled = true,
-            carrierId = carrierId,
-            sshProfiles = profiles,
-            onEnabledChange = { /* always on inside the AI route block */ },
-            onCarrierChange = onCarrierChange,
-            showToggle = false,
-        )
-        "RETICULUM" -> {
-            val candidates = profiles.filter { it.isReticulum }
-            if (candidates.isNotEmpty()) {
-                Spacer(Modifier.height(4.dp))
-                var reticulumExpanded by remember { mutableStateOf(false) }
-                val selected = candidates.firstOrNull { it.id == carrierId }
-                ExposedDropdownMenuBox(
-                    expanded = reticulumExpanded,
-                    onExpandedChange = { reticulumExpanded = it },
-                ) {
-                    OutlinedTextField(
-                        value = selected?.label
-                            ?: stringResource(R.string.connections_dropdown_select_carrier),
-                        onValueChange = {},
-                        readOnly = true,
-                        label = { Text(stringResource(R.string.connections_field_ai_route_carrier)) },
-                        trailingIcon = {
-                            ExposedDropdownMenuDefaults.TrailingIcon(reticulumExpanded)
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
-                    )
-                    ExposedDropdownMenu(
-                        expanded = reticulumExpanded,
-                        onDismissRequest = { reticulumExpanded = false },
-                    ) {
-                        candidates.forEach { candidate ->
-                            DropdownMenuItem(
-                                text = { Text(candidate.label) },
-                                onClick = {
-                                    onCarrierChange(candidate.id)
-                                    reticulumExpanded = false
-                                },
-                            )
-                        }
-                    }
-                }
-            } else {
-                Text(
-                    stringResource(R.string.connections_helper_add_reticulum_first),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                )
-            }
-        }
     }
 }
 

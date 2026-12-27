@@ -134,8 +134,6 @@ enum class SessionManager(
         /** Strict portable mux session name: starts with alnum/underscore (never '-' option injection), max 64 chars. */
         private val SAFE_MUX_NAME = Regex("""^[A-Za-z0-9_][A-Za-z0-9_-]{0,63}$""")
 
-        fun isSafeMuxName(name: String): Boolean = SAFE_MUX_NAME.matches(name)
-
         /** Rejects shell metacharacters, whitespace, empty/overlong values, and leading hyphens before shell interpolation. */
         fun requireSafeMuxName(name: String): String {
             require(SAFE_MUX_NAME.matches(name)) {

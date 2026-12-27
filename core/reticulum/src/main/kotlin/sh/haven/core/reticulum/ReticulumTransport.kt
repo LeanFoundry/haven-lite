@@ -62,7 +62,7 @@ interface ReticulumTransport {
     /**
      * Run a single command on an rnsh destination in pipe mode (no PTY),
      * over its own Link, with stdout and stderr demultiplexed and an exit
-     * code. The substrate for file transfer and port forwarding over the
+     * code. The substrate for file transfer over the
      * mesh — see [ReticulumExecSession].
      *
      * Reticulum must already be initialised (typically by an open shell

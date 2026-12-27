@@ -17,7 +17,7 @@ import javax.inject.Singleton
  * no Activity context) to an Activity-bound `BiometricPrompt`. The
  * Keystore section calls [request], the Activity collects [pending]
  * and renders the prompt, and the Activity calls [respond] with the
- * outcome — same shape as `AgentConsentManager` for agent consent.
+ * outcome.
  *
  * ### Failure model
  *

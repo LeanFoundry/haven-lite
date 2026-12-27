@@ -23,7 +23,6 @@
     <string name="common_reset">リセット</string>
     <string name="common_allow">許可</string>
     <string name="common_not_now">後で</string>
-    <string name="common_import">インポート</string>
     <string name="common_add">追加</string>
     <string name="common_download">ダウンロード</string>
     <string name="common_unlock">ロック解除</string>
@@ -257,13 +256,10 @@
     <string name="sftp_attach_pick_profile">使用する接続プロファイルを選択</string>
     <string name="sftp_attach_local_no_upload">リモートプロファイルを選択してください — ローカルはアップロードを受け付けません</string>
     <string name="sftp_attach_will_upload_into">アップロード先: %1$s</string>
-    <string name="sftp_chat_attach_pick_file">チャットにファイルを添付</string>
-    <string name="sftp_chat_attach_will_pick_from">選択元: %1$s</string>
     <string name="sftp_attach_sending">%1$s を送信中…</string>
     <string name="sftp_storage_permission_title">ストレージアクセスが必要です</string>
     <string name="sftp_storage_permission_body">ローカルファイルへのアクセスを許可するにはタップしてください — メディア機能、ブラウズ、転送にこの権限が必要です。</string>
     <string name="sftp_paste_unfinished">未完了の貼り付け</string>
-    <string name="sftp_agent_chip">エージェント</string>
     <string name="sftp_convert_dest_downloads">ダウンロード（このデバイス）</string>
     <string name="sftp_convert_dest_same_folder_local">ソースと同じフォルダ</string>
     <string name="sftp_convert_dest_same_folder_cloud">クラウドに戻す（同じフォルダ）</string>

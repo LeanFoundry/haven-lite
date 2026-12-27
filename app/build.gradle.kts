@@ -286,23 +286,16 @@ dependencies {
     implementation(project(":core:local"))
     implementation(project(":core:wayland"))
     implementation(project(":core:terminal-haven"))
-    // Direct termlib pull-in so the MCP agent transport can name termlib
-    // public types (TerminalEmulator, ScrollController, SelectionController,
-    // SelectionRange, AgentSnapshot) by class. core:terminal-haven uses
-    // `implementation(libs.termlib)` so the dependency doesn't leak.
     implementation(libs.termlib)
     implementation(project(":core:stepca"))
     implementation(project(":core:tunnel"))
     implementation(project(":core:knock"))
-    implementation(project(":core:mcp"))
     implementation(project(":core:spa"))
     implementation(project(":core:scan"))
 
     implementation(project(":feature:connections"))
     implementation(project(":feature:terminal"))
     implementation(project(":feature:sftp"))
-    implementation(project(":feature:chat"))
-    implementation(project(":core:openai"))
     implementation(project(":feature:keys"))
     implementation(project(":feature:settings"))
     implementation(project(":feature:editor"))

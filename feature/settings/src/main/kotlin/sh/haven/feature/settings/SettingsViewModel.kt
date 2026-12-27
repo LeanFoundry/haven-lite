@@ -20,9 +20,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
-import sh.haven.core.data.agent.AgentConsentManager
 import sh.haven.core.data.backup.BackupService
-import sh.haven.core.data.db.AgentAuditEventDao
 import sh.haven.core.data.font.TerminalFontInstaller
 import sh.haven.core.data.preferences.DesktopKeyPlacement
 import sh.haven.core.data.preferences.EditModeControlsPlacement
@@ -45,20 +43,12 @@ class SettingsViewModel @Inject constructor(
     private val authenticator: BiometricAuthenticator,
     private val backupService: BackupService,
     private val backupSyncManager: sh.haven.core.data.backup.BackupSyncManager,
-    private val agentAuditEventDao: AgentAuditEventDao,
-    private val agentConsentManager: AgentConsentManager,
     private val terminalFontInstaller: TerminalFontInstaller,
     private val connectionRepository: ConnectionRepository,
     private val sshKeyRepository: SshKeyRepository,
-    private val mcpStatusHolder: sh.haven.core.data.agent.McpStatusHolder,
     private val biometricGate: sh.haven.core.data.keystore.BiometricGate,
     private val agentUiCommandBus: sh.haven.core.data.agent.AgentUiCommandBus,
     private val updateChecker: UpdateChecker,
-    private val mcpToolCatalog: sh.haven.core.data.agent.McpToolCatalog,
-    private val mcpLocalTlsManager: sh.haven.core.security.McpLocalTlsManager,
-    private val tunnelConfigRepository: sh.haven.core.data.repository.TunnelConfigRepository,
-    private val pairedMutinyPeerRepository: sh.haven.core.data.agent.PairedMutinyPeerRepository,
-    private val mutinyPeerClient: sh.haven.core.tunnel.mutiny.MutinyPeerClient,
 ) : ViewModel() {
     // --- Credential storage health + recovery (#579) ---
 
@@ -167,7 +157,7 @@ class SettingsViewModel @Inject constructor(
 
     /**
      * Most recent update check outcome in this process (shared with launch
-     * check and MCP `check_for_update` via [UpdateChecker.latestResult]).
+     * check via [UpdateChecker.latestResult]).
      */
     val updateCheckResult: StateFlow<UpdateChecker.Result?> = updateChecker.latestResult
 
@@ -266,31 +256,12 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Non-null when the WireGuard-exposed MCP endpoint is shadowed by another
-     * app's system VPN holding the same address (so it's unreachable). Shown as
-     * a warning in the MCP section. Published by the MCP server via
-     * [sh.haven.core.data.agent.McpStatusHolder].
-     */
-    val mcpWireguardCollision: StateFlow<sh.haven.core.data.agent.WgCollisionInfo?> =
-        mcpStatusHolder.wireguardCollision
-
-    /**
-     * Live state of the "near" (SSH) MCP carrier — whether it's actually
-     * riding a connected interactive session right now, for the configured
-     * `mcpTunnelEndpointProfileId`. Published by [sh.haven.app.agent.McpNearCarrier]
-     * via [sh.haven.core.data.agent.McpStatusHolder].
-     */
-    val mcpNearCarrierStatus: StateFlow<sh.haven.core.data.agent.NearCarrierStatus> =
-        mcpStatusHolder.nearCarrier
-
     val terminalFontPath: StateFlow<String?> = preferencesRepository.terminalFontPath
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     /**
      * Import a TTF/OTF from a SAF content URI. Thin wrapper over
      * [TerminalFontInstaller] so the SAF picker and the URL dialog
-     * (and the agent transport's `set_terminal_font_from_url` tool)
      * all funnel through the same install path.
      *
      * Returns the saved path on success, or null if the import failed.
@@ -315,65 +286,6 @@ class SettingsViewModel @Inject constructor(
     /** Reset to the bundled Hack Regular by clearing the saved path. */
     fun clearCustomTerminalFont() {
         viewModelScope.launch { terminalFontInstaller.reset() }
-    }
-
-    /**
-     * Drop every memoised ONCE_PER_SESSION consent so the next call to
-     * each tool re-prompts. DENY decisions are never memoised, so this
-     * only ever loosens the cache; nothing the user gave a one-time
-     * blanket allow to gets stuck in a stricter state by clearing.
-     * Also wipes the *persistent* per-client auto-approve set so "Forget
-     * remembered allows" fully resets agent trust, not just the session
-     * caches.
-     */
-    fun forgetMemoisedAgentAllows() {
-        viewModelScope.launch {
-            agentConsentManager.clearMemoised()
-            preferencesRepository.clearMcpBypassConsentClients()
-        }
-    }
-
-    /** Paired MCP clients (clientInfo.name), sorted for stable display. */
-    val mcpAllowedClients: StateFlow<List<String>> = preferencesRepository.mcpAllowedClients
-        .map { it.sorted() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-
-    /** Subset of paired clients the user has opted into auto-approval for. */
-    val mcpBypassConsentClients: StateFlow<Set<String>> =
-        preferencesRepository.mcpBypassConsentClients
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet())
-
-    /**
-     * Toggle persistent auto-approval (skip per-call consent prompts) for
-     * a paired client. Off by default; opting a client in means its tool
-     * calls — including destructive ones — run without a prompt until the
-     * user toggles it back off or un-pairs the client.
-     */
-    fun setMcpClientConsentBypass(name: String, enabled: Boolean) {
-        viewModelScope.launch { preferencesRepository.setMcpClientConsentBypass(name, enabled) }
-    }
-
-    /** Remove a client from the allowlist; it must re-pair to reconnect. */
-    fun unpairMcpClient(name: String) {
-        viewModelScope.launch { preferencesRepository.removeMcpAllowedClient(name) }
-    }
-
-    // --- Per-tool MCP switches (#755) ---
-
-    /** The live tool registry as published by the MCP server (empty until it starts). */
-    val mcpTools: StateFlow<List<sh.haven.core.data.agent.McpToolInfo>> = mcpToolCatalog.tools
-
-    /** Tool names the user switched off; those leave tools/list and calls fail. */
-    val mcpDisabledTools: StateFlow<Set<String>> = mcpToolCatalog.disabledTools
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet())
-
-    fun setMcpToolEnabled(name: String, enabled: Boolean) {
-        viewModelScope.launch { mcpToolCatalog.setToolEnabled(name, enabled) }
-    }
-
-    /** Category master switch (#755 follow-up): flip every tool in a group at once. */
-    fun setMcpToolsEnabled(names: Collection<String>, enabled: Boolean) {
-        viewModelScope.launch { mcpToolCatalog.setToolsEnabled(names, enabled) }
     }
 
     val biometricAvailable: Boolean =
@@ -649,261 +561,6 @@ class SettingsViewModel @Inject constructor(
 
     val verboseLoggingEnabled: StateFlow<Boolean> = preferencesRepository.verboseLoggingEnabled
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
-
-    val mcpAgentEndpointEnabled: StateFlow<Boolean> = preferencesRepository.mcpAgentEndpointEnabled
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
-
-    /** SSH profiles eligible to host the dedicated MCP reverse tunnel. */
-    val sshProfiles: StateFlow<List<McpTunnelEndpointOption>> =
-        connectionRepository.observeAll()
-            .map { profiles ->
-                profiles.filter { it.isSsh }
-                    .map { McpTunnelEndpointOption(it.id, it.label) }
-            }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-
-    /** Currently-selected MCP reverse-tunnel endpoint profile id, or null. */
-    val mcpTunnelEndpointProfileId: StateFlow<String?> =
-        preferencesRepository.mcpTunnelEndpointProfileId
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
-
-    /** Whether the MCP server also binds on an active Haven tunnel. */
-    val mcpWireguardEnabled: StateFlow<Boolean> = preferencesRepository.mcpWireguardEnabled
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
-
-    fun setMcpWireguardEnabled(enabled: Boolean) {
-        viewModelScope.launch {
-            preferencesRepository.setMcpWireguardEnabled(enabled)
-        }
-    }
-
-    /** Live tunnel MCP URL published by [McpServer] when bound (e.g. `http://100.64.0.5:8730/mcp` or `https://10.8.0.6:8730/mcp`). */
-    val mcpTunnelEndpointUrl: StateFlow<String?> = mcpStatusHolder.tunnelEndpointUrl
-
-    /** Live bound device-local HTTP loopback MCP URL (e.g. `http://127.0.0.1:8730/mcp`, #926). */
-    val mcpLocalEndpointUrl: StateFlow<String?> = mcpStatusHolder.localEndpointUrl
-
-    /** Live bound Wi-Fi/LAN MCP URL when `mcpLanBindEnabled` is active (#926). */
-    val mcpLanEndpointUrl: StateFlow<String?> = mcpStatusHolder.lanEndpointUrl
-
-    /** Standalone tunnels capable of hosting inbound `listenTcp` for MCP. */
-    val inboundCapableTunnels: StateFlow<List<McpTunnelEndpointOption>> =
-        tunnelConfigRepository.observeStandalone()
-            .map { configs ->
-                configs.filter { cfg ->
-                    runCatching {
-                        sh.haven.core.data.db.entities.TunnelConfigType.fromStorage(cfg.type).supportsInboundListenTcp
-                    }.getOrDefault(false)
-                }.map { McpTunnelEndpointOption(it.id, "${it.label} (${it.type})") }
-            }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-
-    /** Selected MCP carrier tunnel config id, or null for automatic first-live tunnel. */
-    val mcpWireguardTunnelConfigId: StateFlow<String?> =
-        preferencesRepository.mcpWireguardTunnelConfigId
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
-
-    fun setMcpWireguardTunnelConfigId(configId: String?) {
-        viewModelScope.launch {
-            preferencesRepository.setMcpWireguardTunnelConfigId(configId)
-        }
-    }
-
-    val mcpTunnelTlsMode: StateFlow<UserPreferencesRepository.McpTunnelTlsMode> =
-        preferencesRepository.mcpTunnelTlsMode
-            .stateIn(
-                viewModelScope,
-                SharingStarted.WhileSubscribed(5000),
-                UserPreferencesRepository.McpTunnelTlsMode.AUTO,
-            )
-
-    fun setMcpTunnelTlsMode(mode: UserPreferencesRepository.McpTunnelTlsMode) {
-        viewModelScope.launch {
-            preferencesRepository.setMcpTunnelTlsMode(mode)
-        }
-    }
-
-    val mcpTunnelAllowedPeers: StateFlow<String> =
-        preferencesRepository.mcpTunnelAllowedPeers
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "")
-
-    fun setMcpTunnelAllowedPeers(peers: String) {
-        viewModelScope.launch {
-            preferencesRepository.setMcpTunnelAllowedPeers(peers)
-        }
-    }
-
-    val mcpAllowNewPairings: StateFlow<Boolean> =
-        preferencesRepository.mcpAllowNewPairings
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
-
-    fun setMcpAllowNewPairings(enabled: Boolean) {
-        viewModelScope.launch {
-            preferencesRepository.setMcpAllowNewPairings(enabled)
-        }
-    }
-
-    val pairedMutinyPeers: StateFlow<List<sh.haven.core.data.agent.PairedMutinyPeer>> =
-        pairedMutinyPeerRepository.peers
-
-    private val _mutinyPairingInProgress = MutableStateFlow(false)
-    val mutinyPairingInProgress: StateFlow<Boolean> = _mutinyPairingInProgress.asStateFlow()
-
-    fun pairMutinyPeer(
-        label: String,
-        url: String,
-        tunnelConfigId: String?,
-        defaultSshProfileId: String?,
-        preSharedToken: String?,
-        onDone: (Result<sh.haven.core.data.agent.PairedMutinyPeer>) -> Unit,
-    ) {
-        if (_mutinyPairingInProgress.value) return
-        viewModelScope.launch {
-            _mutinyPairingInProgress.value = true
-            val res = runCatching {
-                mutinyPeerClient.pairPeer(
-                    label = label,
-                    url = url,
-                    tunnelConfigId = tunnelConfigId,
-                    defaultSshProfileId = defaultSshProfileId,
-                    preSharedToken = preSharedToken,
-                    clientName = "Haven (${android.os.Build.MODEL ?: "Android"})",
-                )
-            }
-            _mutinyPairingInProgress.value = false
-            onDone(res)
-        }
-    }
-
-    fun revokeMutinyPeer(idOrLabel: String) {
-        viewModelScope.launch {
-            pairedMutinyPeerRepository.remove(idOrLabel)
-        }
-    }
-
-    /** Whether the MCP server also binds the device's Wi-Fi/LAN address. */
-    val mcpLanBindEnabled: StateFlow<Boolean> = preferencesRepository.mcpLanBindEnabled
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
-
-    fun setMcpLanBindEnabled(enabled: Boolean) {
-        viewModelScope.launch {
-            preferencesRepository.setMcpLanBindEnabled(enabled)
-        }
-    }
-
-    /** Whether the MCP server also binds a local HTTPS loopback listener (#735). */
-    val mcpHttpsEnabled: StateFlow<Boolean> = preferencesRepository.mcpHttpsEnabled
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
-
-    val mcpHttpsEndpointUrl: StateFlow<String?> = mcpStatusHolder.httpsEndpointUrl
-
-    private val _mcpTlsSummary =
-        MutableStateFlow<sh.haven.core.security.McpLocalTlsManager.CertSummary?>(null)
-    val mcpTlsSummary: StateFlow<sh.haven.core.security.McpLocalTlsManager.CertSummary?> =
-        _mcpTlsSummary.asStateFlow()
-
-    fun setMcpHttpsEnabled(enabled: Boolean) {
-        viewModelScope.launch {
-            preferencesRepository.setMcpHttpsEnabled(enabled)
-            if (enabled) refreshMcpTlsSummary()
-        }
-    }
-
-    fun refreshMcpTlsSummary() {
-        viewModelScope.launch(Dispatchers.IO) {
-            runCatching { mcpLocalTlsManager.currentSummary() }
-                .onSuccess { _mcpTlsSummary.value = it }
-        }
-    }
-
-    fun exportMcpLocalCaToUri(uri: Uri, onDone: (Boolean) -> Unit) {
-        viewModelScope.launch {
-            val ok = withContext(Dispatchers.IO) {
-                runCatching {
-                    val pem = mcpLocalTlsManager.exportLocalCaPem()
-                    appContext.contentResolver.openOutputStream(uri)?.use { out ->
-                        out.write(pem)
-                        out.flush()
-                    } ?: error("Cannot open output stream")
-                    _mcpTlsSummary.value = mcpLocalTlsManager.currentSummary()
-                }.isSuccess
-            }
-            onDone(ok)
-        }
-    }
-
-    fun importMcpCustomPkcs12FromUri(
-        uri: Uri,
-        password: String,
-        onDone: (Result<sh.haven.core.security.McpLocalTlsManager.CertSummary>) -> Unit,
-    ) {
-        viewModelScope.launch {
-            val result = withContext(Dispatchers.IO) {
-                runCatching {
-                    val bytes = appContext.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                        ?: error("Cannot read PKCS#12 file")
-                    val pwChars = password.toCharArray()
-                    try {
-                        val summary = mcpLocalTlsManager.importCustomPkcs12(bytes, pwChars)
-                        _mcpTlsSummary.value = summary
-                        preferencesRepository.bumpMcpHttpsCertGeneration()
-                        summary
-                    } finally {
-                        pwChars.fill('\u0000')
-                    }
-                }
-            }
-            onDone(result)
-        }
-    }
-
-    fun clearMcpCustomPkcs12(onDone: () -> Unit) {
-        viewModelScope.launch {
-            withContext(Dispatchers.IO) {
-                runCatching {
-                    _mcpTlsSummary.value = mcpLocalTlsManager.clearCustomPkcs12()
-                    preferencesRepository.bumpMcpHttpsCertGeneration()
-                }
-            }
-            onDone()
-        }
-    }
-
-    /** Whether loopback (local) MCP clients skip pairing + consent prompts. */
-    val trustLoopbackMcpClients: StateFlow<Boolean> = preferencesRepository.trustLoopbackMcpClients
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
-
-    fun setTrustLoopbackMcpClients(enabled: Boolean) {
-        viewModelScope.launch {
-            preferencesRepository.setTrustLoopbackMcpClients(enabled)
-        }
-    }
-
-    val agentAllowFileRead: StateFlow<Boolean> = preferencesRepository.agentAllowFileRead
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
-
-    val agentAllowTerminalInputQueue: StateFlow<Boolean> =
-        preferencesRepository.agentAllowTerminalInputQueue
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
-
-    /**
-     * True when there is at least one agent audit event the user
-     * hasn't visited the activity screen since. Drives the unseen
-     * dot on the "View agent activity" row in Settings.
-     */
-    val requireAgentConsentForWrites: StateFlow<Boolean> = preferencesRepository.requireAgentConsentForWrites
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
-
-    fun setRequireAgentConsentForWrites(enabled: Boolean) {
-        viewModelScope.launch { preferencesRepository.setRequireAgentConsentForWrites(enabled) }
-    }
-
-    val unseenAgentActivity: StateFlow<Boolean> = combine(
-        agentAuditEventDao.observeLatestTimestamp(),
-        preferencesRepository.lastViewedAgentAuditTimestamp,
-    ) { latest, lastViewed ->
-        latest != null && latest > lastViewed
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
     val desktopInputMode: StateFlow<String> = preferencesRepository.desktopInputMode
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "DIRECT")
@@ -1384,30 +1041,6 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    fun setMcpAgentEndpointEnabled(enabled: Boolean) {
-        viewModelScope.launch {
-            preferencesRepository.setMcpAgentEndpointEnabled(enabled)
-        }
-    }
-
-    fun setMcpTunnelEndpointProfileId(profileId: String?) {
-        viewModelScope.launch {
-            preferencesRepository.setMcpTunnelEndpointProfileId(profileId)
-        }
-    }
-
-    fun setAgentAllowFileRead(enabled: Boolean) {
-        viewModelScope.launch {
-            preferencesRepository.setAgentAllowFileRead(enabled)
-        }
-    }
-
-    fun setAgentAllowTerminalInputQueue(enabled: Boolean) {
-        viewModelScope.launch {
-            preferencesRepository.setAgentAllowTerminalInputQueue(enabled)
-        }
-    }
-
     fun setMouseInputEnabled(enabled: Boolean) {
         viewModelScope.launch {
             preferencesRepository.setMouseInputEnabled(enabled)
@@ -1817,6 +1450,3 @@ class SettingsViewModel @Inject constructor(
         private val BACKUP_SYNC_TYPES = setOf("SSH", "SMB", "RCLONE")
     }
 }
-
-/** A selectable SSH profile for the MCP reverse-tunnel endpoint picker. */
-data class McpTunnelEndpointOption(val id: String, val label: String)

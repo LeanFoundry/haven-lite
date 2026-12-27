@@ -175,19 +175,11 @@
 # ONNX Runtime — libonnxruntime4j_jni.so dispatches back into Java by
 # class+field+method name (OnnxTensor, OrtSession, OrtEnvironment, etc.).
 # Keep the package tree and JNI-flagged native method declarations verbatim.
-# Used by core:scan for RapidOCR (terminal attach OCR + desktop MCP OCR).
+# Used by core:scan for RapidOCR (terminal attach OCR).
 -keep class ai.onnxruntime.** { *; }
 -keepclasseswithmembernames class ai.onnxruntime.** {
     native <methods>;
 }
-
-# dump_haven_ui reaches Compose's semantics tree by reflecting on the view's
-# class NAME and the `getSemanticsOwner` / `get*RootSemanticsNode` getters
-# (HavenUiBridge). R8 renames both, so the verb failed in EVERY release build
-# with "No Compose view in the foreground window" while debug worked.
-# Found on-device while making overlay windows dumpable (#355).
--keep class androidx.compose.ui.platform.AndroidComposeView { *; }
--keep class androidx.compose.ui.semantics.SemanticsOwner { *; }
 
 # Opt-in root filesystem worker (#799) — launched via `/system/bin/app_process`
 # by fully-qualified class name (`sh.haven.feature.sftp.root.RootFsDaemon`)

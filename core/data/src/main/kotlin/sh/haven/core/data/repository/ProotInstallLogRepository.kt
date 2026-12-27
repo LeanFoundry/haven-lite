@@ -59,12 +59,7 @@ class ProotInstallLogRepository @Inject constructor(
     fun observeForDistro(distroId: String, limit: Int = 100): Flow<List<ProotInstallLog>> =
         dao.observeForDistro(distroId, limit)
 
-    suspend fun querySince(distroId: String?, sinceMs: Long, limit: Int): List<ProotInstallLog> =
-        dao.querySince(distroId, sinceMs, limit)
-
     suspend fun getById(id: Long): ProotInstallLog? = dao.getById(id)
-
-    suspend fun deleteForDistro(distroId: String) = dao.deleteForDistro(distroId)
 
     suspend fun clearAll() = dao.deleteAll()
 }

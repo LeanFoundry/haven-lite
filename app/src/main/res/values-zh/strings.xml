@@ -26,7 +26,6 @@
     <string name="common_reset">重置</string>
     <string name="common_allow">允许</string>
     <string name="common_not_now">暂不</string>
-    <string name="common_import">导入</string>
     <string name="common_add">添加</string>
     <string name="common_download">下载</string>
     <string name="common_github">GitHub</string>
@@ -68,7 +67,6 @@
     <string name="workspace_launch_dismiss">关闭</string>
     <string name="biometric_screen_lock_icon">屏幕锁定</string>
     <string name="desktop_screen_title">桌面</string>
-    <string name="agent_deny">拒绝</string>
 
     <!-- i18n sweep #210 -->
     <string name="app_biometric_locked_title">haven-lite 已锁定</string>
@@ -139,27 +137,7 @@
     <string name="app_desktop_tab_label">%1$s %2$s</string>
     <string name="app_desktop_move_tab_left_cd">左移</string>
     <string name="app_desktop_move_tab_right_cd">右移</string>
-    <string name="app_agent_pair_title">配对 MCP 客户端？</string>
-    <string name="app_agent_action_requested">代理操作请求</string>
-    <string name="app_agent_from_client">来自：%1$s</string>
-    <string name="app_agent_tool">工具：%1$s</string>
-    <string name="app_agent_bypass_label">在 haven-lite 重启前允许来自 \'%1$s\' 的所有 MCP 请求</string>
-    <string name="app_agent_bypass_description">包括破坏性操作（终端输入、文件写入/删除、APK 安装）。应用退出后清除。</string>
-    <string name="app_agent_auto_allow_window">自动允许窗口：</string>
-    <string name="app_agent_minutes">%1$d 分钟</string>
-    <string name="app_agent_allow_for_minutes">允许 %1$d 分钟</string>
-    <string name="app_agent_pair">配对</string>
-    <string name="app_agent_block_client">屏蔽</string>
-    <string name="app_agent_egress_title">允许互联网出站？</string>
-    <string name="app_agent_egress_scheme">协议：%1$s</string>
-    <string name="app_agent_egress_allow_once">允许一次</string>
-    <string name="app_agent_egress_allow_session">允许本次会话</string>
     <string name="app_present_app_missing_details">应用窗口缺少连接详情。</string>
-    <string name="app_present_dismiss">关闭</string>
-    <string name="app_present_image_shared_cd">代理分享的图片</string>
-    <string name="app_present_pause">暂停</string>
-    <string name="app_present_play">播放</string>
-    <string name="app_present_preparing_audio">正在准备音频…</string>
 
     <!-- i18n sweep #210 (follow-up batch) -->
     <string name="app_biometric_blocked_no_activity_title">haven-lite 已锁定</string>
@@ -168,8 +146,6 @@
     <string name="app_biometric_not_enrolled_body">haven-lite 应用锁已启用，但此设备未设置屏幕锁定或录入生物识别。请在设备“设置”中设置一项以解锁。</string>
     <string name="app_biometric_no_hardware_title">无法进行身份验证</string>
     <string name="app_biometric_no_hardware_body">此设备无法进行身份验证（无生物识别硬件且无设备凭据）。请在“设置”中设置 PIN 码或密码以解锁。</string>
-    <string name="app_present_minimize">最小化</string>
-    <string name="app_present_pip">画中画</string>
 
     <!-- Local Linux desktop manager -->
     <string name="app_desktop_manager_title">完整 Linux (proot)</string>
@@ -246,33 +222,6 @@
     <string name="app_uml_desktop_start_cd">启动 %1$s 桌面</string>
     <string name="app_window_scale_saved">已保存为此应用的默认尺寸</string>
 
-    <!-- Agent Activity log — result summaries (#239) -->
-    <string name="agent_summary_ok">成功</string>
-    <string name="agent_summary_entries_at">%2$s:%3$s 中有 %1$d 项</string>
-    <string name="agent_summary_entries_via">经 %2$s 在 %3$s 中有 %1$d 项</string>
-    <string name="agent_summary_version">版本 %1$s</string>
-    <string name="agent_summary_dispatched">已分发 %1$s</string>
-    <string name="agent_summary_bytes">%1$d 字节</string>
-    <string name="agent_summary_disconnected">已断开连接</string>
-    <string name="agent_summary_pf_saved">已保存</string>
-    <string name="agent_summary_pf_saved_activated">已保存并激活</string>
-    <string name="agent_summary_pf_bound">%1$s，端口 %2$d</string>
-    <string name="agent_summary_pf_removed">已移除</string>
-    <string name="agent_summary_pf_removed_deactivated">已移除并停用</string>
-    <string name="agent_summary_uploaded_bytes">已上传 %1$d 字节</string>
-    <string name="agent_summary_served_bytes">已从 %2$s 提供 %1$d 字节</string>
-    <string name="agent_summary_deleted">已删除</string>
-    <string name="agent_summary_uploaded_bytes_via">经 %2$s 已上传 %1$d 字节</string>
-    <string name="agent_summary_deleted_via">经 %1$s 已删除</string>
-    <string name="agent_summary_bytes_typed">已输入 %1$d 字节</string>
-    <string name="agent_summary_converted">%1$d KiB，耗时 %2$d 毫秒</string>
-    <string name="agent_summary_kib_installed">已安装 %1$d KiB</string>
-    <string name="agent_summary_reused_existing">重用现有</string>
-    <string name="agent_summary_opened">已打开</string>
-    <string name="agent_summary_mib_installed">已安装 %1$d MiB</string>
-    <string name="agent_summary_enabled_at">已在 %1$s:%2$d 启用</string>
-    <string name="agent_summary_enabled">已启用</string>
-
     <!-- Backfill 2026-07: strings added since the last i18n pass -->
     <string name="app_desktop_compositor_title">合成器</string>
     <string name="app_desktop_mirror_title">软件包镜像</string>
@@ -328,8 +277,6 @@
     <string name="app_desktop_cancel">取消</string>
     <string name="app_desktop_save">保存</string>
     <string name="app_desktop_open_terminal_cd">在 %1$s 中打开终端</string>
-    <string name="app_present_fullscreen">全屏</string>
-    <string name="app_present_exit_fullscreen">退出全屏</string>
     <string name="tasker_plugin_name">在 haven-lite 服务器上运行命令</string>
     <string name="tasker_edit_title">在已保存的 haven-lite SSH 连接上运行 shell 命令。</string>
     <string name="tasker_loading">正在加载连接…</string>
@@ -363,18 +310,6 @@
     <string name="backup_pull_toast_failure">拉取备份失败：%1$s</string>
     <string name="backup_pull_started">正在后台拉取备份…</string>
     <string name="backup_pull_no_password">未保存密码。正在打开 haven-lite…</string>
-    <plurals name="app_agent_more_pending">
-        <item quantity="other">＋此请求后面还有 %1$d 个请求在等待——稍后会显示</item>
-    </plurals>
-    <plurals name="agent_summary_connections">
-        <item quantity="other">%1$d 个连接</item>
-    </plurals>
-    <plurals name="agent_summary_sessions">
-        <item quantity="other">%1$d 个会话</item>
-    </plurals>
-    <plurals name="agent_summary_remotes">
-        <item quantity="other">%1$d 个远程存储</item>
-    </plurals>
     <string name="update_notification_channel">应用更新</string>
     <string name="update_notification_title">haven-lite %1$s 可用</string>
     <string name="update_notification_text">点按打开发行版页面。</string>

@@ -480,21 +480,6 @@ class BackupService @Inject constructor(
         // Settings (DataStore preferences)
         val settings = JSONObject()
         val prefs = dataStore.data.first()
-        val rawMcpServers = prefs[androidx.datastore.preferences.core.stringPreferencesKey(
-            sh.haven.core.data.preferences.ChatMcpServerConfig.PREF_KEY_NAME,
-        )]
-        val decodedMcpServers = sh.haven.core.data.preferences.ChatMcpServerConfig.decodeList(
-            rawMcpServers,
-            chatRepository::decryptSecretOrNull,
-        )
-        if (decodedMcpServers.isNotEmpty()) {
-            json.put(
-                "chatMcpServers",
-                JSONArray(
-                    sh.haven.core.data.preferences.ChatMcpServerConfig.encodeList(decodedMcpServers) { it },
-                ),
-            )
-        }
         prefs.asMap().forEach { (key, value) ->
             if (key.name in DEVICE_BOUND_PREF_KEYS) return@forEach
             when (value) {
@@ -1063,27 +1048,13 @@ class BackupService @Inject constructor(
         // Settings
         val importedCreatedAt = json.optLong("created", 0L).takeIf { it > 0L }
         val settings = json.optJSONObject("settings")
-        val chatMcpServersJson = json.optJSONArray("chatMcpServers")
-        if (settings != null || chatMcpServersJson != null || importedCreatedAt != null) {
+        if (settings != null || importedCreatedAt != null) {
             dataStore.updateData { prefs ->
                 val mutable = prefs.toMutablePreferences()
                 if (importedCreatedAt != null) {
                     mutable[androidx.datastore.preferences.core.longPreferencesKey(
                         LAST_IMPORTED_BACKUP_CREATED_AT_KEY,
                     )] = importedCreatedAt
-                }
-                if (chatMcpServersJson != null) {
-                    val portableServers = sh.haven.core.data.preferences.ChatMcpServerConfig.decodeList(
-                        chatMcpServersJson.toString(),
-                    ) { it }
-                    val reEncrypted = sh.haven.core.data.preferences.ChatMcpServerConfig.encodeList(
-                        portableServers,
-                        chatRepository::encryptSecret,
-                    )
-                    mutable[androidx.datastore.preferences.core.stringPreferencesKey(
-                        sh.haven.core.data.preferences.ChatMcpServerConfig.PREF_KEY_NAME,
-                    )] = reEncrypted
-                    count += portableServers.size
                 }
                 settings?.keys()?.forEach { key ->
                     if (key in DEVICE_BOUND_PREF_KEYS) return@forEach
@@ -1229,7 +1200,8 @@ class BackupService @Inject constructor(
             "backup_sync_passphrase",
             "tasker_plugin_secret",
             LAST_IMPORTED_BACKUP_CREATED_AT_KEY,
-            sh.haven.core.data.preferences.ChatMcpServerConfig.PREF_KEY_NAME,
+            // Left behind by the removed AI chat; still Keystore-wrapped.
+            "chat_mcp_servers",
         )
 
         /**
@@ -1262,9 +1234,8 @@ class BackupService @Inject constructor(
          *   [PasteQueueEntry], [ProotInstallLog], [MailWatermark], [MailRuleFiring],
          *   [MailRulePendingAction]).
          * - [MailRule]: the mail feature is removed; the unused table is not carried over.
-         * - [StandingPolicy]: expiring Tier-3 MCP consent grants require an interactive
-         *   consent-sheet approval on the target device and must never be silently
-         *   installed by importing a backup file.
+         * - [StandingPolicy]: the agent consent grants it held are removed; the unused
+         *   table is not carried over.
          */
         internal val TRANSIENT_OR_DEVICE_SCOPED_ENTITIES: Set<Class<*>> = setOf(
             ConnectionLog::class.java,

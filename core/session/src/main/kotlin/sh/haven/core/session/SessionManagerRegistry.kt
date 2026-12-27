@@ -31,32 +31,6 @@ class SessionManagerRegistry @Inject constructor(
     }
 
     /**
-     * Write raw input to whichever transport owns [sessionId].
-     *
-     * Returns the [TransportSessionManager.inputName] of the transport that
-     * accepted the write.
-     *
-     * @throws IllegalStateException when no transport delivers.
-     */
-    fun sendTerminalInput(sessionId: String, text: String): String {
-        val writable = ordered.filter { it.inputName != null }
-        val errors = mutableListOf<String>()
-        for (transport in writable) {
-            try {
-                transport.sendInput(sessionId, text)
-                return transport.inputName!!
-            } catch (e: IllegalStateException) {
-                errors += e.message ?: e.javaClass.simpleName
-            }
-        }
-        throw IllegalStateException(
-            errors.firstOrNull { !it.startsWith("No ") }
-                ?: "No terminal session $sessionId on any transport " +
-                "(${writable.joinToString(", ") { it.inputName!! }})",
-        )
-    }
-
-    /**
      * True if the FGS should stay running. Any active transport session
      * keeps it alive, as does any registered [ForegroundKeepAlive].
      */

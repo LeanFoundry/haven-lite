@@ -11,11 +11,11 @@ import sh.haven.core.ssh.TransportSessionManager
  *
  * Before #510, `SessionManagerRegistry` named all twelve managers in its
  * constructor, so forgetting one was a compile error — that is what stopped
- * the disconnect and terminal-input paths silently skipping a transport
- * (#363, #366). Contributing them via `@IntoSet` buys the ability to drop RDP
+ * the disconnect path silently skipping a transport
+ * (#363). Contributing them via `@IntoSet` buys the ability to drop RDP
  * from a build variant, but gives that guarantee up: a missing binding is a
- * transport that quietly stops appearing in session lists, keeping the
- * foreground service alive, and accepting input.
+ * transport that quietly stops appearing in session lists and keeping the
+ * foreground service alive.
  *
  * This test is the replacement guarantee. Adding a [Transport] constant
  * without a binding fails here, and so does deleting a binding.
@@ -39,7 +39,6 @@ class TransportBindingsTest {
             guest(manager()),
             smb(manager()),
             rclone(manager()),
-            openai(manager()),
             tls(manager()),
             telnet(manager()),
         )
@@ -68,29 +67,6 @@ class TransportBindingsTest {
             "a transport bound twice would disconnect and list its sessions twice",
             all.size,
             all.toSet().size,
-        )
-    }
-
-    /**
-     * The transports that carry a PTY are the ones terminal input is offered
-     * to. RDP and SMB have no terminal, and rclone is a storage handle — if
-     * one of them grew an `inputName` it would start appearing in the
-     * "no transport owned this session" error the user reads.
-     *
-     * TELNET counts as PTY-carrying even though the PTY is the server's: the
-     * registry only needs to know that keystrokes have somewhere to go.
-     */
-    @Test
-    fun `only PTY-like transports accept terminal input`() {
-        val writable = (nonDesktop + desktop).filter { it.inputName != null }.map { it.transport }.toSet()
-
-        assertEquals(
-            setOf(
-                Transport.SSH, Transport.LOCAL, Transport.GUEST, Transport.MOSH, Transport.ET,
-                Transport.RETICULUM, Transport.BTSERIAL, Transport.BLESERIAL, Transport.USBSERIAL,
-                Transport.TELNET,
-            ),
-            writable,
         )
     }
 

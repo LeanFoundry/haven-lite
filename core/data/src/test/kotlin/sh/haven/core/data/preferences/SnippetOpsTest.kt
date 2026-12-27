@@ -6,7 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Guards the snippet placement/library logic behind #244: a snippet toggled
+ * Guards the snippet library logic behind #244: a snippet toggled
  * "Off" must move to the library (still reachable from the scissors sheet),
  * not be discarded, and the scissors list is the union of placed + library
  * snippets.
@@ -66,33 +66,5 @@ class SnippetOpsTest {
         val (l2, lib2) = SnippetOps.delete(layout, listOf(b), b)
         assertTrue(lib2.isEmpty())
         assertTrue(l2.rows[0].contains(a)) // placed snippet untouched
-    }
-
-    @Test
-    fun `place to OFF moves a placed snippet into the library (the 244 fix)`() {
-        val a = custom("a")
-        val layout = layoutOf(listOf(ToolbarItem.BuiltIn(ToolbarKey.ESC_KEY), a), emptyList())
-        val (newLayout, newLib) = SnippetOps.place(layout, emptyList(), a, row = null)
-        assertFalse(newLayout.rows.flatten().contains(a)) // no longer a button
-        assertEquals(listOf(a), newLib) // kept in the library
-    }
-
-    @Test
-    fun `place onto a row promotes a library snippet to a button and removes it from the library`() {
-        val a = custom("a")
-        val layout = layoutOf(listOf(ToolbarItem.BuiltIn(ToolbarKey.ESC_KEY)), listOf(ToolbarItem.BuiltIn(ToolbarKey.SHIFT)))
-        val (newLayout, newLib) = SnippetOps.place(layout, listOf(a), a, row = 1)
-        assertTrue(newLayout.rows[1].contains(a))
-        assertTrue(newLib.isEmpty())
-    }
-
-    @Test
-    fun `place moving from row1 to row2 leaves a single copy`() {
-        val a = custom("a")
-        val layout = layoutOf(listOf(a), emptyList())
-        val (newLayout, _) = SnippetOps.place(layout, emptyList(), a, row = 1)
-        assertFalse(newLayout.rows[0].contains(a))
-        assertTrue(newLayout.rows[1].contains(a))
-        assertEquals(1, newLayout.rows.flatten().count { it == a })
     }
 }

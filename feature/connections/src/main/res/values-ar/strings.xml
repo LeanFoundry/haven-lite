@@ -24,7 +24,6 @@
     <string name="common_reset">إعادة تعيين</string>
     <string name="common_allow">سماح</string>
     <string name="common_not_now">ليس الآن</string>
-    <string name="common_import">استيراد</string>
     <string name="common_add">إضافة</string>
     <string name="common_download">تنزيل</string>
     <string name="common_unlock">فتح القفل</string>
@@ -356,8 +355,6 @@
     <string name="connections_section_embedded_vnc">VNC المضمّن</string>
     <string name="connections_section_reticulum">Reticulum</string>
     <string name="connections_section_routing">التوجيه</string>
-    <string name="connections_toggle_mcp_tunnel">إتاحة خادم MCP الخاص بـ haven-lite</string>
-    <string name="connections_helper_mcp_tunnel">يتيح MCP الخاص بـ haven-lite لكل جلسة على هذا الاتصال — تصل إلى http://127.0.0.1:8730/mcp وتتخطى (عبر الاسترجاع) الإقران والموافقة. يُطبَّق عند الاتصال. للوصول الدائم دون جلسة مفتوحة، عيّنه كاتصال MCP دائم التشغيل في الإعدادات → نقطة نهاية الوكيل.</string>
     <string name="connections_section_reconnect">إعادة الاتصال</string>
     <string name="connections_local_shell_android_desc">يشغّل صدفة أندرويد الأصلية (/system/bin/sh). الوصول إلى أوامر أندرويد ونظام الملفات والجذر (إن توفّر).</string>
     <string name="connections_local_shell_proot_desc">يشغّل صدفة Alpine Linux محليًا عبر PRoot. ينزّل نظام جذر أدنى (~4 ميجابايت) عند أول استخدام. لا حاجة إلى الجذر أو اتصال بالشبكة.</string>
@@ -368,13 +365,6 @@
     <string name="connections_rclone_configured_ok">تمت تهيئة السجل البعيد والتحقق منه.</string>
     <string name="connections_dropdown_select_ssh">اختر اتصال SSH</string>
     <string name="connections_helper_add_ssh_first">أضِف اتصال SSH أولًا</string>
-    <string name="connections_ai_route_section">ناقل مسار الذكاء الاصطناعي</string>
-    <string name="connections_ai_route_via_ssh">عبر SSH</string>
-    <string name="connections_ai_route_via_reticulum">عبر Reticulum</string>
-    <string name="connections_field_ai_route_carrier">الوصلة الناقلة</string>
-    <string name="connections_dropdown_select_carrier">اختر وصلة</string>
-    <string name="connections_helper_ai_route">وجّه نقطة النهاية عبر ناقل: يفتح SSH تحويلاً محلياً من خلال جلسة الناقل، ويجسر Reticulum عبر الشبكة. يجب أن يكون الناقل متصلاً لمسارات Reticulum.</string>
-    <string name="connections_helper_add_reticulum_first">أضف وصلة Reticulum أولاً</string>
     <string name="connections_toggle_rdp_nla">مصادقة على مستوى الشبكة (NLA)</string>
     <string name="connections_helper_mosh_required">يتطلب mosh-server على المضيف البعيد</string>
     <string name="connections_helper_et_required">يتطلب etserver على المضيف البعيد (المنفذ %1$s)</string>
@@ -432,8 +422,6 @@
     <string name="connections_spa_host_blank">المضيف فارغ</string>
     <string name="connections_spa_success">تم إرسال حزمة SPA بحجم %1$d بايت في %2$d مللي ثانية</string>
     <string name="connections_spa_failed">فشل بعد %1$d مللي ثانية: %2$s</string>
-    <string name="connections_agent_active">الوكيل نشط</string>
-    <string name="connections_agent_activity">نشاط الوكيل</string>
     <string name="connections_pf_type_local">محلي</string>
     <string name="connections_pf_type_remote">بعيد</string>
     <string name="connections_pf_type_dynamic">ديناميكي (SOCKS5)</string>
@@ -480,25 +468,15 @@
     <string name="connections_auth_confirm_otp_desc">عرض الرمز المُنشأ لتأكيد بنقرة واحدة بدلًا من إرساله تلقائيًا.</string>
     <string name="connections_vm_copied_short">تم النسخ</string>
     <string name="connections_vm_terminal_not_found">تطبيق الطرفية غير موجود</string>
-    <string name="connections_mcp_badge">MCP</string>
     <string name="connections_local_distro_label">فتح في نظام التشغيل</string>
     <string name="connections_local_share_storage_title">مشاركة تخزين الجهاز</string>
     <string name="connections_local_share_storage_description">يضمّن التخزين المشترك في النظام الضيف على /storage و/sdcard ليصل إلى ملفاتك. يسري على جميع الأصداف المحلية عند التشغيل التالي. أوقفه لإخفاء صورك وتنزيلاتك عن النظام الضيف.</string>
     <string name="connections_local_distro_active_default">التوزيعة النشطة (افتراضي)</string>
 
-    <string name="connections_section_openai">نقطة نهاية الذكاء الاصطناعي</string>
-    <string name="connections_field_openai_host">عنوان الخادم</string>
-    <string name="connections_field_openai_host_hint">عنوان IP أو اسم مضيف أو رابط http:// كامل</string>
-    <string name="connections_field_openai_api_key">مفتاح API (اختياري)</string>
-    <string name="connections_field_openai_api_key_hint">يُرسَل كرمز Bearer. اتركه فارغًا للخوادم بدون مفتاح.</string>
-    <string name="connections_field_openai_path_prefix">بادئة المسار (اختيارية)</string>
-    <string name="connections_field_openai_path_prefix_hint">تُدرَج قبل /v1 — مثل /api</string>    <string name="connections_field_openai_protocol">بروتوكول الاتصال</string>
-    <string name="connections_field_openai_protocol_hint">متوافق مع OpenAI افتراضيًا؛ Ollama وAnthropic وGemini تغيّر المسارات والمصادقة.</string>
 
-    <string name="connections_openai_url_preview">عنوان نقطة النهاية: %1$s</string>
     <!-- Email account -->
 
-    <!-- USB forwarding, deploy password, FIDO auth, MCP toggle (#250) -->
+    <!-- USB forwarding, deploy password, FIDO auth (#250) -->
     <string name="connections_section_usb_forward">إعادة توجيه جهاز USB</string>
     <string name="connections_helper_usb_forward">يصدّر جهاز USB المتصل بالهاتف إلى هذا المضيف عبر USB/IP عند الاتصال. يظهر YubiKey على المضيف من أجل ssh-keygen -t ed25519-sk، مع إجراء اللمس على الهاتف. يتطلب الإرفاق التلقائي وجود usbip وsudo بدون كلمة مرور على المضيف؛ وإلا فسيُنشأ التصدير والنفق وتُنفّذ أنت أمر الإرفاق المعروض.</string>
     <string name="connections_field_usb_forward">إعادة توجيه جهاز USB</string>
@@ -508,10 +486,6 @@
     <string name="connections_deploy_password_hint">اتركها فارغة للنشر باستخدام المفتاح المحفوظ لهذا الملف الشخصي. لا تلزم كلمة المرور إلا إذا كان الخادم يصادق بكلمة مرور (أو لفتح عبارة مرور المفتاح / مضيف وسيط).</string>
     <string name="connections_auth_key_picker">المفتاح: %1$s ▾</string>
     <string name="connections_auth_key_only">✓ استخدام هذا المفتاح فقط</string>
-    <string name="connections_mcp_active">الوكيل يعمل على هذا الاتصال — انقر لتعطيل MCP له</string>
-    <string name="connections_mcp_disabled">MCP معطّل لهذا الاتصال — انقر للتفعيل</string>
-    <string name="connections_toggle_mcp_enabled">السماح لوكيل MCP على هذا الاتصال</string>
-    <string name="connections_helper_mcp_enabled">عند الإيقاف، تُرفض أدوات وكيل الذكاء الاصطناعي (MCP) الموجّهة إلى هذا الاتصال. يستمر الاتصال في العمل كالمعتاد بالنسبة لك.</string>
 
     <!-- Backfill 2026-07: strings added since the last i18n pass -->
     <string name="connections_android_shell_label">‏shell الأصلي لنظام Android</string>
@@ -537,7 +511,6 @@
     <string name="rclone_import_reset_confirm">هل تريد إزالة اتصالات rclone المحفوظة ومسح rclone.conf؟ سيتم الاحتفاظ بمفاتيح SSH والاتصالات الأخرى.</string>
     <string name="rclone_import_reset_done">تم مسح %1$d من اتصالات التخزين و%2$d من وجهات rclone.conf.</string>
     <string name="connections_section_spice">إعدادات SPICE</string>
-    <string name="connections_section_mcp">وكيل الذكاء الاصطناعي (MCP)</string>
     <string name="connections_rclone_configure_first">اضغط “تهيئة والتحقق” لحفظ هذا السجل البعيد قبل أن تتمكن من حفظ الاتصال.</string>
     <string name="connections_helper_spice_auth">يستخدم SPICE تذكرة/كلمة مرور واحدة اختيارية. اتركها فارغة لخادم بدون تذكرة.</string>
     <string name="connections_auth_any_hardware_key">أي مفتاح أمان (FIDO)</string>

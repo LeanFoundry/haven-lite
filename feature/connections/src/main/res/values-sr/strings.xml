@@ -23,7 +23,6 @@
     <string name="common_reset">Ресетуј</string>
     <string name="common_allow">Дозволи</string>
     <string name="common_not_now">Не сада</string>
-    <string name="common_import">Увези</string>
     <string name="common_add">Додај</string>
     <string name="common_download">Преузми</string>
     <string name="common_unlock">Откључај</string>
@@ -387,16 +386,7 @@
     <string name="connections_section_vnc">VNC подешавања</string>
     <string name="connections_section_rdp">RDP подешавања</string>
     <string name="connections_section_spice">SPICE подешавања</string>
-    <string name="connections_section_openai">AI крајња тачка</string>
-    <string name="connections_field_openai_host">Адреса сервера</string>
-    <string name="connections_field_openai_host_hint">IP, име хоста или пун http:// URL</string>
-    <string name="connections_field_openai_api_key">API кључ (опционо)</string>
-    <string name="connections_field_openai_api_key_hint">Шаље се као Bearer жетон. Оставите празно за сервере без кључа.</string>
-    <string name="connections_field_openai_path_prefix">Префикс путање (опционо)</string>
-    <string name="connections_field_openai_path_prefix_hint">Убаци се пре /v1 — нпр. /api</string>    <string name="connections_field_openai_protocol">Протокол</string>
-    <string name="connections_field_openai_protocol_hint">Подразумевано OpenAI-компатибилно; Ollama, Anthropic и Gemini мењају путање и аутентификацију.</string>
 
-    <string name="connections_openai_url_preview">URL крајње тачке: %1$s</string>
     <string name="connections_section_smb">SMB подешавања</string>
     <string name="connections_section_connection">Веза</string>
     <string name="connections_section_terminal">Терминал</string>
@@ -404,10 +394,7 @@
     <string name="connections_section_embedded_vnc">Уграђени VNC</string>
     <string name="connections_section_reticulum">Reticulum</string>
     <string name="connections_section_routing">Рутирање</string>
-    <string name="connections_toggle_mcp_tunnel">Изложи уназад haven-lite-ов MCP овом хосту</string>
-    <string name="connections_helper_mcp_tunnel">"Тунелује уназад haven-lite-ов сопствени MCP сервер удаљеном хосту, тако да процеси који се извршавају тамо (нпр. Claude Code који ради на серверу) могу да приступе http://127.0.0.1:8730/mcp и (преко loopback интерфејса) прескоче упаривање &amp; пристанак. Примењује се током успостављања везе. За континуирани приступ без отворене сесије, поставите ово као Увек активна MCP веза у Подешавања → Крајња тачка агента.\n"</string>
     <string name="connections_section_reconnect">Повежи се поново</string>
-    <string name="connections_section_mcp">AI агент (MCP)</string>
     <string name="connections_local_shell_android_desc">Покреће својствену Андроид љуску (/system/bin/sh). Приступа Андроид командама, фајл систему и root (ако је доступно).</string>
     <string name="connections_local_shell_proot_desc">Покреће Алпајн Линукс љуску локално помоћу PRoot. Приликом прве употребе преузима минимални rootfs (~4MB). Није потребан root приступ или мрежна веза.</string>
     <string name="connections_local_distro_label">Отвори у ОС</string>
@@ -422,13 +409,6 @@
     <string name="connections_rclone_configure_first">Тапните „Конфигуриши &amp; потврди“ да сачувате овај удаљени пре него што будете могли да Сачувате везу.</string>
     <string name="connections_dropdown_select_ssh">Изаберите SSH везу</string>
     <string name="connections_helper_add_ssh_first">Најпре додајте SSH везу</string>
-    <string name="connections_ai_route_section">Носач AI руте</string>
-    <string name="connections_ai_route_via_ssh">Преко SSH</string>
-    <string name="connections_ai_route_via_reticulum">Преко Reticulum</string>
-    <string name="connections_field_ai_route_carrier">Носећа веза</string>
-    <string name="connections_dropdown_select_carrier">Изабери везу</string>
-    <string name="connections_helper_ai_route">Рутира крајњу тачку преко носиоца: SSH отвара локално прослеђивање кроз сесију носиоца, Reticulum прави мост преко мреже. Носилац мора бити повезан за Reticulum руте.</string>
-    <string name="connections_helper_add_reticulum_first">Прво додајте Reticulum везу</string>
     <string name="connections_toggle_rdp_nla">Network Level Authentication (NLA)</string>
     <string name="connections_helper_mosh_required">На удаљеном хосту је потребан mosh-server</string>
     <string name="connections_helper_et_required">На удаљеном хосту је потребан etserver (порт %1$s)</string>
@@ -457,8 +437,6 @@
     <string name="connections_rdp_depth_16">16-бита (подразумевано — функционише свуда, мања верност)</string>
     <string name="connections_rdp_depth_24">24-бита (xrdp — Windows ресетује везу)</string>
     <string name="connections_rdp_depth_32">32-бита (Windows — црни екран на xrdp)</string>
-    <string name="connections_agent_active">Агент је активан</string>
-    <string name="connections_agent_activity">Активност агента</string>
     <string name="connections_pf_type_local">ЛОКАЛНИ</string>
     <string name="connections_pf_type_remote">УДАЉЕНИ</string>
     <string name="connections_pf_type_dynamic">ДИНАМИЧКИ (SOCKS5)</string>
@@ -508,11 +486,6 @@
     <string name="connections_auth_confirm_otp_desc">Приказује генерисани кôд да се потврди једним тапом, уместо да се аутоматски преда.</string>
     <string name="connections_vm_copied_short">Копирано</string>
     <string name="connections_vm_terminal_not_found">Није пронађена Терминал апликација</string>
-    <string name="connections_mcp_badge">MCP</string>
-    <string name="connections_mcp_active">Агент оперише кроз ову везу — тапните да искључите MCP за њу</string>
-    <string name="connections_mcp_disabled">MCP је искључен за ову везу — тапните да га укључите</string>
-    <string name="connections_toggle_mcp_enabled">Дозволите да агент контролише ову везу</string>
-    <string name="connections_helper_mcp_enabled">Долазно: када је искључено, алати AI-агента (MCP) не могу да читају или да управљају овом везом. Она за вас још увек нормално ради.</string>
     <string name="connections_deeplink_confirm_title">Желите ли да се повеже?</string>
     <string name="connections_deeplink_confirm_message">Линк жели да се повеже на %1$s.</string>
     <string name="connections_deeplink_confirm_session">Линк жели да се повеже на %1$s и да прикачи сесију „%2$s“.</string>

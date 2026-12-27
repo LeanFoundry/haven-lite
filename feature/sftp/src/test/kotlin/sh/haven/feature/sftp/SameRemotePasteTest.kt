@@ -104,8 +104,6 @@ class SameRemotePasteTest {
             pasteQueueDao = pasteQueueDao,
             agentUiCommandBus = bus,
             attachCoordinator = mockk(relaxed = true),
-            chatAttachBroker = mockk(relaxed = true),
-            servedFileTracker = mockk(relaxed = true),
             rootFsClient = mockk(relaxed = true),
             localSessionManager = mockk(relaxed = true),
             appContext = app,

@@ -97,8 +97,6 @@ class ArchiveExtractionRoutingTest {
             pasteQueueDao = mockk(relaxed = true),
             agentUiCommandBus = bus,
             attachCoordinator = mockk(relaxed = true),
-            chatAttachBroker = mockk(relaxed = true),
-            servedFileTracker = mockk(relaxed = true),
             rootFsClient = mockk(relaxed = true),
             localSessionManager = localSessionManager,
             appContext = app,

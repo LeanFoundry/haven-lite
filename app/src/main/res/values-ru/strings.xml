@@ -26,7 +26,6 @@
     <string name="common_reset">Сбросить</string>
     <string name="common_allow">Разрешить</string>
     <string name="common_not_now">Не сейчас</string>
-    <string name="common_import">Импорт</string>
     <string name="common_add">Добавить</string>
     <string name="common_download">Скачать</string>
     <string name="common_github">GitHub</string>
@@ -68,7 +67,6 @@
     <string name="workspace_launch_dismiss">Закрыть</string>
     <string name="biometric_screen_lock_icon">Блокировка экрана</string>
     <string name="desktop_screen_title">Рабочий стол</string>
-    <string name="agent_deny">Отклонить</string>
 
     <!-- Biometric lock -->
     <string name="app_biometric_locked_title">haven-lite заблокирован</string>
@@ -142,30 +140,8 @@
     <string name="app_desktop_move_tab_left_cd">Переместить влево</string>
     <string name="app_desktop_move_tab_right_cd">Переместить вправо</string>
 
-    <!-- Agent / MCP -->
-    <string name="app_agent_pair_title">Привязать MCP-клиент?</string>
-    <string name="app_agent_action_requested">Запрос действия агента</string>
-    <string name="app_agent_from_client">От: %1$s</string>
-    <string name="app_agent_tool">Инструмент: %1$s</string>
-    <string name="app_agent_bypass_label">Разрешить все MCP-запросы от \'%1$s\' до перезапуска haven-lite</string>
-    <string name="app_agent_bypass_description">Включает деструктивные операции (ввод в терминал, запись/удаление файлов, установка APK). Сбрасывается при закрытии приложения.</string>
-    <string name="app_agent_auto_allow_window">Окно автоодобрения:</string>
-    <string name="app_agent_minutes">%1$dм</string>
-    <string name="app_agent_allow_for_minutes">Разрешить на %1$dм</string>
-    <string name="app_agent_pair">Привязать</string>
-    <string name="app_agent_block_client">Заблокировать</string>
-    <string name="app_agent_egress_title">Разрешить выход в Интернет?</string>
-    <string name="app_agent_egress_scheme">Схема: %1$s</string>
-    <string name="app_agent_egress_allow_once">Разрешить один раз</string>
-    <string name="app_agent_egress_allow_session">Разрешить на сеанс</string>
-
     <!-- Present / media overlay -->
     <string name="app_present_app_missing_details">В окне приложения отсутствуют данные подключения.</string>
-    <string name="app_present_dismiss">Закрыть</string>
-    <string name="app_present_image_shared_cd">Изображение от агента</string>
-    <string name="app_present_pause">Пауза</string>
-    <string name="app_present_play">Воспроизвести</string>
-    <string name="app_present_preparing_audio">Подготовка аудио…</string>
 
     <!-- i18n sweep #210 (follow-up batch) -->
     <string name="app_biometric_blocked_no_activity_title">haven-lite заблокирован</string>
@@ -174,8 +150,6 @@
     <string name="app_biometric_not_enrolled_body">Блокировка приложения haven-lite включена, но на этом устройстве нет блокировки экрана или зарегистрированной биометрии. Настройте её в настройках устройства, чтобы разблокировать.</string>
     <string name="app_biometric_no_hardware_title">Аутентификация недоступна</string>
     <string name="app_biometric_no_hardware_body">Это устройство не может выполнить аутентификацию (нет биометрического оборудования и учётных данных устройства). Настройте PIN-код или пароль в настройках, чтобы разблокировать.</string>
-    <string name="app_present_minimize">Свернуть</string>
-    <string name="app_present_pip">Картинка в картинке</string>
 
     <!-- Local Linux desktop manager -->
     <string name="app_desktop_manager_title">Полный Linux (proot)</string>
@@ -252,33 +226,6 @@
     <string name="app_uml_desktop_start_cd">Запустить рабочий стол %1$s</string>
     <string name="app_window_scale_saved">Сохранено как размер по умолчанию для этого приложения</string>
 
-    <!-- Agent Activity log — result summaries (#239) -->
-    <string name="agent_summary_ok">готово</string>
-    <string name="agent_summary_entries_at">%1$d записей в %2$s:%3$s</string>
-    <string name="agent_summary_entries_via">%1$d записей через %2$s в %3$s</string>
-    <string name="agent_summary_version">версия %1$s</string>
-    <string name="agent_summary_dispatched">отправлено %1$s</string>
-    <string name="agent_summary_bytes">%1$d байт</string>
-    <string name="agent_summary_disconnected">отключено</string>
-    <string name="agent_summary_pf_saved">сохранено</string>
-    <string name="agent_summary_pf_saved_activated">сохранено, активировано</string>
-    <string name="agent_summary_pf_bound">%1$s, порт %2$d</string>
-    <string name="agent_summary_pf_removed">удалено</string>
-    <string name="agent_summary_pf_removed_deactivated">удалено и деактивировано</string>
-    <string name="agent_summary_uploaded_bytes">отправлено %1$d байт</string>
-    <string name="agent_summary_served_bytes">отдано %1$d байт из %2$s</string>
-    <string name="agent_summary_deleted">удалено</string>
-    <string name="agent_summary_uploaded_bytes_via">отправлено %1$d байт через %2$s</string>
-    <string name="agent_summary_deleted_via">удалено через %1$s</string>
-    <string name="agent_summary_bytes_typed">введено %1$d байт</string>
-    <string name="agent_summary_converted">%1$d KiB за %2$d мс</string>
-    <string name="agent_summary_kib_installed">установлено %1$d KiB</string>
-    <string name="agent_summary_reused_existing">повторно использовано</string>
-    <string name="agent_summary_opened">открыто</string>
-    <string name="agent_summary_mib_installed">установлено %1$d MiB</string>
-    <string name="agent_summary_enabled_at">включено на %1$s:%2$d</string>
-    <string name="agent_summary_enabled">включено</string>
-
     <!-- Backfill 2026-07: strings added since the last i18n pass -->
     <string name="app_desktop_compositor_title">Композитор</string>
     <string name="app_desktop_mirror_title">Зеркало пакетов</string>
@@ -334,8 +281,6 @@
     <string name="app_desktop_cancel">Отмена</string>
     <string name="app_desktop_save">Сохранить</string>
     <string name="app_desktop_open_terminal_cd">Открыть терминал в %1$s</string>
-    <string name="app_present_fullscreen">Во весь экран</string>
-    <string name="app_present_exit_fullscreen">Выйти из полноэкранного режима</string>
     <string name="tasker_plugin_name">Выполнить команду на сервере haven-lite</string>
     <string name="tasker_edit_title">Выполнить команду оболочки на сохранённом SSH-подключении haven-lite.</string>
     <string name="tasker_loading">Загрузка подключений…</string>
@@ -369,30 +314,6 @@
     <string name="backup_pull_toast_failure">Не удалось загрузить резервную копию: %1$s</string>
     <string name="backup_pull_started">Резервная копия загружается в фоне…</string>
     <string name="backup_pull_no_password">Пароль не сохранён. Открывается haven-lite…</string>
-    <plurals name="app_agent_more_pending">
-        <item quantity="one">＋за этим ждёт ещё %1$d запрос — вы увидите его следом</item>
-        <item quantity="few">＋за этим ждут ещё %1$d запроса — вы увидите их следом</item>
-        <item quantity="many">＋за этим ждут ещё %1$d запросов — вы увидите их следом</item>
-        <item quantity="other">＋за этим ждут ещё %1$d запроса — вы увидите их следом</item>
-    </plurals>
-    <plurals name="agent_summary_connections">
-        <item quantity="one">%1$d подключение</item>
-        <item quantity="few">%1$d подключения</item>
-        <item quantity="many">%1$d подключений</item>
-        <item quantity="other">%1$d подключения</item>
-    </plurals>
-    <plurals name="agent_summary_sessions">
-        <item quantity="one">%1$d сеанс</item>
-        <item quantity="few">%1$d сеанса</item>
-        <item quantity="many">%1$d сеансов</item>
-        <item quantity="other">%1$d сеанса</item>
-    </plurals>
-    <plurals name="agent_summary_remotes">
-        <item quantity="one">%1$d удалённое хранилище</item>
-        <item quantity="few">%1$d удалённых хранилища</item>
-        <item quantity="many">%1$d удалённых хранилищ</item>
-        <item quantity="other">%1$d удалённых хранилища</item>
-    </plurals>
     <string name="update_notification_channel">Обновления приложения</string>
     <string name="update_notification_title">Доступна версия haven-lite %1$s</string>
     <string name="update_notification_text">Нажмите, чтобы открыть страницу выпуска.</string>

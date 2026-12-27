@@ -6,7 +6,6 @@
     <string name="nav_desktop">Desktop</string>
     <string name="nav_keys">Keys</string>
     <string name="nav_sftp">Files</string>
-    <string name="nav_chat">Chat</string>
     <string name="nav_settings">Settings</string>
 
     <!-- Common strings shared across all feature modules -->
@@ -32,7 +31,6 @@
     <string name="common_reset">Reset</string>
     <string name="common_allow">Allow</string>
     <string name="common_not_now">Not now</string>
-    <string name="common_import">Import</string>
     <string name="common_add">Add</string>
     <string name="common_download">Download</string>
     <string name="common_github">GitHub</string>

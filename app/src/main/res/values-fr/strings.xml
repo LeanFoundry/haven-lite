@@ -26,7 +26,6 @@
     <string name="common_reset">Réinitialiser</string>
     <string name="common_allow">Autoriser</string>
     <string name="common_not_now">Pas maintenant</string>
-    <string name="common_import">Importer</string>
     <string name="common_add">Ajouter</string>
     <string name="common_download">Télécharger</string>
     <string name="common_github">GitHub</string>
@@ -68,7 +67,6 @@
     <string name="workspace_launch_dismiss">Fermer</string>
     <string name="biometric_screen_lock_icon">Screen lock</string>
     <string name="desktop_screen_title">Desktop</string>
-    <string name="agent_deny">Deny</string>
 
     <!-- i18n sweep #210 -->
     <string name="app_biometric_locked_title">haven-lite est verrouillé</string>
@@ -139,27 +137,7 @@
     <string name="app_desktop_tab_label">%1$s %2$s</string>
     <string name="app_desktop_move_tab_left_cd">Déplacer à gauche</string>
     <string name="app_desktop_move_tab_right_cd">Déplacer à droite</string>
-    <string name="app_agent_pair_title">Associer un client MCP ?</string>
-    <string name="app_agent_action_requested">Action agent demandée</string>
-    <string name="app_agent_from_client">De : %1$s</string>
-    <string name="app_agent_tool">Outil : %1$s</string>
-    <string name="app_agent_bypass_label">Autoriser toutes les requêtes MCP de \'%1$s\' jusqu\'au redémarrage de haven-lite</string>
-    <string name="app_agent_bypass_description">Inclut les opérations destructives (saisie terminal, écriture/suppression de fichiers, installation d\'APK). Effacé à la fermeture de l\'app.</string>
-    <string name="app_agent_auto_allow_window">Fenêtre d\'autorisation automatique :</string>
-    <string name="app_agent_minutes">%1$dm</string>
-    <string name="app_agent_allow_for_minutes">Autoriser pendant %1$dm</string>
-    <string name="app_agent_pair">Associer</string>
-    <string name="app_agent_block_client">Bloquer</string>
-    <string name="app_agent_egress_title">Autoriser l\'accès Internet ?</string>
-    <string name="app_agent_egress_scheme">Schéma : %1$s</string>
-    <string name="app_agent_egress_allow_once">Autoriser une fois</string>
-    <string name="app_agent_egress_allow_session">Autoriser la session</string>
     <string name="app_present_app_missing_details">La fenêtre d\'application n\'a pas de détails de connexion.</string>
-    <string name="app_present_dismiss">Ignorer</string>
-    <string name="app_present_image_shared_cd">Image partagée par l\'agent</string>
-    <string name="app_present_pause">Pause</string>
-    <string name="app_present_play">Lecture</string>
-    <string name="app_present_preparing_audio">Préparation de l\'audio…</string>
 
     <!-- i18n sweep #210 (follow-up batch) -->
     <string name="app_biometric_blocked_no_activity_title">haven-lite est verrouillé</string>
@@ -168,8 +146,6 @@
     <string name="app_biometric_not_enrolled_body">Le verrouillage de l\'app haven-lite est activé, mais cet appareil n\'a aucun verrouillage d\'écran ni donnée biométrique enregistrée. Configurez-en un dans les Paramètres de l\'appareil pour déverrouiller.</string>
     <string name="app_biometric_no_hardware_title">Authentification indisponible</string>
     <string name="app_biometric_no_hardware_body">Cet appareil ne peut pas s\'authentifier (aucun matériel biométrique ni identifiant d\'appareil). Configurez un code PIN ou un mot de passe dans les Paramètres pour déverrouiller.</string>
-    <string name="app_present_minimize">Réduire</string>
-    <string name="app_present_pip">Image dans l\'image</string>
 
     <!-- Local Linux desktop manager -->
     <string name="app_desktop_manager_title">Linux complet (proot)</string>
@@ -246,33 +222,6 @@
     <string name="app_uml_desktop_start_cd">Démarrer le bureau %1$s</string>
     <string name="app_window_scale_saved">Enregistré comme taille par défaut de cette appli</string>
 
-    <!-- Agent Activity log — result summaries (#239) -->
-    <string name="agent_summary_ok">réussi</string>
-    <string name="agent_summary_entries_at">%1$d entrées dans %2$s:%3$s</string>
-    <string name="agent_summary_entries_via">%1$d entrées via %2$s dans %3$s</string>
-    <string name="agent_summary_version">version %1$s</string>
-    <string name="agent_summary_dispatched">%1$s envoyé</string>
-    <string name="agent_summary_bytes">%1$d octets</string>
-    <string name="agent_summary_disconnected">déconnecté</string>
-    <string name="agent_summary_pf_saved">enregistré</string>
-    <string name="agent_summary_pf_saved_activated">enregistré, activé</string>
-    <string name="agent_summary_pf_bound">%1$s, port %2$d</string>
-    <string name="agent_summary_pf_removed">supprimé</string>
-    <string name="agent_summary_pf_removed_deactivated">supprimé et désactivé</string>
-    <string name="agent_summary_uploaded_bytes">%1$d octets envoyés</string>
-    <string name="agent_summary_served_bytes">%1$d octets servis depuis %2$s</string>
-    <string name="agent_summary_deleted">supprimé</string>
-    <string name="agent_summary_uploaded_bytes_via">%1$d octets envoyés via %2$s</string>
-    <string name="agent_summary_deleted_via">supprimé via %1$s</string>
-    <string name="agent_summary_bytes_typed">%1$d octets saisis</string>
-    <string name="agent_summary_converted">%1$d KiB en %2$d ms</string>
-    <string name="agent_summary_kib_installed">%1$d KiB installés</string>
-    <string name="agent_summary_reused_existing">réutilisé</string>
-    <string name="agent_summary_opened">ouvert</string>
-    <string name="agent_summary_mib_installed">%1$d MiB installés</string>
-    <string name="agent_summary_enabled_at">activé sur %1$s:%2$d</string>
-    <string name="agent_summary_enabled">activé</string>
-
     <!-- Backfill 2026-07: strings added since the last i18n pass -->
     <string name="app_desktop_compositor_title">Compositeur</string>
     <string name="app_desktop_mirror_title">Miroir de paquets</string>
@@ -328,8 +277,6 @@
     <string name="app_desktop_cancel">Annuler</string>
     <string name="app_desktop_save">Enregistrer</string>
     <string name="app_desktop_open_terminal_cd">Ouvrir un terminal dans %1$s</string>
-    <string name="app_present_fullscreen">Plein écran</string>
-    <string name="app_present_exit_fullscreen">Quitter le plein écran</string>
     <string name="tasker_plugin_name">Exécuter une commande sur un serveur haven-lite</string>
     <string name="tasker_edit_title">Exécuter une commande shell sur une connexion SSH haven-lite enregistrée.</string>
     <string name="tasker_loading">Chargement des connexions…</string>
@@ -363,22 +310,6 @@
     <string name="backup_pull_toast_failure">Échec de la récupération : %1$s</string>
     <string name="backup_pull_started">Récupération de la sauvegarde en arrière-plan…</string>
     <string name="backup_pull_no_password">Aucun mot de passe enregistré. Ouverture de haven-lite…</string>
-    <plurals name="app_agent_more_pending">
-        <item quantity="one">＋%1$d autre demande en attente derrière celle-ci — vous la verrez ensuite</item>
-        <item quantity="other">＋%1$d autres demandes en attente derrière celle-ci — vous les verrez ensuite</item>
-    </plurals>
-    <plurals name="agent_summary_connections">
-        <item quantity="one">%1$d connexion</item>
-        <item quantity="other">%1$d connexions</item>
-    </plurals>
-    <plurals name="agent_summary_sessions">
-        <item quantity="one">%1$d session</item>
-        <item quantity="other">%1$d sessions</item>
-    </plurals>
-    <plurals name="agent_summary_remotes">
-        <item quantity="one">%1$d remote</item>
-        <item quantity="other">%1$d remotes</item>
-    </plurals>
     <string name="update_notification_channel">Mises à jour de l\'application</string>
     <string name="update_notification_title">haven-lite %1$s est disponible</string>
     <string name="update_notification_text">Appuyez pour ouvrir la page de la version.</string>

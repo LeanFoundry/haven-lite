@@ -25,7 +25,6 @@
     <string name="common_reset">Ресетуј</string>
     <string name="common_allow">Дозволи</string>
     <string name="common_not_now">Не сада</string>
-    <string name="common_import">Увези</string>
     <string name="common_add">Додај</string>
     <string name="common_download">Преузми</string>
     <string name="common_unlock">Откључај</string>
@@ -168,7 +167,7 @@
     <string name="terminal_sudo_turn_off_action">Искључи</string>
     <string name="terminal_sudo_disabled_toast">Искључена је детекција s упита (Подешавања → Безбедност &amp; приватност)</string>
     <string name="terminal_sudo_entry_title">Sudo лозинка за %1$s</string>
-    <string name="terminal_sudo_entry_hint">За ову везу још увек није сачувана ниједна лозинка. Унесите је једном да се пошаље овом терминалу директно преко SSH. Ако се сачува, остаје шифрована у Android Keystore на овом уређају, захтева се биометријско откључавање приликом сваког коришћења и никада се не излаже AI/MCP алатима.</string>
+    <string name="terminal_sudo_entry_hint">За ову везу још увек није сачувана ниједна лозинка. Унесите је једном да се пошаље овом терминалу директно преко SSH. Ако се сачува, остаје шифрована у Android Keystore на овом уређају и захтева се биометријско откључавање приликом сваког коришћења.</string>
     <string name="terminal_sudo_turn_off_detection">Искључи детекцију sudo упита</string>
     <string name="terminal_sudo_send_action">Пошаљи</string>
     <string name="terminal_session_security">Безбедност сесије…</string>

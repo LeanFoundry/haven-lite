@@ -157,7 +157,7 @@ fun interface AgentSignConfirmer {
 /**
  * Process-wide hook the app sets once at startup. Every [SshClient] reads
  * it at sign time, so all construction sites (connections, reconnects,
- * MCP tunnels, headless exec) are covered without per-site wiring.
+ * headless exec) are covered without per-site wiring.
  * Null = no confirmation (upstream behaviour; unit tests).
  */
 object AgentSignConfirmation {

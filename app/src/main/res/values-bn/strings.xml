@@ -26,7 +26,6 @@
     <string name="common_reset">রিসেট</string>
     <string name="common_allow">অনুমতি</string>
     <string name="common_not_now">এখন নয়</string>
-    <string name="common_import">ইমপোর্ট</string>
     <string name="common_add">যোগ</string>
     <string name="common_download">ডাউনলোড</string>
     <string name="common_github">GitHub</string>
@@ -68,7 +67,6 @@
     <string name="workspace_launch_dismiss">বন্ধ করুন</string>
     <string name="biometric_screen_lock_icon">স্ক্রিন লক</string>
     <string name="desktop_screen_title">ডেস্কটপ</string>
-    <string name="agent_deny">অস্বীকার করুন</string>
 
     <!-- i18n sweep #210 -->
     <string name="app_biometric_locked_title">haven-lite লক করা আছে</string>
@@ -139,27 +137,7 @@
     <string name="app_desktop_tab_label">%1$s %2$s</string>
     <string name="app_desktop_move_tab_left_cd">বামে সরান</string>
     <string name="app_desktop_move_tab_right_cd">ডানে সরান</string>
-    <string name="app_agent_pair_title">MCP ক্লায়েন্ট পেয়ার করবেন?</string>
-    <string name="app_agent_action_requested">Agent কার্য অনুরোধ করা হয়েছে</string>
-    <string name="app_agent_from_client">প্রেরক: %1$s</string>
-    <string name="app_agent_tool">Tool: %1$s</string>
-    <string name="app_agent_bypass_label">\'%1$s\' থেকে সব MCP অনুরোধ haven-lite পুনরায় চালু না হওয়া পর্যন্ত অনুমোদন করুন</string>
-    <string name="app_agent_bypass_description">ধ্বংসাত্মক অপারেশন অন্তর্ভুক্ত (টার্মিনাল ইনপুট, ফাইল লেখা/মোছা, APK ইনস্টল)। অ্যাপ বন্ধ হলে সাফ হয়।</string>
-    <string name="app_agent_auto_allow_window">স্বয়ংক্রিয়-অনুমোদন উইন্ডো:</string>
-    <string name="app_agent_minutes">%1$dm</string>
-    <string name="app_agent_allow_for_minutes">%1$dm-এর জন্য অনুমোদন করুন</string>
-    <string name="app_agent_pair">পেয়ার</string>
-    <string name="app_agent_block_client">ব্লক করুন</string>
-    <string name="app_agent_egress_title">ইন্টারনেট ইগ্রেস অনুমতি দেবেন?</string>
-    <string name="app_agent_egress_scheme">স্কিম: %1$s</string>
-    <string name="app_agent_egress_allow_once">একবার অনুমতি দিন</string>
-    <string name="app_agent_egress_allow_session">সেশনের জন্য অনুমতি দিন</string>
     <string name="app_present_app_missing_details">অ্যাপ উইন্ডোর সংযোগ বিবরণ অনুপস্থিত।</string>
-    <string name="app_present_dismiss">বন্ধ করুন</string>
-    <string name="app_present_image_shared_cd">Agent-এর শেয়ার করা ছবি</string>
-    <string name="app_present_pause">বিরতি</string>
-    <string name="app_present_play">চালান</string>
-    <string name="app_present_preparing_audio">অডিও প্রস্তুত হচ্ছে…</string>
 
     <!-- i18n sweep #210 (follow-up batch) -->
     <string name="app_biometric_blocked_no_activity_title">haven-lite লক করা আছে</string>
@@ -168,8 +146,6 @@
     <string name="app_biometric_not_enrolled_body">haven-lite app-lock চালু আছে, কিন্তু এই ডিভাইসে কোনো screen lock বা biometric নথিভুক্ত নেই। আনলক করতে ডিভাইস Settings-এ একটি সেট আপ করুন।</string>
     <string name="app_biometric_no_hardware_title">Authentication উপলব্ধ নয়</string>
     <string name="app_biometric_no_hardware_body">এই ডিভাইস authenticate করতে পারে না (কোনো biometric hardware বা device credential নেই)। আনলক করতে Settings-এ একটি PIN বা পাসওয়ার্ড সেট আপ করুন।</string>
-    <string name="app_present_minimize">ছোট করুন</string>
-    <string name="app_present_pip">ছবির মধ্যে ছবি</string>
 
     <!-- Local Linux desktop manager -->
     <string name="app_desktop_manager_title">সম্পূর্ণ Linux (proot)</string>
@@ -246,33 +222,6 @@
     <string name="app_uml_desktop_start_cd">%1$s ডেস্কটপ শুরু করুন</string>
     <string name="app_window_scale_saved">এই অ্যাপের ডিফল্ট আকার হিসেবে সংরক্ষিত</string>
 
-    <!-- Agent Activity log — result summaries (#239) -->
-    <string name="agent_summary_ok">হয়ে গেছে</string>
-    <string name="agent_summary_entries_at">%2$s:%3$s-এ %1$d টি এন্ট্রি</string>
-    <string name="agent_summary_entries_via">%2$s-এর মাধ্যমে %3$s-এ %1$d টি এন্ট্রি</string>
-    <string name="agent_summary_version">সংস্করণ %1$s</string>
-    <string name="agent_summary_dispatched">%1$s পাঠানো হয়েছে</string>
-    <string name="agent_summary_bytes">%1$d বাইট</string>
-    <string name="agent_summary_disconnected">সংযোগ বিচ্ছিন্ন</string>
-    <string name="agent_summary_pf_saved">সংরক্ষিত</string>
-    <string name="agent_summary_pf_saved_activated">সংরক্ষিত ও সক্রিয়</string>
-    <string name="agent_summary_pf_bound">%1$s, পোর্ট %2$d</string>
-    <string name="agent_summary_pf_removed">সরানো হয়েছে</string>
-    <string name="agent_summary_pf_removed_deactivated">সরানো ও নিষ্ক্রিয় করা হয়েছে</string>
-    <string name="agent_summary_uploaded_bytes">%1$d বাইট আপলোড হয়েছে</string>
-    <string name="agent_summary_served_bytes">%2$s থেকে %1$d বাইট পরিবেশন করা হয়েছে</string>
-    <string name="agent_summary_deleted">মুছে ফেলা হয়েছে</string>
-    <string name="agent_summary_uploaded_bytes_via">%2$s-এর মাধ্যমে %1$d বাইট আপলোড হয়েছে</string>
-    <string name="agent_summary_deleted_via">%1$s-এর মাধ্যমে মুছে ফেলা হয়েছে</string>
-    <string name="agent_summary_bytes_typed">%1$d বাইট টাইপ করা হয়েছে</string>
-    <string name="agent_summary_converted">%1$d KiB %2$d মিলিসেকেন্ডে</string>
-    <string name="agent_summary_kib_installed">%1$d KiB ইনস্টল করা হয়েছে</string>
-    <string name="agent_summary_reused_existing">বিদ্যমানটি পুনঃব্যবহার</string>
-    <string name="agent_summary_opened">খোলা হয়েছে</string>
-    <string name="agent_summary_mib_installed">%1$d MiB ইনস্টল করা হয়েছে</string>
-    <string name="agent_summary_enabled_at">%1$s:%2$d-এ সক্ষম করা হয়েছে</string>
-    <string name="agent_summary_enabled">সক্ষম করা হয়েছে</string>
-
     <!-- Backfill 2026-07: strings added since the last i18n pass -->
     <string name="app_desktop_compositor_title">কম্পোজিটর</string>
     <string name="app_desktop_mirror_title">প্যাকেজ মিরর</string>
@@ -328,8 +277,6 @@
     <string name="app_desktop_cancel">বাতিল</string>
     <string name="app_desktop_save">সংরক্ষণ</string>
     <string name="app_desktop_open_terminal_cd">%1$s-এ টার্মিনাল খুলুন</string>
-    <string name="app_present_fullscreen">পূর্ণ স্ক্রিন</string>
-    <string name="app_present_exit_fullscreen">পূর্ণ স্ক্রিন থেকে বের হন</string>
     <string name="tasker_plugin_name">haven-lite সার্ভারে কমান্ড চালান</string>
     <string name="tasker_edit_title">একটি সংরক্ষিত haven-lite SSH সংযোগে শেল কমান্ড চালান।</string>
     <string name="tasker_loading">সংযোগ লোড হচ্ছে…</string>
@@ -363,22 +310,6 @@
     <string name="backup_pull_toast_failure">ব্যাকআপ টানা ব্যর্থ: %1$s</string>
     <string name="backup_pull_started">ব্যাকগ্রাউন্ডে ব্যাকআপ আনা হচ্ছে…</string>
     <string name="backup_pull_no_password">কোনো পাসওয়ার্ড সংরক্ষিত নেই। haven-lite খোলা হচ্ছে…</string>
-    <plurals name="app_agent_more_pending">
-        <item quantity="one">＋আরও %1$dটি অনুরোধ এর পেছনে অপেক্ষায় — এটির পরে সেটি দেখবেন</item>
-        <item quantity="other">＋আরও %1$dটি অনুরোধ এর পেছনে অপেক্ষায় — এটির পরে সেগুলি দেখবেন</item>
-    </plurals>
-    <plurals name="agent_summary_connections">
-        <item quantity="one">%1$dটি সংযোগ</item>
-        <item quantity="other">%1$dটি সংযোগ</item>
-    </plurals>
-    <plurals name="agent_summary_sessions">
-        <item quantity="one">%1$dটি সেশন</item>
-        <item quantity="other">%1$dটি সেশন</item>
-    </plurals>
-    <plurals name="agent_summary_remotes">
-        <item quantity="one">%1$dটি রিমোট</item>
-        <item quantity="other">%1$dটি রিমোট</item>
-    </plurals>
     <string name="update_notification_channel">অ্যাপ আপডেট</string>
     <string name="update_notification_title">haven-lite %1$s পাওয়া যাচ্ছে</string>
     <string name="update_notification_text">রিলিজ পেজ খুলতে ট্যাপ করুন।</string>

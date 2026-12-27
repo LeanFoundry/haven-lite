@@ -174,8 +174,6 @@ class SmbClient : Closeable {
      * Open a streaming [InputStream] over [remotePath], skipping the
      * first [offset] bytes. Caller owns the stream and must close it;
      * closing it releases the underlying smbj File handle.
-     *
-     * Used by the MCP `serve_file` tool (via `SmbFileBackend.openInputStream`).
      */
     fun openInputStream(remotePath: String, offset: Long = 0): InputStream {
         val diskShare = ensureShare()

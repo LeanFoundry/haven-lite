@@ -17,9 +17,7 @@ enum class AppWindowOrigin(val id: String) {
 /**
  * A saved single-app window: a [label] plus the guest shell [command] a cage
  * kiosk runs (e.g. "imv /root/x.png"). Created by the user in Desktop
- * settings, or recorded automatically when the agent launches one via
- * `present_app` — so either actor's windows are restartable from the same
- * list. Mirrors the [ToolbarLayout] JSON-in-DataStore precedent.
+ * settings. Mirrors the [ToolbarLayout] JSON-in-DataStore precedent.
  */
 data class AppWindowDef(
     val id: String = UUID.randomUUID().toString(),

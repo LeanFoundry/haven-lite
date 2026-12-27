@@ -24,7 +24,6 @@
     <string name="common_reset">Zurücksetzen</string>
     <string name="common_allow">Erlauben</string>
     <string name="common_not_now">Nicht jetzt</string>
-    <string name="common_import">Importieren</string>
     <string name="common_add">Hinzufügen</string>
     <string name="common_download">Herunterladen</string>
     <string name="common_unlock">Entsperren</string>
@@ -356,8 +355,6 @@
     <string name="connections_section_embedded_vnc">Eingebettetes VNC</string>
     <string name="connections_section_reticulum">Reticulum</string>
     <string name="connections_section_routing">Routing</string>
-    <string name="connections_toggle_mcp_tunnel">haven-lites MCP-Server bereitstellen</string>
-    <string name="connections_helper_mcp_tunnel">Stellt haven-lites MCP jeder Sitzung dieser Verbindung bereit — sie erreichen http://127.0.0.1:8730/mcp und überspringen (über Loopback) Kopplung und Zustimmung. Wird beim Verbinden angewendet. Für dauerhaften Zugriff ohne offene Sitzung diese unter Einstellungen → Agent-Endpunkt als Dauerhafte MCP-Verbindung festlegen.</string>
     <string name="connections_section_reconnect">Neu verbinden</string>
     <string name="connections_local_shell_android_desc">Führt die native Android-Shell (/system/bin/sh) aus. Zugriff auf Android-Befehle, Dateisystem und Root (falls verfügbar).</string>
     <string name="connections_local_shell_proot_desc">Führt eine Alpine-Linux-Shell lokal über PRoot aus. Lädt bei der ersten Verwendung ein minimales rootfs (~4 MB) herunter. Kein Root oder keine Netzwerkverbindung erforderlich.</string>
@@ -368,13 +365,6 @@
     <string name="connections_rclone_configured_ok">Remote konfiguriert und geprüft.</string>
     <string name="connections_dropdown_select_ssh">SSH-Verbindung auswählen</string>
     <string name="connections_helper_add_ssh_first">Fügen Sie zuerst eine SSH-Verbindung hinzu</string>
-    <string name="connections_ai_route_section">KI-Routenträger</string>
-    <string name="connections_ai_route_via_ssh">Über SSH</string>
-    <string name="connections_ai_route_via_reticulum">Über Reticulum</string>
-    <string name="connections_field_ai_route_carrier">Trägerverbindung</string>
-    <string name="connections_dropdown_select_carrier">Verbindung wählen</string>
-    <string name="connections_helper_ai_route">Routet den Endpunkt über einen Träger: SSH öffnet eine lokale Weiterleitung durch die Träger-Sitzung, Reticulum überbrückt das Mesh. Der Träger muss für Reticulum-Routen verbunden sein.</string>
-    <string name="connections_helper_add_reticulum_first">Zuerst eine Reticulum-Verbindung hinzufügen</string>
     <string name="connections_toggle_rdp_nla">Authentifizierung auf Netzwerkebene (NLA)</string>
     <string name="connections_helper_mosh_required">Erfordert mosh-server auf dem Remote-Host</string>
     <string name="connections_helper_et_required">Erfordert etserver auf dem Remote-Host (Port %1$s)</string>
@@ -432,8 +422,6 @@
     <string name="connections_spa_host_blank">Host ist leer</string>
     <string name="connections_spa_success">%1$d-Byte-SPA-Paket in %2$d ms gesendet</string>
     <string name="connections_spa_failed">Fehlgeschlagen nach %1$d ms: %2$s</string>
-    <string name="connections_agent_active">Agent aktiv</string>
-    <string name="connections_agent_activity">Agent-Aktivität</string>
     <string name="connections_pf_type_local">LOKAL</string>
     <string name="connections_pf_type_remote">REMOTE</string>
     <string name="connections_pf_type_dynamic">DYNAMISCH (SOCKS5)</string>
@@ -480,25 +468,15 @@
     <string name="connections_auth_confirm_otp_desc">Den generierten Code zum einmaligen Bestätigen anzeigen, statt ihn automatisch zu senden.</string>
     <string name="connections_vm_copied_short">Kopiert</string>
     <string name="connections_vm_terminal_not_found">Terminal-App nicht gefunden</string>
-    <string name="connections_mcp_badge">MCP</string>
     <string name="connections_local_distro_label">In Betriebssystem öffnen</string>
     <string name="connections_local_share_storage_title">Gerätespeicher freigeben</string>
     <string name="connections_local_share_storage_description">Hängt Ihren freigegebenen Speicher unter /storage und /sdcard in den Gast ein, damit er auf Ihre Dateien zugreifen kann. Gilt für alle lokalen Shells beim nächsten Start. Ausschalten, um Ihre Fotos und Downloads vor dem Gast zu verbergen.</string>
     <string name="connections_local_distro_active_default">Aktive Distribution (Standard)</string>
 
-    <string name="connections_section_openai">KI-Endpunkt</string>
-    <string name="connections_field_openai_host">Serveradresse</string>
-    <string name="connections_field_openai_host_hint">IP, Hostname oder vollständige http://-URL</string>
-    <string name="connections_field_openai_api_key">API-Schlüssel (optional)</string>
-    <string name="connections_field_openai_api_key_hint">Wird als Bearer-Token gesendet. Für Endpunkte ohne Schlüssel leer lassen.</string>
-    <string name="connections_field_openai_path_prefix">Pfad-Präfix (optional)</string>
-    <string name="connections_field_openai_path_prefix_hint">Wird vor /v1 eingefügt — z. B. /api</string>    <string name="connections_field_openai_protocol">Protokoll</string>
-    <string name="connections_field_openai_protocol_hint">Standard: OpenAI-kompatibel; Ollama, Anthropic und Gemini ändern Pfade und Authentifizierung.</string>
 
-    <string name="connections_openai_url_preview">Endpunkt-URL: %1$s</string>
     <!-- Email accounts (Proton / IMAP+SMTP) -->
 
-    <!-- USB forwarding, deploy password, FIDO auth, MCP toggle (#250) -->
+    <!-- USB forwarding, deploy password, FIDO auth (#250) -->
     <string name="connections_section_usb_forward">USB-Geräteweiterleitung</string>
     <string name="connections_helper_usb_forward">Exportiert beim Verbinden ein am Telefon angeschlossenes USB-Gerät über USB/IP zu diesem Host. Ein YubiKey erscheint auf dem Host für ssh-keygen -t ed25519-sk, wobei die Berührung am Telefon erfolgt. Das automatische Einbinden erfordert usbip und passwortloses sudo auf dem Host; andernfalls werden Export und Tunnel aufgebaut und du führst den angezeigten Einbinde-Befehl aus.</string>
     <string name="connections_field_usb_forward">USB-Gerät weiterleiten</string>
@@ -508,10 +486,6 @@
     <string name="connections_deploy_password_hint">Leer lassen, um mit dem gespeicherten Schlüssel dieses Profils bereitzustellen. Ein Passwort ist nur nötig, wenn sich der Server per Passwort authentifiziert (oder um eine Schlüssel-Passphrase / einen Jump-Host zu entsperren).</string>
     <string name="connections_auth_key_picker">Schlüssel: %1$s ▾</string>
     <string name="connections_auth_key_only">✓ Nur diesen Schlüssel verwenden</string>
-    <string name="connections_mcp_active">Der Agent arbeitet an dieser Verbindung — tippen, um MCP dafür zu deaktivieren</string>
-    <string name="connections_mcp_disabled">MCP für diese Verbindung deaktiviert — tippen zum Aktivieren</string>
-    <string name="connections_toggle_mcp_enabled">MCP-Agent auf dieser Verbindung erlauben</string>
-    <string name="connections_helper_mcp_enabled">Wenn aus, werden KI-Agent-Werkzeuge (MCP), die auf diese Verbindung abzielen, abgelehnt. Die Verbindung funktioniert für dich weiterhin normal.</string>
 
     <!-- Backfill 2026-07: strings added since the last i18n pass -->
     <string name="connections_android_shell_label">Native Android-Shell</string>
@@ -537,7 +511,6 @@
     <string name="rclone_import_reset_confirm">Gespeicherte rclone-Verbindungen entfernen und rclone.conf leeren? SSH-Schlüssel und andere Verbindungen bleiben erhalten.</string>
     <string name="rclone_import_reset_done">%1$d Speicherverbindung(en) und %2$d rclone.conf-Remote(s) gelöscht.</string>
     <string name="connections_section_spice">SPICE-Einstellungen</string>
-    <string name="connections_section_mcp">KI-Agent (MCP)</string>
     <string name="connections_rclone_configure_first">Tippe auf „Konfigurieren &amp; prüfen“, um dieses Remote zu speichern, bevor du die Verbindung speichern kannst.</string>
     <string name="connections_helper_spice_auth">SPICE verwendet ein einzelnes optionales Ticket/Passwort. Für einen Server ohne Ticket leer lassen.</string>
     <string name="connections_auth_any_hardware_key">Beliebiger Hardware-Schlüssel (FIDO)</string>

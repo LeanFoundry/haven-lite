@@ -44,8 +44,8 @@ class SshKeyRepository @Inject constructor(
 
     /**
      * Generate a hardware-resident SSH key and persist its row — the SSOT
-     * for the whole minting flow (the Keys screen and the MCP tool both
-     * funnel through here): alias minting with a collision probe, the row
+     * for the whole minting flow (the Keys screen funnels through here):
+     * alias minting with a collision probe, the row
      * construction ([SshKey.hardwareAlias] storage convention: empty
      * [SshKey.privateKeyBytes], [SshKey.biometricProtected] true, keyType
      * fixed to ecdsa-sha2-nistp256), and the orphan-alias cleanup.
@@ -225,7 +225,7 @@ class SshKeyRepository @Inject constructor(
      * Delete a key row, and with it every trace of the key. SSOT for the
      * hardware-resident branch: a row with [SshKey.hardwareAlias] also has
      * its AndroidKeyStore alias removed here, so *every* delete path — the
-     * Keys screen (single and multi-select), MCP tools, and USB-drive VM
+     * Keys screen (single and multi-select) and USB-drive VM
      * cleanup — cleans the secure chip without duplicating the logic at the
      * call sites.
      *

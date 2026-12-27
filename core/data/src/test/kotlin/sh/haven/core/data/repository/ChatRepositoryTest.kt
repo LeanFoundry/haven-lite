@@ -55,9 +55,9 @@ class ChatRepositoryTest {
         val repo = ChatRepository(dao, mockk(), context)
 
         repo.saveConversation(ChatConversation(id = "c1", profileId = "p1", title = "private note"))
-        // The DAO now holds the encrypted row; getById hands back exactly that.
-        coEvery { dao.getById("c1") } returns captured.captured
-        assertEquals("private note", repo.getConversation("c1")?.title)
+        // The DAO now holds the encrypted row; getAll hands back exactly that.
+        coEvery { dao.getAll() } returns listOf(captured.captured)
+        assertEquals("private note", repo.getAllConversations().single().title)
     }
 
     @Test
@@ -124,15 +124,16 @@ class ChatRepositoryTest {
     @Test
     fun `unreadable ciphertext degrades to empty string not a crash`() = runTest {
         val dao = mockk<ChatConversationDao>()
-        coEvery { dao.getById("c1") } returns
+        coEvery { dao.getAll() } returns listOf(
             sh.haven.core.data.db.entities.ChatConversation(
                 id = "c1", profileId = "p1",
                 // "ENC:" + a body no Tink keyset can ever decrypt.
                 title = "ENC:" + java.util.Base64.getEncoder().encodeToString(ByteArray(64)),
                 createdAt = 1, savedAt = 2, updatedAt = 3,
-            )
+            ),
+        )
         val repo = ChatRepository(dao, mockk(), context)
-        assertEquals("", repo.getConversation("c1")?.title)
+        assertEquals("", repo.getAllConversations().single().title)
     }
 
     @Test
@@ -146,21 +147,5 @@ class ChatRepositoryTest {
             messageDao.deleteMessagesByProfileId("p1")
             conversationDao.deleteByProfileId("p1")
         }
-    }
-
-    @Test
-    fun `deleting a conversation also drops its messages`() = runTest {
-        val conversationDao = mockk<ChatConversationDao>(relaxUnitFun = true)
-        val messageDao = mockk<ChatMessageDao>(relaxUnitFun = true)
-        ChatRepository(conversationDao, messageDao, context).deleteConversation("c1")
-        coVerify { messageDao.deleteByConversationId("c1") }
-        coVerify { conversationDao.deleteById("c1") }
-    }
-
-    @Test
-    fun `missing conversation resolves to null`() = runTest {
-        val dao = mockk<ChatConversationDao>()
-        coEvery { dao.getById("nope") } returns null
-        assertNull(ChatRepository(dao, mockk(), context).getConversation("nope"))
     }
 }

@@ -3,7 +3,6 @@ package sh.haven.core.glkvm
 import okhttp3.FormBody
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
-import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -11,7 +10,6 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.WebSocket
 import okhttp3.WebSocketListener
 import okio.ByteString
-import org.json.JSONArray
 import org.json.JSONObject
 import java.io.InterruptedIOException
 import java.net.SocketTimeoutException
@@ -31,7 +29,6 @@ import kotlin.math.sign
 open class GlkvmException(
     message: String,
     cause: Throwable? = null,
-    val statusCode: Int? = null,
 ) : RuntimeException(message, cause)
 
 /** Raised when the pinned TLS certificate does not match the server's. */
@@ -114,9 +111,6 @@ class GlkvmClient private constructor(
 
     @Volatile
     private var glAdaptiveCleared: Boolean = false
-
-    @Volatile
-    private var inactivitySupported: Boolean? = null
 
     @Volatile
     private var closedClient: Boolean = false
@@ -241,7 +235,6 @@ class GlkvmClient private constructor(
         if (force) {
             closeStreamSession()
             glAdaptiveCleared = false
-            inactivitySupported = null
         }
         val form = FormBody.Builder().add("user", user).add("passwd", password).build()
         val req = Request.Builder()
@@ -328,27 +321,25 @@ class GlkvmClient private constructor(
         path: String,
         query: Map<String, String> = emptyMap(),
         body: String? = null,
-        contentType: String? = null,
         retry: Boolean = true,
     ): String {
         val auth = login(force = false)
         val (_, rb) = buildAuthedRequest(path, auth, query)
-        if (body != null) rb.post(body.toRequestBody(contentType?.toMediaType()))
+        if (body != null) rb.post(body.toRequestBody(null))
         http.newCall(rb.build()).execute().use { resp ->
             val text = resp.body?.string().orEmpty()
             when {
                 resp.code == 401 && retry -> {
                     login(force = true)
-                    return callText(method, path, query, body, contentType, retry = false)
+                    return callText(method, path, query, body, retry = false)
                 }
                 // GL fork: unknown-but-format-valid token -> 403 ForbiddenError.
                 resp.code == 403 && text.contains("ForbiddenError") && retry -> {
                     login(force = true)
-                    return callText(method, path, query, body, contentType, retry = false)
+                    return callText(method, path, query, body, retry = false)
                 }
                 resp.code >= 400 -> throw GlkvmException(
                     "$method $path -> HTTP ${resp.code}: ${text.take(200)}",
-                    statusCode = resp.code,
                 )
             }
             return text
@@ -365,63 +356,6 @@ class GlkvmClient private constructor(
         val json = callJson(path, query, body = "")
         if (!json.optBoolean("ok", true)) {
             throw GlkvmException("$path: ${json.optString("message").ifEmpty { json.toString().take(120) }}")
-        }
-    }
-
-    // -- mouse jiggler ---------------------------------------------------------
-
-    /**
-     * Mouse jiggler state from GET /api/hid: {enabled, active, interval, schedule}.
-     * Empty object on firmware that does not expose it. The GL fork's "wobble"
-     * runs when enabled AND (web-UI button state OR in-schedule); the button
-     * state is runtime-only and a reboot clears it, so headless use needs a
-     * schedule (see [setJigglerSchedule]) to stay active across reboots.
-     */
-    fun jigglerState(): JSONObject =
-        callJson("/api/hid").optJSONObject("result")?.optJSONObject("jiggler") ?: JSONObject()
-
-    /**
-     * Persist + activate a jiggler schedule. [periods] is a list of
-     * {"start":"HH:MM","end":"HH:MM"} day-windows. JSON-body endpoint
-     * (reads request.json) — a form body 500s. The schedule survives reboots.
-     */
-    fun setJigglerSchedule(periods: JSONArray) {
-        val body = JSONObject().put("periods", periods).toString()
-        val text = callText(
-            "POST", "/api/hid/set_jiggler_schedule",
-            body = body, contentType = "application/json",
-        )
-        val json = runCatching { JSONObject(text) }
-            .getOrElse { throw GlkvmException("/api/hid/set_jiggler_schedule: non-JSON body: ${text.take(120)}") }
-        if (!json.optBoolean("ok", true)) {
-            throw GlkvmException(
-                "/api/hid/set_jiggler_schedule: ${json.optString("message").ifEmpty { json.toString().take(120) }}",
-            )
-        }
-    }
-
-    /**
-     * Seconds since the last HID input on the target (any source: this client, a
-     * human at the KVM console, or another kvmd client). Null when the firmware
-     * does not expose the endpoint — the GL fork 404s `/api/hid/inactivity`, so
-     * a structured 404 is cached for the authenticated session and reset on
-     * forced relogin.
-     */
-    fun hidInactivitySeconds(): Double? {
-        if (inactivitySupported == false) return null
-        return try {
-            val j = callJson("/api/hid/inactivity")
-            inactivitySupported = true
-            val r = j.optJSONObject("result")
-            val v = r?.optDouble("inactivity", -1.0) ?: j.optDouble("inactivity", -1.0)
-            v.takeIf { it >= 0.0 }
-        } catch (e: GlkvmException) {
-            if (e.statusCode == 404) {
-                inactivitySupported = false
-                null
-            } else {
-                throw e
-            }
         }
     }
 

@@ -21,7 +21,6 @@ import sh.haven.core.ssh.SshSessionManager
 import sh.haven.core.ssh.TerminalAttachment
 import sh.haven.core.ssh.TerminalAttachmentProvider
 import sh.haven.core.ssh.TerminalSession
-import sh.haven.feature.terminal.agent.TerminalSessionRegistry
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
@@ -63,14 +62,11 @@ class SshTerminalEmulatorOwner @Inject constructor(
     private val connectionRepository: ConnectionRepository,
     @ApplicationContext private val appContext: Context,
     private val preferencesRepository: UserPreferencesRepository,
-    private val registry: TerminalSessionRegistry,
     private val inlineImageConsent: InlineImageConsentRegistry,
 ) {
     /** Per-session emulator + output pipeline, owned here across ViewModel cycles. */
     class Bundle(
         val sessionId: String,
-        /** Kept so teardown can attribute the retained final screen (#58 soak). */
-        val profileId: String?,
         val label: String?,
         val oscHandler: OscHandler,
         val cwdFlow: MutableStateFlow<String?>,
@@ -80,7 +76,6 @@ class SshTerminalEmulatorOwner @Inject constructor(
         val sudoDetector: SudoPromptDetector = SudoPromptDetector(),
     ) {
         lateinit var emulator: TerminalEmulator
-        lateinit var feedOutput: (ByteArray, Int, Int) -> Unit
 
         @Volatile var session: TerminalSession? = null
         @Volatile var closed: Boolean = false
@@ -223,7 +218,6 @@ class SshTerminalEmulatorOwner @Inject constructor(
 
         val bundle = Bundle(
             sessionId,
-            state.profileId,
             profile?.label,
             oscHandler,
             cwdFlow,
@@ -233,8 +227,7 @@ class SshTerminalEmulatorOwner @Inject constructor(
         )
         val writeBuffer = EmulatorWriteBuffer({ bundle.emulatorOrNull() }, recorder)
         bundle.writeBuffer = writeBuffer
-        // OSC scan → mouse-mode scan → emulator. Same pipeline the agent's
-        // feed_terminal_output goes through; synchronized on the OSC handler
+        // OSC scan → mouse-mode scan → emulator; synchronized on the OSC handler
         // because its scanner state is not thread-safe.
         val feedOutput: (ByteArray, Int, Int) -> Unit = { data, offset, length ->
             synchronized(oscHandler) {
@@ -245,7 +238,6 @@ class SshTerminalEmulatorOwner @Inject constructor(
                 if (len > 0) writeBuffer.append(oscHandler.outputBuf, 0, len)
             }
         }
-        bundle.feedOutput = feedOutput
 
         val scheme = profile?.terminalColorScheme
             ?.let { runCatching { UserPreferencesRepository.TerminalColorScheme.valueOf(it) }.getOrNull() }
@@ -282,20 +274,6 @@ class SshTerminalEmulatorOwner @Inject constructor(
         if (previous != null && previous !== bundle) {
             closeBundleResources(previous)
         }
-
-        // Pre-register so MCP reads (read_terminal_snapshot / feed_terminal_output)
-        // work from connect time, before any UI tab mounts.
-        registry.register(sessionId, emulator)
-        registry.setAgentHandles(
-            sessionId,
-            mouseTracker.mouseMode,
-            mouseTracker.activeMouseMode,
-            mouseTracker.bracketPasteMode,
-            mouseTracker.altScreen,
-            mouseTracker.cursorKeyAppMode,
-            oscHandler,
-            feedOutput,
-        )
 
         return object : TerminalAttachment {
             override val onData: (ByteArray, Int, Int) -> Unit = feedOutput
@@ -336,14 +314,12 @@ class SshTerminalEmulatorOwner @Inject constructor(
         b.closed = true
         b.writeBuffer?.close()
         b.recorder?.close()
-        registry.unregister(sessionId, b.profileId, b.label)
         // Deny + free the consent state: a prompt parked on this emulator's
         // gate must not outlive it (#583).
         inlineImageConsent.drop(sessionId)
         // Frees the native terminal now rather than whenever the collector next
-        // runs (#509). Unregistering and marking closed first matters: it stops
-        // the MCP agent and EmulatorWriteBuffer from handing out or writing to
-        // this emulator before close runs.
+        // runs (#509). Marking closed first matters: it stops EmulatorWriteBuffer
+        // from writing to this emulator before close runs.
         closeEmulatorSafely(b)
         Log.d(TAG, "Disposed SSH emulator bundle for $sessionId")
     }

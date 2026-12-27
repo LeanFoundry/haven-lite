@@ -618,10 +618,8 @@ fun DesktopManagerScreen(viewModel: DesktopViewModel = hiltViewModel()) {
 }
 
 /**
- * "App windows" section: the user-facing half of the agent's `present_app`.
- * Lists saved single-app windows (user-defined + ones the assistant
- * launched) with Launch/delete, and an add button. Launching opens the same
- * present_media overlay the assistant uses.
+ * "App windows" section: lists saved single-app windows with Launch/delete,
+ * and an add button. Launching opens the app-window overlay.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

@@ -45,7 +45,6 @@ class BuildGraphHygieneTest {
     fun `dead module dependencies and hardcoded org-json versions stay pruned`() {
         val root = repoRoot()
         val forbiddenEdges = mapOf(
-            "core/openai/build.gradle.kts" to listOf(":core:ssh", ":core:tunnel"),
             "feature/settings/build.gradle.kts" to listOf(":core:ssh", ":feature:tunnel"),
             "feature/rdp/build.gradle.kts" to listOf(":core:knock", ":core:ssh", ":core:mosh", ":core:et"),
             "core/tunnel/build.gradle.kts" to listOf(":core:security"),

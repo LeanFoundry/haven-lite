@@ -37,7 +37,7 @@ okhttp = "5.5.1"
 # need the real artifact. Runtime code keeps android.jar's org.json.
 orgjson = "20260814"
 # QR / barcode + on-device RapidOCR (PP-OCRv4 via ONNX Runtime) for the
-# terminal's Scan/Recognize attach options and remote-desktop MCP OCR.
+# terminal's Scan/Recognize attach options.
 # ZXing core is pure Java (Apache 2.0). ONNX Runtime is MIT-licensed on Central.
 zxing = "3.5.4"
 onnxruntime = "1.32.0"
@@ -115,9 +115,8 @@ orgjson = { group = "org.json", name = "json", version.ref = "orgjson" }
 # Terminal
 termlib = { group = "org.connectbot", name = "termlib", version.ref = "termlib" }
 
-# Scan / OCR — feeds the terminal's paperclip → camera/photo flow and the
-# remote-desktop MCP OCR + k-d tree spatial index. ZXing-core stays pure Java
-# (no Android dep), and ONNX Runtime ships native libs per ABI on Maven Central.
+# Scan / OCR — feeds the terminal's paperclip → camera/photo flow.
+# ZXing-core stays pure Java (no Android dep), and ONNX Runtime ships native libs per ABI on Maven Central.
 zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxing" }
 onnxruntime-android = { group = "com.microsoft.onnxruntime", name = "onnxruntime-android", version.ref = "onnxruntime" }
 usbserial = { group = "com.github.mik3y", name = "usb-serial-for-android", version.ref = "usbSerial" }

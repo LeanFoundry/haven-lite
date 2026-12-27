@@ -149,7 +149,7 @@ class BtSerialSessionTest {
         assertTrue(session != null)
         assertTrue(mgr.isProfileConnected("p1"))
 
-        mgr.sendInput(id, "show version\n")
+        mgr.sessions.value[id]!!.session!!.sendInput("show version\n".toByteArray())
         assertArrayEquals("show version\n".toByteArray(), transport.appToDevice.toByteArray())
 
         mgr.removeSession(id)

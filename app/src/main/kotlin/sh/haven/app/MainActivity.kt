@@ -24,7 +24,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -33,22 +32,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.viewinterop.AndroidView
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import sh.haven.core.data.agent.PresentedMediaKind
-import sh.haven.app.agent.AppWindowConnectionStore
-import sh.haven.app.agent.AppWindowVncController
-import sh.haven.app.agent.PipController
+import sh.haven.app.desktop.AppWindowConnectionStore
+import sh.haven.app.desktop.AppWindowVncController
+import sh.haven.app.desktop.PipController
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
-import sh.haven.app.agent.ConsentHost
-import sh.haven.core.data.agent.AgentConsentManager
 import sh.haven.app.navigation.HavenNavHost
 import sh.haven.core.data.preferences.UserPreferencesRepository
 import sh.haven.core.data.repository.ConnectionRepository
@@ -68,27 +60,18 @@ class MainActivity : AppCompatActivity() {
     // Eagerly injected to trigger one-time password encryption migration
     @Inject lateinit var connectionRepository: ConnectionRepository
     @Inject lateinit var sshKeyRepository: sh.haven.core.data.repository.SshKeyRepository
-    @Inject lateinit var openAiSessionManager: sh.haven.core.openai.OpenAiSessionManager
     // Published to FidoAuthenticator in onResume so NFC reader mode can
     // be enabled during FIDO2 SSH assertions. Without this, Nitrokey /
     // SoloKey / YubiKey-over-NFC flows never saw a Tag (#15).
     @Inject lateinit var fidoAuthenticator: FidoAuthenticator
-    // Tracks foreground state so AgentConsentManager can fail-closed
-    // when there's no activity to render the prompt. The §85 rule
-    // forbids letting destructive agent calls slip through silently.
-    @Inject lateinit var agentConsentManager: AgentConsentManager
 
     @Inject lateinit var prootIdleReaper: ProotIdleReaper
-    // Cross-tab navigation verbs: HavenNavHost collects from this so an
-    // MCP `navigate_sftp_browser` switches the pager to the right tab.
+    // Cross-tab navigation verbs: HavenNavHost collects from this to switch
+    // the pager to the right tab.
     @Inject lateinit var agentUiCommandBus: sh.haven.core.data.agent.AgentUiCommandBus
     // App-global user-facing messages (e.g. shell-closed connect errors);
     // HavenNavHost shows these in a root snackbar over every screen (#215 follow-up).
     @Inject lateinit var userMessageBus: sh.haven.core.data.message.UserMessageBus
-    // The foreground notification's "Agent log" action lands here as a launch
-    // intent extra; routed via this holder's latched flag so a cold-start tap
-    // (or one behind the biometric lock) isn't dropped (#239).
-    @Inject lateinit var mcpStatusHolder: sh.haven.core.data.agent.McpStatusHolder
     // Cert renewal request bus: notifications fire haven://renew-cert/<id>
     // intents which land here and we re-publish via the existing
     // AgentUiCommandBus so HavenNavHost flips to Keys and KeysViewModel
@@ -96,7 +79,7 @@ class MainActivity : AppCompatActivity() {
     // Keystore biometric gate: a fetch on a BIOMETRIC_PROTECTED entry
     // queues a request here, this Activity collects, runs
     // BiometricPrompt, and posts the decision back. Foreground tracking
-    // mirrors AgentConsentManager (fail-closed when backgrounded).
+    // makes it fail-closed when backgrounded.
     @Inject lateinit var biometricGate: sh.haven.core.data.keystore.BiometricGate
     @Inject lateinit var agentSignApprover: sh.haven.app.agentsign.AgentSignApprover
     // Workspace launcher (singleton) — invoked when a launcher
@@ -111,11 +94,6 @@ class MainActivity : AppCompatActivity() {
     // the overlay→PiP→overlay round-trip.
     @Inject lateinit var pipController: PipController
     @Inject lateinit var appWindowConnectionStore: AppWindowConnectionStore
-    // Lets the MCP agent endpoint capture and drive Haven's own UI
-    // (self-hosting loop, §1a). Holds a weak ref to the foreground
-    // activity; attach/detach mirror fidoAuthenticator's lifecycle.
-    @Inject lateinit var havenUiBridge: sh.haven.app.agent.HavenUiBridge
-
     @Inject lateinit var taskerOverlayCoordinator: sh.haven.app.tasker.TaskerOverlayCoordinator
 
     @Inject lateinit var updateChecker: sh.haven.core.data.update.UpdateChecker
@@ -153,30 +131,16 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         exitIfDisconnected()
         fidoAuthenticator.setActiveActivity(this)
-        agentConsentManager.setForegroundActive(true)
         biometricGate.setForegroundActive(true)
         prootIdleReaper.onForeground()
-        havenUiBridge.attach(this)
         // The keyboard grab service stays unbound after Haven's process dies.
         sh.haven.core.ui.KeyboardGrabFallback.recoverIfStopped(this)
-        // A pairing attempt blocked while backgrounded is re-prompted now that
-        // a foreground activity can render the sheet — this is what the
-        // pairing notification's tap-to-open promises. No-op when nothing is
-        // remembered.
-        lifecycleScope.launch {
-            agentConsentManager.repromptBlockedPairing()?.let { client ->
-                androidx.core.app.NotificationManagerCompat.from(this@MainActivity)
-                    .cancel(HavenApp.consentNotifId(client, sh.haven.core.data.agent.AgentConsentManager.PAIRING_TOOL_NAME))
-            }
-        }
     }
 
     override fun onPause() {
         fidoAuthenticator.clearActiveActivity(this)
-        agentConsentManager.setForegroundActive(false)
         biometricGate.setForegroundActive(false)
         prootIdleReaper.onBackground()
-        havenUiBridge.detach(this)
         super.onPause()
     }
 
@@ -208,7 +172,6 @@ class MainActivity : AppCompatActivity() {
         handleConnectDeepLink(intent)
         handleStandardSchemeDeepLink(intent)
         handleOpenUsbDriveIntent(intent)
-        handleOpenAgentLogExtra(intent)
         handleTaskerRunIntent(intent)
         handleBackupShortcutIntent(intent)
         handleShareIntakeResult(intent)
@@ -230,8 +193,8 @@ class MainActivity : AppCompatActivity() {
         intent.removeExtra(ShareIntakeActivity.EXTRA_SHARE_RESULT_MESSAGE)
         intent.removeExtra(ShareIntakeActivity.EXTRA_SHARE_RESULT_NAMES)
         // #959 step 7: a single shared archive is auto-presented in the
-        // extraction overlay — the same latched command path the MCP verbs
-        // use, so a cold start (share → Haven not yet running) still lands.
+        // extraction overlay — a latched command path, so a cold start
+        // (share → Haven not yet running) still lands.
         // Everything else (multiple files, non-archives) keeps the Files-tab
         // navigation + snackbar behavior.
         val singleArchive = names?.singleOrNull()?.takeIf(::isArchiveFileName)
@@ -285,19 +248,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * The foreground notification's "Agent log" action (posted while the MCP
-     * endpoint runs) fires the launch intent with this extra. Latch it on
-     * [mcpStatusHolder] — HavenNavHost collects the flag and opens the Agent
-     * Activity overlay. Extra cleared once consumed so a configuration change
-     * doesn't re-open it (#239).
-     */
-    private fun handleOpenAgentLogExtra(intent: Intent?) {
-        if (intent?.getBooleanExtra(SshConnectionService.EXTRA_OPEN_AGENT_LOG, false) != true) return
-        intent.removeExtra(SshConnectionService.EXTRA_OPEN_AGENT_LOG)
-        mcpStatusHolder.requestOpenActivityLog()
-    }
-
-    /**
      * If [intent] carries an app-window launch action (home-screen pinned
      * shortcut tap), start the cage and present it. Cold-start safe — the
      * launcher queues straight onto the retained presentation queue, so a
@@ -347,19 +297,17 @@ class MainActivity : AppCompatActivity() {
      * API 26–30 auto-enter fallback: those releases lack
      * `setAutoEnterEnabled`, so enter PiP explicitly when the user leaves
      * while an app window is open. On API 31+ the armed params auto-enter.
-     * Only an APP_WINDOW auto-enters — an image/web sheet floats only via the
-     * explicit PiP button (auto-PiP'ing a static image on Home is surprising).
      */
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S &&
-            pipController.activePipMedia.value?.kind == PresentedMediaKind.APP_WINDOW
+            pipController.activePipMedia.value != null
         ) {
             runCatching { enterPictureInPictureMode(buildPipParams()) }
         }
     }
 
-    /** Explicit PiP from a present_media / present_web / app-window overlay button. */
+    /** Explicit PiP from a presentation / app-window overlay button. */
     fun enterPipForMedia() {
         if (pipController.activePipMedia.value == null) return
         runCatching { enterPictureInPictureMode(buildPipParams()) }
@@ -369,35 +317,23 @@ class MainActivity : AppCompatActivity() {
         val builder = PictureInPictureParams.Builder()
             .setAspectRatio(currentPipAspect())
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            // Only a live app window auto-enters PiP on Home; image/web are
-            // explicit-tap only.
-            builder.setAutoEnterEnabled(
-                pipController.activePipMedia.value?.kind == PresentedMediaKind.APP_WINDOW,
-            )
+            builder.setAutoEnterEnabled(pipController.activePipMedia.value != null)
         }
         return builder.build()
     }
 
-    /** Aspect ratio for the current PiP item — VNC frame for an app window,
-     *  intrinsic size for an image / PDF, 16:9 for a WebView — clamped to
+    /** Aspect ratio of the current PiP window's VNC frame, clamped to
      *  Android's allowed PiP range, with a 16:9 fallback. (#225) */
     private fun currentPipAspect(): Rational {
         val media = pipController.activePipMedia.value ?: return Rational(16, 9)
-        val dims: Pair<Int, Int>? = when (media.kind) {
-            PresentedMediaKind.APP_WINDOW -> {
-                val sid = media.sessionId
-                val h = media.host
-                val p = media.port
-                if (sid != null && h != null && p != null) {
-                    appWindowConnectionStore.controllerFor(sid, h, p).frame.value
-                        ?.let { it.width to it.height }
-                } else null
-            }
-            PresentedMediaKind.IMAGE -> media.filePath?.let { imageDims(it) }
-            PresentedMediaKind.WEB ->
-                if (media.mimeType == "application/pdf") media.filePath?.let { pdfFirstPageDims(it) }
-                else null // HTML/SVG WebView has no intrinsic size → 16:9
-            else -> null
+        val sid = media.sessionId
+        val host = media.host
+        val port = media.port
+        val dims: Pair<Int, Int>? = if (sid != null && host != null && port != null) {
+            appWindowConnectionStore.controllerFor(sid, host, port).frame.value
+                ?.let { it.width to it.height }
+        } else {
+            null
         }
         val (w, h) = dims ?: return Rational(16, 9)
         if (w <= 0 || h <= 0) return Rational(16, 9)
@@ -405,25 +341,6 @@ class MainActivity : AppCompatActivity() {
         // Android rejects aspect ratios outside roughly [1:2.39, 2.39:1].
         return if (ratio in 0.42f..2.39f) Rational(w, h) else Rational(16, 9)
     }
-
-    /** Width/height of an image file via a bounds-only decode (no pixels). */
-    private fun imageDims(path: String): Pair<Int, Int>? = runCatching {
-        val opts = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        android.graphics.BitmapFactory.decodeFile(path, opts)
-        if (opts.outWidth > 0 && opts.outHeight > 0) opts.outWidth to opts.outHeight else null
-    }.getOrNull()
-
-    /** Width/height of a PDF's first page. */
-    private fun pdfFirstPageDims(path: String): Pair<Int, Int>? = runCatching {
-        android.os.ParcelFileDescriptor.open(
-            java.io.File(path), android.os.ParcelFileDescriptor.MODE_READ_ONLY,
-        ).use { pfd ->
-            android.graphics.pdf.PdfRenderer(pfd).use { r ->
-                if (r.pageCount <= 0) null
-                else r.openPage(0).use { pg -> pg.width to pg.height }
-            }
-        }
-    }.getOrNull()
 
     /**
      * Parse `haven://renew-cert/<keyId>` deep links posted by
@@ -520,16 +437,14 @@ class MainActivity : AppCompatActivity() {
 
     /**
      * If [intent] carries a workspace launch action (long-press shortcut
-     * tap, or a `compose_workspace` MCP call routed through here in a
-     * future patch), kick off the launcher. Idempotent — extras are
-     * cleared once consumed so a configuration change doesn't replay.
+     * tap), kick off the launcher. Idempotent — extras are cleared once
+     * consumed so a configuration change doesn't replay.
      */
     /**
-     * Connection launcher shortcut tap (#699): dial the profile directly
-     * through the same command an MCP `connect_profile` uses — the intent
-     * is app-issued (no BROWSABLE action), so unlike the haven://connect
-     * deep link there is no drive-by confirm sheet. Extras are cleared once
-     * consumed so a configuration change doesn't replay.
+     * Connection launcher shortcut tap (#699): dial the profile directly —
+     * the intent is app-issued (no BROWSABLE action), so unlike the
+     * haven://connect deep link there is no drive-by confirm sheet. Extras
+     * are cleared once consumed so a configuration change doesn't replay.
      */
     private fun handleConnectionShortcut(intent: Intent?) {
         if (intent?.action != sh.haven.app.launcher.LauncherShortcutManager.ACTION_LAUNCH_CONNECTION) return
@@ -577,7 +492,6 @@ class MainActivity : AppCompatActivity() {
         handleConnectDeepLink(intent)
         handleStandardSchemeDeepLink(intent)
         handleOpenUsbDriveIntent(intent)
-        handleOpenAgentLogExtra(intent)
         handleTaskerRunIntent(intent)
         handleBackupShortcutIntent(intent)
         handleShareIntakeResult(intent)
@@ -672,26 +586,14 @@ class MainActivity : AppCompatActivity() {
                 val pipWin = activePipMedia
                 sh.haven.core.ui.ProvideExternalDisplayProjection {
                     if (inPip && pipWin != null) {
-                        // In PiP: render just the item, full-bleed on black. PiP is
+                        // In PiP: render just the window, full-bleed on black. PiP is
                         // view-only on Android — interaction resumes on expand. (#225)
-                        when (pipWin.kind) {
-                            PresentedMediaKind.APP_WINDOW -> {
-                                if (pipWin.sessionId != null && pipWin.host != null && pipWin.port != null) {
-                                    PipAppWindow(
-                                        appWindowConnectionStore.controllerFor(
-                                            pipWin.sessionId!!, pipWin.host!!, pipWin.port!!,
-                                        ),
-                                    )
-                                }
-                            }
-                            PresentedMediaKind.IMAGE -> pipWin.filePath?.let { PipImage(it) }
-                            PresentedMediaKind.WEB ->
-                                if (pipWin.mimeType == "application/pdf") {
-                                    pipWin.filePath?.let { PipPdfFirstPage(it) }
-                                } else {
-                                    pipWin.url?.let { PipWebView(it) }
-                                }
-                            else -> {}
+                        if (pipWin.sessionId != null && pipWin.host != null && pipWin.port != null) {
+                            PipAppWindow(
+                                appWindowConnectionStore.controllerFor(
+                                    pipWin.sessionId!!, pipWin.host!!, pipWin.port!!,
+                                ),
+                            )
                         }
                     } else if (biometricEnabled && !unlocked) {
                         BiometricLockScreen(
@@ -705,8 +607,6 @@ class MainActivity : AppCompatActivity() {
                             sshKeyRepository = sshKeyRepository,
                             agentUiCommandBus = agentUiCommandBus,
                             userMessageBus = userMessageBus,
-                            openAiSessionManager = openAiSessionManager,
-                            mcpStatusHolder = mcpStatusHolder,
                             updateChecker = updateChecker,
                         )
                         val pendingConnId by pendingConnectionId
@@ -716,16 +616,12 @@ class MainActivity : AppCompatActivity() {
                                 pendingConnectionId.value = null
                             }
                         }
-                        // Floats above whatever screen is active so an
-                        // agent's consent prompt is unmissable. No-op when
-                        // there are no pending requests.
-                        ConsentHost()
-                        // Same top-of-tree pattern: an agent-pushed image or
-                        // sound (present_media) floats over the active screen.
-                        sh.haven.app.agent.PresentationHost()
+                        // Top-of-tree: a presented app window floats over
+                        // the active screen.
+                        sh.haven.app.desktop.PresentationHost()
                         // Backgrounded app windows dock here as draggable edge
                         // icons; tap restores one to the PresentationHost overlay.
-                        sh.haven.app.agent.EdgeIconDock()
+                        sh.haven.app.desktop.EdgeIconDock()
                         // Same pattern for BIOMETRIC_PROTECTED keystore
                         // fetches — the gate publishes; this host renders
                         // BiometricPrompt; the result resumes the
@@ -789,7 +685,7 @@ private fun PipAppWindow(controller: AppWindowVncController) {
     PipBitmap(frame?.asImageBitmap())
 }
 
-/** Full-bleed bitmap on black — the shared body for the image and PDF PiP views. */
+/** Full-bleed bitmap on black. */
 @Composable
 private fun PipBitmap(bitmap: ImageBitmap?) {
     Box(
@@ -806,87 +702,5 @@ private fun PipBitmap(bitmap: ImageBitmap?) {
                 contentScale = ContentScale.Fit,
             )
         }
-    }
-}
-
-/** PiP for a present_media image: the decoded file, full-bleed. (#225) */
-@Composable
-private fun PipImage(path: String) {
-    val bitmap by produceState<ImageBitmap?>(initialValue = null, path) {
-        value = withContext(Dispatchers.Default) {
-            runCatching { android.graphics.BitmapFactory.decodeFile(path)?.asImageBitmap() }
-                .getOrNull()
-        }
-    }
-    PipBitmap(bitmap)
-}
-
-/** PiP for a present_web PDF: the first page rasterised, full-bleed. (#225) */
-@Composable
-private fun PipPdfFirstPage(path: String) {
-    val bitmap by produceState<ImageBitmap?>(initialValue = null, path) {
-        value = withContext(Dispatchers.Default) {
-            runCatching {
-                android.os.ParcelFileDescriptor.open(
-                    java.io.File(path), android.os.ParcelFileDescriptor.MODE_READ_ONLY,
-                ).use { pfd ->
-                    android.graphics.pdf.PdfRenderer(pfd).use { r ->
-                        if (r.pageCount <= 0) return@runCatching null
-                        r.openPage(0).use { page ->
-                            val w = 1080
-                            val h = (w.toFloat() * page.height / page.width).toInt().coerceAtLeast(1)
-                            val bmp = android.graphics.Bitmap.createBitmap(
-                                w, h, android.graphics.Bitmap.Config.ARGB_8888,
-                            )
-                            bmp.eraseColor(android.graphics.Color.WHITE)
-                            page.render(
-                                bmp, null, null,
-                                android.graphics.pdf.PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY,
-                            )
-                            bmp.asImageBitmap()
-                        }
-                    }
-                }
-            }.getOrNull()
-        }
-    }
-    PipBitmap(bitmap)
-}
-
-/** PiP for a present_web HTML/SVG page: a live WebView loading the loopback
- *  URL. Renders live; view-only in PiP (no touch until the window expands). (#225) */
-@android.annotation.SuppressLint("SetJavaScriptEnabled") // deliberate; no JS bridge exposed
-@Composable
-private fun PipWebView(url: String) {
-    Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
-        AndroidView(
-            factory = { ctx ->
-                android.webkit.WebView(ctx).apply {
-                    webViewClient = object : android.webkit.WebViewClient() {
-                        override fun shouldOverrideUrlLoading(
-                            view: android.webkit.WebView?,
-                            request: android.webkit.WebResourceRequest?,
-                        ): Boolean {
-                            val scheme = request?.url?.scheme?.lowercase()
-                            return scheme != "http" && scheme != "https"
-                        }
-                    }
-                    // Match the sheet's WebContent: JS/DOM storage default off
-                    // and blank any scripted page; block local file/content URLs.
-                    settings.javaScriptEnabled = true
-                    settings.domStorageEnabled = true
-                    settings.allowFileAccess = false
-                    settings.allowContentAccess = false
-                    @Suppress("DEPRECATION")
-                    settings.allowFileAccessFromFileURLs = false
-                    @Suppress("DEPRECATION")
-                    settings.allowUniversalAccessFromFileURLs = false
-                    settings.useWideViewPort = true
-                    settings.loadWithOverviewMode = true
-                    loadUrl(url)
-                }
-            },
-            modifier = Modifier.fillMaxSize(),
-        )
     }
 }

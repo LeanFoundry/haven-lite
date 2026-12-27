@@ -6,7 +6,6 @@
     <string name="nav_keys">Clés</string>
     <string name="nav_sftp">Fichiers</string>
     <string name="nav_settings">Paramètres</string>
-    <string name="nav_chat">Chat</string>
     <string name="common_cancel">Annuler</string>
     <string name="common_save">Enregistrer</string>
     <string name="common_done">Terminé</string>
@@ -29,7 +28,6 @@
     <string name="common_reset">Réinitialiser</string>
     <string name="common_allow">Autoriser</string>
     <string name="common_not_now">Pas maintenant</string>
-    <string name="common_import">Importer</string>
     <string name="common_add">Ajouter</string>
     <string name="common_download">Télécharger</string>
     <string name="common_github">GitHub</string>

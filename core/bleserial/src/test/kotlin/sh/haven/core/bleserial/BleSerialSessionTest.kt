@@ -64,7 +64,7 @@ class BleSerialSessionTest {
         mgr.connectSession(id)
         mgr.createTerminalSession(id) { _, _, _ -> }
 
-        mgr.sendInput(id, "G28\n")
+        mgr.sessions.value[id]!!.session!!.sendInput("G28\n".toByteArray())
         assertEquals(1, link.written.size)
         assertArrayEquals("G28\n".toByteArray(), link.written[0])
     }

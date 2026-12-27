@@ -8,8 +8,8 @@ import sh.haven.core.data.db.entities.WorkspaceProfile
 
 class LauncherShortcutManagerTest {
 
-    private fun conn(id: String, label: String = id, lastConnected: Long? = null, type: String = "SSH") =
-        ConnectionProfile(id = id, label = label, host = "$id.example.com", username = "u", connectionType = type, lastConnected = lastConnected)
+    private fun conn(id: String, label: String = id, lastConnected: Long? = null) =
+        ConnectionProfile(id = id, label = label, host = "$id.example.com", username = "u", lastConnected = lastConnected)
 
     private fun ws(id: String, updatedAt: Long) =
         WorkspaceProfile(id = id, name = id, updatedAt = updatedAt)
@@ -61,16 +61,6 @@ class LauncherShortcutManagerTest {
         val wss = (1..8).map { ws("w$it", it.toLong() * 100) }
         val ids = LauncherShortcutManager.selectShortcuts(emptyList(), wss).map { it.shortcutId.toSpecId() }
         assertEquals(listOf("w8", "w7", "w6", "w5", "w4"), ids)
-    }
-
-    @Test
-    fun excludesOpenaiProfiles() {
-        val conns = listOf(
-            conn("ssh", lastConnected = 3),
-            conn("box", lastConnected = 2, type = "OPENAI"),
-        )
-        val ids = LauncherShortcutManager.selectShortcuts(conns, emptyList()).map { it.shortcutId.toSpecId() }
-        assertEquals(listOf("ssh"), ids)
     }
 
     @Test

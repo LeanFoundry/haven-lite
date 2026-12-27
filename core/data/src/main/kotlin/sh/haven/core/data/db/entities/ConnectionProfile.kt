@@ -275,8 +275,7 @@ data class ConnectionProfile @Ignore constructor(
      * OPENAI: which wire protocol the endpoint speaks. Null/empty = OPENAI
      * (OpenAI-compatible `/v1/chat/completions`). Other values: OLLAMA
      * (Ollama's native /api), ANTHROPIC (Messages API), GEMINI
-     * (generativelanguage). See `AiProtocol` in :core:openai — kept as a raw
-     * string here because :core:data does not depend on that module.
+     * (generativelanguage).
      */
     val aiProtocol: String? = null,
     /**
@@ -998,34 +997,6 @@ data class ConnectionProfile @Ignore constructor(
 
     val isRclone: Boolean get() = connectionType == "RCLONE"
 
-    /**
-     * OpenAI-compatible API endpoint (chat / models over HTTP). The base URL's
-     * host and port are stored in [host]/[port]; the API key in
-     * [openaiApiKey] and the optional versioned-path prefix in
-     * [openaiPathPrefix]. Reachable directly or through [tunnelConfigId]
-     * routing — an SSH session's LOCAL port forwards are already reachable
-     * at their loopback bind.
-     */
-    val isOpenai: Boolean get() = connectionType == "OPENAI"
-    /**
-     * Full base URL for an [isOpenai] profile, e.g. `http://127.0.0.1:8317`.
-     * [host] is either a bare host (composed with [port], scheme `http`) or a
-     * full base URL with scheme (e.g. `https://api.example.com:8443`), in
-     * which case [port] is ignored. [openaiPathPrefix] is appended, given a
-     * leading `/` if missing.
-     */
-    val openaiBaseUrl: String
-        get() {
-            val trimmedHost = host.trim().trimEnd('/')
-            val base = when {
-                trimmedHost.contains("://") -> trimmedHost
-                port == 443 -> "https://$trimmedHost"
-                else -> "http://$trimmedHost:${if (port > 0) port else 80}".trimEnd('/')
-            }
-            val prefix = openaiPathPrefix?.trim()?.trim('/')?.takeIf { it.isNotEmpty() }
-            return if (prefix == null || base.endsWith("/$prefix") || base.endsWith("/$prefix/v1")) base else "$base/$prefix"
-        }
-
     /** SAF-backed "local folder" file location (#415) — browses a persisted [safTreeUri] tree. */
     val isSaf: Boolean get() = connectionType == "SAF"
 
@@ -1079,5 +1050,5 @@ data class ConnectionProfile @Ignore constructor(
     val usbSerialConfig: String? get() = sshOptions
 
     val isDesktop: Boolean get() = isVnc || isRdp || isSpice || isGlkvm
-    val isTerminal: Boolean get() = !isDesktop && !isSmb && !isRclone && !isSaf && !isRoot && !isOpenai
+    val isTerminal: Boolean get() = !isDesktop && !isSmb && !isRclone && !isSaf && !isRoot
 }

@@ -137,7 +137,7 @@ class RootFilesOptInIsolationTest {
 
         // Agent UI bus commands targeting "root" are rejected even while enabled.
         bus.emit(AgentUiCommand.NavigateToSftpPath(profileId = "root", path = tmp.root.absolutePath))
-        bus.emit(AgentUiCommand.OpenInEditor(profileId = "root", path = "/etc/hosts"))
+        bus.emit(AgentUiCommand.OpenArchiveExtraction(profileId = "root", path = "/etc/hosts.zip"))
         advanceUntilIdle()
         assertEquals("local", vm.activeProfileId.value)
         assertEquals("Agent UI commands must never trigger su", 0, spawnCount.get())
@@ -229,8 +229,6 @@ class RootFilesOptInIsolationTest {
             },
             agentUiCommandBus = bus,
             attachCoordinator = mockk(relaxed = true) { every { pendingRequest } returns MutableStateFlow(null); every { progress } returns MutableStateFlow(null) },
-            chatAttachBroker = mockk(relaxed = true) { every { pending } returns MutableStateFlow(false) },
-            servedFileTracker = mockk(relaxed = true) { every { active } returns MutableStateFlow(emptySet()) },
             rootFsClient = realClient,
             localSessionManager = mockk(relaxed = true),
             appContext = app,

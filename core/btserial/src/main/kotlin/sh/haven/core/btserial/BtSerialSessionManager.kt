@@ -167,13 +167,6 @@ class BtSerialSessionManager @Inject constructor(
         }
     }
 
-    /** Send [text] as UTF-8 to the session (sendInput contract, #366). */
-    fun sendInput(sessionId: String, text: String) {
-        val session = _sessions.value[sessionId]?.session
-            ?: throw IllegalStateException("No live BT-serial session: $sessionId")
-        session.sendInput(text.toByteArray(Charsets.UTF_8))
-    }
-
     // Close the terminal session if one exists (it owns the transport), else the
     // bare transport opened by connectSession before a terminal was created.
     private fun tearDown(state: SessionState) {

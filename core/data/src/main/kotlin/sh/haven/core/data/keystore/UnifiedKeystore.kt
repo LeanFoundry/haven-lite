@@ -11,8 +11,8 @@ import javax.inject.Singleton
 
 /**
  * Default [Keystore] implementation that fans out across every
- * registered [KeystoreSection]. Issue #129 — the security audit screen,
- * agent transport, and any future export tooling consult this single
+ * registered [KeystoreSection]. Issue #129 — the security audit screen
+ * and any future export tooling consult this single
  * surface instead of three parallel store-specific paths.
  *
  * Sections are explicitly listed (not Hilt multibindings) so the order

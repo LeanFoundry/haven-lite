@@ -122,8 +122,8 @@ class ScpTransport(
 
     /**
      * SCP doesn't natively support resume — to honour an offset we'd
-     * have to spool the whole file then skip. For the MCP `serve_file`
-     * tool that would defeat the streaming-URL design, so we accept
+     * have to spool the whole file then skip. For a Range
+     * request that would defeat the streaming-URL design, so we accept
      * `offset = 0` (the common case) and decline non-zero offsets with
      * a clear error rather than silently buffering megabytes.
      */

@@ -24,7 +24,6 @@
     <string name="common_reset">Reset</string>
     <string name="common_allow">Allow</string>
     <string name="common_not_now">Not now</string>
-    <string name="common_import">Import</string>
     <string name="common_add">Add</string>
     <string name="common_download">Download</string>
     <string name="common_unlock">Unlock</string>
@@ -471,16 +470,7 @@
     <string name="connections_section_rdp">RDP settings</string>
     <string name="connections_section_spice">SPICE settings</string>
     <string name="connections_section_glkvm">GLKVM / PiKVM settings</string>
-    <string name="connections_section_openai">AI endpoint</string>
-    <string name="connections_field_openai_host">Server address</string>
-    <string name="connections_field_openai_host_hint">IP, hostname, or a full http:// or https:// URL</string>
-    <string name="connections_field_openai_api_key">API key (optional)</string>
-    <string name="connections_field_openai_api_key_hint">Sent as a Bearer token. Leave blank for keyless endpoints.</string>
-    <string name="connections_field_openai_path_prefix">Path prefix (optional)</string>
-    <string name="connections_field_openai_path_prefix_hint">Inserts before /v1 — e.g. /api</string>    <string name="connections_field_openai_protocol">Wire protocol</string>
-    <string name="connections_field_openai_protocol_hint">OpenAI-compatible by default; Ollama, Anthropic and Gemini change paths and auth.</string>
 
-    <string name="connections_openai_url_preview">Endpoint URL: %1$s</string>
     <string name="connections_section_smb">SMB settings</string>
     <string name="connections_section_connection">Connection</string>
     <string name="connections_section_terminal">Terminal</string>
@@ -489,13 +479,8 @@
     <string name="connections_section_reticulum">Reticulum</string>
     <string name="connections_section_routing">Routing</string>
 
-    <!-- MCP reverse-tunnel toggle (SSH section). -->
-    <string name="connections_toggle_mcp_tunnel">Reverse-expose haven-lite\'s MCP to this host</string>
-    <string name="connections_helper_mcp_tunnel">Reverse-tunnels haven-lite\'s own MCP server back to the remote host, so processes there (e.g. Claude Code running on the server) reach http://127.0.0.1:8730/mcp and (over loopback) skip pairing &amp; consent. Applied on connect. For always-on access with no session open, set this as the Always-on MCP connection in Settings → Agent endpoint.</string>
-
     <!-- Connection edit dialog: remaining field labels, toggles and helper text. -->
     <string name="connections_section_reconnect">Reconnect</string>
-    <string name="connections_section_mcp">AI agent (MCP)</string>
     <string name="connections_local_shell_android_desc">Runs the native Android shell (/system/bin/sh). Access Android commands, file system, and root (if available).</string>
     <string name="connections_local_shell_proot_desc">Runs an Alpine Linux shell locally via PRoot. Downloads a minimal rootfs (~4MB) on first use. No root or network connection needed.</string>
     <string name="connections_local_distro_label">Open in OS</string>
@@ -510,13 +495,6 @@
     <string name="connections_rclone_configure_first">Tap “Configure &amp; verify” to save this remote before you can Save the connection.</string>
     <string name="connections_dropdown_select_ssh">Select SSH connection</string>
     <string name="connections_helper_add_ssh_first">Add an SSH connection first</string>
-    <string name="connections_ai_route_section">AI route carrier</string>
-    <string name="connections_ai_route_via_ssh">Via SSH</string>
-    <string name="connections_ai_route_via_reticulum">Via Reticulum</string>
-    <string name="connections_field_ai_route_carrier">Carrier connection</string>
-    <string name="connections_dropdown_select_carrier">Select connection</string>
-    <string name="connections_helper_ai_route">Route the endpoint through a carrier: SSH opens a local forward through the carrier session, Reticulum bridges over the mesh. The carrier must be connected for Reticulum routes.</string>
-    <string name="connections_helper_add_reticulum_first">Add a Reticulum connection first</string>
     <string name="connections_toggle_rdp_nla">Network Level Authentication (NLA)</string>
     <string name="connections_helper_mosh_required">Requires mosh-server on remote host</string>
     <string name="connections_helper_et_required">Requires etserver on remote host (port %1$s)</string>
@@ -547,10 +525,6 @@
     <string name="connections_rdp_depth_16">16-bit (default — works everywhere, lower fidelity)</string>
     <string name="connections_rdp_depth_24">24-bit (xrdp — Windows resets the connection)</string>
     <string name="connections_rdp_depth_32">32-bit (Windows — black screen on xrdp)</string>
-
-    <!-- #210 i18n sweep: agent-activity header chip. -->
-    <string name="connections_agent_active">Agent active</string>
-    <string name="connections_agent_activity">Agent activity</string>
 
     <!-- #210 i18n sweep: port-forward dialog visual flow and form. -->
     <string name="connections_pf_type_local">LOCAL</string>
@@ -612,11 +586,6 @@
     <!-- #210 i18n sweep: VM-setup copy toasts and code-block copy action. -->
     <string name="connections_vm_copied_short">Copied</string>
     <string name="connections_vm_terminal_not_found">Terminal app not found</string>
-    <string name="connections_mcp_badge">MCP</string>
-    <string name="connections_mcp_active">Agent is operating on this connection — tap to disable MCP for it</string>
-    <string name="connections_mcp_disabled">MCP disabled for this connection — tap to enable</string>
-    <string name="connections_toggle_mcp_enabled">Allow agent to control this connection</string>
-    <string name="connections_helper_mcp_enabled">Inbound: when off, AI-agent (MCP) tools can\'t read or drive this connection. It still works normally for you.</string>
     <string name="connections_deeplink_confirm_title">Connect?</string>
     <string name="connections_deeplink_confirm_message">A link wants to connect to %1$s.</string>
     <string name="connections_deeplink_confirm_session">A link wants to connect to %1$s and attach session “%2$s”.</string>

@@ -266,8 +266,6 @@ class SftpViewModel @Inject constructor(
     private val pasteQueueDao: sh.haven.core.data.db.PasteQueueDao,
     private val agentUiCommandBus: sh.haven.core.data.agent.AgentUiCommandBus,
     private val attachCoordinator: sh.haven.feature.sftp.attach.TerminalAttachCoordinator,
-    private val chatAttachBroker: sh.haven.core.data.attach.ChatAttachBroker,
-    private val servedFileTracker: sh.haven.core.data.agent.ServedFileTracker,
     private val rootFsClient: sh.haven.feature.sftp.root.RootFsClient,
     private val localSessionManager: LocalSessionManager,
     @ApplicationContext private val appContext: Context,
@@ -305,27 +303,9 @@ class SftpViewModel @Inject constructor(
         attachCoordinator.cancel()
     }
 
-    /**
-     * Re-exposes [ChatAttachBroker.pending] so the screen can show the
-     * chat-pick banner while the chat composer awaits a file.
-     */
-    val chatAttachPending: StateFlow<Boolean> = chatAttachBroker.pending
-
-    /** The tapped file confirms the chat pick; only files (not folders) get here. */
-    fun confirmChatAttach(entry: SftpEntry) {
-        val profileId = _activeProfileId.value ?: return
-        if (profileId == ROOT_PROFILE_ID) return
-        chatAttachBroker.confirmPick(profileId, entry.path, entry.name, entry.size)
-    }
-
-    /** Cancel the pending chat pick — completes the chat's awaitPick with null. */
-    fun cancelChatAttach() {
-        chatAttachBroker.cancelPick()
-    }
-
     init {
-        // Subscribe to agent-driven UI commands so an MCP-issued navigation
-        // verb can drive the file browser to a new profile/path. The
+        // Subscribe to app-wide UI commands so a navigation
+        // request can drive the file browser to a new profile/path. The
         // matching pager switch happens in HavenNavHost; both collectors
         // run in parallel against the same SharedFlow.
         viewModelScope.launch {
@@ -360,12 +340,12 @@ class SftpViewModel @Inject constructor(
     }
 
     /**
-     * Apply an agent-issued UI command to this file browser. Called live from
+     * Apply a UI command to this file browser. Called live from
      * the bus collector and once on subscription to drain a cold-start command
      * the bus latched before this ViewModel existed (see AgentUiCommandBus).
      *
-     * Agent commands targeting [ROOT_PROFILE_ID] are ignored unconditionally so
-     * MCP UI verbs cannot switch the Files tab onto UID-0 root or trigger `su`.
+     * Commands targeting [ROOT_PROFILE_ID] are ignored unconditionally so
+     * they cannot switch the Files tab onto UID-0 root or trigger `su`.
      */
     private fun handleAgentCommand(command: sh.haven.core.data.agent.AgentUiCommand) {
                     when (command) {
@@ -383,52 +363,6 @@ class SftpViewModel @Inject constructor(
                             navigateTo(command.path)
                         }
                     }
-                    is sh.haven.core.data.agent.AgentUiCommand.OpenConvertDialog -> {
-                        if (command.profileId == ROOT_PROFILE_ID) return
-                        if (_activeProfileId.value != command.profileId) {
-                            selectProfile(command.profileId)
-                        }
-                        // Construct a partial entry from just the path —
-                        // the dialog's preview prep will probe actual
-                        // size/mimeType/duration on its own. Name comes
-                        // from the path basename so the dialog title
-                        // makes sense.
-                        val name = command.sourcePath.substringAfterLast('/')
-                            .ifEmpty { command.sourcePath }
-                        val entry = SftpEntry(
-                            name = name,
-                            path = command.sourcePath,
-                            isDirectory = false,
-                            size = 0L,
-                            modifiedTime = 0L,
-                            permissions = "",
-                        )
-                        openConvertDialogPrefilled(
-                            entry = entry,
-                            prefill = SftpViewModel.ConvertDialogPrefill(
-                                container = command.container,
-                                videoEncoder = command.videoEncoder,
-                                audioEncoder = command.audioEncoder,
-                            ),
-                        )
-                    }
-                    is sh.haven.core.data.agent.AgentUiCommand.OpenInEditor -> {
-                        if (command.profileId == ROOT_PROFILE_ID) return
-                        if (_activeProfileId.value != command.profileId) {
-                            selectProfile(command.profileId)
-                        }
-                        val name = command.path.substringAfterLast('/')
-                            .ifEmpty { command.path }
-                        val entry = SftpEntry(
-                            name = name,
-                            path = command.path,
-                            isDirectory = false,
-                            size = 0L,
-                            modifiedTime = 0L,
-                            permissions = "",
-                        )
-                        openInEditor(entry)
-                    }
                     is sh.haven.core.data.agent.AgentUiCommand.OpenArchiveExtraction -> {
                         if (command.profileId == ROOT_PROFILE_ID) return
                         if (_activeProfileId.value != command.profileId) {
@@ -441,7 +375,7 @@ class SftpViewModel @Inject constructor(
                                 initialPath = if (parent.isEmpty()) "/" else parent,
                             )
                         }
-                        // Synthetic entry like the OpenInEditor branch — the
+                        // Synthetic entry — the
                         // listing sniffs the real header on open, and the
                         // local-profile gate inside openArchiveExtraction
                         // keeps non-local commands from reaching it.
@@ -457,20 +391,6 @@ class SftpViewModel @Inject constructor(
                         )
                         openArchiveExtraction(entry)
                     }
-                    is sh.haven.core.data.agent.AgentUiCommand.EncryptFile -> {
-                        if (command.profileId == ROOT_PROFILE_ID) return
-                        if (_activeProfileId.value != command.profileId) {
-                            selectProfile(command.profileId)
-                        }
-                        encryptFile(partialEntry(command.path), command.recipients)
-                    }
-                    is sh.haven.core.data.agent.AgentUiCommand.DecryptFile -> {
-                        if (command.profileId == ROOT_PROFILE_ID) return
-                        if (_activeProfileId.value != command.profileId) {
-                            selectProfile(command.profileId)
-                        }
-                        decryptFile(partialEntry(command.path))
-                    }
                     else -> Unit
                 }
     }
@@ -480,24 +400,6 @@ class SftpViewModel @Inject constructor(
 
     private val _activeProfileId = MutableStateFlow<String?>(null)
     val activeProfileId: StateFlow<String?> = _activeProfileId.asStateFlow()
-
-    /**
-     * Paths on the currently active profile that have been published via
-     * the MCP `serve_file` tool and are still considered live (per the
-     * tracker's TTL). The SFTP screen surfaces this as a chip on each
-     * matching row so the user can see at a glance which files the
-     * agent has fetched — or could fetch — through Haven.
-     */
-    val agentServedPaths: StateFlow<Set<String>> = combine(
-        servedFileTracker.active,
-        _activeProfileId,
-    ) { entries, profileId ->
-        if (profileId == null) emptySet()
-        else entries.asSequence()
-            .filter { it.profileId == profileId }
-            .map { it.path }
-            .toSet()
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 
     private val _currentPath = MutableStateFlow("/")
     val currentPath: StateFlow<String> = _currentPath.asStateFlow()
@@ -629,21 +531,6 @@ class SftpViewModel @Inject constructor(
     val convertDialogEntry: StateFlow<SftpEntry?> = _convertDialogEntry.asStateFlow()
 
     /**
-     * Optional initial values for the convert dialog's form fields. Set by
-     * the agent's `open_convert_dialog_with_args` verb when it stages a
-     * conversion for the user to review; null when the user opened the
-     * dialog manually (in which case the existing extension-based defaults
-     * apply). Read once on dialog composition.
-     */
-    data class ConvertDialogPrefill(
-        val container: String? = null,
-        val videoEncoder: String? = null,
-        val audioEncoder: String? = null,
-    )
-    private val _convertDialogPrefill = MutableStateFlow<ConvertDialogPrefill?>(null)
-    val convertDialogPrefill: StateFlow<ConvertDialogPrefill?> = _convertDialogPrefill.asStateFlow()
-
-    /**
      * Label of the transport currently servicing the active SSH profile —
      * `"SFTP"`, `"SCP"`, or null while non-SSH backends are active. Shown
      * as a badge in the path bar so users always know what they're on.
@@ -652,24 +539,11 @@ class SftpViewModel @Inject constructor(
     val activeTransportLabel: StateFlow<String?> = _activeTransportLabel.asStateFlow()
 
     fun openConvertDialog(entry: SftpEntry) {
-        _convertDialogPrefill.value = null
-        _convertDialogEntry.value = entry
-    }
-
-    /**
-     * Open the convert dialog for [entry] with the given form-field
-     * defaults pre-selected. Used by the agent's
-     * `open_convert_dialog_with_args` verb so a remote MCP client can
-     * stage a conversion for the user to review and confirm.
-     */
-    fun openConvertDialogPrefilled(entry: SftpEntry, prefill: ConvertDialogPrefill?) {
-        _convertDialogPrefill.value = prefill
         _convertDialogEntry.value = entry
     }
 
     fun dismissConvertDialog() {
         _convertDialogEntry.value = null
-        _convertDialogPrefill.value = null
         clearPreview()
     }
 
@@ -906,8 +780,8 @@ class SftpViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 val backend = currentFileBackend() ?: throw IllegalStateException("Not connected")
-                // Callers without a directory listing (the agent OpenInEditor
-                // command) build a partial entry with size=0, which would
+                // A caller without a directory listing may build a partial
+                // entry with size=0, which would
                 // sail past the check above into the same whole-file read
                 // that crashed v5.87.63. Stat when the size is unknown so
                 // the cap always sees the real value.
@@ -2953,16 +2827,6 @@ class SftpViewModel @Inject constructor(
     // Encrypt/decrypt compose on the same download → transform → upload
     // scaffolding convertFile uses, via the shared [resolveInputFile] /
     // [uploadCacheFile] helpers, so they light up every backend at once.
-
-    /** Build a minimal [SftpEntry] from a path for agent-driven (bus) encrypt/decrypt — size/mtime probed as needed by the op. */
-    private fun partialEntry(path: String): SftpEntry = SftpEntry(
-        name = path.substringAfterLast('/').ifEmpty { path },
-        path = path,
-        isDirectory = false,
-        size = 0L,
-        modifiedTime = 0L,
-        permissions = "",
-    )
 
     /** Encrypt [entry] to `<name>.age` in the same folder, for [recipients] (`age1…` strings). Non-destructive. */
     fun encryptFile(entry: SftpEntry, recipients: List<String>) {

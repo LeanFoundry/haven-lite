@@ -6,8 +6,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Focus/background behaviour for app windows. Pure Kotlin — APP_WINDOW entries
- * carry no backing file, so no Robolectric/Android stubs are needed.
+ * Focus/background behaviour for app windows. Pure Kotlin, so no
+ * Robolectric/Android stubs are needed.
  */
 class AgentPresentationManagerTest {
 
@@ -57,22 +57,6 @@ class AgentPresentationManagerTest {
         m.dismiss(a)
         assertFalse(a in m.minimizedIds.value)
         assertTrue(m.pending.value.isEmpty())
-    }
-
-    @Test
-    fun imageStaysFocusedAndIsNeverMinimized() {
-        val m = mgr()
-        // An app window is up and focused.
-        m.presentAppWindow("127.0.0.1", 5901, "appwin-a", "A")
-        // An image arrives — it does not get minimized, and (being a non-app,
-        // earlier-or-later non-minimized entry) it's a valid focus target.
-        val img = m.present(
-            kind = PresentedMediaKind.IMAGE,
-            filePath = "/tmp/does-not-exist.png",
-            mimeType = "image/png",
-            caption = "shot",
-        )
-        assertFalse(img in m.minimizedIds.value)
     }
 
     private fun assertNull(value: Any?) = assertTrue(value == null)

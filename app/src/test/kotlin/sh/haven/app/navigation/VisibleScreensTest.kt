@@ -169,32 +169,24 @@ class VisibleScreensTest {
         )
     }
 
-    // ---- Chat: shown only while an OPENAI session is open ----
+    // ---- Saved state from a build that had the Chat tab ----
 
     @Test
-    fun `auto chat appears only while an openai session is connected`() {
-        val none = visibleScreens(emptyList(), emptyMap(), hasTerminalProfiles = false)
-        assertEquals(false, Screen.Chat.route in names(none))
-        val some = visibleScreens(
-            emptyList(), emptyMap(),
-            hasTerminalProfiles = false, hasOpenChatSession = true,
+    fun `a saved chat route is ignored`() {
+        val screens = visibleScreens(
+            screenOrder = listOf("chat", Screen.Settings.route, Screen.Connections.route),
+            tabVisibility = mapOf("chat" to TabVisibility.SHOW),
+            hasTerminalProfiles = false,
         )
-        assertEquals(true, Screen.Chat.route in names(some))
-    }
-
-    @Test
-    fun `chat preference overrides the session rule both ways`() {
-        val shown = visibleScreens(
-            emptyList(),
-            mapOf(Screen.Chat.route to TabVisibility.SHOW),
-            hasTerminalProfiles = false, hasOpenChatSession = false,
+        assertEquals(
+            listOf(
+                Screen.Settings.route,
+                Screen.Connections.route,
+                Screen.Desktop.route,
+                Screen.Keys.route,
+                Screen.Sftp.route,
+            ),
+            names(screens),
         )
-        assertEquals(true, Screen.Chat.route in names(shown))
-        val hidden = visibleScreens(
-            emptyList(),
-            mapOf(Screen.Chat.route to TabVisibility.HIDE),
-            hasTerminalProfiles = false, hasOpenChatSession = true,
-        )
-        assertEquals(false, Screen.Chat.route in names(hidden))
     }
 }

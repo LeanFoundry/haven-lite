@@ -9,7 +9,6 @@ import sh.haven.core.bleserial.BleSerialSessionManager
 import sh.haven.core.btserial.BtSerialSessionManager
 import sh.haven.core.et.EtSessionManager
 import sh.haven.core.local.LocalSessionManager
-import sh.haven.core.openai.OpenAiSessionManager
 import sh.haven.core.mosh.MoshSessionManager
 import sh.haven.core.rclone.RcloneSessionManager
 import sh.haven.core.reticulum.ReticulumSessionManager
@@ -41,9 +40,7 @@ object TransportSessionManagerModule {
     @Provides @IntoSet
     fun ssh(m: SshSessionManager): TransportSessionManager = object : TransportSessionManager {
         override val transport = Transport.SSH
-        override val inputName = "SSH"
         override fun removeAllSessionsForProfile(profileId: String) = m.removeAllSessionsForProfile(profileId)
-        override fun sendInput(sessionId: String, text: String) = m.sendInput(sessionId, text)
         override val activeSessionCount get() = m.activeSessions.size
         // Only SSH carries a session-manager (tmux/zellij/screen) name; other
         // transports have no equivalent, so their sessionName stays null.
@@ -60,9 +57,7 @@ object TransportSessionManagerModule {
     @Provides @IntoSet
     fun reticulum(m: ReticulumSessionManager): TransportSessionManager = object : TransportSessionManager {
         override val transport = Transport.RETICULUM
-        override val inputName = "Reticulum"
         override fun removeAllSessionsForProfile(profileId: String) = m.removeAllSessionsForProfile(profileId)
-        override fun sendInput(sessionId: String, text: String) = m.sendInput(sessionId, text)
         override val activeSessionCount get() = m.activeSessions.size
         override val sessions
             get() = m.sessions.value.values.map {
@@ -73,9 +68,7 @@ object TransportSessionManagerModule {
     @Provides @IntoSet
     fun mosh(m: MoshSessionManager): TransportSessionManager = object : TransportSessionManager {
         override val transport = Transport.MOSH
-        override val inputName = "mosh"
         override fun removeAllSessionsForProfile(profileId: String) = m.removeAllSessionsForProfile(profileId)
-        override fun sendInput(sessionId: String, text: String) = m.sendInput(sessionId, text)
         override val activeSessionCount get() = m.activeSessions.size
         override val sessions
             get() = m.sessions.value.values.map {
@@ -86,9 +79,7 @@ object TransportSessionManagerModule {
     @Provides @IntoSet
     fun et(m: EtSessionManager): TransportSessionManager = object : TransportSessionManager {
         override val transport = Transport.ET
-        override val inputName = "ET"
         override fun removeAllSessionsForProfile(profileId: String) = m.removeAllSessionsForProfile(profileId)
-        override fun sendInput(sessionId: String, text: String) = m.sendInput(sessionId, text)
         override val activeSessionCount get() = m.activeSessions.size
         override val sessions
             get() = m.sessions.value.values.map {
@@ -99,9 +90,7 @@ object TransportSessionManagerModule {
     @Provides @IntoSet
     fun btSerial(m: BtSerialSessionManager): TransportSessionManager = object : TransportSessionManager {
         override val transport = Transport.BTSERIAL
-        override val inputName = "Bluetooth-serial"
         override fun removeAllSessionsForProfile(profileId: String) = m.removeAllSessionsForProfile(profileId)
-        override fun sendInput(sessionId: String, text: String) = m.sendInput(sessionId, text)
         override val activeSessionCount get() = m.activeSessions.size
         override val sessions
             get() = m.sessions.value.values.map {
@@ -112,9 +101,7 @@ object TransportSessionManagerModule {
     @Provides @IntoSet
     fun bleSerial(m: BleSerialSessionManager): TransportSessionManager = object : TransportSessionManager {
         override val transport = Transport.BLESERIAL
-        override val inputName = "BLE-serial"
         override fun removeAllSessionsForProfile(profileId: String) = m.removeAllSessionsForProfile(profileId)
-        override fun sendInput(sessionId: String, text: String) = m.sendInput(sessionId, text)
         override val activeSessionCount get() = m.activeSessions.size
         override val sessions
             get() = m.sessions.value.values.map {
@@ -125,9 +112,7 @@ object TransportSessionManagerModule {
     @Provides @IntoSet
     fun usbSerial(m: UsbSerialSessionManager): TransportSessionManager = object : TransportSessionManager {
         override val transport = Transport.USBSERIAL
-        override val inputName = "USB-serial"
         override fun removeAllSessionsForProfile(profileId: String) = m.removeAllSessionsForProfile(profileId)
-        override fun sendInput(sessionId: String, text: String) = m.sendInput(sessionId, text)
         override val activeSessionCount get() = m.activeSessions.size
         override val sessions
             get() = m.sessions.value.values.map {
@@ -138,9 +123,7 @@ object TransportSessionManagerModule {
     @Provides @IntoSet
     fun local(m: LocalSessionManager): TransportSessionManager = object : TransportSessionManager {
         override val transport = Transport.LOCAL
-        override val inputName = "local"
         override fun removeAllSessionsForProfile(profileId: String) = m.removeAllSessionsForProfile(profileId)
-        override fun sendInput(sessionId: String, text: String) = m.sendInput(sessionId, text)
         override val activeSessionCount get() = m.activeSessions.size
         override val sessions
             get() = m.sessions.value.values.map {
@@ -151,9 +134,7 @@ object TransportSessionManagerModule {
     @Provides @IntoSet
     fun guest(m: UmlGuestManager): TransportSessionManager = object : TransportSessionManager {
         override val transport = Transport.GUEST
-        override val inputName = "guest"
         override fun removeAllSessionsForProfile(profileId: String) = m.removeAllSessionsForProfile(profileId)
-        override fun sendInput(sessionId: String, text: String) = m.sendInput(sessionId, text)
         override val activeSessionCount get() = m.activeSessions.size
         override val sessions
             get() = m.sessions.value.values.map {
@@ -161,7 +142,6 @@ object TransportSessionManagerModule {
             }
     }
 
-    // No sendInput: SMB is a file share, not a terminal.
     @Provides @IntoSet
     fun smb(m: SmbSessionManager): TransportSessionManager = object : TransportSessionManager {
         override val transport = Transport.SMB
@@ -170,17 +150,6 @@ object TransportSessionManagerModule {
         override val sessions
             get() = m.sessions.value.values.map {
                 UnifiedSession(it.sessionId, it.profileId, it.label, mapStatus(it.status.name), Transport.SMB)
-            }
-    }
-
-    @Provides @IntoSet
-    fun openai(m: OpenAiSessionManager): TransportSessionManager = object : TransportSessionManager {
-        override val transport = Transport.OPENAI
-        override fun removeAllSessionsForProfile(profileId: String) = m.removeAllSessionsForProfile(profileId)
-        override val activeSessionCount get() = m.activeSessions.size
-        override val sessions
-            get() = m.sessions.value.values.map {
-                UnifiedSession(it.sessionId, it.profileId, it.label, mapStatus(it.status.name), Transport.OPENAI)
             }
     }
 
@@ -218,9 +187,7 @@ object TransportSessionManagerModule {
     @Provides @IntoSet
     fun telnet(m: TelnetSessionManager): TransportSessionManager = object : TransportSessionManager {
         override val transport = Transport.TELNET
-        override val inputName = "telnet"
         override fun removeAllSessionsForProfile(profileId: String) = m.removeAllSessionsForProfile(profileId)
-        override fun sendInput(sessionId: String, text: String) = m.sendInput(sessionId, text)
         override val activeSessionCount get() = m.activeSessions.size
         override val sessions
             get() = m.sessions.value.values.map {

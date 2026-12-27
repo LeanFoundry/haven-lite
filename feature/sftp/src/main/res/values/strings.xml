@@ -23,7 +23,6 @@
     <string name="common_reset">Reset</string>
     <string name="common_allow">Allow</string>
     <string name="common_not_now">Not now</string>
-    <string name="common_import">Import</string>
     <string name="common_add">Add</string>
     <string name="common_download">Download</string>
     <string name="common_unlock">Unlock</string>
@@ -259,8 +258,6 @@
     <string name="sftp_attach_pick_profile">Pick a connected profile to use</string>
     <string name="sftp_attach_local_no_upload">Pick a remote profile — local can\'t accept uploads</string>
     <string name="sftp_attach_will_upload_into">Will upload into: %1$s</string>
-    <string name="sftp_chat_attach_pick_file">Attach a file to chat</string>
-    <string name="sftp_chat_attach_will_pick_from">Pick from: %1$s</string>
     <string name="sftp_attach_sending">Sending %1$s…</string>
 
     <!-- Storage permission banner -->
@@ -269,9 +266,6 @@
 
     <!-- Unfinished paste banner -->
     <string name="sftp_paste_unfinished">Unfinished paste</string>
-
-    <!-- Agent-served file chip -->
-    <string name="sftp_agent_chip">Agent</string>
 
     <!-- Convert dialog: destination options -->
     <string name="sftp_convert_dest_downloads">Downloads (this device)</string>
