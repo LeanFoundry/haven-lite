@@ -29,9 +29,7 @@
          that cap app-wide, which would strip FINE on modern devices and
          break RDP location sharing. -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" tools:node="replace" />
-    <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <uses-feature android:name="android.hardware.usb.host" android:required="false" />

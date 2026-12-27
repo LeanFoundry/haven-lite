@@ -939,27 +939,10 @@ fun TerminalScreen(
         ).show()
     }
 
-    val cameraPermissionLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
-        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
-    ) { granted ->
-        cameraCaptureGate.onPermissionResult(
-            granted = granted,
-            createOutputUri = ::createCameraOutputUri,
-            launchTakePicture = cameraPhotoLauncher::launch,
-            onCameraUnavailable = ::showNoCameraToast,
-        )
-    }
-
     fun launchCameraPhoto() {
-        val hasCameraPermission = androidx.core.content.ContextCompat.checkSelfPermission(
-            context,
-            android.Manifest.permission.CAMERA,
-        ) == android.content.pm.PackageManager.PERMISSION_GRANTED
         cameraCaptureGate.requestCapture(
-            hasCameraPermission = hasCameraPermission,
             createOutputUri = ::createCameraOutputUri,
             launchTakePicture = cameraPhotoLauncher::launch,
-            requestPermission = cameraPermissionLauncher::launch,
             onCameraUnavailable = ::showNoCameraToast,
         )
     }
@@ -3947,54 +3930,15 @@ private fun WhereaboutsDialog(
 }
 
 /**
- * State machine gating [androidx.activity.result.contract.ActivityResultContracts.TakePicture]
- * on `android.permission.CAMERA`.
- *
- * Android's `MediaStore.ACTION_IMAGE_CAPTURE` contract throws [SecurityException]
- * when the calling package declares `<uses-permission android:name="android.permission.CAMERA" />`
- * in its manifest and does not hold the runtime `CAMERA` grant.
+ * Holds the output URI of an
+ * [androidx.activity.result.contract.ActivityResultContracts.TakePicture]
+ * round trip and reports a camera app that cannot be launched.
  */
 internal class CameraCaptureGate {
     var cameraOutputUri: Uri? = null
         private set
-    var awaitingPermission: Boolean = false
-        private set
 
     fun requestCapture(
-        hasCameraPermission: Boolean,
-        createOutputUri: () -> Uri,
-        launchTakePicture: (Uri) -> Unit,
-        requestPermission: (String) -> Unit,
-        onCameraUnavailable: () -> Unit,
-    ) {
-        if (hasCameraPermission) {
-            launchNow(createOutputUri, launchTakePicture, onCameraUnavailable)
-        } else {
-            awaitingPermission = true
-            requestPermission(android.Manifest.permission.CAMERA)
-        }
-    }
-
-    fun onPermissionResult(
-        granted: Boolean,
-        createOutputUri: () -> Uri,
-        launchTakePicture: (Uri) -> Unit,
-        onCameraUnavailable: () -> Unit,
-    ) {
-        val shouldLaunch = awaitingPermission
-        awaitingPermission = false
-        if (granted && shouldLaunch) {
-            launchNow(createOutputUri, launchTakePicture, onCameraUnavailable)
-        }
-    }
-
-    fun consumeCaptureResult(): Uri? {
-        val uri = cameraOutputUri
-        cameraOutputUri = null
-        return uri
-    }
-
-    private fun launchNow(
         createOutputUri: () -> Uri,
         launchTakePicture: (Uri) -> Unit,
         onCameraUnavailable: () -> Unit,
@@ -4010,6 +3954,12 @@ internal class CameraCaptureGate {
             cameraOutputUri = null
             onCameraUnavailable()
         }
+    }
+
+    fun consumeCaptureResult(): Uri? {
+        val uri = cameraOutputUri
+        cameraOutputUri = null
+        return uri
     }
 }
 

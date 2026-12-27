@@ -130,7 +130,6 @@ fn main() -> ExitCode {
         audio_mode: RdpAudioMode::Disabled,
         shared_folder_name: None,
         enable_location: false,
-        enable_camera: false,
         enable_microphone: false,
         use_kerberos: std::env::var("RDP_KERBEROS").map(|v| v == "1").unwrap_or(false),
         kdc_url: std::env::var("RDP_KDC_URL").ok().filter(|s| !s.trim().is_empty()),

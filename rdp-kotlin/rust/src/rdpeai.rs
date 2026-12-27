@@ -439,7 +439,6 @@ mod tests {
             clipboard_callback: None,
             audio_callback: None,
             drive_callback: None,
-            camera_callback: None,
             mic_callback: Some(cb.clone()),
             session_callback: None,
             pointer_callback: None,

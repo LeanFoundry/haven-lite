@@ -146,7 +146,6 @@ class DesktopViewModel @Inject constructor(
                         audioMode = profile.rdpAudioMode,
                         sharedFolderUri = profile.rdpSharedFolderUri,
                         enableLocation = profile.rdpLocation,
-                        enableCamera = profile.rdpCamera,
                         enableMicrophone = profile.rdpMicrophone,
                     )
                 }
@@ -698,7 +697,6 @@ class DesktopViewModel @Inject constructor(
         audioMode: String? = null,
         sharedFolderUri: String? = null,
         enableLocation: Boolean? = null,
-        enableCamera: Boolean? = null,
         enableMicrophone: Boolean? = null,
     ) {
         viewModelScope.launch(Dispatchers.IO) {
@@ -796,9 +794,6 @@ class DesktopViewModel @Inject constructor(
                 val effectiveLocation = enableLocation
                     ?: storedProfile?.rdpLocation
                     ?: false
-                val effectiveCamera = enableCamera
-                    ?: storedProfile?.rdpCamera
-                    ?: false
                 val effectiveMicrophone = enableMicrophone
                     ?: storedProfile?.rdpMicrophone
                     ?: false
@@ -832,18 +827,6 @@ class DesktopViewModel @Inject constructor(
                             sh.haven.core.rdp.RdpLocationForwarder.create(
                                 context = appContext,
                                 sink = { lat, lon, alt -> s.sendLocation(lat, lon, alt) },
-                            )
-                        }
-                    } else {
-                        null
-                    },
-                    enableCamera = effectiveCamera,
-                    cameraBackendFactory = if (effectiveCamera) {
-                        { s ->
-                            sh.haven.core.rdp.RdpCameraBackend.create(
-                                context = appContext,
-                                hasPendingRequest = { camId -> s.hasPendingCameraRequest(camId) },
-                                pushSample = { camId, bytes -> s.pushCameraSample(camId, bytes) },
                             )
                         }
                     } else {
@@ -970,7 +953,6 @@ class DesktopViewModel @Inject constructor(
                     keyboardLayoutKlid = layoutKlid,
                     clipboardEnabled = effectiveClipboard,
                     locationEnabled = effectiveLocation,
-                    cameraEnabled = effectiveCamera,
                     microphoneEnabled = effectiveMicrophone,
                 )
 

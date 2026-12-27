@@ -273,7 +273,6 @@ fun ConnectionEditDialog(
     }
     var rdpSharedFolderUri by rememberSaveable { mutableStateOf(existing?.rdpSharedFolderUri) }
     var rdpLocation by rememberSaveable { mutableStateOf(existing?.rdpLocation ?: false) }
-    var rdpCamera by rememberSaveable { mutableStateOf(existing?.rdpCamera ?: false) }
     var rdpMicrophone by rememberSaveable { mutableStateOf(existing?.rdpMicrophone ?: false) }
     var spicePassword by rememberSaveable { mutableStateOf(existing?.spicePassword ?: "") }
     var spiceSshForward by rememberSaveable {
@@ -1733,36 +1732,6 @@ fun ConnectionEditDialog(
                     }
                     Text(
                         stringResource(R.string.connections_helper_rdp_location),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    val rdpCamPermLauncher = rememberLauncherForActivityResult(
-                        ActivityResultContracts.RequestPermission(),
-                    ) { _ -> }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        androidx.compose.material3.Checkbox(
-                            checked = rdpCamera,
-                            onCheckedChange = { checked ->
-                                rdpCamera = checked
-                                if (checked) {
-                                    val hasCam = androidx.core.content.ContextCompat.checkSelfPermission(
-                                        rdpSafContext,
-                                        android.Manifest.permission.CAMERA,
-                                    ) == android.content.pm.PackageManager.PERMISSION_GRANTED
-                                    if (!hasCam) {
-                                        rdpCamPermLauncher.launch(android.Manifest.permission.CAMERA)
-                                    }
-                                }
-                            },
-                        )
-                        Text(
-                            stringResource(R.string.connections_toggle_rdp_camera),
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                    }
-                    Text(
-                        stringResource(R.string.connections_helper_rdp_camera),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -3698,7 +3667,6 @@ fun ConnectionEditDialog(
                                 rdpAudioMode = rdpAudioMode,
                                 rdpSharedFolderUri = rdpSharedFolderUri?.ifBlank { null },
                                 rdpLocation = rdpLocation,
-                                rdpCamera = rdpCamera,
                                 rdpMicrophone = rdpMicrophone,
                                 keyboardLayout = keyboardLayout.ifBlank { null },
                                 colorTag = colorTag,

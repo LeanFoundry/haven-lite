@@ -7,7 +7,6 @@ mod cliprdr;
 mod egfx;
 mod rdpdr;
 mod rdpeai;
-mod rdpecam;
 mod rdpei;
 mod rdpel;
 mod rdpsnd;
@@ -258,10 +257,6 @@ pub struct RdpConfig {
     /// (`MS-RDPEL`) for forwarding device location fixes. Off by default.
     #[uniffi(default = false)]
     pub enable_location: bool,
-    /// #890: negotiate `RDCamera_Device_Enumerator` (`MS-RDPECAM`) for
-    /// redirecting device cameras to the remote session. Off by default.
-    #[uniffi(default = false)]
-    pub enable_camera: bool,
     /// #890: negotiate `AUDIO_INPUT` (`MS-RDPEAI`) for redirecting device
     /// microphone audio to the remote session. Off by default.
     #[uniffi(default = false)]
@@ -397,34 +392,6 @@ pub trait DriveCallback: Send + Sync {
     fn delete_path(&self, path: String, is_dir: bool) -> RdpDriveStatus;
     fn rename_path(&self, from_path: String, to_path: String, replace_if_exists: bool) -> RdpDriveStatus;
     fn close_path(&self, path: String);
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
-pub enum RdpCameraFormat {
-    Mjpg,
-    Nv12,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Record)]
-pub struct RdpCameraMode {
-    pub format: RdpCameraFormat,
-    pub width: u32,
-    pub height: u32,
-    pub fps: u32,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct RdpCameraDevice {
-    pub id: String,
-    pub name: String,
-    pub modes: Vec<RdpCameraMode>,
-}
-
-#[uniffi::export(with_foreign)]
-pub trait CameraCallback: Send + Sync {
-    fn list_cameras(&self) -> Vec<RdpCameraDevice>;
-    fn start_stream(&self, camera_id: String, mode: RdpCameraMode) -> bool;
-    fn stop_stream(&self, camera_id: String);
 }
 
 #[uniffi::export(with_foreign)]
@@ -622,7 +589,6 @@ pub(crate) struct SessionState {
     clipboard_callback: Option<Arc<dyn ClipboardCallback>>,
     pub(crate) audio_callback: Option<Arc<dyn AudioCallback>>,
     pub(crate) drive_callback: Option<Arc<dyn DriveCallback>>,
-    pub(crate) camera_callback: Option<Arc<dyn CameraCallback>>,
     pub(crate) mic_callback: Option<Arc<dyn MicrophoneCallback>>,
     session_callback: Option<Arc<dyn SessionCallback>>,
     pointer_callback: Option<Arc<dyn PointerCallback>>,
@@ -717,7 +683,6 @@ pub struct RdpClient {
     rdpei_active: Arc<std::sync::atomic::AtomicBool>,
     clipboard_state: Arc<Mutex<cliprdr::SharedCliprdrState>>,
     location_state: Arc<Mutex<rdpel::SharedLocationState>>,
-    camera_state: Arc<rdpecam::SharedCameraState>,
     mic_state: Arc<rdpeai::SharedMicrophoneState>,
     session_thread: Mutex<Option<std::thread::JoinHandle<()>>>,
 }
@@ -743,7 +708,6 @@ impl RdpClient {
                 clipboard_callback: None,
                 audio_callback: None,
                 drive_callback: None,
-                camera_callback: None,
                 mic_callback: None,
                 session_callback: None,
                 pointer_callback: None,
@@ -762,7 +726,6 @@ impl RdpClient {
             rdpei_active: Arc::new(std::sync::atomic::AtomicBool::new(false)),
             clipboard_state: Arc::new(Mutex::new(cliprdr::SharedCliprdrState::new())),
             location_state: Arc::new(Mutex::new(rdpel::SharedLocationState::new())),
-            camera_state: Arc::new(rdpecam::SharedCameraState::new()),
             mic_state: Arc::new(rdpeai::SharedMicrophoneState::new()),
             session_thread: Mutex::new(None),
         }
@@ -854,7 +817,6 @@ impl RdpClient {
         let rdpei_active = Arc::clone(&self.rdpei_active);
         let clipboard_state = Arc::clone(&self.clipboard_state);
         let location_state = Arc::clone(&self.location_state);
-        let camera_state = Arc::clone(&self.camera_state);
         let mic_state = Arc::clone(&self.mic_state);
         let server_name = host.clone();
         // #117: a followed redirection reconnects from inside the session
@@ -905,7 +867,6 @@ impl RdpClient {
                             &rdpei_active,
                             &clipboard_state,
                             &location_state,
-                            &camera_state,
                             &mic_state,
                             &server_name,
                             server_addr,
@@ -1239,26 +1200,6 @@ impl RdpClient {
         if let Ok(mut s) = self.state.write() {
             s.drive_callback = Some(cb);
         }
-    }
-
-    pub fn set_camera_callback(&self, cb: Arc<dyn CameraCallback>) {
-        if let Ok(mut s) = self.state.write() {
-            s.camera_callback = Some(cb);
-        }
-    }
-
-    pub fn has_pending_camera_request(&self, camera_id: String) -> bool {
-        if !self.config.enable_camera {
-            return false;
-        }
-        self.camera_state.has_pending_request(&camera_id)
-    }
-
-    pub fn push_camera_sample(&self, camera_id: String, sample: Vec<u8>) -> bool {
-        if !self.config.enable_camera {
-            return false;
-        }
-        self.camera_state.push_sample(&camera_id, sample)
     }
 
     pub fn set_microphone_callback(&self, cb: Arc<dyn MicrophoneCallback>) {
@@ -2112,7 +2053,6 @@ fn run_rdp_session(
     rdpei_active: &Arc<std::sync::atomic::AtomicBool>,
     clipboard_state: &Arc<Mutex<cliprdr::SharedCliprdrState>>,
     location_state: &Arc<Mutex<rdpel::SharedLocationState>>,
-    camera_state: &Arc<rdpecam::SharedCameraState>,
     mic_state: &Arc<rdpeai::SharedMicrophoneState>,
     server_name: &str,
     server_addr: SocketAddr,
@@ -2137,11 +2077,6 @@ fn run_rdp_session(
     if let Ok(mut ls) = location_state.lock() {
         ls.reset_for_connection();
     }
-    camera_state.reset_for_connection();
-    let _camera_guard = crate::rdpecam::CameraSessionGuard {
-        camera_state,
-        session_state: state,
-    };
     mic_state.reset_for_connection();
     let _mic_guard = crate::rdpeai::MicrophoneSessionGuard {
         mic_state,
@@ -2204,13 +2139,6 @@ fn run_rdp_session(
     }
     if config.enable_location {
         drdynvc = drdynvc.with_dynamic_channel(crate::rdpel::new_dvc_client());
-    }
-    if config.enable_camera {
-        drdynvc = crate::rdpecam::attach_to_drdynvc(
-            drdynvc,
-            Arc::clone(state),
-            Arc::clone(camera_state),
-        );
     }
     if config.enable_microphone {
         drdynvc = crate::rdpeai::attach_to_drdynvc(
@@ -2686,8 +2614,7 @@ fn run_rdp_session(
             }
         }
         perf.maybe_report();
-        let media_uplink_streaming = (config.enable_camera && camera_state.has_active_stream())
-            || (config.enable_microphone && mic_state.is_capturing());
+        let media_uplink_streaming = config.enable_microphone && mic_state.is_capturing();
         if input_thread.is_none()
             || last_input_at.is_some()
             || media_uplink_streaming
@@ -2789,14 +2716,6 @@ fn run_rdp_session(
             for bytes in crate::rdpel::flush_rdpel(&mut active_stage, location_state) {
                 if let Err(e) = tls_framed.write_all(&bytes) {
                     error!("Write RDPEL error: {:?}", e);
-                }
-            }
-        }
-
-        if config.enable_camera {
-            for bytes in crate::rdpecam::flush_rdpecam(&mut active_stage, camera_state) {
-                if let Err(e) = tls_framed.write_all(&bytes) {
-                    error!("Write RDPECAM error: {:?}", e);
                 }
             }
         }
@@ -4562,7 +4481,6 @@ mod codec_advertisement_tests {
             audio_mode: super::RdpAudioMode::PlayOnDevice,
             shared_folder_name: None,
             enable_location: false,
-            enable_camera: false,
             enable_microphone: false,
             use_kerberos: false,
             kdc_url: None,
@@ -4628,7 +4546,6 @@ mod region_tests {
             audio_mode: super::RdpAudioMode::Disabled,
             shared_folder_name: None,
             enable_location: false,
-            enable_camera: false,
             enable_microphone: false,
             use_kerberos: false,
             kdc_url: None,
@@ -4697,7 +4614,6 @@ mod region_tests {
             audio_mode: super::RdpAudioMode::Disabled,
             shared_folder_name: None,
             enable_location: false,
-            enable_camera: false,
             enable_microphone: false,
             use_kerberos: false,
             kdc_url: None,
@@ -5081,7 +4997,6 @@ mod framebuffer_publish_tests {
             clipboard_callback: None,
             audio_callback: None,
             drive_callback: None,
-            camera_callback: None,
             mic_callback: None,
             session_callback: None,
             pointer_callback: None,

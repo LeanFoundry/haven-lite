@@ -1286,7 +1286,6 @@ class ConnectionsViewModel @Inject constructor(
         val audioMode: String = ConnectionProfile.RdpAudioMode.PLAY_ON_DEVICE.name,
         val sharedFolderUri: String? = null,
         val enableLocation: Boolean = false,
-        val enableCamera: Boolean = false,
         val enableMicrophone: Boolean = false,
     )
     private val _navigateToRdp = MutableStateFlow<RdpNavigation?>(null)
@@ -2898,7 +2897,6 @@ class ConnectionsViewModel @Inject constructor(
                         audioMode = profile.rdpAudioMode,
                         sharedFolderUri = profile.rdpSharedFolderUri,
                         enableLocation = profile.rdpLocation,
-                        enableCamera = profile.rdpCamera,
                         enableMicrophone = profile.rdpMicrophone,
                     )
                 } catch (e: Exception) {
@@ -2933,7 +2931,6 @@ class ConnectionsViewModel @Inject constructor(
                     audioMode = profile.rdpAudioMode,
                     sharedFolderUri = profile.rdpSharedFolderUri,
                     enableLocation = profile.rdpLocation,
-                    enableCamera = profile.rdpCamera,
                     enableMicrophone = profile.rdpMicrophone,
                 )
             }

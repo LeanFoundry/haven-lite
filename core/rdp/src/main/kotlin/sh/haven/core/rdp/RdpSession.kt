@@ -120,16 +120,6 @@ class RdpSession(
      */
     private val locationForwarderFactory: ((RdpSession) -> RdpLocationForwarder)? = null,
     /**
-     * #890: negotiate `RDCamera_Device_Enumerator` (`MS-RDPECAM`) for
-     * redirecting device cameras to the remote session. Off by default.
-     */
-    private val enableCamera: Boolean = false,
-    /**
-     * #890: optional Android Camera2 backend serving `MS-RDPECAM` when
-     * [enableCamera] is active. Owned and closed by this [RdpSession].
-     */
-    private val cameraBackendFactory: ((RdpSession) -> RdpCameraBackend)? = null,
-    /**
      * #890: negotiate `AUDIO_INPUT` (`MS-RDPEAI`) for redirecting device
      * microphone audio to the remote session. Off by default.
      */
@@ -185,8 +175,6 @@ class RdpSession(
     private var audioPlayer: RdpAudioPlayer? = null
     // #890: GNSS/network location forwarder, created when enableLocation is true.
     private var locationForwarder: RdpLocationForwarder? = null
-    // #890: Camera2 MS-RDPECAM backend, created when enableCamera is true.
-    private var cameraBackend: RdpCameraBackend? = null
     // #890: AudioRecord MS-RDPEAI backend, created when enableMicrophone is true.
     private var microphoneBackend: RdpMicrophoneBackend? = null
     private val startTime = System.currentTimeMillis()
@@ -347,7 +335,6 @@ class RdpSession(
                 },
                 sharedFolderName = sharedDriveBackend?.shareName,
                 enableLocation = enableLocation,
-                enableCamera = enableCamera,
                 enableMicrophone = enableMicrophone,
                 useKerberos = effectiveKerberos,
                 kdcUrl = resolvedKdcUrl,
@@ -366,7 +353,7 @@ class RdpSession(
                     "kerberos=$effectiveKerberos klid=0x${config.keyboardLayout.toString(16)} " +
                     "clipboard=${config.enableClipboard} audio=${config.audioMode} " +
                     "sharedDrive=${sharedDriveBackend != null} " +
-                    "location=${config.enableLocation} camera=${config.enableCamera} " +
+                    "location=${config.enableLocation} " +
                     "mic=${config.enableMicrophone}",
             )
 
@@ -522,12 +509,6 @@ class RdpSession(
                 val forwarder = locationForwarderFactory.invoke(this)
                 locationForwarder = forwarder
                 forwarder.startIfPermitted()
-            }
-
-            if (enableCamera && cameraBackendFactory != null) {
-                val cam = cameraBackendFactory.invoke(this)
-                cameraBackend = cam
-                c.setCameraCallback(cam)
             }
 
             if (enableMicrophone && microphoneBackendFactory != null) {
@@ -744,21 +725,6 @@ class RdpSession(
         return locationForwarder?.startIfPermitted() == true
     }
 
-    fun hasCameraPermission(): Boolean {
-        if (closed || !enableCamera) return true
-        return cameraBackend?.hasCameraPermission() == true
-    }
-
-    fun hasPendingCameraRequest(cameraId: String): Boolean {
-        if (closed || !enableCamera) return false
-        return client?.hasPendingCameraRequest(cameraId) == true
-    }
-
-    fun pushCameraSample(cameraId: String, sample: ByteArray): Boolean {
-        if (closed || !enableCamera) return false
-        return client?.pushCameraSample(cameraId, sample) == true
-    }
-
     fun hasMicrophonePermission(): Boolean {
         if (closed || !enableMicrophone) return true
         return microphoneBackend?.hasMicrophonePermission() == true
@@ -866,12 +832,6 @@ class RdpSession(
             log("E", "Error releasing RDP location forwarder: ${e.message}")
         }
         locationForwarder = null
-        try {
-            cameraBackend?.close()
-        } catch (e: Exception) {
-            log("E", "Error releasing RDP camera backend: ${e.message}")
-        }
-        cameraBackend = null
         try {
             microphoneBackend?.close()
         } catch (e: Exception) {

@@ -7,69 +7,27 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CameraCaptureGateTest {
 
     @Test
-    fun `take photo without CAMERA permission requests permission before launching TakePicture`() {
+    fun `take photo launches TakePicture and hands back the output URI once`() {
         val gate = CameraCaptureGate()
         val outputUri = mockk<Uri>()
-        var requestedPermission: String? = null
         var launchedUri: Uri? = null
         var unavailableCalled = false
 
         gate.requestCapture(
-            hasCameraPermission = false,
-            createOutputUri = { outputUri },
-            launchTakePicture = { launchedUri = it },
-            requestPermission = { requestedPermission = it },
-            onCameraUnavailable = { unavailableCalled = true },
-        )
-
-        assertEquals(android.Manifest.permission.CAMERA, requestedPermission)
-        assertNull(launchedUri)
-        assertTrue(gate.awaitingPermission)
-        assertFalse(unavailableCalled)
-
-        gate.onPermissionResult(
-            granted = true,
             createOutputUri = { outputUri },
             launchTakePicture = { launchedUri = it },
             onCameraUnavailable = { unavailableCalled = true },
         )
 
         assertSame(outputUri, launchedUri)
-        assertFalse(gate.awaitingPermission)
+        assertFalse(unavailableCalled)
         assertSame(outputUri, gate.consumeCaptureResult())
-        assertNull(gate.cameraOutputUri)
-    }
-
-    @Test
-    fun `denied CAMERA permission clears pending state without launching TakePicture`() {
-        val gate = CameraCaptureGate()
-        val outputUri = mockk<Uri>()
-        var launchedUri: Uri? = null
-
-        gate.requestCapture(
-            hasCameraPermission = false,
-            createOutputUri = { outputUri },
-            launchTakePicture = { launchedUri = it },
-            requestPermission = {},
-            onCameraUnavailable = {},
-        )
-
-        gate.onPermissionResult(
-            granted = false,
-            createOutputUri = { outputUri },
-            launchTakePicture = { launchedUri = it },
-            onCameraUnavailable = {},
-        )
-
-        assertNull(launchedUri)
-        assertFalse(gate.awaitingPermission)
-        assertNull(gate.cameraOutputUri)
+        assertNull(gate.consumeCaptureResult())
     }
 
     @Test
@@ -79,10 +37,8 @@ class CameraCaptureGateTest {
         var unavailableCount = 0
 
         gate.requestCapture(
-            hasCameraPermission = true,
             createOutputUri = { outputUri },
-            launchTakePicture = { throw SecurityException("with revoked permission android.permission.CAMERA") },
-            requestPermission = {},
+            launchTakePicture = { throw SecurityException("camera app refused the launch") },
             onCameraUnavailable = { unavailableCount++ },
         )
 
@@ -90,10 +46,8 @@ class CameraCaptureGateTest {
         assertNull(gate.cameraOutputUri)
 
         gate.requestCapture(
-            hasCameraPermission = true,
             createOutputUri = { outputUri },
             launchTakePicture = { throw ActivityNotFoundException("No camera app") },
-            requestPermission = {},
             onCameraUnavailable = { unavailableCount++ },
         )
 
