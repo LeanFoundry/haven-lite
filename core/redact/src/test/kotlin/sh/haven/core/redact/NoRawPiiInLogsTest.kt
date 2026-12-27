@@ -55,12 +55,15 @@ class NoRawPiiInLogsTest {
             .filter { it.isDirectory }
     }
 
+    /** Never enters build output: walking it takes minutes and none of it is source. */
+    private fun walkSources(root: File) = root.walkTopDown().onEnter { it.name != "build" }
+
     @Test
     fun `no raw hostname username or label reaches a log call`() {
         val offenders = mutableListOf<String>()
 
         for (root in sourceRoots()) {
-            root.walkTopDown()
+            walkSources(root)
                 .filter { it.isFile && it.extension == "kt" }
                 .filterNot { it.path.contains("/build/") }
                 .filterNot { it.path.contains("/test/") || it.path.contains("/androidTest/") }
@@ -150,7 +153,7 @@ class NoRawPiiInLogsTest {
         val abbreviatedIdentifiers = listOf("sha256", "hash", "clientId", "fingerprint", "digest")
 
         for (root in sourceRoots()) {
-            root.walkTopDown()
+            walkSources(root)
                 .filter { it.isFile && it.extension == "kt" }
                 .filterNot { it.path.contains("/build/") }
                 .filterNot { it.path.contains("/test/") || it.path.contains("/androidTest/") }
@@ -194,7 +197,7 @@ class NoRawPiiInLogsTest {
     @Test
     fun `the scan actually reads the repository sources`() {
         val kotlinFiles = sourceRoots().sumOf { root ->
-            root.walkTopDown().count {
+            walkSources(root).count {
                 it.isFile && it.extension == "kt" && !it.path.contains("/build/")
             }
         }
