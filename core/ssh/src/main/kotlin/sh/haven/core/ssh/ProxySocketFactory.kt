@@ -1,4 +1,4 @@
-package sh.haven.core.tunnel
+package sh.haven.core.ssh
 
 import java.io.ByteArrayOutputStream
 import java.io.IOException
@@ -36,10 +36,8 @@ import javax.net.SocketFactory
  * domain-name address type (ATYP 0x03) and HTTP CONNECT names the host
  * directly, both preserving remote resolution.
  *
- * Used by [TunnelResolver] when the profile has proxy fields set but no
- * `tunnelConfigId` — the SSH path already had this routing for years
- * via [TunnelResolver.jschProxy]; this factory brings VNC, SMB, and
- * other non-JSch transports to the same place (#149).
+ * Used by [ProxyResolver] when the profile has proxy fields set, so VNC, SMB
+ * and other non-JSch transports share the SSH path's routing (#149).
  */
 class ProxySocketFactory(
     internal val proxyType: String,
@@ -362,7 +360,7 @@ class ProxySocketFactory(
         override fun setTrafficClass(tc: Int) { delegate?.let { it.trafficClass = tc } }
     }
 
-    internal companion object {
+    companion object {
         /**
          * Encode [host] into a SOCKS5 `ATYP + DST.ADDR` field per RFC 1928 §5:
          *  - `0x01` + 4 octets when [host] is a dotted-quad IPv4 literal
@@ -371,7 +369,7 @@ class ProxySocketFactory(
          *
          * Both literal checks are pure string parsers and never invoke DNS.
          */
-        internal fun writeSocks5Destination(out: ByteArrayOutputStream, host: String) {
+        fun writeSocks5Destination(out: ByteArrayOutputStream, host: String) {
             val trimmed = host.trim()
             val ipv4 = parseIpv4Literal(trimmed)
             if (ipv4 != null) {
@@ -395,7 +393,7 @@ class ProxySocketFactory(
         }
 
         /** Parse a strict dotted-quad IPv4 literal (`a.b.c.d`) without DNS, or null. */
-        internal fun parseIpv4Literal(host: String): ByteArray? {
+        fun parseIpv4Literal(host: String): ByteArray? {
             val parts = host.split('.')
             if (parts.size != 4) return null
             val bytes = ByteArray(4)
@@ -412,7 +410,7 @@ class ProxySocketFactory(
         }
 
         /** Parse an IPv6 literal (with optional `[...]` brackets or `%zone`) without DNS, or null. */
-        internal fun parseIpv6Literal(raw: String): ByteArray? {
+        fun parseIpv6Literal(raw: String): ByteArray? {
             val clean = raw.trim().removeSurrounding("[", "]").substringBefore('%')
             if (!clean.contains(':')) return null
             var text = clean

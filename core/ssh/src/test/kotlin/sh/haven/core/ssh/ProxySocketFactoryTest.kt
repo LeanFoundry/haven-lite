@@ -1,4 +1,4 @@
-package sh.haven.core.tunnel
+package sh.haven.core.ssh
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull

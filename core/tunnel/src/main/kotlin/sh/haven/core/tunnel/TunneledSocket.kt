@@ -7,6 +7,7 @@ import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Socket
 import java.net.SocketAddress
+import sh.haven.core.ssh.ProxySocketFactory
 
 /**
  * java.net.Socket adapter backed by a [TunneledConnection].

@@ -1,4 +1,4 @@
-package sh.haven.core.tunnel
+package sh.haven.core.ssh
 
 import com.jcraft.jsch.ProxyHTTP
 import com.jcraft.jsch.ProxySOCKS5
@@ -43,8 +43,7 @@ class AuthenticatedProxy(
 
     override fun connect(socketFactory: SocketFactory?, host: String, port: Int, timeout: Int) {
         // ProxySocketFactory owns its own connect timeout; JSch's `timeout`
-        // (default 10 s) is ignored in favour of the factory's 30 s default,
-        // matching TunnelProxy's "more headroom for proxy setup" stance.
+        // (default 10 s) is ignored in favour of the factory's 30 s default.
         connectedSocket = factory.createSocket(host, port)
     }
 

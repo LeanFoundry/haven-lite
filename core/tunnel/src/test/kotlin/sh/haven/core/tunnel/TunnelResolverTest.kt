@@ -1,8 +1,5 @@
 package sh.haven.core.tunnel
 
-import com.jcraft.jsch.ProxyHTTP
-import com.jcraft.jsch.ProxySOCKS4
-import com.jcraft.jsch.ProxySOCKS5
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -122,27 +119,6 @@ class TunnelResolverTest {
     }
 
     @Test
-    fun jschProxyReturnsSocks5WhenSet() = runTest {
-        val resolver = TunnelResolver(mockk(relaxed = true))
-        val proxy = resolver.jschProxy(profile(proxyType = "SOCKS5", proxyHost = "127.0.0.1", proxyPort = 1080))
-        assertTrue(proxy is ProxySOCKS5)
-    }
-
-    @Test
-    fun jschProxyReturnsSocks4WhenSet() = runTest {
-        val resolver = TunnelResolver(mockk(relaxed = true))
-        val proxy = resolver.jschProxy(profile(proxyType = "SOCKS4", proxyHost = "127.0.0.1", proxyPort = 1080))
-        assertTrue(proxy is ProxySOCKS4)
-    }
-
-    @Test
-    fun jschProxyReturnsHttpWhenSet() = runTest {
-        val resolver = TunnelResolver(mockk(relaxed = true))
-        val proxy = resolver.jschProxy(profile(proxyType = "HTTP", proxyHost = "127.0.0.1", proxyPort = 8080))
-        assertTrue(proxy is ProxyHTTP)
-    }
-
-    @Test
     fun jschProxyTunnelTakesPrecedenceOverSocks() = runTest {
         val tunnel = mockk<Tunnel>(relaxed = true)
         val mgr = mockk<TunnelManager> {
@@ -157,96 +133,6 @@ class TunnelResolverTest {
     }
 
     @Test
-    fun jschProxyReturnsNullForDirectProfile() = runTest {
-        val resolver = TunnelResolver(mockk(relaxed = true))
-        assertNull(resolver.jschProxy(profile()))
-    }
-
-    @Test
-    fun jschProxyReturnsNullForUnknownProxyType() = runTest {
-        val resolver = TunnelResolver(mockk(relaxed = true))
-        assertNull(resolver.jschProxy(profile(proxyType = "WAT", proxyHost = "x", proxyPort = 1)))
-    }
-
-    // #227: proxy auth — setUserPasswd must be applied before the JSch
-    // handshake, else the proxy throws JSchProxyException("…username/password
-    // authentication requested by server with no username/password configured").
-
-    private fun declaredField(target: Any, name: String): java.lang.reflect.Field =
-        generateSequence<Class<*>>(target.javaClass) { it.superclass }
-            .mapNotNull { runCatching { it.getDeclaredField(name) }.getOrNull() }
-            .first()
-            .apply { isAccessible = true }
-
-    private fun proxyField(proxy: Any, name: String): String? =
-        declaredField(proxy, name).get(proxy) as String?
-
-    @Test
-    fun jschProxySocks5WithCredsUsesAuthenticatedProxy() = runTest {
-        // #227: an authenticated SOCKS5 proxy must bypass JSch's ProxySOCKS5
-        // (whose non-ASCII RFC 1929 auth encoding is broken) and route through
-        // the byte-correct ProxySocketFactory via AuthenticatedProxy.
-        val resolver = TunnelResolver(mockk(relaxed = true))
-        val proxy = resolver.jschProxy(
-            profile(proxyType = "SOCKS5", proxyHost = "127.0.0.1", proxyPort = 1080,
-                proxyUser = "alice", proxyPassword = "s3cr3t"),
-        )
-        assertTrue("auth'd SOCKS5 must use AuthenticatedProxy", proxy is AuthenticatedProxy)
-    }
-
-    @Test
-    fun jschProxySocks5LeavesUserNullWhenNoCreds() = runTest {
-        val resolver = TunnelResolver(mockk(relaxed = true))
-        val proxy = resolver.jschProxy(profile(proxyType = "SOCKS5", proxyHost = "127.0.0.1", proxyPort = 1080))
-        assertTrue(proxy is ProxySOCKS5)
-        assertNull(proxyField(proxy!!, "user"))
-    }
-
-    @Test
-    fun jschProxyHttpAppliesUserPasswdWhenCredsPresent() = runTest {
-        val resolver = TunnelResolver(mockk(relaxed = true))
-        val proxy = resolver.jschProxy(
-            profile(proxyType = "HTTP", proxyHost = "127.0.0.1", proxyPort = 8080,
-                proxyUser = "bob", proxyPassword = "pw"),
-        )
-        assertTrue(proxy is ProxyHTTP)
-        assertEquals("bob", proxyField(proxy!!, "user"))
-        assertEquals("pw", proxyField(proxy, "passwd"))
-    }
-
-    @Test
-    fun jschProxySocks4AppliesUserid() = runTest {
-        val resolver = TunnelResolver(mockk(relaxed = true))
-        val proxy = resolver.jschProxy(
-            profile(proxyType = "SOCKS4", proxyHost = "127.0.0.1", proxyPort = 1080,
-                proxyUser = "carol", proxyPassword = ""),
-        )
-        assertTrue(proxy is ProxySOCKS4)
-        assertEquals("carol", proxyField(proxy!!, "user"))
-    }
-
-    @Test
-    fun jschProxyIgnoresBlankProxyUser() = runTest {
-        val resolver = TunnelResolver(mockk(relaxed = true))
-        val proxy = resolver.jschProxy(
-            profile(proxyType = "SOCKS5", proxyHost = "127.0.0.1", proxyPort = 1080,
-                proxyUser = "", proxyPassword = "x"),
-        )
-        assertTrue(proxy is ProxySOCKS5)
-        assertNull("blank username must not enable proxy auth", proxyField(proxy!!, "user"))
-    }
-
-    @Test
-    fun socketFactoryReturnsProxyFactoryWhenOnlyProxySet() = runTest {
-        val resolver = TunnelResolver(mockk(relaxed = true))
-        val factory = resolver.socketFactory(
-            profile(proxyType = "SOCKS5", proxyHost = "127.0.0.1", proxyPort = 1080),
-        )
-        assertNotNull(factory)
-        assertTrue(factory is ProxySocketFactory)
-    }
-
-    @Test
     fun socketFactoryPrefersTunnelOverProxy() = runTest {
         val tunnel = mockk<Tunnel>(relaxed = true)
         val mgr = mockk<TunnelManager> {
@@ -258,34 +144,6 @@ class TunnelResolverTest {
         val factory = resolver.socketFactory(p)
 
         assertTrue("tunnel must take precedence", factory is TunnelSocketFactory)
-    }
-
-    @Test
-    fun socketFactoryReturnsNullWhenNeitherTunnelNorProxy() = runTest {
-        val resolver = TunnelResolver(mockk(relaxed = true))
-        assertNull(resolver.socketFactory(profile()))
-    }
-
-    @Test
-    fun jschProxyReturnsNullWhenProxyHostIsBlank() = runTest {
-        val resolver = TunnelResolver(mockk(relaxed = true))
-        assertNull(resolver.jschProxy(profile(proxyType = "SOCKS5", proxyHost = "   ", proxyPort = 1080)))
-    }
-
-    @Test
-    fun jschProxyNormalizesSchemeWhitespaceAndHostPort() = runTest {
-        // #777: users paste "socks5://127.0.0.1:9050" or trailing spaces into
-        // Proxy Host; JSch's 2-arg ProxySOCKS5(host, port) treats the raw string
-        // as a hostname instead of stripping scheme / splitting port.
-        val resolver = TunnelResolver(mockk(relaxed = true))
-        val proxy = resolver.jschProxy(
-            profile(proxyType = "SOCKS5", proxyHost = "  socks5://127.0.0.1:9050 ", proxyPort = 1080),
-        )
-        assertTrue(proxy is ProxySOCKS5)
-        assertTrue(proxy is AuthenticatedProxy)
-        assertEquals("127.0.0.1", proxyField(proxy!!, "proxy_host"))
-        val portField = declaredField(proxy, "proxy_port").getInt(proxy)
-        assertEquals(9050, portField)
     }
 
     @Test

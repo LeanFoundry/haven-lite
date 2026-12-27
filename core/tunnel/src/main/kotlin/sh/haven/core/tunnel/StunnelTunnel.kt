@@ -43,6 +43,7 @@ import javax.net.ssl.TrustManager
 import javax.net.ssl.TrustManagerFactory
 import javax.net.ssl.X509TrustManager
 import javax.security.auth.x500.X500Principal
+import sh.haven.core.ssh.ProxySocketFactory
 
 private const val TAG = "StunnelTunnel"
 

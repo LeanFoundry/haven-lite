@@ -125,7 +125,7 @@ class WireGuardConflictTest {
         )
         // Conflict skips the tunnel; the legacy proxy columns still route —
         // assert the constructed JSch proxy variant without real network I/O.
-        val proxy = resolver.jschProxy(p)
+        val proxy = resolver.havenProxy(p)
         assertNotNull(proxy)
     }
 
