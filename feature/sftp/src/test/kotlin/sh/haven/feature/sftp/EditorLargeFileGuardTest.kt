@@ -68,8 +68,6 @@ class EditorLargeFileGuardTest {
             ageIdentityRepository = mockk(relaxed = true),
             preferencesRepository = prefs,
             transportSelector = mockk(relaxed = true),
-            ffmpegExecutor = mockk(relaxed = true),
-            hlsStreamServer = mockk(relaxed = true),
             sftpStreamServer = mockk(relaxed = true),
             pasteQueueDao = mockk(relaxed = true),
             agentUiCommandBus = bus,

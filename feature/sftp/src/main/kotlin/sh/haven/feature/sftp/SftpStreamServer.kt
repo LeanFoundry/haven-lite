@@ -19,7 +19,7 @@ import kotlin.io.encoding.ExperimentalEncodingApi
 private const val TAG = "SftpStreamServer"
 
 /**
- * Loopback HTTP server that exposes SFTP files to ffmpeg so it can read
+ * Loopback HTTP server that exposes SFTP files to external players so they can read
  * them with Range requests rather than having the caller download the
  * whole file to cache first.
  *
@@ -30,7 +30,7 @@ private const val TAG = "SftpStreamServer"
  *
  * SFTP channels are not safe to read from concurrently, so all body
  * writes are serialized on an internal lock. That's acceptable for
- * single-stream playback: ffmpeg issues one Range request at a time per
+ * single-stream playback: a player issues one Range request at a time per
  * input.
  */
 @Singleton
@@ -106,7 +106,7 @@ class SftpStreamServer @Inject constructor() : Closeable {
      * `/`) to use. The path includes the per-server-start auth token —
      * callers concatenate it onto `http://127.0.0.1:$port` to form the
      * full URL. Re-publishing the same file path replaces the previous
-     * opener so a caller can point ffmpeg at the same URL with a fresh
+     * opener so a caller can point a player at the same URL with a fresh
      * channel after reconnecting.
      */
     fun publish(

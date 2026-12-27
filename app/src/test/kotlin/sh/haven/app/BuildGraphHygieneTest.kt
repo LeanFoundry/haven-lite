@@ -47,7 +47,6 @@ class BuildGraphHygieneTest {
         val forbiddenEdges = mapOf(
             "feature/settings/build.gradle.kts" to listOf(":core:ssh"),
             "feature/rdp/build.gradle.kts" to listOf(":core:knock", ":core:ssh", ":core:mosh", ":core:et"),
-            "feature/imagetools/build.gradle.kts" to listOf(":core:ffmpeg"),
         )
         val presentDeadEdges = mutableListOf<String>()
         for ((relPath, targets) in forbiddenEdges) {

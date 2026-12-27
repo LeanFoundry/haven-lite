@@ -35,14 +35,6 @@ core/local/src/main/assets/wayvnc-shim/*/libhaven_wayvnc_shim.so
 # haven-usb guest artifacts — rebuilt by core/local's buildHavenUsb Gradle task
 # from core/local/src/main/cpp/haven-usb/ (the probe; later the LD_PRELOAD shim).
 core/local/src/main/assets/haven-usb/
-build-ffmpeg/build-*/
-build-ffmpeg/dl/
-build-ffmpeg/src/
-build-ffmpeg/sysroot/
-build-ffmpeg/spike/build/
-build-ffmpeg/spike/src/main/jniLibs/
-build-ffmpeg/build.log
-build-ffmpeg/dep-*.log
 .claude/*
 !.claude/skills/
 .agents/
@@ -79,11 +71,6 @@ wayland-android/jniLibs/
 # versions stale and broke every app-window feature (#469); nothing may put
 # them back in the tree.
 core/wayland/src/main/jniLibs/*/*.so
-
-# FFmpeg binaries — built from pinned source by core/ffmpeg's
-# buildFfmpegNatives task (#493). 172 MB of committed blobs that nothing
-# rebuilt; F-Droid always built them from source, our releases never did.
-core/ffmpeg/src/main/jniLibs/*/*.so
 
 # UML recovery rootfs — fetched (pinned + sha256-verified) at build time by
 # app/fetch-uml-rootfs.sh from the uml-guest-1 release. A committed gzip

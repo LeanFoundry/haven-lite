@@ -154,8 +154,6 @@ class PasteQueueReliabilityAndScpTest {
             ageIdentityRepository = mockk(relaxed = true),
             preferencesRepository = prefs,
             transportSelector = selector,
-            ffmpegExecutor = mockk(relaxed = true),
-            hlsStreamServer = mockk(relaxed = true),
             sftpStreamServer = mockk(relaxed = true),
             pasteQueueDao = dao,
             agentUiCommandBus = bus,

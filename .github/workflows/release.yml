@@ -96,7 +96,6 @@ jobs:
         run: >-
           ./gradlew testDebugUnitTest :app:testArm64FullDebugUnitTest
           -PskipWaylandNatives=true
-          -PskipFfmpegNatives=true
           -PskipUml=true
         env:
           GH_TOKEN: ${{ github.token }}
@@ -207,9 +206,8 @@ jobs:
           **`haven-lite-<version>-<abi>-terminal-release.apk`** — the same app with the
           desktop, media and rclone cloud-storage parts left out, for people who
           only use Haven for SSH, terminals and SFTP files. The smallest build.
-          It drops RDP and SPICE remote desktop, the native Wayland desktop,
-          ffmpeg (no media conversion or video previews/streaming) and rclone
-          (no Filen/Mega/Google Drive cloud storage). VNC is kept, so a Linux
+          It drops RDP and SPICE remote desktop, the native Wayland desktop and
+          rclone (no Filen/Mega/Google Drive cloud storage). VNC is kept, so a Linux
           desktop running inside Haven's guest still works.
 
           **`haven-lite-<version>-<abi>-storage-release.apk`** — the terminal build plus

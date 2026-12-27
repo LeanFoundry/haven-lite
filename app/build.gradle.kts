@@ -163,8 +163,6 @@ androidComponents {
     // The modules stay on the compile classpath and are simply inert, which
     // works because each entry point already degrades when its library is
     // absent — and did so before this flavour existed:
-    //   FfmpegExecutor.isAvailable() tests canExecute() on both binaries,
-    //     and the SFTP UI reads it as ffmpegAvailable.
     // So this rides existing contracts rather than inventing failure modes.
     // BuildConfig.DESKTOP hides the entry points so nothing offers a feature
     // that cannot run.
@@ -177,17 +175,6 @@ androidComponents {
             // Remote desktop transports
             "**/librdp_transport.so",
             "**/libspice_transport.so",
-            // Media conversion, preview and streaming. libc++_shared.so is
-            // NOT here — other native modules link against it too.
-            "**/libffmpeg.so",
-            "**/libffprobe.so",
-            "**/libavcodec.so",
-            "**/libavdevice.so",
-            "**/libavfilter.so",
-            "**/libavformat.so",
-            "**/libavutil.so",
-            "**/libswresample.so",
-            "**/libswscale.so",
         )
     }
 
@@ -241,7 +228,6 @@ dependencies {
     implementation(project(":core:glkvm"))
     implementation(project(":core:smb"))
     implementation(project(":core:rclone"))
-    implementation(project(":core:ffmpeg"))
     implementation(project(":core:fido"))
     implementation(project(":core:usb"))
     implementation(project(":core:local"))
@@ -258,7 +244,6 @@ dependencies {
     implementation(project(":feature:keys"))
     implementation(project(":feature:settings"))
     implementation(project(":feature:editor"))
-    implementation(project(":feature:imagetools"))
     implementation(project(":feature:preview"))
     implementation(project(":feature:vnc"))
     implementation(project(":feature:rdp"))

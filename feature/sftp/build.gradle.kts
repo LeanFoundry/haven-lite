@@ -32,7 +32,6 @@ dependencies {
     implementation(project(":core:ui"))
     implementation(project(":core:ssh"))
     implementation(project(":feature:editor"))
-    implementation(project(":feature:imagetools"))
     implementation(project(":feature:preview"))
     implementation(project(":feature:archive"))
     implementation(project(":core:local"))
@@ -43,7 +42,6 @@ dependencies {
     implementation(project(":core:security"))
     implementation(project(":core:smb"))
     implementation(project(":core:rclone"))
-    implementation(project(":core:ffmpeg"))
 
     implementation("androidx.documentfile:documentfile:1.1.0")
     implementation(libs.activity.compose)

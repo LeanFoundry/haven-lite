@@ -219,8 +219,6 @@ class RootFilesOptInIsolationTest {
             ageIdentityRepository = mockk(relaxed = true) { every { observeAll() } returns flowOf(emptyList()) },
             preferencesRepository = prefs,
             transportSelector = selector,
-            ffmpegExecutor = mockk(relaxed = true),
-            hlsStreamServer = mockk(relaxed = true),
             sftpStreamServer = mockk(relaxed = true),
             pasteQueueDao = mockk(relaxed = true) {
                 every { observeCountByStatus(any()) } returns flowOf(0)

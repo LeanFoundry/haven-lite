@@ -6,8 +6,8 @@ import java.io.File
 /**
  * Which native payloads this build actually shipped.
  *
- * The terminal build flavour (#510) drops the remote-desktop and
- * media libraries to save ~20 MB. Rather than gate the UI on a `BuildConfig`
+ * The terminal build flavour (#510) drops the remote-desktop
+ * libraries to save ~20 MB. Rather than gate the UI on a `BuildConfig`
  * flag — which would have to be threaded into every feature module, since
  * `BuildConfig` is per-module — this asks the only question that matters:
  * is the library there?
@@ -16,9 +16,6 @@ import java.io.File
  * a flag would miss: an ABI a library was never built for, an F-Droid build
  * that `scandelete`d something the recipe forgot to rebuild (#493), or a
  * `.so` that is present but not executable.
- *
- * This deliberately mirrors what `FfmpegExecutor.isAvailable()` already does;
- * that is the precedent, not an invention of this class.
  */
 class NativeFeatures(private val context: Context) {
 
@@ -39,13 +36,6 @@ class NativeFeatures(private val context: Context) {
 
     /** SPICE client — `libspice_transport.so`. */
     val spice: Boolean get() = has("libspice_transport.so")
-
-    /**
-     * Media conversion, preview and streaming. Both binaries are required:
-     * the executables are tiny wrappers and the codec code lives in the
-     * shared `libav*` libraries, so a partial set is worse than none.
-     */
-    val ffmpeg: Boolean get() = has("libffmpeg.so", "libffprobe.so", "libavcodec.so")
 
     /**
      * VNC has no native library of its own — the client is Kotlin. It is

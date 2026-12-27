@@ -314,8 +314,8 @@ fun SettingsScreen(
 
     val context = LocalContext.current
 
-    // #510: the terminal build ships no RDP client and
-    // no ffmpeg, so the settings that tune them are noise there — a toggle for
+    // #510: the terminal build ships no RDP client,
+    // so the settings that tune them are noise there — a toggle for
     // something that cannot run is worse than no toggle at all.
     //
     // Gated per row rather than by hiding whole sections: the Desktop section
@@ -1157,15 +1157,13 @@ fun SettingsScreen(
             onCheckedChange = viewModel::setRootShellInitMountNamespace,
         )
 
-        // Which file extensions get ffmpeg previews and streaming.
-        if (nativeFeatures.ffmpeg) {
-            SettingsItem(
-                icon = Icons.Filled.PlayArrow,
-                title = stringResource(R.string.settings_media_extensions_title),
-                subtitle = mediaExtensions,
-                onClick = { showMediaExtensionsDialog = true },
-            )
-        }
+        // Which file extensions are treated as playable media.
+        SettingsItem(
+            icon = Icons.Filled.PlayArrow,
+            title = stringResource(R.string.settings_media_extensions_title),
+            subtitle = mediaExtensions,
+            onClick = { showMediaExtensionsDialog = true },
+        )
         }
 
         CollapsibleSettingsSection(stringResource(R.string.settings_section_backup), settingsExpanded[8], { settingsExpanded[8] = !settingsExpanded[8] }) {

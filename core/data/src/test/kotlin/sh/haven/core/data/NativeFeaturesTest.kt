@@ -12,7 +12,7 @@ import org.junit.rules.TemporaryFolder
 import java.io.File
 
 /**
- * #510 — the terminal flavour drops the desktop and media native libraries,
+ * #510 — the terminal flavour drops the desktop native libraries,
  * so anything that offers those features has to ask whether they shipped.
  * Pins that the answer comes from the filesystem rather than a constant.
  */
@@ -39,12 +39,11 @@ class NativeFeaturesTest {
     }
 
     @Test
-    fun `an empty native dir reports no desktop or media features`() {
+    fun `an empty native dir reports no desktop features`() {
         val f = features()
 
         assertFalse("rdp", f.rdp)
         assertFalse("spice", f.spice)
-        assertFalse("ffmpeg", f.ffmpeg)
         assertFalse("anyDesktop", f.anyDesktop)
     }
 
@@ -52,26 +51,12 @@ class NativeFeaturesTest {
     fun `shipping the libraries reports them`() {
         ship(
             "librdp_transport.so", "libspice_transport.so",
-            "libffmpeg.so", "libffprobe.so", "libavcodec.so",
         )
         val f = features()
 
         assertTrue("rdp", f.rdp)
         assertTrue("spice", f.spice)
-        assertTrue("ffmpeg", f.ffmpeg)
         assertTrue("anyDesktop", f.anyDesktop)
-    }
-
-    /**
-     * The executables are thin wrappers since the shared-libav change — the
-     * codec code lives in libavcodec.so. ffmpeg present without it would pass
-     * a naive check and then fail at exec with "library not found".
-     */
-    @Test
-    fun `ffmpeg needs its shared libraries, not just the executables`() {
-        ship("libffmpeg.so", "libffprobe.so")
-
-        assertFalse(features().ffmpeg)
     }
 
     /** A file that is present but not executable is not a usable library. */
@@ -98,7 +83,6 @@ class NativeFeaturesTest {
 
         assertFalse("rdp", f.rdp)
         assertFalse("spice", f.spice)
-        assertFalse("ffmpeg", f.ffmpeg)
         assertFalse("anyDesktop", f.anyDesktop)
     }
 

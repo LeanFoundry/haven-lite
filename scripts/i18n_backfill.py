@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Backfill missing translations for editor / imagetools / termlib modules.
+"""Backfill missing translations for editor / termlib modules.
 
 Run from repo root: python3 scripts/i18n_backfill.py
 """
@@ -121,88 +121,6 @@ EDITOR = {
     },
 }
 
-IMAGETOOLS = {
-    "imagetools_title": {
-        "zh": "图像工具", "es": "Herramientas de imagen", "hi": "इमेज टूल्स",
-        "ar": "أدوات الصور", "pt": "Ferramentas de imagem", "bn": "ইমেজ টুলস",
-        "ru": "Инструменты изображения", "ja": "画像ツール",
-        "fr": "Outils d’image", "de": "Bildwerkzeuge",
-    },
-    "imagetools_perspective": {
-        "zh": "透视校正", "es": "Perspectiva", "hi": "परिप्रेक्ष्य",
-        "ar": "المنظور", "pt": "Perspectiva", "bn": "পরিপ্রেক্ষিত",
-        "ru": "Перспектива", "ja": "遠近補正", "fr": "Perspective", "de": "Perspektive",
-    },
-    "imagetools_crop": {
-        "zh": "裁剪", "es": "Recortar", "hi": "क्रॉप", "ar": "قص",
-        "pt": "Recortar", "bn": "ক্রপ", "ru": "Обрезать", "ja": "切り抜き",
-        "fr": "Recadrer", "de": "Zuschneiden",
-    },
-    "imagetools_rotate": {
-        "zh": "旋转", "es": "Rotar", "hi": "घुमाएँ", "ar": "تدوير",
-        "pt": "Girar", "bn": "ঘোরান", "ru": "Повернуть", "ja": "回転",
-        "fr": "Pivoter", "de": "Drehen",
-    },
-    "imagetools_apply": {
-        "zh": "应用", "es": "Aplicar", "hi": "लागू करें", "ar": "تطبيق",
-        "pt": "Aplicar", "bn": "প্রয়োগ করুন", "ru": "Применить", "ja": "適用",
-        "fr": "Appliquer", "de": "Anwenden",
-    },
-    "imagetools_save": {
-        "zh": "保存", "es": "Guardar", "hi": "सहेजें", "ar": "حفظ",
-        "pt": "Salvar", "bn": "সংরক্ষণ", "ru": "Сохранить", "ja": "保存",
-        "fr": "Enregistrer", "de": "Speichern",
-    },
-    "imagetools_reset": {
-        "zh": "重置", "es": "Restablecer", "hi": "रीसेट", "ar": "إعادة تعيين",
-        "pt": "Redefinir", "bn": "রিসেট", "ru": "Сбросить", "ja": "リセット",
-        "fr": "Réinitialiser", "de": "Zurücksetzen",
-    },
-    "imagetools_original": {
-        "zh": "原图", "es": "Original", "hi": "मूल", "ar": "الأصل",
-        "pt": "Original", "bn": "মূল", "ru": "Оригинал", "ja": "元の画像",
-        "fr": "Original", "de": "Original",
-    },
-    "imagetools_result": {
-        "zh": "结果", "es": "Resultado", "hi": "परिणाम", "ar": "النتيجة",
-        "pt": "Resultado", "bn": "ফলাফল", "ru": "Результат", "ja": "結果",
-        "fr": "Résultat", "de": "Ergebnis",
-    },
-    "imagetools_processing": {
-        "zh": "正在处理…", "es": "Procesando…", "hi": "प्रसंस्करण…",
-        "ar": "جارٍ المعالجة…", "pt": "Processando…", "bn": "প্রসেস হচ্ছে…",
-        "ru": "Обработка…", "ja": "処理中…", "fr": "Traitement…", "de": "Wird verarbeitet…",
-    },
-    "imagetools_failed": {
-        "zh": "失败：%s", "es": "Error: %s", "hi": "विफल: %s",
-        "ar": "فشل: %s", "pt": "Falha: %s", "bn": "ব্যর্থ: %s",
-        "ru": "Ошибка: %s", "ja": "失敗: %s", "fr": "Échec : %s", "de": "Fehler: %s",
-    },
-    "imagetools_saved": {
-        "zh": "已保存 %s", "es": "Guardado %s", "hi": "%s सहेजा गया",
-        "ar": "تم حفظ %s", "pt": "%s salvo", "bn": "%s সংরক্ষিত হয়েছে",
-        "ru": "%s сохранено", "ja": "%s を保存しました",
-        "fr": "%s enregistré", "de": "%s gespeichert",
-    },
-    "imagetools_open": {
-        "zh": "图像工具", "es": "Herramientas de imagen", "hi": "इमेज टूल्स",
-        "ar": "أدوات الصور", "pt": "Ferramentas de imagem", "bn": "ইমেজ টুলস",
-        "ru": "Инструменты изображения", "ja": "画像ツール",
-        "fr": "Outils d’image", "de": "Bildwerkzeuge",
-    },
-    "imagetools_view": {
-        "zh": "查看", "es": "Ver", "hi": "देखें", "ar": "عرض",
-        "pt": "Ver", "bn": "দেখুন", "ru": "Просмотр", "ja": "表示",
-        "fr": "Voir", "de": "Ansehen",
-    },
-    "imagetools_loading": {
-        "zh": "正在加载图像…", "es": "Cargando imagen…", "hi": "इमेज लोड हो रही है…",
-        "ar": "جارٍ تحميل الصورة…", "pt": "Carregando imagem…", "bn": "ইমেজ লোড হচ্ছে…",
-        "ru": "Загрузка изображения…", "ja": "画像を読み込み中…",
-        "fr": "Chargement de l’image…", "de": "Bild wird geladen…",
-    },
-}
-
 TERMLIB = {
     "terminal_selection_copy": {
         "zh": "复制", "es": "Copiar", "hi": "कॉपी करें", "ar": "نسخ",
@@ -284,7 +202,6 @@ def write_locale(module_path: str, locale: str, table, source_entries):
 def main():
     targets = [
         ("feature/editor", EDITOR),
-        ("feature/imagetools", IMAGETOOLS),
         ("termlib/lib", TERMLIB),
     ]
     for module, table in targets:

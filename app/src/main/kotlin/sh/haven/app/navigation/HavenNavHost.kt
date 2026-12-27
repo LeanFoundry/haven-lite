@@ -568,7 +568,6 @@ fun HavenNavHost(
     }
     // Disable pager swipe when SFTP text editor, image tools or Markdown preview are open
     var sftpEditorOpen by remember { mutableStateOf(false) }
-    var sftpImageToolOpen by remember { mutableStateOf(false) }
     var sftpMarkdownPreviewOpen by remember { mutableStateOf(false) }
 
     // Nav bar drag-to-reorder state
@@ -599,7 +598,7 @@ fun HavenNavHost(
             // leaving the page and the nav selection inconsistent. The
             // built-in stays enabled on the other pages (Connections/Desktop/
             // Keys/Settings), which have no override and rely on it.
-            userScrollEnabled = !desktopFullscreen && !terminalFullscreen && !desktopConnected && !terminalSelectionActive && !sftpEditorOpen && !sftpImageToolOpen && !sftpMarkdownPreviewOpen &&
+            userScrollEnabled = !desktopFullscreen && !terminalFullscreen && !desktopConnected && !terminalSelectionActive && !sftpEditorOpen && !sftpMarkdownPreviewOpen &&
                 selectedScreen != Screen.Terminal && selectedScreen != Screen.Sftp,
             // Hidden until the retained tab is restored, so page 0 does not flash.
             modifier = modifier
@@ -835,7 +834,7 @@ fun HavenNavHost(
                         .pagerSwipeOverride(
                             pagerState = pagerState,
                             scope = coroutineScope,
-                            isSelectionActive = { sftpSelectedPaths.isNotEmpty() || sftpEditorOpen || sftpImageToolOpen || sftpMarkdownPreviewOpen },
+                            isSelectionActive = { sftpSelectedPaths.isNotEmpty() || sftpEditorOpen || sftpMarkdownPreviewOpen },
                             onSwipeActiveChange = { isUserSwiping = it },
                             onAdoptPage = { page -> screens.getOrNull(page)?.let { requestScreen(it) } },
                             onFlick = { rightward ->
@@ -855,7 +854,6 @@ fun HavenNavHost(
                         pendingSmbProfileId = pendingSmbProfileId,
                         pendingRcloneProfileId = pendingRcloneProfileId,
                         onEditorOpenChanged = { sftpEditorOpen = it },
-                        onImageToolOpenChanged = { sftpImageToolOpen = it },
                         onMarkdownPreviewOpenChanged = { sftpMarkdownPreviewOpen = it },
                         sftpModifier = sftpModifier,
                         onAttachFinished = {
