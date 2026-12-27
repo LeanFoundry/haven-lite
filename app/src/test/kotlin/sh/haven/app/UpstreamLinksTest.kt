@@ -6,15 +6,18 @@ import java.io.File
 
 /**
  * Links the app opens or queries belong to this repository, not to upstream.
- * Comments may still cite upstream issues, so only string literals are matched.
+ * Comments may still cite upstream issues, so comment lines are skipped.
  */
 class UpstreamLinksTest {
 
-    private val upstreamLiteral =
-        Regex(""""https://(github\.com/(GlassHaven|GlassOnTin)/|glass(haven|ontin)\.github\.io)""")
+    private val upstreamUrl =
+        Regex("""https://(github\.com/(GlassHaven|GlassOnTin)/|glass(haven|ontin)\.github\.io)""")
+
+    private fun isComment(line: String) =
+        line.trimStart().let { it.startsWith("//") || it.startsWith("*") || it.startsWith("/*") }
 
     @Test
-    fun `no main source holds a string literal pointing at the upstream project`() {
+    fun `no main source links to the upstream project outside comments`() {
         var root = File(System.getProperty("user.dir") ?: ".").canonicalFile
         while (!File(root, "settings.gradle.kts").isFile) {
             root = root.parentFile ?: error("Could not locate repo root")
@@ -23,7 +26,7 @@ class UpstreamLinksTest {
             listOf("core", "feature").flatMap { File(root, it).listFiles()?.toList().orEmpty() }
         val offenders = modules
             .flatMap { File(it, "src/main").walk().filter { f -> f.extension == "kt" }.toList() }
-            .filter { upstreamLiteral.containsMatchIn(it.readText()) }
+            .filter { file -> file.readLines().any { !isComment(it) && upstreamUrl.containsMatchIn(it) } }
             .map { it.relativeTo(root).invariantSeparatorsPath }
         assertEquals(emptyList<String>(), offenders.sorted())
     }
