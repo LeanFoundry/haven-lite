@@ -114,6 +114,12 @@ android {
         buildConfig = true
     }
 
+    androidResources {
+        // English plus the languages the modules translate; library strings in
+        // other languages are dropped.
+        localeFilters += listOf("en", "ar", "bn", "de", "es", "fr", "hi", "ja", "ko", "pt", "ru", "sr", "zh")
+    }
+
     packaging {
         resources {
             excludes += "/META-INF/versions/*/OSGI-INF/MANIFEST.MF"
