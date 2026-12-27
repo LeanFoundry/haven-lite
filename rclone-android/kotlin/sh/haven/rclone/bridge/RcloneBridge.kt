@@ -21,13 +21,10 @@ object RcloneBridge {
     /**
      * Whether this build actually carries rclone's native code.
      *
-     * Haven's terminal flavour (#510) links a `libgojni.so` built without the
-     * rcbridge package — 8 MB against 28 MB, keeping tailscale and
-     * WireGuard. The library still loads, so everything else in it works;
-     * only rclone's JNI methods are absent.
+     * Haven's terminal flavour (#510) ships without `libgojni.so`.
      *
      * The generated [Rcbridge] class registers those methods from a static
-     * initialiser, so merely *touching* the class throws where they are
+     * initialiser, so merely *touching* the class throws where the library is
      * missing — an ExceptionInInitializerError the first time and
      * NoClassDefFoundError after that, neither of which is an Exception.
      * Hence [Throwable], and hence `touch()`, which gomobile emits as an empty

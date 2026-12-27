@@ -119,10 +119,7 @@ jobs:
         working-directory: prns/prns-host/abi/c
         run: cargo test
 
-  # Go unit tests for the rclone-android bridge packages (wgbridge, tsbridge,
-  # ocbridge, nbbridge, ovpnbridge, socks5). Builds and caches the
-  # host linux/amd64 OpenVPN3 static adapter archive when missing so ovpnbridge
-  # links against the real C++ adapter on CI runners too.
+  # Go unit tests for the rclone bridge.
   rclone-go-test:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -134,21 +131,6 @@ jobs:
         with:
           go-version: '1.27'
           cache-dependency-path: rclone-android/go/go.sum
-      - name: Cache OpenVPN3 host test archive
-        id: ovpn-host-cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
-        with:
-          path: openvpn3-core/host-test-lib
-          key: openvpn3-host-amd64-${{ hashFiles('openvpn3-core/deps.lock', 'openvpn3-core/fetch-deps.sh', 'openvpn3-core/build-host-test.sh', 'openvpn3-core/CMakeLists.txt', 'openvpn3-core/adapter/**') }}
-      - name: Build OpenVPN3 host test archive
-        if: steps.ovpn-host-cache.outputs.cache-hit != 'true'
-        run: |
-          if ! command -v ninja >/dev/null 2>&1; then
-            sudo apt-get -o Acquire::Retries=3 update
-            sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends cmake ninja-build
-          fi
-          bash openvpn3-core/fetch-deps.sh --prepare
-          bash openvpn3-core/build-host-test.sh
       - name: Run Go bridge unit tests
         working-directory: rclone-android/go
         run: go test ./...

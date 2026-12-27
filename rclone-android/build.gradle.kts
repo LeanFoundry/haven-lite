@@ -53,13 +53,6 @@ kotlin {
     }
 }
 
-// This is a separate included build (see Haven's settings.gradle.kts).
-// Own the OpenVPN producer here: depending on a task in the including build
-// would not resolve, and independently producing the same archives in both
-// builds would race. core:tunnel's native task delegates to this one.
-val openvpn3Source = file("../openvpn3-core")
-val openvpn3Archives = file("../core/tunnel/jniLibs-openvpn3")
-
 val sdkRoot: String? = System.getenv("ANDROID_HOME")
     ?: System.getenv("ANDROID_SDK_ROOT")
     ?: file("../local.properties").takeIf { it.isFile }?.readLines()
@@ -71,48 +64,10 @@ val ndkHome: String? = System.getenv("ANDROID_NDK_HOME")
         file("$sdk/ndk").listFiles()?.maxByOrNull { it.name }?.absolutePath
     }
 
-val fetchOpenvpn3Deps by tasks.registering(Exec::class) {
-    inputs.file(openvpn3Source.resolve("fetch-deps.sh"))
-    inputs.file(openvpn3Source.resolve("deps.lock"))
-    outputs.dir(openvpn3Source.resolve(".deps/sources"))
-    onlyIf { !project.hasProperty("skipOpenvpn3Native") }
-
-    workingDir = openvpn3Source
-    commandLine("bash", "fetch-deps.sh", if (gradle.startParameter.isOffline) "--offline" else "--prepare")
-}
-
-val buildOpenvpn3Native by tasks.registering(Exec::class) {
-    dependsOn(fetchOpenvpn3Deps)
-    inputs.file(openvpn3Source.resolve("build-android.sh"))
-    inputs.file(openvpn3Source.resolve("adapter.cpp"))
-    inputs.file(openvpn3Source.resolve("CMakeLists.txt"))
-    inputs.file(openvpn3Source.resolve("fetch-deps.sh"))
-    inputs.file(openvpn3Source.resolve("deps.lock"))
-    inputs.dir(openvpn3Source.resolve(".deps/sources"))
-    inputs.dir(file("go/ovpnbridge/openvpn3/bridge"))
-    outputs.dir(openvpn3Archives)
-    onlyIf { !project.hasProperty("skipOpenvpn3Native") }
-
-    workingDir = openvpn3Source
-    commandLine("bash", "build-android.sh")
-    environment("OPENVPN3_OUTPUT", openvpn3Archives.absolutePath)
-    if (ndkHome != null) {
-        environment("ANDROID_NDK_HOME", ndkHome)
-    }
-    if (sdkRoot != null) {
-        environment("ANDROID_HOME", sdkRoot)
-    }
-}
-
 // Build rclone native library from Go source via gomobile.
 // Prerequisites: Go 1.26+, gomobile, gobind, Android NDK.
 // The .so files are NOT committed — they're built as part of the Gradle build.
 val buildRcloneNative by tasks.registering(Exec::class) {
-    // ovpnbridge's cgo link consumes these archives even in task graphs that
-    // never reach core:tunnel:preBuild (for example lint and unit tests).
-    dependsOn(buildOpenvpn3Native)
-    inputs.dir(openvpn3Archives)
-
     val goDir = file("go")
     val jniDir = file("jniLibs")
     val toolsDir = file("tools")
@@ -173,12 +128,8 @@ tasks.named("compileKotlin") {
 // debug build, and only runs over the *jar* for a minified release. So classes
 // added at jar-packaging time reach a release APK and never reach a debug one:
 //
-//     classes dir:  sh/haven/rclone/bridge  2 .class   wgbridge  0 .class
-//     packaged jar: sh/haven/rclone/bridge  2 .class   wgbridge  6 .class
-//
-// The debug APK therefore *referenced* sh.haven.rclone.binding.wgbridge with
-// zero methods defined, and died on launch the moment TunnelManager touched
-// WireGuard: NoClassDefFoundError, with a green build and no warning anywhere.
+// A debug APK then references binding classes that are not in it and dies with
+// NoClassDefFoundError, with a green build and no warning anywhere.
 // Registering the unpacked directory as class output puts them on both routes.
 // Unpacked into the Kotlin compile output on purpose, rather than into a
 // directory of its own registered with `sourceSets.output.dir(...)`. That was
@@ -202,7 +153,7 @@ val unpackRcbridgeBindings by tasks.registering(Copy::class) {
 tasks.named("classes") { dependsOn(unpackRcbridgeBindings) }
 
 // #493: carry the gomobile classes in this project's own jar too, so consumers
-// (core:rclone, core:tunnel) reach them through `project(":rclone-android")`
+// (core:rclone) reach them through `project(":rclone-android")`
 // rather than through a raw file path they would have to resolve themselves.
 // That is what lets the jar stop being a committed binary.
 tasks.named<Jar>("jar") {

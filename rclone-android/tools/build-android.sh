@@ -13,7 +13,6 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 GO_DIR="$PROJECT_DIR/go"
 JNI_DIR="$PROJECT_DIR/jniLibs"
-JNI_TERMINAL_DIR="$PROJECT_DIR/jniLibs-terminal"
 AAR_DIR="$PROJECT_DIR/build"
 
 # Ensure Go is on PATH (supports /usr/local/go and GOPATH/bin)
@@ -25,13 +24,7 @@ export PATH="/usr/local/go/bin:${GOPATH:-$HOME/go}/bin:${PATH}"
 # with "error obtaining VCS status: exit status 128" — the whole bind aborts on
 # a checkout that is otherwise fine. The stamp is of no use to us and embedding
 # git state in a shipped binary works against reproducible builds anyway (#493).
-# -ldflags=-checklinkname=0: netbird's interface-enumeration dependency
-# (wlynxg/anet, also under tailscale) does //go:linkname into Go's net
-# package internals (net.zoneCache), which Go 1.23+ refuses to link by
-# default; without this the libgojni link dies with "invalid reference to
-# net.zoneCache". anet is maintained with upstream Go's cooperation, so the
-# check is release-valved rather than a real hazard.
-export GOFLAGS="${GOFLAGS:+$GOFLAGS }-mod=mod -buildvcs=false -ldflags=-checklinkname=0"
+export GOFLAGS="${GOFLAGS:+$GOFLAGS }-mod=mod -buildvcs=false"
 
 # Detect Android SDK/NDK from environment
 ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
@@ -62,25 +55,6 @@ echo "NDK:          $ANDROID_NDK_HOME"
 echo "Source:       $GO_DIR"
 echo "Output:       $JNI_DIR"
 echo ""
-
-# Ensure OpenVPN3 static archives exist before gomobile bind links ./ovpnbridge.
-# Gradle's :rclone-android:buildRcloneNative depends on buildOpenvpn3Native, but
-# standalone callers (such as F-Droid's metadata/sh.haven.app.yml build block)
-# invoke tools/build-android.sh directly before Gradle runs.
-OPENVPN3_DIR="$PROJECT_DIR/../openvpn3-core"
-OPENVPN3_OUT="${OPENVPN3_OUTPUT:-$PROJECT_DIR/../core/tunnel/jniLibs-openvpn3}"
-if [ -d "$OPENVPN3_DIR" ] && { \
-    [ ! -f "$OPENVPN3_OUT/arm64-v8a/libopenvpn3_android_arm64.a" ] || \
-    [ ! -f "$OPENVPN3_OUT/armeabi-v7a/libopenvpn3_android_armeabi-v7a.a" ] || \
-    [ ! -f "$OPENVPN3_OUT/x86_64/libopenvpn3_android_amd64.a" ]; \
-}; then
-    echo ">>> Building OpenVPN3 static libraries for ovpnbridge"
-    bash "$OPENVPN3_DIR/fetch-deps.sh" --prepare
-    OPENVPN3_OUTPUT="$OPENVPN3_OUT" \
-        ANDROID_HOME="$ANDROID_HOME" \
-        ANDROID_NDK_HOME="$ANDROID_NDK_HOME" \
-        bash "$OPENVPN3_DIR/build-android.sh"
-fi
 
 # Retry Go/gomobile commands that touch proxy.golang.org or sum.golang.org.
 # Shared CI/F-Droid runners intermittently hit HTTP/2 stream resets from
@@ -136,24 +110,7 @@ run_go_with_retry gomobile bind \
     -javapkg=sh.haven.rclone.binding \
     -androidapi=26 \
     -o "$AAR_DIR/rcbridge.aar" \
-    . ./wgbridge ./tsbridge ./nbbridge ./yggbridge ./ovpnbridge ./ocbridge
-
-# Second bind WITHOUT the root package (`.` == rcbridge == rclone), for the
-# terminal build flavour (#510). rclone is the overwhelming bulk of this
-# library: dropping it takes the stripped, compressed .so from ~28 MB to
-# ~8 MB while tailscale and WireGuard stay.
-#
-# The bindings JAR from the FULL bind is the one everything compiles
-# against, so `sh.haven.rclone.bridge.RcloneBridge` still exists in a
-# terminal build — it just has no native code behind it, which is why
-# callers gate on NativeFeatures.rclone rather than catching a link error.
-echo ">>> gomobile bind (terminal flavour: no rclone)"
-run_go_with_retry gomobile bind \
-    -target="$GOMOBILE_TARGETS" \
-    -javapkg=sh.haven.rclone.binding \
-    -androidapi=26 \
-    -o "$AAR_DIR/rcbridge-terminal.aar" \
-    ./wgbridge ./tsbridge ./nbbridge ./yggbridge ./ovpnbridge ./ocbridge
+    .
 
 echo ">>> Extracting native libraries from AAR"
 mkdir -p "$JNI_DIR"
@@ -161,42 +118,30 @@ mkdir -p "$JNI_DIR"
 # AAR is a zip; extract jni/ subdirectories
 cd "$AAR_DIR"
 # A previous bind's extraction may hold other ABIs; start from this bind only.
-rm -rf extracted/jni extracted-terminal/jni
+rm -rf extracted/jni
 unzip -o rcbridge.aar "jni/*" -d extracted
 
 # Copy every ABI the bind produced.
-copy_abis() {  # <extracted dir> <jni dir>
-    local abi_dir abi
-    for abi_dir in "$1"/jni/*/; do
-        abi="$(basename "$abi_dir")"
-        mkdir -p "$2/$abi"
-        cp "$abi_dir/libgojni.so" "$2/$abi/"
-    done
-}
-copy_abis extracted "$JNI_DIR"
-
-# Terminal-flavour natives, kept in their own tree so the app can choose
-# between them per flavour. Same file name — gomobile always emits
-# libgojni.so — so they cannot share a directory.
-unzip -o rcbridge-terminal.aar "jni/*" -d extracted-terminal
-copy_abis extracted-terminal "$JNI_TERMINAL_DIR"
+for abi_dir in extracted/jni/*/; do
+    abi="$(basename "$abi_dir")"
+    mkdir -p "$JNI_DIR/$abi"
+    cp "$abi_dir/libgojni.so" "$JNI_DIR/$abi/"
+done
 
 # Also extract the Java/Kotlin bindings JAR from the AAR
 unzip -o rcbridge.aar "classes.jar" -d extracted
 cp extracted/classes.jar "$AAR_DIR/rcbridge-bindings.jar"
 
-# Strip DWARF debug info from the packaged Go libraries (#762). gomobile has
-# no strip option and AGP's strip pass only covers libraries it builds
-# itself, so the debug sections would otherwise ride into every APK —
-# ~25 MB compressed on arm64. --strip-debug keeps symtab/dynsym (backtraces
-# still resolve names) and the Go runtime's .gopclntab, which lives in
-# .text/.data, so panic traces are unaffected.
+# Strip DWARF debug info and the symbol table from the packaged Go library
+# (#762). gomobile has no strip option and AGP's strip pass only covers
+# libraries it builds itself. --strip-unneeded keeps dynsym (the JNI entry
+# points) and the Go runtime's .gopclntab, which panic traces resolve names from.
 LLVM_STRIP="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip"
 if [ -x "$LLVM_STRIP" ]; then
-    for lib in "$JNI_DIR"/*/libgojni.so "$JNI_TERMINAL_DIR"/*/libgojni.so; do
+    for lib in "$JNI_DIR"/*/libgojni.so; do
         [ -f "$lib" ] || continue
         before=$(stat -c %s "$lib")
-        "$LLVM_STRIP" --strip-debug "$lib"
+        "$LLVM_STRIP" --strip-unneeded "$lib"
         echo "stripped $(basename "$(dirname "$lib")")/libgojni.so: $before -> $(stat -c %s "$lib") bytes"
     done
 else
@@ -204,9 +149,9 @@ else
 fi
 
 # Clean up
-rm -rf extracted extracted-terminal
+rm -rf extracted
 
 echo ""
 echo "=== Build complete ==="
 # Whatever ABIs this bind produced (HAVEN_GOMOBILE_TARGETS may name only one).
-ls -lh "$JNI_DIR"/*/libgojni.so "$JNI_TERMINAL_DIR"/*/libgojni.so "$AAR_DIR/rcbridge-bindings.jar"
+ls -lh "$JNI_DIR"/*/libgojni.so "$AAR_DIR/rcbridge-bindings.jar"

@@ -54,22 +54,10 @@ android {
             dimension = "features"
             buildConfigField("boolean", "DESKTOP", "false")
             // #848: terminal + rclone cloud storage, still without the
-            // desktop/media payload. Unlike terminal it keeps the FULL
-            // libgojni.so (rclone present), so it takes :core:rclone's copy
-            // rather than the jniLibs-terminal source set below. NativeFeatures
+            // desktop/media payload. Unlike terminal it keeps
+            // libgojni.so (rclone). NativeFeatures
             // gates the UI by library presence, so rclone shows and desktop
             // hides by construction.
-        }
-    }
-
-    // The terminal flavour's Go library lives outside the module, next to the
-    // full one that :core:rclone contributes. Both are build outputs and both
-    // are gitignored; running rclone-android/tools/build-android.sh produces
-    // the pair. A terminal build made without it would package :core:rclone's
-    // full library instead — 20 MB larger, and correct, just not smaller.
-    sourceSets {
-        getByName("terminal") {
-            jniLibs.srcDir("${rootProject.projectDir}/rclone-android/jniLibs-terminal")
         }
     }
 
@@ -135,20 +123,6 @@ android {
         }
         jniLibs {
             useLegacyPackaging = true
-            // #510: the terminal flavour ships a libgojni.so built without
-            // rclone (see rclone-android/tools/build-android.sh) — ~8 MB
-            // against ~28 MB, keeping tailscale and WireGuard.
-            //
-            // gomobile always names its output libgojni.so, so the two cannot
-            // be told apart by name and both reach the merge: the app's own
-            // flavour source set, and :core:rclone's copy of the full one.
-            // pickFirsts resolves that in the app's favour. An exclude cannot
-            // do this job — the pattern would match both and leave the flavour
-            // with no Go library at all.
-            //
-            // The full flavour has no app-level copy, so it takes
-            // :core:rclone's unchanged.
-            pickFirsts += "**/libgojni.so"
         }
     }
 
@@ -197,6 +171,8 @@ androidComponents {
     onVariants { variant ->
         val features = variant.productFlavors.firstOrNull { it.first == "features" }?.second
         if (features != "terminal" && features != "storage") return@onVariants
+        // libgojni.so is rclone, which only the terminal flavour goes without.
+        if (features == "terminal") variant.packaging.jniLibs.excludes.add("**/libgojni.so")
         variant.packaging.jniLibs.excludes.addAll(
             // Remote desktop transports
             "**/librdp_transport.so",

@@ -73,11 +73,7 @@ if (providers.gradleProperty("enablePrns").orNull == "true") {
     }
 }
 
-// Go bridge compiled via gomobile, single libgojni.so containing:
-//   - rcbridge: rclone for cloud storage backends
-//   - wgbridge: wireguard-go + gVisor netstack for per-app WireGuard (#102)
-// Having both in one gomobile build avoids duplicate `go.Seq` runtime
-// classes and duplicate `libgojni.so` collisions.
+// Go bridge compiled via gomobile: rclone for cloud storage backends (libgojni.so).
 includeBuild("rclone-android") {
     dependencySubstitution {
         substitute(module("sh.haven:rclone-transport")).using(project(":"))

@@ -57,7 +57,7 @@ class NativeFeatures(private val context: Context) {
     val anyDesktop: Boolean get() = rdp || spice
 
     /**
-     * True when the gomobile `rcbridge` package is linked into `libgojni.so`
+     * True when this build ships `libgojni.so`, the gomobile `rcbridge` package
      * (`full` and `storage` flavours; `false` on `terminal`, #510 / #848).
      * Probed reflectively (`-keep class sh.haven.rclone.binding.**` in R8) so
      * `:core:data` stays decoupled from `:core:rclone`.

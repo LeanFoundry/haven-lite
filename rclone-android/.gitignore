@@ -4,4 +4,3 @@ jniLibs/
 build/
 # Go build cache
 go/vendor/
-jniLibs-terminal/
