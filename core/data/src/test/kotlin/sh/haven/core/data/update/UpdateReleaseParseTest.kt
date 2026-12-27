@@ -6,18 +6,18 @@ import org.junit.Test
 
 /**
  * Unit tests for #874 Slice 1:
- *  - F-Droid signing-certificate channel detection ([UpdateChecker.Channel.FDROID])
+ *  - signing-certificate channel detection
  *  - GitHub `/releases/latest` JSON parsing including markdown `body` (`releaseNotes`)
  *    and null-body handling.
  */
 class UpdateReleaseParseTest {
 
-    private val githubDigest = "ea03a3a70e1c11d0a78932f959b21f20d8735d9cd750997657cb7f7d7c2b90b3"
-    private val fdroidDigest = "ea05a89431961b8ac53c36725452673c2be1c2d7b6e48771617b974e6092b332"
+    private val githubDigest = "c481874a22d9e5353130d57adec40e005d7a98f3af17834bb4e5ed4828e533cd"
+    private val upstreamDigest = "ea03a3a70e1c11d0a78932f959b21f20d8735d9cd750997657cb7f7d7c2b90b3"
     private val debugDigest = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
 
     @Test
-    fun `resolveChannel identifies GitHub release, F-Droid, and self-built signers`() {
+    fun `resolveChannel identifies GitHub release and other signers`() {
         assertEquals(
             UpdateChecker.Channel.GITHUB_RELEASE,
             UpdateChecker.resolveChannel(listOf(githubDigest)),
@@ -27,12 +27,8 @@ class UpdateReleaseParseTest {
             UpdateChecker.resolveChannel(listOf(githubDigest.uppercase())),
         )
         assertEquals(
-            UpdateChecker.Channel.FDROID,
-            UpdateChecker.resolveChannel(listOf(fdroidDigest)),
-        )
-        assertEquals(
-            UpdateChecker.Channel.FDROID,
-            UpdateChecker.resolveChannel(listOf(fdroidDigest.uppercase())),
+            UpdateChecker.Channel.OTHER,
+            UpdateChecker.resolveChannel(listOf(upstreamDigest)),
         )
         assertEquals(
             UpdateChecker.Channel.OTHER,

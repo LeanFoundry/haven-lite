@@ -26,20 +26,10 @@ import javax.inject.Singleton
 /**
  * Certificate of the key that signs the APKs attached to GitHub releases,
  * lower-case hex SHA-256 of the X.509 DER — the same digest
- * `apksigner verify --print-certs` prints. Read off the published
- * `haven-5.87.49-armv7-terminal-release.apk`, not just off the keystore,
- * so it is the digest a user's installed copy will actually carry.
+ * `apksigner verify --print-certs` prints. README.md publishes it too.
  */
 private const val GITHUB_RELEASE_SIGNER_SHA256 =
-    "ea03a3a70e1c11d0a78932f959b21f20d8735d9cd750997657cb7f7d7c2b90b3"
-
-/**
- * Certificate of F-Droid's per-app signing key for `sh.haven.app` (matches
- * README.md). An F-Droid install cannot install a GitHub APK over itself, so
- * Settings links straight to Haven's F-Droid page instead (#874).
- */
-private const val FDROID_SIGNER_SHA256 =
-    "ea05a89431961b8ac53c36725452673c2be1c2d7b6e48771617b974e6092b332"
+    "c481874a22d9e5353130d57adec40e005d7a98f3af17834bb4e5ed4828e533cd"
 
 internal const val LATEST_RELEASE_API =
     "https://api.github.com/repos/LeanFoundry/haven-lite/releases/latest"
@@ -76,18 +66,15 @@ private const val TAG = "UpdateChecker"
 /**
  * Opt-in update check (#578).
  *
- * Haven ships under two signing keys. F-Droid does not distribute our APK; it
- * builds from source and signs with its own key, and Android will not replace
- * an installed package with one signed differently. So an update offer that
- * pointed everybody at the latest GitHub release would hand an F-Droid user a
- * download that cannot install — worse than offering nothing, because it reads
- * as a broken app rather than a mismatch of channels.
+ * Android will not replace an installed package with one signed differently,
+ * so a self-built copy offered the latest GitHub release would get a download
+ * that cannot install.
  *
  * The running copy therefore has to establish which channel it came from, and
  * it does that from its own signing certificate rather than from
  * `installerPackageName`, which any installer can set to anything. Only a copy
  * signed with [GITHUB_RELEASE_SIGNER_SHA256] is offered a GitHub release.
- * Everything else — F-Droid, a self-built debug APK, a re-signed copy — gets
+ * Everything else — a self-built debug APK, a re-signed copy — gets
  * [Channel.OTHER] and this class does nothing at all, makes no network request
  * and shows no UI.
  *
@@ -104,9 +91,6 @@ class UpdateChecker @Inject constructor(
     enum class Channel {
         /** Signed with the GitHub-release key; a release download will install. */
         GITHUB_RELEASE,
-
-        /** Signed with F-Droid's per-app key; Settings links to F-Droid (#874). */
-        FDROID,
 
         /** Self-built or re-signed copy. No update is offered and no request is made. */
         OTHER,
@@ -164,7 +148,7 @@ class UpdateChecker @Inject constructor(
         if (resolved == Channel.GITHUB_RELEASE) {
             Log.i(TAG, "channel=GITHUB_RELEASE")
         } else {
-            // Not an error: an F-Droid or self-built copy lands here by design.
+            // Not an error: a self-built copy lands here by design.
             Log.i(TAG, "channel=$resolved (signers=$digests)")
         }
         return resolved
@@ -252,7 +236,7 @@ class UpdateChecker @Inject constructor(
             connectTimeout = CONNECT_TIMEOUT_MS
             readTimeout = APK_READ_TIMEOUT_MS
             instanceFollowRedirects = true
-            setRequestProperty("User-Agent", "Haven/${installedVersion()}")
+            setRequestProperty("User-Agent", "haven-lite/${installedVersion()}")
         }
         try {
             val code = conn.responseCode
@@ -330,7 +314,7 @@ class UpdateChecker @Inject constructor(
             if (accept != null) setRequestProperty("Accept", accept)
             if (apiVersion != null) setRequestProperty("X-GitHub-Api-Version", apiVersion)
             // GitHub rejects requests with no User-Agent.
-            setRequestProperty("User-Agent", "Haven/${installedVersion()}")
+            setRequestProperty("User-Agent", "haven-lite/${installedVersion()}")
         }
         try {
             return readReply(conn)
@@ -410,8 +394,6 @@ class UpdateChecker @Inject constructor(
         fun resolveChannel(signerSha256Digests: List<String>): Channel = when {
             signerSha256Digests.any { it.equals(GITHUB_RELEASE_SIGNER_SHA256, ignoreCase = true) } ->
                 Channel.GITHUB_RELEASE
-            signerSha256Digests.any { it.equals(FDROID_SIGNER_SHA256, ignoreCase = true) } ->
-                Channel.FDROID
             else -> Channel.OTHER
         }
 
