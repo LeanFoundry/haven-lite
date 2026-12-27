@@ -1,11 +1,10 @@
 # Changelog
 
-Release notes for Haven, newest first. Each `## vX.Y.Z` section is the body of
+Release notes for haven-lite, newest first. Sections from v6.0.41 down are upstream Haven's. Each `## vX.Y.Z` section is the body of
 the corresponding GitHub Release; a release can't ship without its section
-(enforced by `scripts/check-changelog.sh` in CI). The GitHub "Full Changelog"
-compare link is appended automatically — don't add it here.
+(enforced by `scripts/check-changelog.sh` in CI).
 
-## Unreleased
+## v0.1.0
 
 haven-lite, a personal fork of Haven trimmed to remote access. Application id `io.github.leanfoundry.havenlite`, so it installs beside Haven.
 

@@ -22,6 +22,18 @@ haven-lite has its own application id, `io.github.leanfoundry.havenlite`, so it 
 - the built-in authenticator (you type one-time codes yourself)
 - rclone backends other than Google Drive, SFTP and local folders
 
+## Install
+
+Download `haven-lite-<version>-arm64-release.apk` from [Releases](https://github.com/LeanFoundry/haven-lite/releases) and open it on the phone. Android asks you to allow installs from that source.
+
+Every release is signed with the same key. Its certificate SHA-256 fingerprint:
+
+```
+C4:81:87:4A:22:D9:E5:35:31:30:D5:7A:DE:C4:0E:00:5D:7A:98:F3:AF:17:83:4B:B4:E5:ED:48:28:E5:33:CD
+```
+
+To move from Haven, export a backup in Haven and restore it in haven-lite. The two apps don't share data.
+
 ## Features
 
 - **[Terminal](docs/features/terminal.md):** SSH, Mosh and Eternal Terminal, USB, Bluetooth and BLE serial consoles, telnet, Android and Shizuku shells, tmux-aware session restore, configurable keyboard toolbar.
