@@ -9,8 +9,7 @@ import javax.inject.Inject
 
 /**
  * Track 4.1 architectural regression tests:
- *  - Intra-provider and cross-provider duplicate tool-name detection (retiring
- *    the silent duplicate `list_mail_folders` registration in MailToolProvider).
+ *  - Intra-provider and cross-provider duplicate tool-name detection.
  *  - Generated `docs/mcp-tools.md` coverage of `openai_list_models` and `openai_chat`.
  *  - `McpServer` DI constructor slimming (`@Inject` constructor <= 12 params,
  *    delegating tool wiring to `@Singleton McpTools` + `@IntoSet ToolProvider`s).
@@ -25,17 +24,6 @@ class McpTrack4ArchitectureTest {
             dir = dir.parentFile ?: error("Repo root not found from ${File("").absolutePath}")
         }
         return dir
-    }
-
-    @Test
-    fun `MailToolProvider registers list_mail_folders once and uses duplicate-checked toolMapOf`() {
-        val mailSrc = File(repoRoot(), "app/src/main/kotlin/sh/haven/app/agent/MailToolProvider.kt").readText()
-        val occurrences = Regex(""""list_mail_folders"\s+to\s+ToolHandler\(""").findAll(mailSrc).count()
-        assertEquals("list_mail_folders must be registered once in MailToolProvider", 1, occurrences)
-        assertTrue(
-            "MailToolProvider should build its map via duplicate-checked toolMapOf(...)",
-            mailSrc.contains("toolMapOf("),
-        )
     }
 
     @Test
@@ -79,7 +67,6 @@ class McpTrack4ArchitectureTest {
                 reticulumSessionManager = io.mockk.mockk(relaxed = true),
                 reticulumForwardServer = io.mockk.mockk(relaxed = true),
                 rcloneClient = io.mockk.mockk(relaxed = true),
-                mailSessionManager = io.mockk.mockk(relaxed = true),
                 sftpStreamServer = io.mockk.mockk(relaxed = true),
                 hlsStreamServer = io.mockk.mockk(relaxed = true),
                 ffmpegExecutor = io.mockk.mockk(relaxed = true),
@@ -98,8 +85,6 @@ class McpTrack4ArchitectureTest {
                 connectionLogRepository = io.mockk.mockk(relaxed = true),
                 servedFileTracker = sh.haven.core.data.agent.ServedFileTracker(),
                 syncProfileRepository = io.mockk.mockk(relaxed = true),
-                mailRuleRepository = io.mockk.mockk(relaxed = true),
-                mailWatchManager = io.mockk.mockk(relaxed = true),
                 agentActivityHolder = sh.haven.core.data.agent.AgentActivityHolder(),
                 terminalInputQueue = io.mockk.mockk(relaxed = true),
                 prootInstallLogRepository = io.mockk.mockk(relaxed = true),

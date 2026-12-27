@@ -22,8 +22,8 @@ object RcloneBridge {
      * Whether this build actually carries rclone's native code.
      *
      * Haven's terminal flavour (#510) links a `libgojni.so` built without the
-     * rcbridge package — 8 MB against 28 MB, keeping tailscale, WireGuard and
-     * the mail bridge. The library still loads, so everything else in it works;
+     * rcbridge package — 8 MB against 28 MB, keeping tailscale and
+     * WireGuard. The library still loads, so everything else in it works;
      * only rclone's JNI methods are absent.
      *
      * The generated [Rcbridge] class registers those methods from a static

@@ -56,7 +56,7 @@ dependencies {
     testImplementation(libs.room.testing)
     testImplementation(libs.androidx.test.core)
     // Real org.json for unit tests (android.jar's is stubbed under
-    // isReturnDefaultValues), so MailRuleJson round-trips can be asserted.
+    // isReturnDefaultValues), so JSON round-trips can be asserted.
     testImplementation(libs.orgjson)
 }
 

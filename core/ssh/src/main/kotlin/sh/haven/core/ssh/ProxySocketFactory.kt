@@ -262,7 +262,7 @@ class ProxySocketFactory(
     ): Socket = createSocket(address, port)
 
     /**
-     * Unconnected [Socket] wrapper for callers (OkHttp, JavaMail) that invoke
+     * Unconnected [Socket] wrapper for callers (OkHttp) that invoke
      * zero-arg [createSocket] and then `connect(InetSocketAddress, timeout)`.
      * Preserves `InetSocketAddress.hostString` so SOCKS5/HTTP proxies resolve
      * target hostnames remotely without clearnet fallback.

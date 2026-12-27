@@ -67,7 +67,6 @@ class BackupServiceTest {
     private lateinit var syncProfileRepository: sh.haven.core.data.repository.SyncProfileRepository
     private lateinit var stepCaConfigRepository: sh.haven.core.data.repository.StepCaConfigRepository
     private lateinit var knownTlsCertDao: sh.haven.core.data.db.KnownTlsCertDao
-    private lateinit var mailRuleRepository: sh.haven.core.data.repository.MailRuleRepository
     private lateinit var dataStore: DataStore<Preferences>
     private lateinit var service: BackupService
 
@@ -89,7 +88,6 @@ class BackupServiceTest {
         syncProfileRepository = mockk(relaxed = true)
         stepCaConfigRepository = mockk(relaxed = true)
         knownTlsCertDao = mockk(relaxed = true)
-        mailRuleRepository = mockk(relaxed = true)
         // Default: empty collections unless overridden by a test.
         coEvery { tunnelConfigRepository.getAllDecrypted() } returns emptyList()
         coEvery { sshIdentityRepository.getAllDecrypted() } returns emptyList()
@@ -99,7 +97,6 @@ class BackupServiceTest {
         coEvery { syncProfileRepository.getAll() } returns emptyList()
         coEvery { stepCaConfigRepository.getAll() } returns emptyList()
         coEvery { knownTlsCertDao.getAll() } returns emptyList()
-        coEvery { mailRuleRepository.getAllRules() } returns emptyList()
 
         val prefsFile = File(tempFolder.root, "test.preferences_pb")
         dataStore = PreferenceDataStoreFactory.create { prefsFile }
@@ -122,7 +119,6 @@ class BackupServiceTest {
             syncProfileRepository,
             stepCaConfigRepository,
             knownTlsCertDao,
-            mailRuleRepository,
         )
     }
 
@@ -158,14 +154,12 @@ class BackupServiceTest {
         val wholeScaleKey = floatPreferencesKey("app_window_default_scale")
         val toolbarScaleKey = floatPreferencesKey("toolbar_key_scale")
         val touchpadKey = floatPreferencesKey("desktop_touchpad_sensitivity")
-        val mailScaleKey = floatPreferencesKey("mail_font_scale")
         val updateRunKey = longPreferencesKey("update_check_last_run_ms")
         dataStore.edit {
             it[fracKey] = 0.85f
             it[wholeScaleKey] = 1.0f
             it[toolbarScaleKey] = 2.0f
             it[touchpadKey] = 1.0f
-            it[mailScaleKey] = 2.0f
             it[updateRunKey] = 0L
         }
 
@@ -181,7 +175,6 @@ class BackupServiceTest {
         assertEquals(1.0f, prefs[wholeScaleKey])
         assertEquals(2.0f, prefs[toolbarScaleKey])
         assertEquals(1.0f, prefs[touchpadKey])
-        assertEquals(2.0f, prefs[mailScaleKey])
         assertEquals(0L, prefs[updateRunKey])
     }
 
@@ -192,7 +185,6 @@ class BackupServiceTest {
         dataStore.edit {
             it[intPreferencesKey("toolbar_key_scale")] = 2
             it[intPreferencesKey("desktop_touchpad_sensitivity")] = 3
-            it[intPreferencesKey("mail_font_scale")] = 2
             it[intPreferencesKey("app_window_default_scale")] = 2
             it[intPreferencesKey("terminal_background_opacity")] = 1
             it[intPreferencesKey("update_check_last_run_ms")] = 12345
@@ -202,7 +194,6 @@ class BackupServiceTest {
         val repo = UserPreferencesRepository(mockk(relaxed = true), dataStore)
         assertEquals(2.0f, repo.toolbarKeyScale.first())
         assertEquals(3.0f, repo.desktopTouchpadSensitivity.first())
-        assertEquals(2.0f, repo.mailFontScale.first())
         assertEquals(2.0f, repo.appWindowDefaultScale.first())
         assertEquals(1.0f, repo.terminalBackgroundOpacity.first())
         assertEquals(12345L, repo.updateCheckLastRunMs.first())
@@ -849,14 +840,13 @@ class BackupServiceTest {
         val spr = mockk<sh.haven.core.data.repository.SyncProfileRepository>(relaxed = true)
         val scar = mockk<sh.haven.core.data.repository.StepCaConfigRepository>(relaxed = true)
         val ktcd = mockk<sh.haven.core.data.db.KnownTlsCertDao>(relaxed = true)
-        val mrr = mockk<sh.haven.core.data.repository.MailRuleRepository>(relaxed = true)
         val ds = PreferenceDataStoreFactory.create {
             File(tempFolder.root, "importer-${System.nanoTime()}.preferences_pb")
         }
         return BackupServicePair(
             service = BackupService(
                 cd, cr, cgd, skd, skr, khd, pfd, tcr, sir, mockk(relaxed = true), ds, mockk(relaxed = true),
-                air, wr, spr, scar, ktcd, mrr,
+                air, wr, spr, scar, ktcd,
             ),
             connectionRepository = cr,
             sshKeyRepository = skr,
@@ -868,7 +858,6 @@ class BackupServiceTest {
             syncProfileRepository = spr,
             stepCaConfigRepository = scar,
             knownTlsCertDao = ktcd,
-            mailRuleRepository = mrr,
         )
     }
 
@@ -884,7 +873,6 @@ class BackupServiceTest {
         val syncProfileRepository: sh.haven.core.data.repository.SyncProfileRepository,
         val stepCaConfigRepository: sh.haven.core.data.repository.StepCaConfigRepository,
         val knownTlsCertDao: sh.haven.core.data.db.KnownTlsCertDao,
-        val mailRuleRepository: sh.haven.core.data.repository.MailRuleRepository,
     )
 
     @Test
@@ -1510,20 +1498,6 @@ class BackupServiceTest {
             sha256 = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
             firstSeen = 1700000070000L,
         )
-        val mailRule = sh.haven.core.data.db.entities.MailRule(
-            id = "mr-1",
-            name = "PagerDuty Alerts",
-            enabled = false,
-            orderIndex = 3,
-            accountProfileId = "mail-1",
-            folderId = "Alerts",
-            criteriaJson = """{"from":"alerts@pagerduty.com"}""",
-            actionsJson = """[{"type":"star"}]""",
-            stopOnMatch = true,
-            notifyOnFire = true,
-            createdAt = 1700000080000L,
-            lastFiredAt = 1700000090000L,
-        )
         val sshKey = SshKey(
             id = "k-cert",
             label = "Signed Key",
@@ -1563,7 +1537,6 @@ class BackupServiceTest {
         coEvery { syncProfileRepository.getAll() } returns listOf(syncProfile)
         coEvery { stepCaConfigRepository.getAll() } returns listOf(stepCa)
         coEvery { knownTlsCertDao.getAll() } returns listOf(tlsCert)
-        coEvery { mailRuleRepository.getAllRules() } returns listOf(mailRule)
 
         val encrypted = service.export("cross-device-pw")
 
@@ -1574,7 +1547,6 @@ class BackupServiceTest {
         val savedSync = slot<sh.haven.core.data.db.entities.SyncProfile>()
         val savedCa = slot<sh.haven.core.data.db.entities.StepCaConfig>()
         val savedTls = slot<sh.haven.core.data.db.entities.KnownTlsCert>()
-        val savedMailRule = slot<sh.haven.core.data.db.entities.MailRule>()
         val savedKey = slot<SshKey>()
         val savedTunnel = slot<TunnelConfig>()
 
@@ -1583,7 +1555,6 @@ class BackupServiceTest {
         coEvery { b.syncProfileRepository.save(capture(savedSync)) } returns Unit
         coEvery { b.stepCaConfigRepository.save(capture(savedCa)) } returns Unit
         coEvery { b.knownTlsCertDao.upsert(capture(savedTls)) } returns Unit
-        coEvery { b.mailRuleRepository.saveRule(capture(savedMailRule)) } returns Unit
         coEvery { b.sshKeyRepository.save(capture(savedKey)) } returns Unit
         coEvery { b.tunnelConfigRepository.save(capture(savedTunnel)) } returns Unit
 
@@ -1599,7 +1570,6 @@ class BackupServiceTest {
         assertEquals(stepCa.sshHostCaPublicKey, savedCa.captured.sshHostCaPublicKey)
         assertEquals(stepCa.rootCertPem, savedCa.captured.rootCertPem)
         assertEquals(tlsCert.copy(id = 0), savedTls.captured)
-        assertEquals(mailRule, savedMailRule.captured)
         assertEquals(sshKey.copy(passphraseEncrypted = null), savedKey.captured)
         coVerify(exactly = 1) { b.sshKeyRepository.setStoredPassphrase("k-cert", "key-passphrase-plain") }
         assertEquals("c1", savedTunnel.captured.ownerProfileId)

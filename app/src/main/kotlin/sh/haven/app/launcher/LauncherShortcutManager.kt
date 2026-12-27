@@ -61,7 +61,7 @@ data class WorkspaceShortcut(
  * lastConnected, never-connected profiles after — Room's stable listing
  * order), then workspaces most-recently-updated, alternating so neither
  * category can evict the other from the launcher's ~4–5 visible slots.
- * OpenAI endpoints and EMAIL mailboxes are excluded — a launcher tap
+ * OpenAI endpoints are excluded — a launcher tap
  * dials a terminal/desktop session, and those are neither.
  *
  * Connection taps route through [ACTION_LAUNCH_CONNECTION] and the
@@ -189,7 +189,7 @@ class LauncherShortcutManager @Inject constructor(
         ): List<LauncherShortcut> {
             val limit = maxShortcuts.coerceIn(0, MAX_SHORTCUTS)
             if (limit == 0) return emptyList()
-            val recentConnections = connections.filterNot { it.connectionType == "OPENAI" || it.connectionType == "EMAIL" }
+            val recentConnections = connections.filterNot { it.connectionType == "OPENAI" }
                 .sortedByDescending { it.lastConnected ?: 0L }
             val recentWorkspaces = workspaces.sortedByDescending { it.updatedAt }
             val merged = interleave(

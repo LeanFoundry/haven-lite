@@ -74,7 +74,7 @@ object ConnectionsWidgetModel {
 
         val eligible = profiles.asSequence()
             .filter { !it.ephemeral }
-            .filter { it.connectionType != "OPENAI" && it.connectionType != "EMAIL" }
+            .filter { it.connectionType != "OPENAI" }
             .filter { config.groupId == null || it.groupId == config.groupId }
             .toList()
 

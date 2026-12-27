@@ -132,16 +132,12 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
             excludes += "/META-INF/NOTICE.md"
             excludes += "/META-INF/LICENSE.md"
-            // Apache Mime4j (email MIME parsing) ships these in both its core and
-            // dom jars; drop the duplicates so the APK merge doesn't conflict.
-            excludes += "/META-INF/DEPENDENCIES"
-            excludes += "/META-INF/{LICENSE,LICENSE.txt,NOTICE,NOTICE.txt}"
         }
         jniLibs {
             useLegacyPackaging = true
             // #510: the terminal flavour ships a libgojni.so built without
             // rclone (see rclone-android/tools/build-android.sh) — ~8 MB
-            // against ~28 MB, keeping tailscale, WireGuard and Proton mail.
+            // against ~28 MB, keeping tailscale and WireGuard.
             //
             // gomobile always names its output libgojni.so, so the two cannot
             // be told apart by name and both reach the merge: the app's own
@@ -305,9 +301,7 @@ dependencies {
     implementation(project(":feature:connections"))
     implementation(project(":feature:terminal"))
     implementation(project(":feature:sftp"))
-    implementation(project(":feature:mail"))
     implementation(project(":feature:chat"))
-    implementation(project(":core:mail"))
     implementation(project(":core:openai"))
     implementation(project(":feature:keys"))
     implementation(project(":feature:settings"))

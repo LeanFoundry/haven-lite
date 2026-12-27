@@ -140,8 +140,7 @@ val buildRcloneNative by tasks.registering(Exec::class) {
     // expensive Go cross-compile is skipped when `go/` and build-android.sh are
     // unchanged AND the jniLibs outputs exist, and re-runs when the Go source
     // changes. (Do NOT gate with an `onlyIf { !so.exists() }` — that short-
-    // circuits staleness so a source change leaves a stale .so on disk, e.g. a
-    // pre-mailbridge build crashing at the first Mailbridge.mbRPC call.)
+    // circuits staleness so a source change leaves a stale .so on disk.)
 
     workingDir = projectDir
     commandLine("bash", toolsDir.resolve("build-android.sh").absolutePath)

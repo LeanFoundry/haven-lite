@@ -134,9 +134,9 @@ internal class CrossProtocolToolProvider(
         -> WorkspaceItem.Kind.TERMINAL
         Transport.SMB -> WorkspaceItem.Kind.FILE_BROWSER
         Transport.RDP -> WorkspaceItem.Kind.DESKTOP
-        Transport.MAIL, Transport.RCLONE -> null
+        Transport.RCLONE -> null
         // OPENAI is an HTTP chat session and TLS is a background stunnel forwarder —
-        // no terminal, no file tree; not captured into workspaces, like MAIL above.
+        // no terminal, no file tree; not captured into workspaces.
         Transport.OPENAI, Transport.TLS -> null
     }
 

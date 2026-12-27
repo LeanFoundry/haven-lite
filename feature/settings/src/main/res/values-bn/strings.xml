@@ -575,7 +575,6 @@ haven-lite-এ ইম্মদ্য সংরক্ষিত প্রত্য
     <string name="settings_mcp_tools_cat_guest">Linux গেস্ট</string>
     <string name="settings_mcp_tools_cat_usb">USB এবং সিরিয়াল</string>
     <string name="settings_mcp_tools_cat_keys">কী এবং শংসাপত্র</string>
-    <string name="settings_mcp_tools_cat_mail">মেইল</string>
     <string name="settings_mcp_tools_cat_rclone">ক্লাউড স্টোরেজ</string>
     <string name="settings_mcp_tools_cat_senses">সেন্সর এবং অবস্থান</string>
     <string name="settings_mcp_tools_cat_agent">এজেন্ট এবং ডিভাইস নিয়ন্ত্রণ</string>

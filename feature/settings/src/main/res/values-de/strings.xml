@@ -575,7 +575,6 @@ Jeder bereits in haven-lite gespeicherte private Schlüssel muss erneut importie
     <string name="settings_mcp_tools_cat_guest">Linux-Gast</string>
     <string name="settings_mcp_tools_cat_usb">USB und seriell</string>
     <string name="settings_mcp_tools_cat_keys">Schlüssel und Anmeldedaten</string>
-    <string name="settings_mcp_tools_cat_mail">E-Mail</string>
     <string name="settings_mcp_tools_cat_rclone">Cloud-Speicher</string>
     <string name="settings_mcp_tools_cat_senses">Sensoren und Standort</string>
     <string name="settings_mcp_tools_cat_agent">Agent und Gerätesteuerung</string>

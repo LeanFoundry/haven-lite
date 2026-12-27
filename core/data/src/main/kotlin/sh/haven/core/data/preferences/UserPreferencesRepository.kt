@@ -28,8 +28,6 @@ class UserPreferencesRepository @Inject constructor(
     // Horizontal margin around the terminal grid in dp (#745). Shrinking the
     // measured width makes termlib recompute columns and resize the PTY.
     private val terminalHorizontalPaddingKey = intPreferencesKey("terminal_horizontal_padding")
-    // Mail message-list pinch-zoom factor, multiplied onto the terminal font size.
-    private val mailFontScaleKey = floatPreferencesKey("mail_font_scale")
     private val terminalScrollbackRowsKey = intPreferencesKey("terminal_scrollback_rows")
     private val prootIdleTimeoutMinutesKey = intPreferencesKey("proot_idle_timeout_minutes")
     private val rdpDesktopWidthKey = intPreferencesKey("rdp_desktop_width")
@@ -124,8 +122,6 @@ class UserPreferencesRepository @Inject constructor(
     // Start re-launches what the user actually used rather than a fixed one.
     private val lastUmlKindKey = stringPreferencesKey("last_uml_kind")
     private val lastProotDeKey = stringPreferencesKey("last_proot_de")
-    private val mailAutomationEnabledKey = booleanPreferencesKey("mail_automation_enabled")
-    private val mailDeleteToBinKey = booleanPreferencesKey("mail_delete_to_bin")
     private val tabVisibilityKey = stringPreferencesKey("tab_visibility")
     // Legacy master toggle (#160), now superseded by per-tab [tabVisibilityKey].
     // Kept only for a read-time migration fallback; never written.
@@ -686,37 +682,6 @@ class UserPreferencesRepository @Inject constructor(
     }
 
     /**
-     * Master switch for inbound-email automation (Mail Rules). Off by default. While on
-     * (and ≥1 enabled rule exists) Haven runs a foreground watch that polls for new mail —
-     * a persistent notification + some battery cost — so it stays opt-in and one tap away
-     * from off.
-     */
-    val mailAutomationEnabled: Flow<Boolean> = dataStore.data.map { prefs ->
-        prefs[mailAutomationEnabledKey] ?: false
-    }
-
-    suspend fun setMailAutomationEnabled(enabled: Boolean) {
-        dataStore.edit { prefs ->
-            prefs[mailAutomationEnabledKey] = enabled
-        }
-    }
-
-    /**
-     * Whether deleting an email moves it to the Bin/Trash folder (recoverable) rather than
-     * expunging it. On by default. On Gmail a plain delete already lands in Trash; this
-     * matters most for plain IMAP servers where an expunge is permanent.
-     */
-    val mailDeleteToBin: Flow<Boolean> = dataStore.data.map { prefs ->
-        prefs[mailDeleteToBinKey] ?: true
-    }
-
-    suspend fun setMailDeleteToBin(enabled: Boolean) {
-        dataStore.edit { prefs ->
-            prefs[mailDeleteToBinKey] = enabled
-        }
-    }
-
-    /**
      * Per-tab bottom-nav visibility (#navbar-visibility): a map of screen
      * route -> [TabVisibility], holding only non-[TabVisibility.AUTO] entries.
      * [TabVisibility.AUTO] (the default for any absent route) lets the built-in
@@ -761,7 +726,7 @@ class UserPreferencesRepository @Inject constructor(
      * dependency on core/ui.
      */
     private fun screenRoutesForcedVisibleByLegacy(): List<String> =
-        listOf("terminal", "desktop", "keys", "sftp", "mail")
+        listOf("terminal", "desktop", "keys", "sftp")
 
     /**
      * Master opt-in for exposing the phone's USB devices to the proot Linux
@@ -2071,18 +2036,6 @@ class UserPreferencesRepository @Inject constructor(
     internal fun Preferences.intSafe(key: Preferences.Key<Int>): Int? =
         (this.asMap()[key] as? Number)?.toInt()
 
-    /** Mail message-list pinch-zoom factor (× the terminal font size). 1.0 = match terminal. */
-    val mailFontScale: Flow<Float> = dataStore.data.map { prefs ->
-        (prefs.floatSafe(mailFontScaleKey) ?: DEFAULT_MAIL_FONT_SCALE)
-            .coerceIn(MIN_MAIL_FONT_SCALE, MAX_MAIL_FONT_SCALE)
-    }
-
-    suspend fun setMailFontScale(scale: Float) {
-        dataStore.edit { prefs ->
-            prefs[mailFontScaleKey] = scale.coerceIn(MIN_MAIL_FONT_SCALE, MAX_MAIL_FONT_SCALE)
-        }
-    }
-
     suspend fun setToolbarMinButtonWidth(dp: Int) {
         dataStore.edit { prefs ->
             prefs[toolbarMinButtonWidthKey] =
@@ -3080,10 +3033,6 @@ class UserPreferencesRepository @Inject constructor(
         const val MIN_HORIZONTAL_PADDING_DP = 0
         const val MAX_HORIZONTAL_PADDING_DP = 24
         const val HORIZONTAL_PADDING_STEP_DP = 2
-        // Mail list pinch-zoom: 75% of the terminal font size up to 300%.
-        const val DEFAULT_MAIL_FONT_SCALE = 1.0f
-        const val MIN_MAIL_FONT_SCALE = 0.75f
-        const val MAX_MAIL_FONT_SCALE = 3.0f
         // Terminal toolbar minimum key width (dp). Default 0 = keys hug content.
         const val DEFAULT_TOOLBAR_MIN_BUTTON_WIDTH = 0
         const val MIN_TOOLBAR_MIN_BUTTON_WIDTH = 0
@@ -3137,7 +3086,6 @@ class UserPreferencesRepository @Inject constructor(
          * on read so an already-imported store self-heals without losing the stored value.
          */
         val FLOAT_PREF_KEYS: Set<String> = setOf(
-            "mail_font_scale",
             "terminal_background_opacity",
             "toolbar_key_scale",
             "app_window_default_scale",

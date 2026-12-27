@@ -16,7 +16,7 @@ import sh.haven.core.openai.ChatMessage
 import sh.haven.core.openai.OpenAiSessionManager
 
 /**
- * The OpenAI-endpoint MCP tools (Layer E, mirroring [MailToolProvider]):
+ * The OpenAI-endpoint MCP tools (Layer E):
  * `openai_list_models` (cached from the connect-time /v1/models probe) and
  * `openai_chat` (non-streaming one-shot; the UI's streaming path is not
  * reachable from MCP and chat is never persisted here). Both require the

@@ -47,7 +47,6 @@ import sh.haven.core.fido.FidoAuthenticator
 import sh.haven.core.local.DesktopManager
 import sh.haven.core.local.LocalSessionManager
 import sh.haven.core.local.ProotManager
-import sh.haven.core.mail.MailSessionManager
 import sh.haven.core.mosh.MoshSessionManager
 import sh.haven.core.reticulum.ReticulumTransport
 import sh.haven.core.reticulum.ReticulumSessionManager
@@ -89,7 +88,6 @@ class ConnectionsViewModelSessionTest {
     private lateinit var etSessionManager: EtSessionManager
     private lateinit var smbSessionManager: SmbSessionManager
     private lateinit var localSessionManager: LocalSessionManager
-    private lateinit var mailSessionManager: MailSessionManager
     private lateinit var rcloneSessionManager: sh.haven.core.rclone.RcloneSessionManager
     private lateinit var rcloneClient: sh.haven.core.rclone.RcloneClient
     private lateinit var openAiSessionManager: sh.haven.core.openai.OpenAiSessionManager
@@ -152,9 +150,6 @@ class ConnectionsViewModelSessionTest {
             every { prootManager } returns this@ConnectionsViewModelSessionTest.prootManager
             every { desktopManager } returns this@ConnectionsViewModelSessionTest.desktopManager
         }
-        mailSessionManager = mockk(relaxed = true) {
-            every { sessions } returns MutableStateFlow(emptyMap())
-        }
         rcloneSessionManager = mockk(relaxed = true) {
             every { sessions } returns MutableStateFlow(emptyMap())
         }
@@ -176,7 +171,6 @@ class ConnectionsViewModelSessionTest {
                 disconnectable(Transport.SMB) { smbSessionManager.removeAllSessionsForProfile(it) },
                 disconnectable(Transport.LOCAL) { localSessionManager.removeAllSessionsForProfile(it) },
                 disconnectable(Transport.RDP) { desktopSessionRegistry.close(it) },
-                disconnectable(Transport.MAIL) { mailSessionManager.removeAllSessionsForProfile(it) },
                 disconnectable(Transport.RCLONE) { rcloneSessionManager.removeAllSessionsForProfile(it) },
                 // OPENAI was missing from this set, so disconnect left the chat
                 // session CONNECTED forever (the same #363 shape as rclone).
@@ -257,7 +251,6 @@ class ConnectionsViewModelSessionTest {
             umlGuestManager = mockk(relaxed = true) {
                 every { sessions } returns kotlinx.coroutines.flow.MutableStateFlow(emptyMap())
             },
-            mailSessionManager = mailSessionManager,
             sessionManagerRegistry = sessionManagerRegistry,
             sshKeyRepository = sshKeyRepository,
             totpSecretRepository = mockk(relaxed = true) {
@@ -391,6 +384,20 @@ class ConnectionsViewModelSessionTest {
             sh.haven.feature.connections.ProfileStatus.CONNECTED,
             viewModel.profileStatuses.value["openai1"],
         )
+    }
+
+    @Test
+    fun `connecting a saved EMAIL profile takes the unknown-type SSH path`() = runTest {
+        // The mail feature is gone, so a stored EMAIL row is an unknown type: it
+        // reaches the SSH fallback, which asks for the missing username.
+        val profile = ConnectionProfile(
+            id = "mail1", label = "Inbox", host = "h", username = "", connectionType = "EMAIL",
+        )
+
+        viewModel.connect(profile, "")
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        assertEquals(profile, viewModel.passwordFallback.value)
     }
 
     @Test

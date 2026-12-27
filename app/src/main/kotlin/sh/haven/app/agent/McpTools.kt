@@ -69,7 +69,6 @@ class McpTools private constructor(
     private val connectionRepository: ConnectionRepository,
     private val sshSessionManager: SshSessionManager,
     private val sessionManagerRegistry: SessionManagerRegistry,
-    private val mailSessionManager: sh.haven.core.mail.MailSessionManager,
     private val sftpStreamServer: SftpStreamServer,
     private val hlsStreamServer: HlsStreamServer,
     private val ffmpegExecutor: FfmpegExecutor,
@@ -81,8 +80,6 @@ class McpTools private constructor(
     private val terminalSessionRegistry: sh.haven.feature.terminal.agent.TerminalSessionRegistry,
     private val connectionLogRepository: sh.haven.core.data.repository.ConnectionLogRepository,
     private val servedFileTracker: sh.haven.core.data.agent.ServedFileTracker,
-    private val mailRuleRepository: sh.haven.core.data.repository.MailRuleRepository,
-    private val mailWatchManager: sh.haven.app.agent.mailrules.MailWatchManager,
     private val agentActivityHolder: sh.haven.core.data.agent.AgentActivityHolder,
     private val terminalInputQueue: TerminalInputQueue,
     private val prootInstallLogRepository: sh.haven.core.data.repository.ProotInstallLogRepository,
@@ -115,7 +112,6 @@ class McpTools private constructor(
         connectionRepository: ConnectionRepository,
         sshSessionManager: SshSessionManager,
         sessionManagerRegistry: SessionManagerRegistry,
-        mailSessionManager: sh.haven.core.mail.MailSessionManager,
         sftpStreamServer: SftpStreamServer,
         hlsStreamServer: HlsStreamServer,
         ffmpegExecutor: FfmpegExecutor,
@@ -127,8 +123,6 @@ class McpTools private constructor(
         terminalSessionRegistry: sh.haven.feature.terminal.agent.TerminalSessionRegistry,
         connectionLogRepository: sh.haven.core.data.repository.ConnectionLogRepository,
         servedFileTracker: sh.haven.core.data.agent.ServedFileTracker,
-        mailRuleRepository: sh.haven.core.data.repository.MailRuleRepository,
-        mailWatchManager: sh.haven.app.agent.mailrules.MailWatchManager,
         agentActivityHolder: sh.haven.core.data.agent.AgentActivityHolder,
         terminalInputQueue: TerminalInputQueue,
         prootInstallLogRepository: sh.haven.core.data.repository.ProotInstallLogRepository,
@@ -157,7 +151,6 @@ class McpTools private constructor(
         connectionRepository = connectionRepository,
         sshSessionManager = sshSessionManager,
         sessionManagerRegistry = sessionManagerRegistry,
-        mailSessionManager = mailSessionManager,
         sftpStreamServer = sftpStreamServer,
         hlsStreamServer = hlsStreamServer,
         ffmpegExecutor = ffmpegExecutor,
@@ -169,8 +162,6 @@ class McpTools private constructor(
         terminalSessionRegistry = terminalSessionRegistry,
         connectionLogRepository = connectionLogRepository,
         servedFileTracker = servedFileTracker,
-        mailRuleRepository = mailRuleRepository,
-        mailWatchManager = mailWatchManager,
         agentActivityHolder = agentActivityHolder,
         terminalInputQueue = terminalInputQueue,
         prootInstallLogRepository = prootInstallLogRepository,
@@ -205,7 +196,6 @@ class McpTools private constructor(
         reticulumSessionManager: sh.haven.core.reticulum.ReticulumSessionManager,
         reticulumForwardServer: sh.haven.core.reticulum.ReticulumForwardServer,
         rcloneClient: RcloneClient,
-        mailSessionManager: sh.haven.core.mail.MailSessionManager,
         sftpStreamServer: SftpStreamServer,
         hlsStreamServer: HlsStreamServer,
         ffmpegExecutor: FfmpegExecutor,
@@ -224,8 +214,6 @@ class McpTools private constructor(
         connectionLogRepository: sh.haven.core.data.repository.ConnectionLogRepository,
         servedFileTracker: sh.haven.core.data.agent.ServedFileTracker,
         syncProfileRepository: sh.haven.core.data.repository.SyncProfileRepository,
-        mailRuleRepository: sh.haven.core.data.repository.MailRuleRepository,
-        mailWatchManager: sh.haven.app.agent.mailrules.MailWatchManager,
         agentActivityHolder: sh.haven.core.data.agent.AgentActivityHolder,
         terminalInputQueue: TerminalInputQueue,
         prootInstallLogRepository: sh.haven.core.data.repository.ProotInstallLogRepository,
@@ -359,7 +347,6 @@ class McpTools private constructor(
         connectionRepository = connectionRepository,
         sshSessionManager = sshSessionManager,
         sessionManagerRegistry = sessionManagerRegistry,
-        mailSessionManager = mailSessionManager,
         sftpStreamServer = sftpStreamServer,
         hlsStreamServer = hlsStreamServer,
         ffmpegExecutor = ffmpegExecutor,
@@ -371,8 +358,6 @@ class McpTools private constructor(
         terminalSessionRegistry = terminalSessionRegistry,
         connectionLogRepository = connectionLogRepository,
         servedFileTracker = servedFileTracker,
-        mailRuleRepository = mailRuleRepository,
-        mailWatchManager = mailWatchManager,
         agentActivityHolder = agentActivityHolder,
         terminalInputQueue = terminalInputQueue,
         prootInstallLogRepository = prootInstallLogRepository,
@@ -430,17 +415,6 @@ class McpTools private constructor(
         desktopSessionRegistry = desktopSessionRegistry,
         localSessionManager = localSessionManager,
         textRecognizer = textRecognizer,
-    )
-    private val mailProvider = MailToolProvider(
-        ctx = toolContext,
-        mailSessionManager = mailSessionManager,
-        mailRuleRepository = mailRuleRepository,
-        mailWatchManager = mailWatchManager,
-        transportSelector = transportSelector,
-        preferencesRepository = preferencesRepository,
-        connectionLogRepository = connectionLogRepository,
-        connectionRepository = connectionRepository,
-        agentUiCommandBus = agentUiCommandBus,
     )
     private val openAiProvider: OpenAiToolProvider? =
         if (openAiSessionManager != null && tunnelResolver != null) {
@@ -522,7 +496,6 @@ class McpTools private constructor(
 
     private val providers: List<ToolProvider> = injectedProviders.toList() + listOfNotNull(
         desktopProvider,
-        mailProvider,
         openAiProvider,
         sensesProvider,
         gpsProvider,
@@ -1362,7 +1335,6 @@ class McpTools private constructor(
         sh.haven.core.data.agent.McpToolCategory.GUEST -> "Linux guest"
         sh.haven.core.data.agent.McpToolCategory.USB -> "USB and serial"
         sh.haven.core.data.agent.McpToolCategory.KEYS -> "Keys and credentials"
-        sh.haven.core.data.agent.McpToolCategory.MAIL -> "Mail"
         sh.haven.core.data.agent.McpToolCategory.RCLONE -> "Cloud storage"
         sh.haven.core.data.agent.McpToolCategory.SENSES -> "Sensors and location"
         sh.haven.core.data.agent.McpToolCategory.AGENT -> "Agent and device control"
@@ -1384,8 +1356,6 @@ class McpTools private constructor(
             "Raw USB devices, USB/IP network export, ext4/LUKS USB drives via UML VM, Bluetooth/BLE/USB serial bridges."
         sh.haven.core.data.agent.McpToolCategory.KEYS ->
             "SSH keys (software & StrongBox/TEE hardware-backed), known_hosts, Step-CA certificates, TOTP codes, and age encryption."
-        sh.haven.core.data.agent.McpToolCategory.MAIL ->
-            "ProtonMail & IMAP/SMTP mailboxes, message search/compose, and inbound Mail Rules automation."
         sh.haven.core.data.agent.McpToolCategory.RCLONE ->
             "60+ cloud storage providers via rclone remotes, directory listing, and sync profiles."
         sh.haven.core.data.agent.McpToolCategory.SENSES ->
@@ -1411,8 +1381,6 @@ class McpTools private constructor(
             listOf("list_usb_devices", "start_usbip_export", "open_usb_drive", "bridge_serial_to_tcp")
         sh.haven.core.data.agent.McpToolCategory.KEYS ->
             listOf("list_ssh_keys", "generate_ssh_key", "deploy_key", "generate_totp_code")
-        sh.haven.core.data.agent.McpToolCategory.MAIL ->
-            listOf("list_mail_messages", "read_mail_message", "send_mail", "list_mail_rules")
         sh.haven.core.data.agent.McpToolCategory.RCLONE ->
             listOf("list_rclone_remotes", "list_rclone_directory", "start_rclone_sync")
         sh.haven.core.data.agent.McpToolCategory.SENSES ->
@@ -1447,7 +1415,7 @@ class McpTools private constructor(
             appendLine(
                 "Haven is a mobile thin-client OS for distributed compute, storage, and presence. " +
                     "Use these tools to inspect and drive the user's saved connections, active sessions, " +
-                    "remote/local desktops, Linux guests, USB/serial devices, email, and cloud storage " +
+                    "remote/local desktops, Linux guests, USB/serial devices, and cloud storage " +
                     "without disturbing the UI they're looking at.",
             )
             appendLine()
@@ -1738,8 +1706,8 @@ class McpTools private constructor(
 
     /**
      * Call a tool and return only its structured [JSONObject] payload. The
-     * consent-free entry point for the Mail-Rules engine (and tests) — image
-     * and guest-passthrough content is dropped, which those callers never use.
+     * consent-free entry point for tests — image and guest-passthrough
+     * content is dropped, which those callers never use.
      * The transport uses [callTyped].
      */
     suspend fun call(name: String, arguments: JSONObject, clientHint: String? = null): JSONObject =
@@ -3157,9 +3125,6 @@ class McpTools private constructor(
         // flip it, same reasoning as the USB key.
         "gps_guest_exposure_enabled",
         "notify_guest_exposure_enabled",
-        // Master switch for inbound-email automation (Mail Rules). MCP-drivable so
-        // the engine can be armed without the Settings UI.
-        "mail_automation_enabled",
         // Experimental GPU stack: off = virgl/virpipe, on = venus+zink (DesktopManager.gpuPassthroughEnv).
         // MCP-drivable so the GPU-present path is testable without the Settings UI.
         "gpu_use_venus",
@@ -3277,7 +3242,6 @@ class McpTools private constructor(
             "usb_guest_exposure_enabled" -> preferencesRepository.usbGuestExposureEnabled.first()
             "gps_guest_exposure_enabled" -> preferencesRepository.gpsGuestExposureEnabled.first()
             "notify_guest_exposure_enabled" -> preferencesRepository.notifyGuestExposureEnabled.first()
-            "mail_automation_enabled" -> preferencesRepository.mailAutomationEnabled.first()
             "connection_logging_enabled" -> preferencesRepository.connectionLoggingEnabled.first()
             "verbose_logging_enabled" -> preferencesRepository.verboseLoggingEnabled.first()
             "gpu_use_venus" -> preferencesRepository.gpuUseVenus.first()
@@ -3406,7 +3370,6 @@ class McpTools private constructor(
             "usb_guest_exposure_enabled" -> preferencesRepository.setUsbGuestExposureEnabled(coerceBool())
             "gps_guest_exposure_enabled" -> preferencesRepository.setGpsGuestExposureEnabled(coerceBool())
             "notify_guest_exposure_enabled" -> preferencesRepository.setNotifyGuestExposureEnabled(coerceBool())
-            "mail_automation_enabled" -> preferencesRepository.setMailAutomationEnabled(coerceBool())
             "connection_logging_enabled" -> preferencesRepository.setConnectionLoggingEnabled(coerceBool())
             "verbose_logging_enabled" -> preferencesRepository.setVerboseLoggingEnabled(coerceBool())
             "gpu_use_venus" -> preferencesRepository.setGpuUseVenus(coerceBool())
@@ -5562,8 +5525,7 @@ enum class AgentCapability { FILE_READ, TERMINAL_INPUT_QUEUE }
  * A tool invocation's result as a typed value (#mcp-backbone Stage 5, Layer E),
  * so the transport renders MCP content from a type instead of sniffing reserved
  * `__`-prefixed keys out of a JSONObject. [structured] is the tool's structured
- * payload, present on every variant (the audit summariser and the mail-rules
- * executor read it uniformly).
+ * payload, present on every variant (the audit summariser reads it).
  */
 sealed interface ToolResult {
     val structured: JSONObject

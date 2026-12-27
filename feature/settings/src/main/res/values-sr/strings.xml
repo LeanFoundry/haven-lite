@@ -550,7 +550,6 @@
     <string name="settings_mcp_tools_cat_guest">Линукс гост</string>
     <string name="settings_mcp_tools_cat_usb">USB и серијска</string>
     <string name="settings_mcp_tools_cat_keys">Кључеви и приступни подаци</string>
-    <string name="settings_mcp_tools_cat_mail">Пошта</string>
     <string name="settings_mcp_tools_cat_rclone">Складиште у облаку</string>
     <string name="settings_mcp_tools_cat_senses">Сензори и локација</string>
     <string name="settings_mcp_tools_cat_agent">Контрола агента и уређаја</string>

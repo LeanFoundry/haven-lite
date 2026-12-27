@@ -192,21 +192,15 @@ class ConnectionProfileTest {
     // --- #EMAIL connection type ---
 
     @Test
-    fun `isEmail returns true when connectionType is EMAIL`() {
-        val p = ConnectionProfile(
-            label = "mail", host = "mail.proton.me", username = "u",
-            connectionType = "EMAIL",
-        )
-        assert(p.isEmail) { "Expected isEmail == true for connectionType=EMAIL" }
-    }
-
-    @Test
-    fun `EMAIL is not a terminal connection`() {
-        val p = ConnectionProfile(
+    fun `saved EMAIL profile is treated like an unknown connection type`() {
+        val email = ConnectionProfile(
             label = "mail", host = "h", username = "u", connectionType = "EMAIL",
         )
-        assert(!p.isTerminal) { "Expected isTerminal == false for EMAIL" }
-        assert(!p.isDesktop) { "Expected isDesktop == false for EMAIL" }
+        val unknown = email.copy(connectionType = "NOT_A_TYPE")
+        assertEquals(unknown.isTerminal, email.isTerminal)
+        assert(email.isTerminal) { "Unknown types fall through to the terminal/SSH branch" }
+        assert(!email.isSsh) { "EMAIL must not be auto-connected as SSH" }
+        assert(!email.isDesktop) { "Expected isDesktop == false for EMAIL" }
     }
 
     @Test
@@ -230,7 +224,6 @@ class ConnectionProfileTest {
             connectionType = "OPENAI",
         )
         assert(p.isOpenai) { "Expected isOpenai == true for connectionType=OPENAI" }
-        assert(!p.isEmail) { "OPENAI must not be confused with EMAIL" }
     }
 
     @Test

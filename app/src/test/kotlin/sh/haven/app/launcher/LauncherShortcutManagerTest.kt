@@ -64,11 +64,10 @@ class LauncherShortcutManagerTest {
     }
 
     @Test
-    fun excludesOpenaiAndEmailProfiles() {
+    fun excludesOpenaiProfiles() {
         val conns = listOf(
             conn("ssh", lastConnected = 3),
             conn("box", lastConnected = 2, type = "OPENAI"),
-            conn("mail", lastConnected = 1, type = "EMAIL"),
         )
         val ids = LauncherShortcutManager.selectShortcuts(conns, emptyList()).map { it.shortcutId.toSpecId() }
         assertEquals(listOf("ssh"), ids)

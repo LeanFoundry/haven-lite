@@ -100,8 +100,8 @@ class TabVisibilityPrefTest {
     @Test
     fun savingEveryTabAsAutoClearsTheMapButKeepsTheLegacyFallbackOff() = runBlocking {
         val repo = legacyRepo()
-        // Legacy fallback pins the five dependent tabs to SHOW.
-        assertEquals(5, repo.tabVisibility.first().size)
+        // Legacy fallback pins the four dependent tabs to SHOW.
+        assertEquals(4, repo.tabVisibility.first().size)
 
         // The user opens the dialog and saves everything on AUTO. The map is
         // written as present-but-empty, so the legacy fallback never applies
@@ -120,7 +120,7 @@ class TabVisibilityPrefTest {
     fun legacyMasterToggleOnFallsBackToShowForDependentTabs() = runBlocking {
         val map = legacyRepo().tabVisibility.first()
         // Every tab that isn't always-visible is pinned to SHOW.
-        listOf("terminal", "desktop", "keys", "sftp", "mail").forEach { route ->
+        listOf("terminal", "desktop", "keys", "sftp").forEach { route ->
             assertEquals(TabVisibility.SHOW, map[route])
         }
         // Always-visible tabs are not stored.
@@ -135,7 +135,7 @@ class TabVisibilityPrefTest {
     @Test
     fun savingAnyPerTabChoiceDisablesTheLegacyFallback() = runBlocking {
         val repo = legacyRepo()
-        assertEquals(5, repo.tabVisibility.first().size)
+        assertEquals(4, repo.tabVisibility.first().size)
 
         // Hiding Terminal is an explicit per-tab choice — only it remains.
         repo.setNavigationTabs(emptyList(), mapOf("terminal" to TabVisibility.HIDE))

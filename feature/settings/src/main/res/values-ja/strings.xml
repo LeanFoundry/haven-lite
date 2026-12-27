@@ -574,7 +574,6 @@ haven-lite にすでに保存されているすべての秘密鍶は、再びイ
     <string name="settings_mcp_tools_cat_guest">Linuxゲスト</string>
     <string name="settings_mcp_tools_cat_usb">USBとシリアル</string>
     <string name="settings_mcp_tools_cat_keys">鍵と認証情報</string>
-    <string name="settings_mcp_tools_cat_mail">メール</string>
     <string name="settings_mcp_tools_cat_rclone">クラウドストレージ</string>
     <string name="settings_mcp_tools_cat_senses">センサーと位置情報</string>
     <string name="settings_mcp_tools_cat_agent">エージェントとデバイス制御</string>

@@ -897,10 +897,9 @@ data class ConnectionProfile @Ignore constructor(
         }
 
         /**
-         * ProtonMail SRP login, handled by the Go mailbridge rather than JSch.
-         * Carries no JSch credential — the actual secrets live in
-         * [ConnectionProfile.emailPassword] / [emailMailboxPassword] — so like
-         * [Totp] it contributes no entry to a resolved JSch auth list. (#EMAIL)
+         * ProtonMail SRP login of the removed mail feature, still parsed so a
+         * stored auth list decodes. Like [Totp] it contributes no entry to a
+         * resolved JSch auth list. (#EMAIL)
          */
         data object ProtonSrp : AuthMethodSpec {
             override fun serialize() = "PROTON_SRP"
@@ -998,7 +997,6 @@ data class ConnectionProfile @Ignore constructor(
     val isGuest: Boolean get() = connectionType == "GUEST"
 
     val isRclone: Boolean get() = connectionType == "RCLONE"
-    val isEmail: Boolean get() = connectionType == "EMAIL"
 
     /**
      * OpenAI-compatible API endpoint (chat / models over HTTP). The base URL's
@@ -1081,5 +1079,5 @@ data class ConnectionProfile @Ignore constructor(
     val usbSerialConfig: String? get() = sshOptions
 
     val isDesktop: Boolean get() = isVnc || isRdp || isSpice || isGlkvm
-    val isTerminal: Boolean get() = !isDesktop && !isSmb && !isRclone && !isEmail && !isSaf && !isRoot && !isOpenai
+    val isTerminal: Boolean get() = !isDesktop && !isSmb && !isRclone && !isSaf && !isRoot && !isOpenai
 }

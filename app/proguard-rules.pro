@@ -172,22 +172,6 @@
 -keep class org.joni.** { *; }
 -keep class org.jcodings.** { *; }
 
-# JavaMail (com.sun.mail:android-mail) registers its Store/Transport providers
-# reflectively by fully-qualified class name — via META-INF/javamail.providers
-# and the mail.<proto>.class properties ImapMailClient sets, which JavaMail
-# resolves with Class.forName. R8 leaves the providers *resource* untouched but
-# renames the provider *classes* (verified against this release's mapping.txt:
-# com.sun.mail.imap.IMAPSSLStore -> s4.c, com.sun.mail.smtp.SMTPSSLTransport ->
-# u4.c), so getStore("imaps") / getTransport("smtps") throw
-# NoSuchProviderException and every email account fails to connect in release
-# builds (debug works because R8 doesn't run). Keep the whole provider tree.
--keep class com.sun.mail.** { *; }
--keep class javax.mail.** { *; }
--keep class javax.activation.** { *; }
--dontwarn com.sun.mail.**
--dontwarn javax.mail.**
--dontwarn javax.activation.**
-
 # ONNX Runtime — libonnxruntime4j_jni.so dispatches back into Java by
 # class+field+method name (OnnxTensor, OrtSession, OrtEnvironment, etc.).
 # Keep the package tree and JNI-flagged native method declarations verbatim.
@@ -200,8 +184,7 @@
 # dump_haven_ui reaches Compose's semantics tree by reflecting on the view's
 # class NAME and the `getSemanticsOwner` / `get*RootSemanticsNode` getters
 # (HavenUiBridge). R8 renames both, so the verb failed in EVERY release build
-# with "No Compose view in the foreground window" while debug worked — the
-# same shape as the IMAPSSLStore breakage this file's header warns about.
+# with "No Compose view in the foreground window" while debug worked.
 # Found on-device while making overlay windows dumpable (#355).
 -keep class androidx.compose.ui.platform.AndroidComposeView { *; }
 -keep class androidx.compose.ui.semantics.SemanticsOwner { *; }

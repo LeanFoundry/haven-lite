@@ -49,7 +49,6 @@ class HavenApp : Application(), Configuration.Provider {
     @Inject lateinit var systemVmManager: dagger.Lazy<sh.haven.core.local.SystemVmManager>
     @Inject lateinit var guestServiceManager: dagger.Lazy<sh.haven.core.local.GuestServiceManager>
     @Inject lateinit var sessionManagerRegistry: dagger.Lazy<sh.haven.core.session.SessionManagerRegistry>
-    @Inject lateinit var mailWatchManager: dagger.Lazy<sh.haven.app.agent.mailrules.MailWatchManager>
     @Inject lateinit var backupAutoSyncScheduler: dagger.Lazy<sh.haven.app.backup.BackupAutoSyncScheduler>
     @Inject lateinit var backupAutoPullScheduler: dagger.Lazy<sh.haven.app.backup.BackupAutoPullScheduler>
     @Inject lateinit var sshTerminalEmulatorOwner: sh.haven.feature.terminal.SshTerminalEmulatorOwner
@@ -370,7 +369,6 @@ class HavenApp : Application(), Configuration.Provider {
         // UpdateNotifier registers a ProcessLifecycleOwner observer, which
         // requires the main thread (#830).
         appScope.launch {
-            mailWatchManager.get().start()
             backupAutoSyncScheduler.get().start(appScope)
             backupAutoPullScheduler.get().start(appScope)
             withContext(Dispatchers.Main.immediate) {

@@ -575,7 +575,6 @@ haven-lite में पहले से संग्रहीत प्रत�
     <string name="settings_mcp_tools_cat_guest">Linux गेस्ट</string>
     <string name="settings_mcp_tools_cat_usb">USB और सीरियल</string>
     <string name="settings_mcp_tools_cat_keys">कुंजियाँ और क्रेडेंशियल</string>
-    <string name="settings_mcp_tools_cat_mail">मेल</string>
     <string name="settings_mcp_tools_cat_rclone">क्लाउड स्टोरेज</string>
     <string name="settings_mcp_tools_cat_senses">सेंसर और स्थान</string>
     <string name="settings_mcp_tools_cat_agent">एजेंट और डिवाइस नियंत्रण</string>

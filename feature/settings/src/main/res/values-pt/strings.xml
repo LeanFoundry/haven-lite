@@ -575,7 +575,6 @@ Cada chave privada já armazenada no haven-lite precisará ser importada ou gera
     <string name="settings_mcp_tools_cat_guest">Convidado Linux</string>
     <string name="settings_mcp_tools_cat_usb">USB e série</string>
     <string name="settings_mcp_tools_cat_keys">Chaves e credenciais</string>
-    <string name="settings_mcp_tools_cat_mail">E-mail</string>
     <string name="settings_mcp_tools_cat_rclone">Armazenamento na nuvem</string>
     <string name="settings_mcp_tools_cat_senses">Sensores e localização</string>
     <string name="settings_mcp_tools_cat_agent">Agente e controle do dispositivo</string>

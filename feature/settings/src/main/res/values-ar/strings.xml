@@ -579,7 +579,6 @@
     <string name="settings_mcp_tools_cat_guest">ضيف Linux</string>
     <string name="settings_mcp_tools_cat_usb">USB والتسلسلي</string>
     <string name="settings_mcp_tools_cat_keys">المفاتيح وبيانات الاعتماد</string>
-    <string name="settings_mcp_tools_cat_mail">البريد</string>
     <string name="settings_mcp_tools_cat_rclone">التخزين السحابي</string>
     <string name="settings_mcp_tools_cat_senses">أجهزة الاستشعار والموقع</string>
     <string name="settings_mcp_tools_cat_agent">الوكيل والتحكم في الجهاز</string>

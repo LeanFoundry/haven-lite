@@ -201,7 +201,6 @@ class McpServer @Inject constructor(
         reticulumSessionManager: sh.haven.core.reticulum.ReticulumSessionManager,
         reticulumForwardServer: sh.haven.core.reticulum.ReticulumForwardServer,
         rcloneClient: RcloneClient,
-        mailSessionManager: sh.haven.core.mail.MailSessionManager,
         sftpStreamServer: SftpStreamServer,
         hlsStreamServer: HlsStreamServer,
         ffmpegExecutor: FfmpegExecutor,
@@ -222,8 +221,6 @@ class McpServer @Inject constructor(
         connectionLogRepository: sh.haven.core.data.repository.ConnectionLogRepository,
         servedFileTracker: sh.haven.core.data.agent.ServedFileTracker,
         syncProfileRepository: sh.haven.core.data.repository.SyncProfileRepository,
-        mailRuleRepository: sh.haven.core.data.repository.MailRuleRepository,
-        mailWatchManager: sh.haven.app.agent.mailrules.MailWatchManager,
         agentActivityHolder: sh.haven.core.data.agent.AgentActivityHolder,
         terminalInputQueue: TerminalInputQueue,
         prootInstallLogRepository: sh.haven.core.data.repository.ProotInstallLogRepository,
@@ -279,7 +276,6 @@ class McpServer @Inject constructor(
             reticulumSessionManager = reticulumSessionManager,
             reticulumForwardServer = reticulumForwardServer,
             rcloneClient = rcloneClient,
-            mailSessionManager = mailSessionManager,
             sftpStreamServer = sftpStreamServer,
             hlsStreamServer = hlsStreamServer,
             ffmpegExecutor = ffmpegExecutor,
@@ -298,8 +294,6 @@ class McpServer @Inject constructor(
             connectionLogRepository = connectionLogRepository,
             servedFileTracker = servedFileTracker,
             syncProfileRepository = syncProfileRepository,
-            mailRuleRepository = mailRuleRepository,
-            mailWatchManager = mailWatchManager,
             agentActivityHolder = agentActivityHolder,
             terminalInputQueue = terminalInputQueue,
             prootInstallLogRepository = prootInstallLogRepository,
@@ -576,22 +570,6 @@ class McpServer @Inject constructor(
     init {
         tools.mcpPortProvider = { port }
     }
-
-    /**
-     * Invoke an MCP tool by name, BYPASSING the interactive consent gate. For the
-     * Mail-Rules engine only: an enabled rule is the user's standing pre-authorization,
-     * and the engine fires while backgrounded (where [tools] consent would fail closed).
-     * The tool's own audit still records the call. Throws [McpError] on bad input.
-     */
-    suspend fun callToolUnconsented(name: String, arguments: org.json.JSONObject): org.json.JSONObject =
-        tools.call(name, arguments, clientHint = "mail-rule")
-
-    /**
-     * The [ConsentLevel] of tool [name] (null if unknown). The Mail-Rules executor derives
-     * a rule action's background-safety posture from this: NEVER → runs in background;
-     * non-NEVER → treated as destructive (notify-only / queued until foreground).
-     */
-    fun toolConsentLevel(name: String): ConsentLevel? = tools.consentFor(name)?.level
 
     /**
      * Start the server on the first free port in [8730..8739] (a small

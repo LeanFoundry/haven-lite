@@ -8,8 +8,7 @@ import javax.inject.Singleton
  * already trusts — an existing connected SFTP / SMB / rclone profile (#323).
  * The interface lives in core/data so [BackupSyncManager] and the settings
  * layer depend only on it; the transport-backed implementation lives in the
- * app module (it needs `feature/sftp`'s `TransportSelector`, the same seam
- * `MailToolProvider` uses to write attachments to any connected filesystem).
+ * app module (it needs `feature/sftp`'s `TransportSelector`).
  */
 interface RemoteBackupIo {
     /** Write [data] to [remotePath] on the backend for [profileId]. */

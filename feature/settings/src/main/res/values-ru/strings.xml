@@ -577,7 +577,6 @@
     <string name="settings_mcp_tools_cat_guest">Гость Linux</string>
     <string name="settings_mcp_tools_cat_usb">USB и последовательный порт</string>
     <string name="settings_mcp_tools_cat_keys">Ключи и учётные данные</string>
-    <string name="settings_mcp_tools_cat_mail">Почта</string>
     <string name="settings_mcp_tools_cat_rclone">Облачное хранилище</string>
     <string name="settings_mcp_tools_cat_senses">Датчики и местоположение</string>
     <string name="settings_mcp_tools_cat_agent">Агент и управление устройством</string>

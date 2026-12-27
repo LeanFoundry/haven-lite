@@ -573,7 +573,6 @@ haven-lite 中已存储的每一个私钥都需要重新导入或生成。它们
     <string name="settings_mcp_tools_cat_guest">Linux 客户机</string>
     <string name="settings_mcp_tools_cat_usb">USB 与串口</string>
     <string name="settings_mcp_tools_cat_keys">密钥与凭据</string>
-    <string name="settings_mcp_tools_cat_mail">邮件</string>
     <string name="settings_mcp_tools_cat_rclone">云存储</string>
     <string name="settings_mcp_tools_cat_senses">传感器与位置</string>
     <string name="settings_mcp_tools_cat_agent">代理与设备控制</string>

@@ -120,7 +120,7 @@ jobs:
         run: cargo test
 
   # Go unit tests for the rclone-android bridge packages (wgbridge, tsbridge,
-  # ocbridge, nbbridge, ovpnbridge, mailbridge, socks5). Builds and caches the
+  # ocbridge, nbbridge, ovpnbridge, socks5). Builds and caches the
   # host linux/amd64 OpenVPN3 static adapter archive when missing so ovpnbridge
   # links against the real C++ adapter on CI runners too.
   rclone-go-test:
@@ -561,8 +561,7 @@ jobs:
 
   # Debug builds don't run R8, so an R8 rename of a reflectively-loaded class
   # can ship a feature 100% broken in release while every debug check stays
-  # green — exactly how the email feature broke once (R8 renamed
-  # com.sun.mail.imap.IMAPSSLStore → getStore("imaps") threw, fixed v5.59.45).
+  # green.
   # This runs R8 on the release variant and asserts the by-name-loaded classes
   # survive (no keystore — minify precedes signing).
   #

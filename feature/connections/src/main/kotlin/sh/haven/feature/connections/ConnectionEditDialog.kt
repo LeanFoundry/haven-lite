@@ -27,7 +27,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
@@ -79,7 +78,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
@@ -243,7 +241,6 @@ fun ConnectionEditDialog(
         seed?.isGlkvm == true -> "GLKVM"
         seed?.isSmb == true -> "SMB"
         seed?.isRclone == true -> "RCLONE"
-        seed?.isEmail == true -> "EMAIL"
         seed?.isOpenai == true -> "OPENAI"
         seed?.isTls == true -> "TLS"
         seed?.isTelnet == true -> "TELNET"
@@ -267,7 +264,6 @@ fun ConnectionEditDialog(
         "GLKVM" -> "GLKVM"
         "SMB" -> "SMB"
         "RCLONE" -> "RCLONE"
-        "EMAIL" -> "EMAIL"
         "OPENAI" -> "OPENAI"
         "TLS" -> "TLS"
         "TELNET" -> "TELNET"
@@ -542,18 +538,6 @@ fun ConnectionEditDialog(
     // Existing rclone profiles are already configured; a new one isn't until
     // Configure succeeds, and editing a credential field invalidates it.
     var rcloneConfigured by rememberSaveable { mutableStateOf(existing?.connectionType == "RCLONE") }
-    // EMAIL engines: "imap" (JVM, password/app-password — the common case, listed
-    // first) or "proton" (Go bridge, SRP). Gmail/Outlook (OAuth) land in stage 2b
-    // on the same IMAP engine.
-    var emailProvider by rememberSaveable { mutableStateOf(existing?.emailProvider ?: "imap") }
-    var emailUsername by rememberSaveable { mutableStateOf(existing?.emailUsername ?: "") }
-    var emailPassword by rememberSaveable { mutableStateOf(existing?.emailPassword ?: "") }
-    var emailMailboxPassword by rememberSaveable { mutableStateOf(existing?.emailMailboxPassword ?: "") }
-    var emailServer by rememberSaveable { mutableStateOf(existing?.emailServer ?: "") }
-    var emailSmtpServer by rememberSaveable { mutableStateOf(existing?.emailSmtpServer ?: "") }
-    var emailPort by rememberSaveable { mutableStateOf(existing?.emailPort?.toString() ?: "993") }
-    var emailSmtpPort by rememberSaveable { mutableStateOf(existing?.emailSmtpPort?.toString() ?: "465") }
-    var emailTls by rememberSaveable { mutableStateOf(existing?.emailTls ?: true) }
     // OPENAI endpoint fields: host/port carry the base URL (a full
     // http:// URL is allowed and wins over host+port), the rest are
     // type-prefixed columns on the profile.
@@ -571,11 +555,6 @@ fun ConnectionEditDialog(
     }
     var aiRouteCarrierId by rememberSaveable {
         mutableStateOf(existing?.aiRouteProfileId ?: "")
-    }
-    // IMAP provider preset (UI-only prefill; not persisted). Re-derived from the
-    // stored IMAP host so re-opening a Gmail profile re-selects "Gmail".
-    var emailPreset by rememberSaveable {
-        mutableStateOf(EmailProviderPreset.fromServer(existing?.emailServer).name)
     }
     var rnsPort by rememberSaveable { mutableStateOf(existing?.reticulumPort?.toString() ?: "4242") }
     var rnsNetworkName by rememberSaveable { mutableStateOf(existing?.reticulumNetworkName ?: "") }
@@ -1255,7 +1234,6 @@ fun ConnectionEditDialog(
                     "GLKVM" to "GLKVM / PiKVM (Desktop)",
                     "SMB" to "SMB (File Share)",
                     "RCLONE" to "Cloud Storage (rclone)",
-                    "EMAIL" to "Email (IMAP / Proton)",
                     "OPENAI" to "AI Endpoint (OpenAI-compatible)",
                     "RETICULUM" to "Reticulum",
                 )
@@ -1353,7 +1331,6 @@ fun ConnectionEditDialog(
                                 "GLKVM" -> "My KVM"
                                 "SMB" -> "My File Share"
                                 "RCLONE" -> "My Google Drive"
-                                "EMAIL" -> "My Mail"
                                 "OPENAI" -> "My AI Endpoint"
                                 "TLS" -> "My TLS Tunnel"
                                 "TELNET" -> "My Telnet Device"
@@ -1817,189 +1794,6 @@ fun ConnectionEditDialog(
                                 modifier = Modifier.padding(top = 4.dp),
                             )
                         }
-                    }
-                } else if (connectionType == "EMAIL") {
-                    ConnectionSection(stringResource(R.string.connections_section_email))
-                    // Engine picker — one compact segmented row (portrait-friendly).
-                    val emailProviderOptions = listOf(
-                        "imap" to stringResource(R.string.connections_email_provider_imap_short),
-                        "proton" to stringResource(R.string.connections_email_provider_proton_short),
-                    )
-                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                        emailProviderOptions.forEachIndexed { index, (key, label) ->
-                            SegmentedButton(
-                                selected = emailProvider == key,
-                                onClick = { emailProvider = key },
-                                shape = SegmentedButtonDefaults.itemShape(
-                                    index = index,
-                                    count = emailProviderOptions.size,
-                                ),
-                            ) { Text(label) }
-                        }
-                    }
-                    val isImapProvider = emailProvider.equals("imap", ignoreCase = true)
-                    if (!isImapProvider) {
-                        Text(
-                            stringResource(R.string.connections_email_proton_unofficial_warning),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.padding(top = 4.dp, bottom = 8.dp),
-                        )
-                    }
-                    Spacer(Modifier.height(4.dp))
-                    OutlinedTextField(
-                        value = emailUsername,
-                        onValueChange = { emailUsername = it },
-                        label = { Text(stringResource(R.string.connections_field_email_address)) },
-                        placeholder = { Text(if (isImapProvider) "you@example.com" else "you@proton.me") },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    sh.haven.core.ui.PasswordField(
-                        value = emailPassword,
-                        onValueChange = { emailPassword = it },
-                        label = stringResource(R.string.connections_field_email_password),
-                        modifier = Modifier.fillMaxWidth(),
-                        onRevealRequest = onRevealSavedSecret,
-                    )
-                    if (isImapProvider) {
-                        // Generic IMAP/SMTP fields — gated, so they never bloat the
-                        // dialog for Proton (the common case).
-                        val preset = EmailProviderPreset.valueOf(emailPreset)
-                        Spacer(Modifier.height(4.dp))
-                        // Provider preset: prefills server/ports/TLS for the major
-                        // providers; "Custom" leaves the fields manual. UI-only —
-                        // not persisted; re-derived from the saved IMAP host.
-                        var presetExpanded by remember { mutableStateOf(false) }
-                        ExposedDropdownMenuBox(
-                            expanded = presetExpanded,
-                            onExpandedChange = { presetExpanded = it },
-                        ) {
-                            OutlinedTextField(
-                                value = preset.displayName,
-                                onValueChange = {},
-                                readOnly = true,
-                                label = { Text(stringResource(R.string.connections_email_preset_label)) },
-                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(presetExpanded) },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
-                            )
-                            ExposedDropdownMenu(
-                                expanded = presetExpanded,
-                                onDismissRequest = { presetExpanded = false },
-                            ) {
-                                EmailProviderPreset.entries.forEach { option ->
-                                    DropdownMenuItem(
-                                        text = { Text(option.displayName) },
-                                        onClick = {
-                                            emailPreset = option.name
-                                            presetExpanded = false
-                                            if (option != EmailProviderPreset.GENERIC) {
-                                                option.imapServer?.let { emailServer = it }
-                                                option.smtpServer?.let { emailSmtpServer = it }
-                                                emailPort = option.imapPort.toString()
-                                                emailSmtpPort = option.smtpPort.toString()
-                                                emailTls = option.tls
-                                            }
-                                        },
-                                    )
-                                }
-                            }
-                        }
-                        preset.appPasswordUrl?.let { url ->
-                            val uriHandler = LocalUriHandler.current
-                            TextButton(onClick = { uriHandler.openUri(url) }) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.OpenInNew,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp),
-                                )
-                                Spacer(Modifier.width(6.dp))
-                                Text(
-                                    stringResource(
-                                        R.string.connections_email_app_password_link,
-                                        preset.displayName,
-                                    ),
-                                )
-                            }
-                        }
-                        Text(
-                            stringResource(R.string.connections_email_app_password_hint),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(top = 2.dp),
-                        )
-                        Spacer(Modifier.height(4.dp))
-                        OutlinedTextField(
-                            value = emailServer,
-                            onValueChange = { emailServer = it },
-                            label = { Text(stringResource(R.string.connections_field_imap_server)) },
-                            placeholder = { Text("imap.example.com") },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                        Spacer(Modifier.height(4.dp))
-                        OutlinedTextField(
-                            value = emailSmtpServer,
-                            onValueChange = { emailSmtpServer = it },
-                            label = { Text(stringResource(R.string.connections_field_smtp_server)) },
-                            placeholder = { Text("smtp.example.com") },
-                            supportingText = {
-                                Text(stringResource(R.string.connections_field_smtp_server_help))
-                            },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                        Spacer(Modifier.height(4.dp))
-                        Row(modifier = Modifier.fillMaxWidth()) {
-                            OutlinedTextField(
-                                value = emailPort,
-                                onValueChange = { emailPort = it.filter(Char::isDigit) },
-                                label = { Text(stringResource(R.string.connections_field_imap_port)) },
-                                singleLine = true,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                modifier = Modifier.weight(1f),
-                            )
-                            Spacer(Modifier.width(8.dp))
-                            OutlinedTextField(
-                                value = emailSmtpPort,
-                                onValueChange = { emailSmtpPort = it.filter(Char::isDigit) },
-                                label = { Text(stringResource(R.string.connections_field_smtp_port)) },
-                                singleLine = true,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
-                        Spacer(Modifier.height(4.dp))
-                        BooleanToggleRow(
-                            label = stringResource(R.string.connections_toggle_imap_tls),
-                            checked = emailTls,
-                            onCheckedChange = { emailTls = it },
-                        )
-                    } else {
-                        Spacer(Modifier.height(4.dp))
-                        sh.haven.core.ui.PasswordField(
-                            value = emailMailboxPassword,
-                            onValueChange = { emailMailboxPassword = it },
-                            label = stringResource(R.string.connections_field_email_mailbox_password),
-                            modifier = Modifier.fillMaxWidth(),
-                            onRevealRequest = onRevealSavedSecret,
-                        )
-                        Text(
-                            stringResource(R.string.connections_email_mailbox_password_hint),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(top = 2.dp),
-                        )
-                        Text(
-                            stringResource(R.string.connections_email_2fa_hint),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(top = 4.dp),
-                        )
                     }
                 } else if (connectionType == "OPENAI") {
                     ConnectionSection(stringResource(R.string.connections_section_openai))
@@ -4397,11 +4191,11 @@ fun ConnectionEditDialog(
                 // Port knocking. Visible for any profile with a remote
                 // TCP host — skipped for LOCAL (no host), RCLONE (its own
                 // protocol), and RETICULUM (mesh, not TCP).
-                if (connectionType in setOf("VNC", "RDP", "SPICE", "GLKVM", "SMB", "EMAIL", "OPENAI")) {
+                if (connectionType in setOf("VNC", "RDP", "SPICE", "GLKVM", "SMB", "OPENAI")) {
                     ConnectionSection(stringResource(R.string.connections_section_routing))
                     routingBody()
                 }
-                if (connectionType in setOf("VNC", "RDP", "SPICE", "GLKVM", "SMB", "EMAIL", "OPENAI", "TLS")) {
+                if (connectionType in setOf("VNC", "RDP", "SPICE", "GLKVM", "SMB", "OPENAI", "TLS")) {
                     ConnectionSection(stringResource(R.string.connections_section_port_knock))
                     portKnockBody()
                     ConnectionSection(stringResource(R.string.connections_section_spa))
@@ -4450,8 +4244,6 @@ fun ConnectionEditDialog(
                 // other provider must have its remote written via Configure first (#295).
                 "RCLONE" -> rcloneProvider.isNotBlank() &&
                     (rcloneProvider in sh.haven.core.rclone.RCLONE_OAUTH_PROVIDERS || rcloneConfigured)
-                "EMAIL" -> emailUsername.isNotBlank() && emailPassword.isNotBlank() &&
-                    (!emailProvider.equals("imap", ignoreCase = true) || emailServer.isNotBlank())
                 "OPENAI" -> host.isNotBlank() && aiRouteComplete(aiRouteMode, aiRouteCarrierId)
                 "TLS" -> validatedStunnelBlob != null
                 "TELNET" -> host.isNotBlank() && (port.toIntOrNull() ?: 0) in 1..65535
@@ -4748,51 +4540,6 @@ fun ConnectionEditDialog(
                                 colorTag = colorTag,
                                 groupId = groupId,
                                 identityId = identityId,
-                            )
-                        } else if (connectionType == "EMAIL") {
-                            (existing ?: ConnectionProfile(
-                                label = label,
-                                host = host,
-                                username = emailUsername,
-                            )).copy(
-                                label = label.ifBlank {
-                                    emailUsername.ifBlank {
-                                        if (emailProvider.equals("imap", true)) "Email" else "Proton Mail"
-                                    }
-                                },
-                                // host carries the optional tunnel-ingress/bastion that
-                                // SPA/knock guards; for Proton the mail server is Proton's,
-                                // for IMAP it's emailServer (reached through the tunnel).
-                                host = host,
-                                port = 0,
-                                username = emailUsername,
-                                connectionType = "EMAIL",
-                                emailProvider = emailProvider,
-                                emailUsername = emailUsername,
-                                emailPassword = emailPassword.ifBlank { null },
-                                emailMailboxPassword = emailMailboxPassword.ifBlank { null },
-                                emailServer = emailServer.ifBlank { null },
-                                emailSmtpServer = emailSmtpServer.ifBlank { null },
-                                emailPort = emailPort.toIntOrNull()?.takeIf { it in 1..65535 } ?: 993,
-                                emailSmtpPort = emailSmtpPort.toIntOrNull()?.takeIf { it in 1..65535 } ?: 465,
-                                emailTls = emailTls,
-                                colorTag = colorTag,
-                                groupId = groupId,
-                                identityId = identityId,
-                                portKnockSequence = portKnockSequence.ifBlank { null },
-                                portKnockDelayMs = portKnockDelayMs.toIntOrNull()
-                                    ?.coerceAtLeast(0) ?: KnockSequence.DEFAULT_DELAY_MS,
-                                spaKey = spaKey.ifBlank { null },
-                                spaKeyBase64 = spaKeyBase64,
-                                spaHmacKey = spaHmacKey.ifBlank { null },
-                                spaHmacKeyBase64 = spaHmacKeyBase64,
-                                spaAccessSpec = spaAccessSpec.ifBlank { null },
-                                spaAllowMode = spaAllowMode,
-                                spaExplicitIp = spaExplicitIp.ifBlank { null },
-                                spaPort = spaPort.toIntOrNull()?.takeIf { it in 1..65535 }
-                                    ?: SpaConfig.DEFAULT_SPA_PORT,
-                            ).withRoutingSelection(
-                                proxyType, proxyHost, proxyPort, proxyUser, proxyPassword, tunnelConfigId,
                             )
                         } else if (connectionType == "OPENAI") {
                             (existing ?: ConnectionProfile(
@@ -5721,14 +5468,10 @@ private fun AuthMethodsEditor(
                         }
                     }
                 }
-                // ProtonSrp is EMAIL-only (emailAuthMethods), not part of the SSH
-                // auth chain this editor manages; render a read-only label so the
-                // when stays exhaustive.
+                // ProtonSrp is still parsed from stored profiles but is not part
+                // of the SSH auth chain this editor manages; leave its slot empty.
                 ConnectionProfile.AuthMethodSpec.ProtonSrp ->
-                    Text(
-                        stringResource(R.string.connections_auth_method_proton_srp),
-                        modifier = Modifier.weight(1f),
-                    )
+                    Spacer(Modifier.weight(1f))
             }
             IconButton(onClick = { swap(index, index - 1) }, enabled = index > 0) {
                 Icon(Icons.Default.KeyboardArrowUp, contentDescription = stringResource(R.string.connections_auth_move_up))

@@ -48,7 +48,6 @@ class BuildGraphHygieneTest {
             "core/openai/build.gradle.kts" to listOf(":core:ssh", ":core:tunnel"),
             "feature/settings/build.gradle.kts" to listOf(":core:ssh", ":feature:tunnel"),
             "feature/rdp/build.gradle.kts" to listOf(":core:knock", ":core:ssh", ":core:mosh", ":core:et"),
-            "core/mail/build.gradle.kts" to listOf(":core:data"),
             "core/tunnel/build.gradle.kts" to listOf(":core:security"),
             "feature/imagetools/build.gradle.kts" to listOf(":core:ffmpeg"),
         )

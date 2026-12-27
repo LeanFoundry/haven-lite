@@ -40,7 +40,6 @@ import sh.haven.core.data.db.entities.WorkspaceProfile
 import sh.haven.core.data.repository.AgeIdentityRepository
 import sh.haven.core.data.repository.ChatRepository
 import sh.haven.core.data.repository.ConnectionRepository
-import sh.haven.core.data.repository.MailRuleRepository
 import sh.haven.core.data.repository.SshIdentityRepository
 import sh.haven.core.data.repository.SshKeyRepository
 import sh.haven.core.data.repository.StepCaConfigRepository
@@ -85,7 +84,6 @@ class BackupService @Inject constructor(
     private val syncProfileRepository: SyncProfileRepository,
     private val stepCaConfigRepository: StepCaConfigRepository,
     private val knownTlsCertDao: KnownTlsCertDao,
-    private val mailRuleRepository: MailRuleRepository,
 ) {
     data class BackupResult(val count: Int, val errors: List<String> = emptyList())
 
@@ -451,26 +449,6 @@ class BackupService @Inject constructor(
             })
         }
         json.put("syncProfiles", syncProfiles)
-
-        // Inbound email automation rules
-        val mailRules = JSONArray()
-        mailRuleRepository.getAllRules().forEach { r ->
-            mailRules.put(JSONObject().apply {
-                put("id", r.id)
-                put("name", r.name)
-                put("enabled", r.enabled)
-                put("orderIndex", r.orderIndex)
-                put("accountProfileId", r.accountProfileId ?: JSONObject.NULL)
-                put("folderId", r.folderId)
-                put("criteriaJson", r.criteriaJson)
-                put("actionsJson", r.actionsJson)
-                put("stopOnMatch", r.stopOnMatch)
-                put("notifyOnFire", r.notifyOnFire)
-                put("createdAt", r.createdAt)
-                put("lastFiredAt", r.lastFiredAt ?: JSONObject.NULL)
-            })
-        }
-        json.put("mailRules", mailRules)
 
         // Saved AI chat conversations and their messages (#807)
         val chatConversations = JSONArray()
@@ -1041,35 +1019,6 @@ class BackupService @Inject constructor(
             }
         }
 
-        // Inbound email automation rules
-        val mailRules = json.optJSONArray("mailRules")
-        if (mailRules != null) {
-            for (i in 0 until mailRules.length()) {
-                try {
-                    val r = mailRules.getJSONObject(i)
-                    mailRuleRepository.saveRule(
-                        MailRule(
-                            id = r.getString("id"),
-                            name = r.getString("name"),
-                            enabled = r.optBoolean("enabled", true),
-                            orderIndex = r.optInt("orderIndex", 0),
-                            accountProfileId = r.optStringOrNull("accountProfileId"),
-                            folderId = r.optString("folderId", "INBOX"),
-                            criteriaJson = r.getString("criteriaJson"),
-                            actionsJson = r.getString("actionsJson"),
-                            stopOnMatch = r.optBoolean("stopOnMatch", false),
-                            notifyOnFire = r.optBoolean("notifyOnFire", false),
-                            createdAt = r.optLong("createdAt", System.currentTimeMillis()),
-                            lastFiredAt = r.optLongOrNull("lastFiredAt"),
-                        ),
-                    )
-                    count++
-                } catch (e: Exception) {
-                    errors.add("MailRule ${i}: ${e.message}")
-                }
-            }
-        }
-
         // Saved AI chat conversations and messages (#807)
         val chatConversations = json.optJSONArray("chatConversations")
         if (chatConversations != null) {
@@ -1301,7 +1250,6 @@ class BackupService @Inject constructor(
             StepCaConfig::class.java,
             SyncProfile::class.java,
             TotpSecret::class.java,
-            MailRule::class.java,
             AgeIdentityEntity::class.java,
             SshIdentity::class.java,
             ChatConversation::class.java,
@@ -1313,6 +1261,7 @@ class BackupService @Inject constructor(
          * - Runtime/audit logs and transfer queues ([ConnectionLog], [AgentAuditEvent],
          *   [PasteQueueEntry], [ProotInstallLog], [MailWatermark], [MailRuleFiring],
          *   [MailRulePendingAction]).
+         * - [MailRule]: the mail feature is removed; the unused table is not carried over.
          * - [StandingPolicy]: expiring Tier-3 MCP consent grants require an interactive
          *   consent-sheet approval on the target device and must never be silently
          *   installed by importing a backup file.
@@ -1322,6 +1271,7 @@ class BackupService @Inject constructor(
             AgentAuditEvent::class.java,
             PasteQueueEntry::class.java,
             ProotInstallLog::class.java,
+            MailRule::class.java,
             MailWatermark::class.java,
             MailRuleFiring::class.java,
             MailRulePendingAction::class.java,

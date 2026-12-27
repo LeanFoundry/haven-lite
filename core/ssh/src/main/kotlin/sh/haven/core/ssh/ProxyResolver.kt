@@ -20,7 +20,7 @@ object ProxyResolver {
     fun havenProxy(profile: ConnectionProfile): HavenProxy? =
         jschProxy(profile)?.let(::HavenProxy)
 
-    /** For transports that take a factory (SMB, SPICE, mail). */
+    /** For transports that take a factory (SMB, SPICE). */
     fun socketFactory(profile: ConnectionProfile): SocketFactory? = proxySocketFactoryFor(profile)
 
     /** For transports that dial from their own threads, once per connection. */

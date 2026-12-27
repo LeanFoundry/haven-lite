@@ -21,7 +21,6 @@ enum class McpToolCategory {
     GUEST,
     USB,
     KEYS,
-    MAIL,
     RCLONE,
     SENSES,
     AGENT,
@@ -103,13 +102,6 @@ enum class McpToolCategory {
                 "generate_totp_code", "import_ssh_key", "list_age_identities",
                 "list_known_hosts", "list_ssh_keys", "list_totp_secrets",
                 "list_trusted_host_cas", "set_ssh_key_option",
-            ),
-            MAIL to listOf(
-                "create_mail_folder", "create_mail_rule", "delete_mail_folder",
-                "delete_mail_rule", "get_mail_automation_status", "list_mail_folders",
-                "list_mail_messages", "list_mail_rules", "modify_mail_message",
-                "poke_mail_watch", "read_mail_message", "save_mail_attachment",
-                "save_mail_draft", "search_mail", "send_mail",
             ),
             RCLONE to listOf(
                 "cancel_rclone_sync", "configure_rclone_remote", "delete_rclone_remote",

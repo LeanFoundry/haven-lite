@@ -19,13 +19,13 @@ import javax.inject.Singleton
  *
  * Uses a dedicated [CHANNEL_ID] so the user can mute guest notifications
  * without silencing Haven's own connection/renewal/agent notifications —
- * posting on the agent-test channel would repeat the regression documented
- * in `MailRuleNotifier` (muting spam would mute real agent notifications).
+ * on the agent-test channel, muting spam would also mute real agent
+ * notifications.
  *
  * Deliberately NO content `PendingIntent`: the title/body are guest-supplied,
  * so a blind launch intent would be a phishing surface (fake system dialogs).
  * `setAutoCancel(true)` lets a tap dismiss the notification without routing
- * anywhere. Model: [sh.haven.core.stepca.RenewalNotifier] / `MailRuleNotifier`.
+ * anywhere. Model: [sh.haven.core.stepca.RenewalNotifier].
  */
 @Singleton
 class GuestNotifier @Inject constructor(

@@ -10,9 +10,8 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * App-layer [RemoteBackupIo] over `feature/sftp`'s [TransportSelector] — the
- * same seam `MailToolProvider` uses to write attachments to any connected
- * filesystem (#323). Lives in the app module because that's where the
+ * App-layer [RemoteBackupIo] over `feature/sftp`'s [TransportSelector]
+ * (#323). Lives in the app module because that's where the
  * `feature/sftp` dependency belongs; `core/data` and `feature/settings` see
  * only the interface.
  *

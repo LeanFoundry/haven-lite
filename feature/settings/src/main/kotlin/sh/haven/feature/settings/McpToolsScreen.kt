@@ -196,7 +196,6 @@ private fun categoryLabelRes(category: McpToolCategory): Int = when (category) {
     McpToolCategory.GUEST -> R.string.settings_mcp_tools_cat_guest
     McpToolCategory.USB -> R.string.settings_mcp_tools_cat_usb
     McpToolCategory.KEYS -> R.string.settings_mcp_tools_cat_keys
-    McpToolCategory.MAIL -> R.string.settings_mcp_tools_cat_mail
     McpToolCategory.RCLONE -> R.string.settings_mcp_tools_cat_rclone
     McpToolCategory.SENSES -> R.string.settings_mcp_tools_cat_senses
     McpToolCategory.AGENT -> R.string.settings_mcp_tools_cat_agent

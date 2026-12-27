@@ -1,10 +1,7 @@
 #!/usr/bin/env bash
 # Guard against the "R8 renamed a reflectively-loaded class" class of bug — the
 # kind that ships a feature 100% broken in *release* builds while every *debug*
-# test passes, because debug doesn't run R8. The motivating case: JavaMail's
-# getStore("imaps") threw NoSuchProviderException because R8 renamed
-# com.sun.mail.imap.IMAPSSLStore -> s4.c, breaking every email account in
-# release builds (fixed in v5.59.45).
+# test passes, because debug doesn't run R8.
 #
 # After R8 runs on the release variant, assert that every class we load
 # reflectively by fully-qualified name kept that name (identity mapping in
@@ -44,7 +41,6 @@ else
   [ -n "$MAP" ] || MAP="app/build/intermediates/mapping/arm64FullRelease/l8DexDesugarLibArm64FullRelease/mapping.txt"
 fi
 LIST="scripts/r8-must-keep-classes.txt"
-IMAP_CLIENT="core/mail/src/main/kotlin/sh/haven/core/mail/ImapMailClient.kt"
 
 if [ ! -f "$MAP" ]; then
   echo "✖ mapping.txt not found (searched known paths + app/build)." >&2
@@ -57,15 +53,6 @@ fqns=()
 while IFS= read -r line; do
   [ -n "$line" ] && fqns+=("$line")
 done < <(grep -vE '^\s*(#|$)' "$LIST" || true)
-
-# Auto-derive the JavaMail provider classes our code loads via mail.<proto>.class,
-# so the email path stays checked even if the curated list isn't updated.
-if [ -f "$IMAP_CLIENT" ]; then
-  while IFS= read -r c; do
-    [ -n "$c" ] && fqns+=("$c")
-  done < <(grep -oE '"mail\.[a-z]+\.class"\] = "[^"]+"' "$IMAP_CLIENT" \
-             | grep -oE '"[A-Za-z0-9_.]+"$' | tr -d '"' || true)
-fi
 
 # Deduplicate.
 mapfile -t fqns < <(printf '%s\n' "${fqns[@]}" | sort -u)
@@ -89,8 +76,8 @@ if [ ${#failures[@]} -gt 0 ]; then
   echo "✖ ${#failures[@]} reflectively-loaded class(es) did NOT survive R8 intact:"
   printf '   %s\n' "${failures[@]}"
   echo
-  echo "These are resolved at runtime by string name (Class.forName / JavaMail"
-  echo "mail.<proto>.class / JNI). A rename breaks them in release builds only."
+  echo "These are resolved at runtime by string name (Class.forName / JNI)."
+  echo "A rename breaks them in release builds only."
   echo "Add or fix a -keep rule in app/proguard-rules.pro, then re-run."
   exit 1
 fi
