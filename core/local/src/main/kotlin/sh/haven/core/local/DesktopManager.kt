@@ -461,7 +461,7 @@ class DesktopManager @Inject constructor(
             }
             WaylandBridge.refreshCompositorState()
             WaylandBridge.nativeStopVirglServer()
-            WaylandSocketHelper.tryRemoveSymlink()
+            ShizukuHelper.tryRemoveSymlink()
         }
         // #551: the row-removal is in `finally` — Stop must ALWAYS clear the
         // session entry. If any sweep below throws, a thrown-past removal
@@ -1959,7 +1959,7 @@ class DesktopManager @Inject constructor(
             }
             if (socket.exists()) {
                 Log.d(TAG, "Native compositor started, socket: ${socket.absolutePath}")
-                WaylandSocketHelper.tryCreateSymlink(socket.absolutePath)
+                ShizukuHelper.tryCreateSymlink(socket.absolutePath)
             } else {
                 Log.e(TAG, "Native compositor socket not created after ${waited * 500}ms")
             }

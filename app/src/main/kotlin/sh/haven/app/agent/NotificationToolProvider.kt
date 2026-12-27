@@ -9,7 +9,7 @@ import android.service.notification.StatusBarNotification
 import org.json.JSONArray
 import org.json.JSONObject
 import sh.haven.core.data.agent.ConsentLevel
-import sh.haven.core.local.WaylandSocketHelper
+import sh.haven.core.local.ShizukuHelper
 import sh.haven.core.mcp.McpError
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -138,7 +138,7 @@ internal class NotificationToolProvider(
      * Shizuku is unavailable/failed, otherwise the exec result carries the
      * exit code.
      */
-    private val shizukuExec: (cmd: String) -> WaylandSocketHelper.ShizukuExecResult?,
+    private val shizukuExec: (cmd: String) -> ShizukuHelper.ShizukuExecResult?,
 ) : ToolProvider {
 
     override fun tools(): Map<String, ToolHandler> = toolMapOf(

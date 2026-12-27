@@ -511,7 +511,7 @@ fun ConnectionsScreen(
         val action = viewModel.batteryPromptCheck(exempt)
         if (action != BatteryPromptAction.NONE) {
             // If Shizuku is available, silently whitelist without bothering the user
-            if (sh.haven.core.local.WaylandSocketHelper.tryDisableBatteryOptimization(context.packageName)) {
+            if (sh.haven.core.local.ShizukuHelper.tryDisableBatteryOptimization(context.packageName)) {
                 viewModel.dismissBatteryPrompt()
             } else {
                 batteryDropDetected = action == BatteryPromptAction.OFFER_DROPPED

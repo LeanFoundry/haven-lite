@@ -45,8 +45,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import sh.haven.core.local.proot.ArchiveRouteBlock
-import sh.haven.core.local.proot.ZipNameEncoding
+import sh.haven.core.local.archive.ArchiveRouteBlock
+import sh.haven.core.local.archive.ZipNameEncoding
 import sh.haven.core.ui.PasswordField
 
 // #959 Part B — native archive extraction UI. The screen is stateless: the

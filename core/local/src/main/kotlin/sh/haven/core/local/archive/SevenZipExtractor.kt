@@ -1,4 +1,4 @@
-package sh.haven.core.local.proot
+package sh.haven.core.local.archive
 
 import org.tukaani.xz.LZMA2InputStream
 import org.tukaani.xz.LZMAInputStream

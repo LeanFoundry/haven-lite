@@ -27,7 +27,7 @@ import sh.haven.core.data.agent.AgentUiCommandBus
 import sh.haven.core.data.preferences.UserPreferencesRepository
 import sh.haven.core.local.LocalSessionManager
 import sh.haven.core.local.ProotManager
-import sh.haven.core.local.proot.ArchiveRouteBlock
+import sh.haven.core.local.archive.ArchiveRouteBlock
 import sh.haven.core.local.proot.Distro
 import sh.haven.core.local.proot.GuestToolCatalog
 import sh.haven.core.local.proot.PackageFamily

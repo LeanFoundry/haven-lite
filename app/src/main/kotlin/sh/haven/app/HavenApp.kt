@@ -111,7 +111,7 @@ class HavenApp : Application(), Configuration.Provider {
 
         // Register Shizuku binder listeners early so the async callback
         // has time to fire before any UI checks isShizukuAvailable().
-        sh.haven.core.local.WaylandSocketHelper.initShizukuListeners()
+        sh.haven.core.local.ShizukuHelper.initShizukuListeners()
 
         // Recover the tombstone from any previous native crash (#509, #517).
         // Haven records its logcat from inside its own process, so a native

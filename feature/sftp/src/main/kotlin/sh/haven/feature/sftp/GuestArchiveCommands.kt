@@ -1,6 +1,6 @@
 package sh.haven.feature.sftp
 
-import sh.haven.core.local.proot.ArchiveFormat
+import sh.haven.core.local.archive.ArchiveFormat
 import sh.haven.core.security.posixShellQuote
 
 /**

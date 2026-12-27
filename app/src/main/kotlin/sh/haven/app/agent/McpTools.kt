@@ -42,7 +42,7 @@ import sh.haven.core.local.LocalSessionManager
 import sh.haven.core.ffmpeg.FfmpegExecutor
 import sh.haven.core.ffmpeg.HlsStreamServer
 import sh.haven.core.ffmpeg.TranscodeCommand
-import sh.haven.core.local.WaylandSocketHelper
+import sh.haven.core.local.ShizukuHelper
 import sh.haven.core.local.proot.GuestAppCatalog
 import sh.haven.core.local.proot.buildPackInstallScript
 import sh.haven.core.rclone.RcloneClient
@@ -4034,9 +4034,9 @@ class McpTools private constructor(
         cmd: String,
         label: String,
         requireSuccess: Boolean = true,
-    ): WaylandSocketHelper.ShizukuExecResult {
+    ): ShizukuHelper.ShizukuExecResult {
         val result = try {
-            WaylandSocketHelper.execAsShizuku(cmd)
+            ShizukuHelper.execAsShizuku(cmd)
         } catch (e: IllegalStateException) {
             throw McpError(-32603, "${e.message}. $shizukuInstallHint")
         } catch (e: Exception) {
@@ -4219,8 +4219,8 @@ class McpTools private constructor(
             }
             activeInstallProgress = null
         }
-        val shizukuReady = sh.haven.core.local.WaylandSocketHelper.isShizukuAvailable() &&
-            sh.haven.core.local.WaylandSocketHelper.hasShizukuPermission()
+        val shizukuReady = sh.haven.core.local.ShizukuHelper.isShizukuAvailable() &&
+            sh.haven.core.local.ShizukuHelper.hasShizukuPermission()
         JSONObject().apply {
             put("installed", false)
             put("pending", true)
@@ -4302,7 +4302,7 @@ class McpTools private constructor(
         // to survive long enough for the system installer to read it
         // via FileProvider. Each terminal path handles its own cleanup.
         val result = try {
-            sh.haven.core.local.WaylandSocketHelper.execAsShizukuWithStdin(
+            sh.haven.core.local.ShizukuHelper.execAsShizukuWithStdin(
                 cmd = "pm install -S $written",
                 stdin = target.inputStream(),
             )
@@ -4414,8 +4414,8 @@ class McpTools private constructor(
             }
             activeInstallProgress = null
         }
-        val shizukuReady = sh.haven.core.local.WaylandSocketHelper.isShizukuAvailable() &&
-            sh.haven.core.local.WaylandSocketHelper.hasShizukuPermission()
+        val shizukuReady = sh.haven.core.local.ShizukuHelper.isShizukuAvailable() &&
+            sh.haven.core.local.ShizukuHelper.hasShizukuPermission()
         JSONObject().apply {
             put("installed", false)
             put("pending", true)
@@ -4714,7 +4714,7 @@ class McpTools private constructor(
         runShizukuOrThrow("cmd settings put global adb_wifi_enabled 1", "settings put")
         // Read back the bound port so the agent can `adb connect <ip>:<port>` directly.
         val portReadback = try {
-            WaylandSocketHelper.execAsShizuku("cmd settings get global adb_wifi_port")
+            ShizukuHelper.execAsShizuku("cmd settings get global adb_wifi_port")
         } catch (_: Exception) {
             null
         }
@@ -5052,7 +5052,7 @@ class McpTools private constructor(
     private fun disableAdbTcpipViaShizuku() {
         val cmd = "setprop service.adb.tcp.port -1 && " +
             "(setprop ctl.restart adbd 2>/dev/null || (stop adbd; start adbd))"
-        runCatching { WaylandSocketHelper.execAsShizuku(cmd) }
+        runCatching { ShizukuHelper.execAsShizuku(cmd) }
     }
 
     /**

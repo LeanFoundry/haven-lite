@@ -13,7 +13,7 @@ import java.net.URL
  * Requires Shizuku to be installed and permission granted.
  * Gracefully no-ops if Shizuku is unavailable.
  */
-object WaylandSocketHelper {
+object ShizukuHelper {
     private const val TAG = "WaylandSocket"
     private const val LINK_DIR = "/data/local/tmp/haven-wayland"
 

@@ -84,16 +84,16 @@ class ShizukuPtyClient @Inject constructor(
      * user profiles.
      */
     suspend fun ensureReady(): IShizukuPtyService {
-        if (!WaylandSocketHelper.isShizukuAvailable()) {
-            throw ShizukuUnavailableException(WaylandSocketHelper.diagnoseUnavailable(context))
+        if (!ShizukuHelper.isShizukuAvailable()) {
+            throw ShizukuUnavailableException(ShizukuHelper.diagnoseUnavailable(context))
         }
         if (runCatching { Shizuku.isPreV11() }.getOrDefault(false)) {
             throw ShizukuUnavailableException("Shizuku server is outdated (pre-v11). Please update Shizuku.")
         }
-        if (!WaylandSocketHelper.hasShizukuPermission()) {
-            val granted = WaylandSocketHelper.awaitPermissionGrant()
+        if (!ShizukuHelper.hasShizukuPermission()) {
+            val granted = ShizukuHelper.awaitPermissionGrant()
             if (!granted) {
-                throw ShizukuPermissionDeniedException(WaylandSocketHelper.diagnosePermissionDenied())
+                throw ShizukuPermissionDeniedException(ShizukuHelper.diagnosePermissionDenied())
             }
         }
 

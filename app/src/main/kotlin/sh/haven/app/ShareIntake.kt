@@ -79,7 +79,7 @@ object ShareIntakeNames {
  * Downloads directory (#959), where the Files tab shows them immediately —
  * its "Downloads" volume is the same directory LocalFileBackend lists.
  *
- * The write strategy mirrors WaylandSocketHelper's logcat stream: a direct
+ * The write strategy mirrors ShizukuHelper's logcat stream: a direct
  * [FileOutputStream] when the app holds All-files access (or runs pre-scoped
  * storage), otherwise a MediaStore.Downloads insert with IS_PENDING held for
  * the duration of the write so other apps never observe a partial file.

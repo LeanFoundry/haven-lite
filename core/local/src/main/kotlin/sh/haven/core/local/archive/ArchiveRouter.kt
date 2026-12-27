@@ -1,4 +1,4 @@
-package sh.haven.core.local.proot
+package sh.haven.core.local.archive
 
 /**
  * #959 Part B — the archive routing decision: which extractor handles a

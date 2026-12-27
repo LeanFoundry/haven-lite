@@ -211,7 +211,7 @@ class SettingsViewModel @Inject constructor(
                 is UpdateChecker.DownloadResult.Ready -> {
                     _updateInstallState.value = UpdateInstallState.Installing
                     runCatching {
-                        sh.haven.core.local.WaylandSocketHelper.installVerifiedApkFile(
+                        sh.haven.core.local.ShizukuHelper.installVerifiedApkFile(
                             appContext,
                             dl.apkFile,
                         )

@@ -134,7 +134,7 @@ class NetworkDiscovery(private val context: Context) {
 
             // If no localhost SSH but VM exists, try auto-forwarding via Shizuku
             if (sshPort == null && terminalInstalled) {
-                val helper = sh.haven.core.local.WaylandSocketHelper
+                val helper = sh.haven.core.local.ShizukuHelper
                 if (helper.isShizukuAvailable() && helper.hasShizukuPermission()) {
                     if (helper.tryVsockForward(8022, 22)) {
                         // Give socat a moment to bind
@@ -186,7 +186,7 @@ class NetworkDiscovery(private val context: Context) {
      */
     private fun discoverVmDirectIp(): String? {
         // Try via Shizuku first (bypasses SELinux proc_net restriction)
-        val helper = sh.haven.core.local.WaylandSocketHelper
+        val helper = sh.haven.core.local.ShizukuHelper
         if (helper.isShizukuAvailable() && helper.hasShizukuPermission()) {
             try {
                 val method = Class.forName("rikka.shizuku.Shizuku")

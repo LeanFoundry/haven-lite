@@ -1283,7 +1283,7 @@ fun SettingsScreen(
         }
         run {
             val context = LocalContext.current
-            val helper = sh.haven.core.local.WaylandSocketHelper
+            val helper = sh.haven.core.local.ShizukuHelper
             var capturing by remember { mutableStateOf(helper.isCapturingLogcat) }
             // Hoisted out of the onClick callback (lint LocalContextGetResourceValueCall).
             val logcatSavedMsg = stringResource(R.string.settings_logcat_saved_toast)
@@ -1336,7 +1336,7 @@ fun SettingsScreen(
         )
         run {
             val context = LocalContext.current
-            val helper = sh.haven.core.local.WaylandSocketHelper
+            val helper = sh.haven.core.local.ShizukuHelper
             val shizukuRunning = helper.isShizukuAvailable()
             val shizukuInstalled = shizukuRunning || helper.isShizukuInstalled(context)
             val shizukuGranted = shizukuRunning && helper.hasShizukuPermission()
@@ -5109,7 +5109,7 @@ private fun DevInstallDialog(
                 onClick = {
                     installing = true
                     status = "Starting..."
-                    sh.haven.core.local.WaylandSocketHelper.installApkFromUrl(
+                    sh.haven.core.local.ShizukuHelper.installApkFromUrl(
                         context = context,
                         url = url.trim(),
                         onProgress = { msg -> status = msg },
