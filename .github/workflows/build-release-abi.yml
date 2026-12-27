@@ -35,7 +35,11 @@ jobs:
       - uses: ./.github/actions/init-submodules-with-retry
       - uses: ./.github/actions/setup-toolchain
       - name: Decode release keystore
-        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > haven-release.jks
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        # printf is a shell builtin: the secret reaches base64 on stdin and is
+        # never part of a process command line or of the script text.
+        run: printf '%s' "$KEYSTORE_BASE64" | base64 -d > haven-release.jks
       # The three flavours run as SEQUENTIAL Gradle invocations, not one.
       # With both in a single invocation, the terminal flavour's R8 ran
       # concurrently with the full flavour's bundling/signing, and that
@@ -103,7 +107,6 @@ jobs:
           kill "$MEMSAMPLER" 2>/dev/null
           exit "$rc"
         env:
-          GH_TOKEN: ${{ github.token }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}

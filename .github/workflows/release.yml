@@ -91,11 +91,6 @@ jobs:
         # fixed upstream and the suite passes on a fixed sshlib pin.
         run: >-
           ./gradlew testDebugUnitTest :app:testArm64FullDebugUnitTest
-        env:
-          GH_TOKEN: ${{ github.token }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
 
   # arm64 builds immediately on tag — the dominant ABI (~80% of downloads).
   # armv7/x64 are filled nightly by release-nightly.yml for the latest tag,
@@ -161,8 +156,8 @@ jobs:
       # armv7/x64 assets are appended nightly by release-nightly.yml; this
       # publish ships the arm64 assets immediately.
       # Cryptographically tie each binary to this repo + commit + workflow so
-      # downstreams (F-Droid, users) can verify provenance with `gh attestation
-      # verify <file> --repo GlassHaven/Haven`.
+      # users can verify provenance with `gh attestation verify <file> --repo
+      # LeanFoundry/haven-lite`.
       - name: Attest build provenance
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8  # v4.2.2
         with:
@@ -194,25 +189,20 @@ jobs:
 
           ### Which APK?
 
-          **`haven-lite-<version>-<abi>-release.apk`** — the full app, and what F-Droid
-          carries. If in doubt, take this one.
+          **`haven-lite-<version>-<abi>-release.apk`** — the full app. If in doubt,
+          take this one.
 
-          **`haven-lite-<version>-<abi>-terminal-release.apk`** — the same app with the
-          desktop, media and rclone cloud-storage parts left out, for people who
-          only use Haven for SSH, terminals and SFTP files. The smallest build.
-          It drops RDP and SPICE remote desktop, the native Wayland desktop and
-          rclone (no Filen/Mega/Google Drive cloud storage). VNC is kept, so a Linux
-          desktop running inside Haven's guest still works.
+          **`haven-lite-<version>-<abi>-terminal-release.apk`** — the smallest build.
+          It drops RDP and SPICE remote desktop and rclone cloud storage
+          (Google Drive and rclone SFTP remotes). VNC is kept.
 
           **`haven-lite-<version>-<abi>-storage-release.apk`** — the terminal build plus
-          rclone cloud storage (Filen, Mega, Google Drive and the other rclone
-          remotes), still without the desktop and media parts. For people who want
-          remote storage in a small app without the full desktop payload.
+          rclone cloud storage (Google Drive and SFTP remotes).
 
           All three are signed with the same key and carry the same version number,
-          so you can install any over another without losing connections, keys or
-          your Linux guest. The shared version number does mean an updater will not
-          offer to move you between them — switching is a deliberate download.
+          so you can install any over another without losing connections or keys.
+          The shared version number does mean an updater will not offer to move you
+          between them — switching is a deliberate download.
 
           `<abi>` is your device's CPU: `arm64` for essentially every modern phone,
           `armv7` for older 32-bit devices, `x64` for emulators.

@@ -36,6 +36,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # A repository with no release yet has nothing to fill. An API error
+          # still fails the job.
+          count=$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts \
+                    --exclude-pre-releases --limit 1 --json tagName --jq length)
+          if [ "$count" = "0" ]; then
+            echo "No published release yet — nothing to do"
+            echo "needed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           tag=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName)
           version="${tag#v}"
           echo "Latest release: $tag"
