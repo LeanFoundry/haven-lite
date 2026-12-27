@@ -16,7 +16,7 @@
     <string name="archive_extracted_to">Распаковано у %1$s</string>
     <string name="archive_open">Отвори</string>
     <string name="archive_failed_title">Распакивање није успело</string>
-    <string name="archive_block_zip_crypto">Застарело ZipCrypto шифровање није подржано нативно. Инсталирајте гостујуће алатке за архивирање у Линукс дистрибуцији да бисте распаковали архиву.</string>
-    <string name="archive_block_seven_zip_header">Овај 7z архив има шифровано заглавље, што није подржано нативно. Инсталирајте гостујуће алатке за архивирање у Линукс дистрибуцији да бисте распаковали архиву.</string>
-    <string name="archive_block_rar">RAR архиви захтевају гостујуће алатке за архивирање. Инсталирајте их у Линукс дистрибуцији да бисте распаковали архиву.</string>
+    <string name="archive_block_zip_crypto">Застарело ZipCrypto шифровање није подржано, па ова архива не може да се распакује.</string>
+    <string name="archive_block_seven_zip_header">Овај 7z архив има шифровано заглавље, што није подржано, па не може да се распакује.</string>
+    <string name="archive_block_rar">RAR архиве нису подржане.</string>
 </resources>

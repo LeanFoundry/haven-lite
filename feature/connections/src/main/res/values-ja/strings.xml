@@ -10,7 +10,6 @@
     <string name="common_edit">編集</string>
     <string name="common_rename">名前変更</string>
     <string name="common_create">作成</string>
-    <string name="common_connect">接続</string>
     <string name="connections_connect_without_saving">保存せずに接続</string>
     <string name="common_disconnect">切断</string>
     <string name="common_copy">コピー</string>
@@ -24,8 +23,6 @@
     <string name="common_reset">リセット</string>
     <string name="common_allow">許可</string>
     <string name="common_not_now">後で</string>
-    <string name="common_add">追加</string>
-    <string name="common_download">ダウンロード</string>
     <string name="common_unlock">ロック解除</string>
 
     <!-- Common strings (shared across features) -->
@@ -48,11 +45,6 @@
     <string name="connections_status_connected">接続中</string>
     <string name="connections_status_error">エラー</string>
     <string name="connections_status_disconnected">切断済み</string>
-
-    <!-- Connection tree item -->
-    <string name="connections_proot_label">PRoot Alpine Linux</string>
-    <string name="connections_launch_desktop">デスクトップを起動</string>
-    <string name="connections_setup_desktop">デスクトップをセットアップ</string>
 
     <!-- Connection context menu -->
     <string name="connections_menu_port_forwards">ポート転送</string>
@@ -102,22 +94,6 @@
     <!-- Rename dialog -->
     <string name="connections_rename_title">接続名を変更</string>
 
-    <!-- Linux VM card -->
-    <string name="connections_linux_vm">Linux VM</string>
-    <string name="connections_vm_tap_to_setup">タップしてセットアップ</string>
-    <string name="connections_vm_status_active">アクティブ</string>
-    <string name="connections_vm_refresh">VMステータスを更新</string>
-
-    <!-- Desktop setup dialog -->
-    <string name="connections_desktop_setup_title">デスクトップのセットアップ</string>
-    <string name="connections_desktop_wayland_description">PRoot環境にWaylandコンポジタをインストールします。実験的機能 — ソフトウェアレンダリングを使用。</string>
-    <string name="connections_desktop_openbox_description">PRoot環境にデスクトップとVNCサーバーをインストールします。Openboxは最小構成 — デスクトップを右クリックでアプリメニュー。</string>
-    <string name="connections_desktop_vnc_description">PRoot環境にデスクトップとVNCサーバーをインストールします。</string>
-    <string name="connections_desktop_vnc_password">VNCパスワード</string>
-    <string name="connections_desktop_shell">シェル</string>
-    <string name="connections_desktop_installed">デスクトップがインストールされました。VNCに接続中\u2026</string>
-    <string name="connections_desktop_setup_failed">セットアップ失敗: %1$s</string>
-
     <!-- New group dialog -->
     <string name="connections_new_group_title">新しいグループ</string>
     <string name="connections_group_name">グループ名</string>
@@ -129,14 +105,7 @@
     <string name="connections_menu_launch_all">すべて起動</string>
     <string name="connections_menu_delete_group">グループを削除</string>
     <string name="connections_new_group_action">新しいグループ</string>
-    <string name="connections_desktop_addons_header">デスクトップ機能（オプション）</string>
     <string name="connections_menu_duplicate">複製</string>
-    <string name="connections_desktops_title">デスクトップ</string>
-    <string name="connections_desktop_start">開始</string>
-    <string name="connections_desktop_stop">停止</string>
-    <string name="connections_desktop_native_running">ネイティブ コンポジター</string>
-    <string name="connections_desktop_uninstall_title">デスクトップをアンインストールしますか？</string>
-    <string name="connections_desktop_uninstall_message">%1$s をアンインストールしますか？ パッケージは PRoot 環境から削除されます。</string>
     <string name="connections_use_android_shell">ネイティブの Android シェルを使う</string>
     <!-- Backfilled translations (i18n drift fix) -->
     <string name="connections_new_session_create">作成</string>
@@ -199,25 +168,9 @@
     <string name="connections_password_title">%1$s に接続</string>
     <string name="connections_password_button">接続</string>
 
-
     <string name="connections_ki_submit">送信</string>
 
-    <string name="connections_vm_title">Linux VM</string>
-    <string name="connections_vm_detected_services">検出されたサービス</string>
-    <string name="connections_vm_quick_setup">クイック セットアップ</string>
-    <string name="connections_vm_copy_install">インストール コマンドをコピー</string>
-    <string name="connections_vm_view_script">スクリプトを表示</string>
-    <string name="connections_vm_step_start">1. Linux VM を起動</string>
-    <string name="connections_vm_open_terminal">ターミナル アプリを開く</string>
-    <string name="connections_vm_step_open_port">2. ポート 8022 を開く</string>
-    <string name="connections_vm_step_password">3. パスワードを設定して SSH をインストール</string>
-    <string name="connections_vm_step_vnc">4. VNC サーバーをインストール (任意)</string>
-    <string name="connections_vm_step_desktop">5. デスクトップをインストール (任意)</string>
-    <string name="connections_vm_step_apps">6. デスクトップ アプリをインストール (任意)</string>
-
-    <string name="connections_section_desktops">デスクトップ</string>
     <string name="connections_action_back">戻る</string>
-    <string name="connections_vnc_password_title">VNC のパスワード</string>
     <string name="connections_action_local_terminal">ローカル ターミナル</string>
     <string name="connections_action_tunnels">トンネル</string>
     <string name="connections_action_reauthenticate">再認証</string>
@@ -237,17 +190,6 @@
     <string name="connections_ki_response_fallback">応答</string>
     <string name="connections_ki_title_additional">追加の認証が必要です</string>
     <string name="connections_ki_title_server">サーバーからの入力要求</string>
-    <string name="connections_vm_install_blurb">SSH、VNC、Xfce4 デスクトップ、アプリ (ブラウザー、エディター、ファイル マネージャー) をインストールします:</string>
-    <string name="connections_vm_copied">クリップボードにコピーしました</string>
-    <string name="connections_vm_show_steps">セットアップ手順を表示</string>
-    <string name="connections_vm_hide_steps">セットアップ手順を隠す</string>
-    <string name="connections_vm_step_start_body">VM を起動するには Android のターミナル アプリを開きます。</string>
-    <string name="connections_vm_step_open_port_body">ターミナル アプリの設定で、待ち受けポートの一覧にポート 8022 を追加します。</string>
-    <string name="connections_vm_step_password_body">ターミナル アプリで実行します。droid ユーザーのパスワードを設定するよう求められます。</string>
-    <string name="connections_vm_step_password_hint">その後、droid@localhost:8022 で接続します</string>
-    <string name="connections_vm_step_vnc_body">haven-lite の Desktop タブからリモート デスクトップに接続するために使います。</string>
-    <string name="connections_vm_step_desktop_body">Xfce4 は軽量で、VNC 経由でも快適に動作します。</string>
-    <string name="connections_vm_step_apps_body">ファイル マネージャー、テキスト エディター、画像ビューアー、ブラウザー、電卓。</string>
 
     <!-- #133 phase 2b: cert renewal status banner (en fallback) -->
     <string name="connections_renewing_cert">%2$s 経由で %1$s の証明書を更新中…</string>
@@ -343,8 +285,6 @@
     <string name="connections_helper_bind_address">送信接続をこのローカルアドレスにバインドします（ssh -b）。直接接続のみ。</string>
     <string name="connections_section_general">全般</string>
     <string name="connections_section_local_shell">ローカルシェル</string>
-    <string name="connections_section_guest">Linux ゲスト</string>
-    <string name="connections_guest_desc">この端末上で実際の Linux カーネルを起動します。独自のルートファイルシステムとネットワークを持ちます。初回使用時にルートファイルシステム (~512 MB) を展開します。ホストや資格情報は不要です。</string>
     <string name="connections_section_cloud_storage">クラウドストレージ</string>
     <string name="connections_section_vnc">VNC設定</string>
     <string name="connections_section_rdp">RDP設定</string>
@@ -357,7 +297,6 @@
     <string name="connections_section_routing">ルーティング</string>
     <string name="connections_section_reconnect">再接続</string>
     <string name="connections_local_shell_android_desc">ネイティブのAndroidシェル (/system/bin/sh) を実行します。Androidのコマンド、ファイルシステム、root（利用可能な場合）にアクセスできます。</string>
-    <string name="connections_local_shell_proot_desc">PRoot経由でAlpine Linuxシェルをローカルで実行します。初回使用時に最小限のrootfs（約4MB）をダウンロードします。rootやネットワーク接続は不要です。</string>
     <string name="connections_dropdown_select_provider">プロバイダーを選択…</string>
     <string name="connections_helper_rclone_signin">初回接続時にブラウザでサインインしてください。</string>
     <string name="connections_helper_rclone_credentials">このプロバイダーのアカウント情報を入力し、「設定」をタップしてリモートを保存・確認します。</string>
@@ -397,7 +336,6 @@
     <string name="connections_forget_password">保存済みパスワードを削除</string>
     <string name="connections_forget_password_title">保存済みパスワードを削除しますか？</string>
     <string name="connections_forget_password_message">\"%1$s\" の保存済み SSH パスワードをクリアしますか？次回接続時に再度入力を求めます。</string>
-    <string name="connections_desktop_installing">デスクトップをインストール中…</string>
     <string name="connections_toggle_password_only">パスワードのみを使用</string>
     <string name="connections_helper_password_only">保存済み SSH 鍵をこのサーバーに提示しません — パスワード（およびキーボードインタラクティブ）のみで認証します。鍵の試行が無音で失敗するパスワード専用サーバーに使用してください。</string>
     <string name="connections_ssh_key_none_hint">SSH 鍵がまだありません — 鍵タブで追加または生成し、ここに添付してください。</string>
@@ -467,12 +405,6 @@
     <string name="connections_auth_confirm_otp">送信前に OTP を確認</string>
     <string name="connections_auth_confirm_otp_desc">生成されたコードをワンタップで確認してから送信（自動送信しない）。</string>
     <string name="connections_vm_copied_short">コピーしました</string>
-    <string name="connections_vm_terminal_not_found">ターミナルアプリが見つかりません</string>
-    <string name="connections_local_distro_label">OSで開く</string>
-    <string name="connections_local_share_storage_title">デバイスのストレージを共有</string>
-    <string name="connections_local_share_storage_description">共有ストレージをゲストの /storage と /sdcard にマウントし、ファイルにアクセスできるようにします。次回の起動時にすべてのローカルシェルに適用されます。オフにすると、写真やダウンロードをゲストから隠せます。</string>
-    <string name="connections_local_distro_active_default">アクティブなディストロ（デフォルト）</string>
-
 
     <!-- Email accounts -->
 
@@ -566,9 +498,9 @@
     <string name="connections_field_glkvm_layout">ターゲットのキーボードレイアウト</string>
     <string name="connections_helper_glkvm">GLKVM（HTTPS 経由の PiKVM 風 KVM）— ターゲット機の物理マウスとキーボードを操作します。TLS は trust-on-first-use、タイピングされる文字はターゲット機のキーボードレイアウトで決まります。SSH トンネルか WireGuard/Tailscale プロファイル経由なら LAN の外からも届きます。</string>
     <string name="connections_toggle_forward_x11">X11 ディスプレイを転送</string>
-    <string name="connections_helper_forward_x11">リモートポート 6010 を端末の X11 サーバーにトンネルし、必要に応じてインストール済み X11 デスクトップを起動して SSH シェルで DISPLAY=localhost:10.0 をエクスポートします。</string>
+    <string name="connections_helper_forward_x11">リモートポート 6010 を端末のポート 6010（X11 サーバーが動作している必要があります）にトンネルし、SSH シェルで DISPLAY=localhost:10.0 をエクスポートします。</string>
     <string name="connections_toggle_forward_pulseaudio">PulseAudio を転送</string>
-    <string name="connections_helper_forward_pulseaudio">端末の PulseAudio ブリッジを起動し、リモートポート 14713 をローカルポート 4713 にトンネルして SSH シェルで PULSE_SERVER=tcp:127.0.0.1:14713 をエクスポートします。</string>
+    <string name="connections_helper_forward_pulseaudio">リモートポート 14713 をローカルポート 4713（PulseAudio サーバーが動作している必要があります）にトンネルし、SSH シェルで PULSE_SERVER=tcp:127.0.0.1:14713 をエクスポートします。</string>
     <string name="connections_toggle_persist_rediscovered_host">再検出された LAN アドレスを保存</string>
     <string name="connections_helper_persist_rediscovered_host">ローカルマシンが新しい IPv4 アドレスで同じ SSH ホスト鍵を提示したときにプロファイルを更新します。オフにすると、そのセッションのみ再検出されたアドレスで接続し、設定済みのホスト（WireGuard IP など）を保持します。</string>
     <string name="connections_toggle_legacy_host_key_fallback">旧式の ssh-rsa ホストキーで再試行</string>
@@ -584,7 +516,6 @@
     <string name="connections_helper_keyboard_layout_rdp">この配列を RDP サーバーへ通知し、入力文字を対応するスキャンコードへ変換します。</string>
     <string name="connections_helper_keyboard_layout_spice">SPICE は生のスキャンコードを送信するため、ゲスト VM 側で設定されているキーボード配列を選択してください。</string>
     <string name="connections_shizuku_shell_label">Shizuku シェル</string>
-    <string name="connections_local_mode_proot">PRoot</string>
     <string name="connections_local_mode_android">Android</string>
     <string name="connections_local_mode_shizuku">Shizuku</string>
     <string name="connections_local_shell_shizuku_desc">Shizuku（ADB uid 2000 または root）経由で特権 Android シェル (/system/bin/sh) を実行します。Shizuku が起動しており、権限が許可されている必要があります。</string>

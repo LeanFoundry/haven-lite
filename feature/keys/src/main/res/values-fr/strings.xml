@@ -10,7 +10,6 @@
     <string name="common_edit">Modifier</string>
     <string name="common_rename">Renommer</string>
     <string name="common_create">Créer</string>
-    <string name="common_connect">Connecter</string>
     <string name="common_disconnect">Déconnecter</string>
     <string name="common_copy">Copier</string>
     <string name="common_paste">Coller</string>
@@ -23,8 +22,6 @@
     <string name="common_reset">Réinitialiser</string>
     <string name="common_allow">Autoriser</string>
     <string name="common_not_now">Pas maintenant</string>
-    <string name="common_add">Ajouter</string>
-    <string name="common_download">Télécharger</string>
     <string name="common_unlock">Déverrouiller</string>
 
     <!-- KeysScreen -->

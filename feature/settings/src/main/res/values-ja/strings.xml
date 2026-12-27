@@ -10,7 +10,6 @@
     <string name="common_edit">編集</string>
     <string name="common_rename">名前変更</string>
     <string name="common_create">作成</string>
-    <string name="common_connect">接続</string>
     <string name="common_disconnect">切断</string>
     <string name="common_copy">コピー</string>
     <string name="common_paste">貼り付け</string>
@@ -23,8 +22,6 @@
     <string name="common_reset">リセット</string>
     <string name="common_allow">許可</string>
     <string name="common_not_now">後で</string>
-    <string name="common_add">追加</string>
-    <string name="common_download">ダウンロード</string>
     <string name="common_unlock">ロック解除</string>
 
     <!-- Top-level screen -->
@@ -83,18 +80,11 @@
     <string name="settings_navigation_tabs_subtitle">タブの順番を並べ替え、表示するタブを選びます</string>
 
     <!-- Wayland section -->
-    <string name="settings_wayland_shell_title">Waylandデスクトップシェル</string>
-    <string name="settings_proot_idle_title">アイドル状態の Linux ゲストを自動停止</string>
-    <string name="settings_proot_idle_off">オフ — 手動で停止するまで Linux ゲストは動き続けます</string>
-    <string name="settings_proot_idle_on">haven-lite を離れて %1$d 分後にゲストを停止します（実行中のゲストサービスがあれば維持されます）</string>
-    <string name="settings_proot_idle_dialog_title">アイドル状態の Linux ゲストを自動停止</string>
-    <string name="settings_proot_idle_dialog_body">haven-lite がこの時間バックグラウンドにあったら、メモリを解放するために Linux ゲストのターミナルとデスクトップを停止します。実行中のゲストサービスがあれば維持されます。バックグラウンドのターミナルで実行中の長いジョブも停止されるため、アイドル時のリソース回収が不要ならオフのままにしてください。</string>
-    <string name="settings_proot_idle_off_label">オフ</string>
     <string name="settings_shizuku_title">Shizuku連携</string>
-    <string name="settings_shizuku_enabled">有効 — バッテリー最適化の自動除外、Waylandソケット共有</string>
+    <string name="settings_shizuku_enabled">有効 — バッテリー最適化の自動除外</string>
     <string name="settings_shizuku_available">Shizukuインストール済み -- タップして権限を付与</string>
     <string name="settings_shizuku_not_running">Shizukuはインストール済みだが未起動 — タップしてワイヤレスデバッグで起動</string>
-    <string name="settings_shizuku_not_installed">バッテリー除外とWaylandアクセスにShizukuをインストール</string>
+    <string name="settings_shizuku_not_installed">バッテリー除外に Shizuku をインストール</string>
 
     <!-- Backup section -->
     <string name="settings_backup_sync_title">リモートに同期</string>
@@ -123,11 +113,6 @@
     <string name="settings_support_title">Havenを支援</string>
     <string name="settings_support_subtitle">開発者にコーヒーをおごる</string>
     <string name="settings_version_unknown">不明</string>
-
-    <!-- Wayland shell dialog -->
-    <string name="settings_wayland_dialog_title">Waylandデスクトップシェル</string>
-    <string name="settings_wayland_dialog_description">Waylandデスクトップのfootターミナル内で実行するシェルコマンド。apkで追加シェルをインストール可能（例: apk add bash）。</string>
-    <string name="settings_wayland_shell_command_label">シェルコマンド</string>
 
     <!-- Lock timeout dialog -->
     <string name="settings_lock_timeout_dialog_title">ロックまでの時間</string>
@@ -224,10 +209,6 @@
     <string name="settings_media_extensions_title">メディア ファイルの拡張子</string>
     <string name="settings_media_extensions_description">ファイル ブラウザーでストリーミング可能なメディアとして扱う拡張子を、スペース区切りで指定します。</string>
     <string name="settings_media_extensions_label">拡張子</string>
-    <string name="settings_show_desktops_title">デスクトップ カードを表示</string>
-    <string name="settings_show_desktops_subtitle">接続画面にデスクトップ環境マネージャーを表示する</string>
-    <string name="settings_show_linux_vm_title">Linux VM カードを表示</string>
-    <string name="settings_show_linux_vm_subtitle">接続画面に Android Linux VM のセットアップを表示する</string>
     <!-- Backfilled translations (i18n drift fix) -->
     <string name="settings_keep_screen_on_title">ターミナルで画面をオンに保つ</string>
     <string name="settings_keep_screen_on_subtitle">ターミナルのタブが開いている間、画面はスリープしません。バッテリーを消費するため、長時間の出力を見守るときのみ有効です。</string>
@@ -328,14 +309,6 @@
     <string name="settings_nav_tab_visibility_hide_title">非表示</string>
     <string name="settings_nav_tab_visibility_always_hint">常に表示</string>
 
-    <string name="settings_usb_guest_title">USB デバイスを Linux ゲストに公開</string>
-    <string name="settings_usb_guest_subtitle">接続した USB デバイスを haven-usb シム経由でゲストアプリから使用できるようにします。各接続には同意が必要です。</string>
-    <string name="settings_gps_guest_title">GPS を Linux ゲストに公開</string>
-    <string name="settings_gps_guest_subtitle">端末の GPS 位置情報を NMEA デバイス (haven-gps) としてゲストへストリームします。有効にするとゲスト内のどのプロセスでも位置情報を読めます。各接続には同意が必要です。</string>
-    <string name="settings_notify_guest_title">ゲスト通知</string>
-    <string name="settings_notify_guest_subtitle">Linux ゲストのプログラムが haven-notify 経由で Android 通知を投稿できるようにします。有効にするとゲスト内のどのプロセスでも通知を追加できます。各接続には同意が必要です。</string>
-    <string name="settings_proot_install_log_title">PRoot インストールログを表示</string>
-    <string name="settings_proot_install_log_subtitle">Linux ディストリビューションインストールのフェーズごとのイベント（issue #162）</string>
     <string name="settings_logcat_capture_title">Logcat キャプチャ</string>
     <string name="settings_logcat_capture_subtitle_on">/sdcard/Download/haven-logcat.txt に記録中</string>
     <string name="settings_logcat_capture_subtitle_off">リモートデバッグ用に logcat をキャプチャ</string>
@@ -350,9 +323,6 @@
     <string name="settings_filter_all">すべて</string>
     <string name="settings_action_clear">クリア</string>
     <string name="settings_cannot_be_undone">この操作は取り消せません。</string>
-    <string name="settings_cd_collapse">折りたたむ</string>
-    <string name="settings_cd_expand">展開</string>
-    <string name="settings_cd_failed">失敗</string>
     <string name="settings_audit_log_title">接続ログ</string>
     <string name="settings_audit_log_cd_clear">ログをクリア</string>
     <string name="settings_audit_log_cd_toggle_details">詳細を切り替え</string>
@@ -364,11 +334,6 @@
     <string name="settings_audit_log_share_chooser">ログを共有</string>
     <string name="settings_audit_log_status_sync">同期</string>
     <string name="settings_audit_log_status_sync_failed">同期に失敗</string>
-    <string name="settings_proot_install_log_screen_title">PRoot インストールログ</string>
-    <string name="settings_proot_install_log_cd_clear">ログをクリア</string>
-    <string name="settings_proot_install_log_empty">インストールイベントはまだ記録されていません。接続 → デスクトップからディストリビューションをインストールしてログを生成してください。</string>
-    <string name="settings_proot_install_log_clear_dialog_title">インストールログをクリアしますか？</string>
-    <string name="settings_proot_install_log_clear_dialog_text">記録されたすべてのインストールイベントが削除されます。</string>
     <string name="settings_ime_flag_no_suggestions_title">候補ストリップを非表示</string>
     <string name="settings_ime_flag_no_suggestions_detail">TYPE_TEXT_FLAG_NO_SUGGESTIONS — 広くサポートされています</string>
     <string name="settings_ime_flag_visible_password_title">自動修正 / 自動大文字 / 自動スペースを抑制</string>
@@ -387,8 +352,6 @@
     <string name="settings_reflow_on_keyboard_subtitle">キーボードが開いたとき、画面を上にスクロールする代わりに端末をその上に収まるようリサイズします。上部にステータス行を表示する全画面アプリに役立ちます。通常のシェルではオフのままにしてください。</string>
     <string name="settings_tab_titles_follow_session_title">タブ名はセッション名を優先</string>
     <string name="settings_tab_titles_follow_session_subtitle">tmux/zellij/screen に接続したタブは、プログラムが設定するタイトルではなくセッション名を表示し続けます。</string>
-    <string name="settings_gpu_venus_title">実験的な GPU スタック（venus + zink）</string>
-    <string name="settings_gpu_venus_subtitle">アクセラレーションされたデスクトップで、virgl（GL 2.1）の代わりに venus（GPU への Vulkan）+ zink を使って最新の OpenGL（約 3.2 core）を利用します。ネイティブの Vulkan アプリは表示されますが、OpenGL の描画は現在低速です。ゲストに mesa-vulkan-drivers が必要です。オフ = virgl（デフォルト）。</string>
 
     <!-- Desktop key placement (#245.2) -->
     <string name="settings_toolbar_desktop_key">デスクトップキー</string>
@@ -402,15 +365,13 @@
     <string name="settings_prompt_chars_description">シェルプロンプトの末尾に付く追加の文字です。プロンプトが再表示されたとき（再接続や tmux の再アタッチ後など）に、キューに入れたコマンドが送信されます。カスタムプロンプトの末尾文字を追加してください — 組み込みの $ # % &gt; ❯ は常に認識されます。</string>
     <string name="settings_prompt_chars_label">追加のプロンプト文字</string>
     <string name="settings_terminal_locale_title">ターミナルのロケール</string>
-    <string name="settings_terminal_locale_description">ローカル Linux シェルにエクスポートされる LANG の値です。en_US.UTF-8（デフォルト）と C.UTF-8 は常に機能します。その他のロケール（例: zh_CN.UTF-8）は、プログラムが使う前にゲスト内で locale-gen による生成が必要な場合があります。</string>
+    <string name="settings_terminal_locale_description">ローカルの Android シェルと Shizuku シェルにエクスポートされる LANG の値です。</string>
     <string name="settings_terminal_locale_label">LANG</string>
     <string name="settings_terminal_opacity_title">背景の不透明度</string>
     <string name="settings_terminal_opacity_value">%1$d%%</string>
     <string name="settings_terminal_opacity_hint" formatted="false">100% 未満にすると haven-lite が半透明になり、すべての画面（ターミナル、リスト、設定）の背後にデバイスの壁紙が表示されます。接続ごとの上書きはそのターミナルにのみ適用されます。</string>
     <string name="settings_tailscale_discovery_title">Tailscale ピア検出</string>
     <string name="settings_tailscale_discovery_subtitle">スキャン時にローカル API を介して Tailscale ネットワーク上のホストを検索します。オフにすると haven-lite はピアリストを読まなくなります。Tailscale 自体には影響ありません。</string>
-    <string name="settings_audio_bridge_title">Proot オーディオ（試験的）</string>
-    <string name="settings_audio_bridge_subtitle">ゲスト内の PulseAudio ブリッジ経由で、Linux アプリの音をデバイスのスピーカーから再生します。出力のみ。オンの間は常時ストリーミングされるため、使わないときはオフにしてください。</string>
     <string name="settings_remote_clipboard_title">リモートのクリップボードを同期</string>
     <string name="settings_remote_clipboard_subtitle">リモートデスクトップ (VNC) がデバイスのクリップボードにコピーできるようにします。既定ではオフです。</string>
     <string name="settings_rdp_progressive_upgrade_title">RDP：プログレッシブアップグレードタイルをデコード（実験的）</string>
@@ -440,9 +401,6 @@
     <string name="settings_native_crash_copy">レポートをコピー</string>
     <string name="settings_native_crash_copied">クラッシュレポートをコピーしました</string>
     <string name="settings_native_crash_dismiss">閉じる</string>
-    <plurals name="settings_proot_idle_minutes">
-        <item quantity="other">%1$d 分</item>
-    </plurals>
     <string name="settings_hide_nav_bar_in_terminal_title">ターミナルでアプリのタブバーを非表示</string>
     <string name="settings_hide_nav_bar_in_terminal_subtitle">ターミナル画面で haven-lite の下部タブバーを非表示にします。Android のステータスバーとナビゲーションバーは表示されたままです。</string>
     <string name="settings_shortcut_toolbar_title">ショートカットツールバー</string>

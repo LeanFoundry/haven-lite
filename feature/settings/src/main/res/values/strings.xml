@@ -11,7 +11,6 @@
     <string name="common_edit">Edit</string>
     <string name="common_rename">Rename</string>
     <string name="common_create">Create</string>
-    <string name="common_connect">Connect</string>
     <string name="common_disconnect">Disconnect</string>
     <string name="common_copy">Copy</string>
     <string name="common_paste">Paste</string>
@@ -24,8 +23,6 @@
     <string name="common_reset">Reset</string>
     <string name="common_allow">Allow</string>
     <string name="common_not_now">Not now</string>
-    <string name="common_add">Add</string>
-    <string name="common_download">Download</string>
     <string name="common_unlock">Unlock</string>
 
     <!-- Top-level screen -->
@@ -41,10 +38,6 @@
     <string name="settings_remote_clipboard_subtitle">Let a remote desktop (VNC) copy into the device clipboard. Off by default.</string>
     <string name="settings_sudo_prompt_detection_title">Detect sudo password prompts</string>
     <string name="settings_sudo_prompt_detection_subtitle">Offer biometric autofill on [sudo] and doas prompts. Passwords stay encrypted in the Android Keystore on this device and require per-use biometric unlock.</string>
-    <string name="settings_show_desktops_title">Show Desktops card</string>
-    <string name="settings_show_desktops_subtitle">Show desktop environment manager on the Connections screen</string>
-    <string name="settings_show_linux_vm_title">Show Linux VM card</string>
-    <string name="settings_show_linux_vm_subtitle">Show Android Linux VM setup on the Connections screen</string>
 
     <!-- Logging section -->
     <string name="settings_exclude_recents_title">Hide from recent apps</string>
@@ -127,18 +120,11 @@
     <string name="settings_navigation_tabs_subtitle">Reorder tabs and choose which are shown</string>
 
     <!-- Wayland section -->
-    <string name="settings_wayland_shell_title">Wayland desktop shell</string>
-    <string name="settings_proot_idle_title">Auto-stop idle Linux guest</string>
-    <string name="settings_proot_idle_off">Off — the Linux guest keeps running until you stop it</string>
-    <string name="settings_proot_idle_on">Stops the guest %1$d min after you leave haven-lite (a running guest service keeps it up)</string>
-    <string name="settings_proot_idle_dialog_title">Auto-stop idle Linux guest</string>
-    <string name="settings_proot_idle_dialog_body">After haven-lite has been in the background this long, stop the Linux guest\'s terminals and desktops to free memory. A running guest service keeps it up. A long job in a backgrounded terminal would be stopped too — leave this off unless you want idle reclamation.</string>
-    <string name="settings_proot_idle_off_label">Off</string>
     <string name="settings_shizuku_title">Shizuku integration</string>
-    <string name="settings_shizuku_enabled">Enabled — auto battery exemption, Wayland socket sharing</string>
+    <string name="settings_shizuku_enabled">Enabled — auto battery exemption</string>
     <string name="settings_shizuku_available">Shizuku running — tap to grant permission</string>
     <string name="settings_shizuku_not_running">Shizuku installed but not running — tap to open and start via Wireless Debugging</string>
-    <string name="settings_shizuku_not_installed">Install Shizuku for battery exemption and cross-app Wayland access</string>
+    <string name="settings_shizuku_not_installed">Install Shizuku for battery exemption</string>
 
     <!-- Media streaming -->
     <string name="settings_media_extensions_title">Media file extensions</string>
@@ -153,7 +139,7 @@
 
     <!-- Local terminal locale / LANG (#282) -->
     <string name="settings_terminal_locale_title">Terminal locale</string>
-    <string name="settings_terminal_locale_description">The LANG value exported into the local Linux shell. en_US.UTF-8 (default) and C.UTF-8 always work; other locales (e.g. zh_CN.UTF-8) may need generating in the guest with locale-gen before programs use them.</string>
+    <string name="settings_terminal_locale_description">The LANG value exported into the local Android and Shizuku shells.</string>
     <string name="settings_terminal_locale_label">LANG</string>
 
     <!-- Backup section -->
@@ -203,11 +189,6 @@
     <string name="settings_update_check_failed">Check failed: %1$s</string>
     <string name="settings_update_check_other_channel">This copy was not installed from a GitHub release, so a release download cannot replace it. Update through wherever you installed haven-lite.</string>
     <string name="settings_version_unknown">unknown</string>
-
-    <!-- Wayland shell dialog -->
-    <string name="settings_wayland_dialog_title">Wayland Desktop Shell</string>
-    <string name="settings_wayland_dialog_description">Shell command to run inside the Wayland desktop foot terminal. Install additional shells with apk (e.g. apk add bash).</string>
-    <string name="settings_wayland_shell_command_label">Shell command</string>
 
     <!-- Lock timeout dialog -->
     <string name="settings_lock_timeout_dialog_title">Lock timeout</string>
@@ -343,8 +324,6 @@
     <string name="settings_reflow_on_keyboard_subtitle">When the keyboard opens, resize the terminal to fit above it instead of scrolling the view up. Helps full-screen apps that show a status line at the top; leave off for plain shells.</string>
     <string name="settings_tab_titles_follow_session_title">Prefer session names in tab titles</string>
     <string name="settings_tab_titles_follow_session_subtitle">Tabs attached to tmux/zellij/screen keep their session name instead of titles set by running programs.</string>
-    <string name="settings_gpu_venus_title">Experimental GPU stack (venus + zink)</string>
-    <string name="settings_gpu_venus_subtitle">Use venus (Vulkan to the GPU) + zink for modern OpenGL (~3.2 core) on accelerated desktops, instead of virgl (GL 2.1). Native Vulkan apps display; OpenGL present is currently slow. Needs mesa-vulkan-drivers installed in the guest. Off = virgl default.</string>
     <!-- RDP desktop size (#422): Haven asked every server for 1920x1080 with no
          way to change it, so a server drawing a different size had its updates
          discarded. %1$d and %2$d are the width and height in pixels. -->
@@ -420,23 +399,9 @@
     <string name="settings_nav_tab_visibility_hide_title">Hide</string>
     <string name="settings_nav_tab_visibility_always_hint">Always visible</string>
 
-    <!-- USB exposure -->
-    <string name="settings_usb_guest_title">Expose USB devices to the Linux guest</string>
-    <string name="settings_usb_guest_subtitle">Let attached USB devices reach guest apps via the haven-usb shim. Each attach still asks for consent.</string>
-    <!-- GPS exposure -->
-    <string name="settings_gps_guest_title">Expose GPS to the Linux guest</string>
-    <string name="settings_gps_guest_subtitle">Stream the phone’s GPS position into the guest as an NMEA device (haven-gps). Once on, any guest process can read the position. Each attach still asks for consent.</string>
     <!-- Guest notifications (#851) -->
-    <string name="settings_notify_guest_title">Guest notifications</string>
-    <string name="settings_notify_guest_subtitle">Let Linux guest programs post Android notifications via haven-notify. Once on, any guest process can add notifications to the shade. Each attach still asks for consent.</string>
     <string name="settings_tailscale_discovery_title">Tailscale peer discovery</string>
     <string name="settings_tailscale_discovery_subtitle">Look up hosts on your Tailscale network through its local API when scanning. Turn off to stop haven-lite from reading the peer list; Tailscale itself is unaffected.</string>
-    <string name="settings_audio_bridge_title">Proot audio (experimental)</string>
-    <string name="settings_audio_bridge_subtitle">Play sound from Linux apps through the device speaker via an in-guest PulseAudio bridge. Output only. Streams continuously while on — turn off when not in use.</string>
-
-    <!-- PRoot install log -->
-    <string name="settings_proot_install_log_title">View PRoot install log</string>
-    <string name="settings_proot_install_log_subtitle">Per-phase events from Linux distro installs (issue #162)</string>
 
     <!-- Logcat capture -->
     <string name="settings_logcat_capture_title">Logcat Capture</string>
@@ -456,14 +421,11 @@
     <!-- IME flags dialog -->
     <string name="settings_ime_flags_dialog_body">Each toggle controls one EditorInfo bit. Different IMEs honour different combinations; tweak until your terminal types verbatim while still letting through the IME features you need.</string>
 
-    <!-- #210 i18n sweep: AuditLogScreen / ProotInstallLogScreen -->
+    <!-- #210 i18n sweep: AuditLogScreen -->
     <string name="settings_cd_back">Back</string>
     <string name="settings_filter_all">All</string>
     <string name="settings_action_clear">Clear</string>
     <string name="settings_cannot_be_undone">This cannot be undone.</string>
-    <string name="settings_cd_collapse">Collapse</string>
-    <string name="settings_cd_expand">Expand</string>
-    <string name="settings_cd_failed">Failed</string>
 
     <string name="settings_audit_log_title">Connection log</string>
     <string name="settings_audit_log_cd_clear">Clear logs</string>
@@ -486,12 +448,6 @@
     <string name="settings_audit_log_status_sync">Sync</string>
     <string name="settings_audit_log_status_sync_failed">Sync failed</string>
 
-
-    <string name="settings_proot_install_log_screen_title">PRoot install log</string>
-    <string name="settings_proot_install_log_cd_clear">Clear log</string>
-    <string name="settings_proot_install_log_empty">No install events recorded yet. Install a distro via Connections → Desktops to populate this log.</string>
-    <string name="settings_proot_install_log_clear_dialog_title">Clear install log?</string>
-    <string name="settings_proot_install_log_clear_dialog_text">All recorded install events will be removed.</string>
     <string name="settings_ime_flag_no_suggestions_title">Hide suggestion strip</string>
     <string name="settings_ime_flag_no_suggestions_detail">TYPE_TEXT_FLAG_NO_SUGGESTIONS — universally honoured</string>
     <string name="settings_ime_flag_visible_password_title">Suppress autocorrect / autocap / autospace</string>
@@ -504,11 +460,6 @@
     <string name="settings_ime_flag_no_extract_ui_detail">IME_FLAG_NO_EXTRACT_UI — stops landscape\'s fullscreen IME UI from showing.</string>
     <string name="settings_ime_flag_no_learning_title">Block IME from learning</string>
     <string name="settings_ime_flag_no_learning_detail">IME_FLAG_NO_PERSONALIZED_LEARNING — privacy: IME\'s word bank ignores typed text. Strong enough on Gboard to also hide the mic.</string>
-
-    <plurals name="settings_proot_idle_minutes">
-        <item quantity="one">%1$d minute</item>
-        <item quantity="other">%1$d minutes</item>
-    </plurals>
 
     <!-- #579: shown only when the Keystore has permanently lost the credential
          master key. Repair regenerates it; already-stored secrets are gone either way. -->

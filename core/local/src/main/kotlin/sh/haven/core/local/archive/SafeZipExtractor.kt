@@ -42,8 +42,7 @@ sealed interface ZipExtractOutcome {
 
 /**
  * The native zip path of #959 Part B: extract [zip] into [targetDir], which
- * the function creates when missing. RAR and 7z do NOT come through here —
- * they route through the guest tools from [GuestToolCatalog].
+ * the function creates when missing. RAR and 7z do NOT come through here.
  *
  * The archive is parsed by hand from its central directory rather than
  * through `java.util.zip.ZipFile`, because the JDK API exposes neither the
@@ -86,8 +85,7 @@ sealed interface ZipExtractOutcome {
  *   UTF-8 for key derivation. An archive with AES entries and no password
  *   returns [ZipExtractOutcome.NeedsPassword] before anything is written.
  *   Legacy ZipCrypto (the encryption flag on any other method) stays
- *   refused: the native reader does not implement it; route those archives
- *   to the guest tools.
+ *   refused: the native reader does not implement it.
  * - AES entries are verified before their plaintext is trusted: the
  *   ciphertext is streamed to a temp file in the target directory, the
  *   encrypt-then-MAC tag is checked, and only then is the entry decrypted

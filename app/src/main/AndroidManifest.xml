@@ -39,14 +39,8 @@
 
     <!-- Package visibility: needed for detecting installed apps on targetSdk 30+ -->
     <queries>
-        <!-- Android Terminal VM (Linux VM on Pixel 8+) -->
-        <package android:name="com.android.virtualization.terminal" />
         <!-- Shizuku (privileged shell access) -->
         <package android:name="moe.shizuku.privileged.api" />
-        <!-- Launch intent for Terminal VM -->
-        <intent>
-            <action android:name="android.virtualization.VM_TERMINAL" />
-        </intent>
         <!-- #604: Dictate key — resolve a speech recognizer to launch. -->
         <intent>
             <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
@@ -68,7 +62,6 @@
             android:name=".MainActivity"
             android:exported="true"
             android:launchMode="singleTask"
-            android:supportsPictureInPicture="true"
             android:resizeableActivity="true"
             android:windowSoftInputMode="adjustResize"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale">
@@ -222,7 +215,7 @@
                 android:resource="@xml/file_paths" />
         </provider>
 
-        <!-- Shizuku provider for shell-level Wayland socket access (optional) -->
+        <!-- Shizuku provider for shell-level access (optional) -->
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
             android:authorities="${applicationId}.shizuku"

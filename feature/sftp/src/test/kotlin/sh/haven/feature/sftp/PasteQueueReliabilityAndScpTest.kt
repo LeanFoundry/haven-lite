@@ -29,7 +29,6 @@ import sh.haven.core.data.db.entities.ConnectionProfile
 import sh.haven.core.data.db.entities.PasteQueueEntry
 import sh.haven.core.data.preferences.UserPreferencesRepository
 import sh.haven.core.data.repository.ConnectionRepository
-import sh.haven.core.local.LocalSessionManager
 import sh.haven.core.ssh.SshSessionManager
 import sh.haven.feature.sftp.transport.RemoteFileTransport
 import sh.haven.feature.sftp.transport.TransportSelector
@@ -162,7 +161,6 @@ class PasteQueueReliabilityAndScpTest {
             agentUiCommandBus = bus,
             attachCoordinator = mockk(relaxed = true),
             rootFsClient = mockk(relaxed = true),
-            localSessionManager = mockk(relaxed = true),
             appContext = app,
         )
     }

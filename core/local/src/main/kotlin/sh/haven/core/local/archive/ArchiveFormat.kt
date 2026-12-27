@@ -8,11 +8,9 @@ import java.io.IOException
  * bytes, never by its extension. A misnamed file must not be offered to the
  * wrong extractor — a .txt that is really a zip opens as an archive, and a
  * .rar that is really text is reported as unrecognized instead of failing
- * inside the guest tool.
+ * later.
  *
- * Plain ZIP extraction stays native (java.util.zip, no guest needed); RAR and
- * 7z route through the guest tools from [GuestToolCatalog] — RAR is readable
- * only by unar, because the DFSG 7zip build dropped the unRAR code.
+ * Plain ZIP and 7z extraction are native; RAR is recognized and refused.
  * Encrypted zips still sniff as [ZIP]: the local file header is not
  * encrypted, so password need is discovered at extraction time, not here.
  */
@@ -28,8 +26,7 @@ enum class ArchiveFormat {
  *   with no entries, which begins directly with the end-of-central-directory
  *   record.
  * - RAR: `Rar!\x1A\x07` — version-agnostic; the byte after the signature
- *   distinguishes RAR4 (0x00) from RAR5 (0x01), which the guest tools handle
- *   without the caller needing to know.
+ *   distinguishes RAR4 (0x00) from RAR5 (0x01).
  * - 7Z: `7z\xBC\xAF\x27\x1C`.
  */
 private val ZIP_SIGNATURES = listOf(

@@ -10,7 +10,6 @@
     <string name="common_edit">Editar</string>
     <string name="common_rename">Renomear</string>
     <string name="common_create">Criar</string>
-    <string name="common_connect">Conectar</string>
     <string name="common_disconnect">Desconectar</string>
     <string name="common_copy">Copiar</string>
     <string name="common_paste">Colar</string>
@@ -23,8 +22,6 @@
     <string name="common_reset">Redefinir</string>
     <string name="common_allow">Permitir</string>
     <string name="common_not_now">Agora não</string>
-    <string name="common_add">Adicionar</string>
-    <string name="common_download">Baixar</string>
     <string name="common_unlock">Desbloquear</string>
 
     <!-- Top-level screen -->
@@ -83,18 +80,11 @@
     <string name="settings_navigation_tabs_subtitle">Reordene as abas e escolha quais exibir</string>
 
     <!-- Wayland section -->
-    <string name="settings_wayland_shell_title">Shell desktop Wayland</string>
-    <string name="settings_proot_idle_title">Parar convidado Linux ocioso</string>
-    <string name="settings_proot_idle_off">Desligado — o convidado Linux continua em execução até você pará-lo</string>
-    <string name="settings_proot_idle_on">Para o convidado %1$d min depois de você sair do haven-lite (um serviço do convidado em execução o mantém ativo)</string>
-    <string name="settings_proot_idle_dialog_title">Parar convidado Linux ocioso</string>
-    <string name="settings_proot_idle_dialog_body">Depois que o haven-lite ficar em segundo plano por esse tempo, para os terminais e áreas de trabalho do convidado Linux para liberar memória. Um serviço do convidado em execução o mantém ativo. Uma tarefa longa em um terminal em segundo plano também seria parada — deixe desligado a menos que queira recuperar recursos por ociosidade.</string>
-    <string name="settings_proot_idle_off_label">Desligado</string>
     <string name="settings_shizuku_title">Integração Shizuku</string>
-    <string name="settings_shizuku_enabled">Ativado — isenção automática de bateria, compartilhamento de socket Wayland</string>
+    <string name="settings_shizuku_enabled">Ativado — isenção automática de bateria</string>
     <string name="settings_shizuku_available">Shizuku instalado — toque para conceder permissão</string>
     <string name="settings_shizuku_not_running">Shizuku instalado mas não ativo — toque para abrir e iniciar via Depuração sem fio</string>
-    <string name="settings_shizuku_not_installed">Instalar Shizuku para isenção de bateria e acesso Wayland</string>
+    <string name="settings_shizuku_not_installed">Instalar Shizuku para isenção de bateria</string>
 
     <!-- Backup section -->
     <string name="settings_backup_sync_title">Sincronizar com um remoto</string>
@@ -123,11 +113,6 @@
     <string name="settings_support_title">Apoiar o Haven</string>
     <string name="settings_support_subtitle">Pague um café para o desenvolvedor</string>
     <string name="settings_version_unknown">desconhecido</string>
-
-    <!-- Wayland shell dialog -->
-    <string name="settings_wayland_dialog_title">Shell desktop Wayland</string>
-    <string name="settings_wayland_dialog_description">Comando shell para executar dentro do terminal foot do desktop Wayland. Instale shells adicionais com apk (ex. apk add bash).</string>
-    <string name="settings_wayland_shell_command_label">Comando shell</string>
 
     <!-- Lock timeout dialog -->
     <string name="settings_lock_timeout_dialog_title">Tempo de bloqueio</string>
@@ -224,10 +209,6 @@
     <string name="settings_media_extensions_title">Extensões de arquivos de mídia</string>
     <string name="settings_media_extensions_description">Extensões de arquivo separadas por espaço a tratar como mídia transmissível no navegador de arquivos.</string>
     <string name="settings_media_extensions_label">Extensions</string>
-    <string name="settings_show_desktops_title">Mostrar o cartão Desktops</string>
-    <string name="settings_show_desktops_subtitle">Mostrar o gerenciador de ambientes de desktop na tela de Conexões</string>
-    <string name="settings_show_linux_vm_title">Mostrar o cartão de VM Linux</string>
-    <string name="settings_show_linux_vm_subtitle">Mostrar a configuração da VM Linux do Android na tela de Conexões</string>
     <!-- Backfilled translations (i18n drift fix) -->
     <string name="settings_keep_screen_on_title">Manter tela ligada no terminal</string>
     <string name="settings_keep_screen_on_subtitle">A tela permanece acordada enquanto uma aba do terminal está aberta. Consome bateria; só vale a pena se você acompanha saídas demoradas.</string>
@@ -328,14 +309,6 @@
     <string name="settings_nav_tab_visibility_hide_title">Ocultar</string>
     <string name="settings_nav_tab_visibility_always_hint">Sempre visível</string>
 
-    <string name="settings_usb_guest_title">Expor dispositivos USB ao convidado Linux</string>
-    <string name="settings_usb_guest_subtitle">Permite que dispositivos USB conectados sejam acessados por apps convidados via shim haven-usb. Cada conexão ainda solicita consentimento.</string>
-    <string name="settings_gps_guest_title">Expor o GPS ao convidado Linux</string>
-    <string name="settings_gps_guest_subtitle">Transmite a posição GPS do telefone para o convidado como dispositivo NMEA (haven-gps). Uma vez ativado, qualquer processo convidado pode ler a posição. Cada conexão ainda solicita consentimento.</string>
-    <string name="settings_notify_guest_title">Notificações do convidado</string>
-    <string name="settings_notify_guest_subtitle">Permite que programas do convidado Linux publiquem notificações do Android via haven-notify. Uma vez ativado, qualquer processo convidado pode adicionar notificações ao painel. Cada conexão ainda solicita consentimento.</string>
-    <string name="settings_proot_install_log_title">Ver registro de instalação do PRoot</string>
-    <string name="settings_proot_install_log_subtitle">Eventos por fase de instalações de distros Linux (issue #162)</string>
     <string name="settings_logcat_capture_title">Captura do Logcat</string>
     <string name="settings_logcat_capture_subtitle_on">Gravando em /sdcard/Download/haven-logcat.txt</string>
     <string name="settings_logcat_capture_subtitle_off">Capturar logcat para depuração remota</string>
@@ -350,9 +323,6 @@
     <string name="settings_filter_all">Todos</string>
     <string name="settings_action_clear">Limpar</string>
     <string name="settings_cannot_be_undone">Isso não pode ser desfeito.</string>
-    <string name="settings_cd_collapse">Recolher</string>
-    <string name="settings_cd_expand">Expandir</string>
-    <string name="settings_cd_failed">Falhou</string>
     <string name="settings_audit_log_title">Registro de conexões</string>
     <string name="settings_audit_log_cd_clear">Limpar registros</string>
     <string name="settings_audit_log_cd_toggle_details">Alternar detalhes</string>
@@ -364,11 +334,6 @@
     <string name="settings_audit_log_share_chooser">Compartilhar registro</string>
     <string name="settings_audit_log_status_sync">Sync</string>
     <string name="settings_audit_log_status_sync_failed">Sync falhou</string>
-    <string name="settings_proot_install_log_screen_title">Registro de instalação do PRoot</string>
-    <string name="settings_proot_install_log_cd_clear">Limpar registro</string>
-    <string name="settings_proot_install_log_empty">Nenhum evento de instalação registrado ainda. Instale uma distro em Conexões → Desktops para preencher este registro.</string>
-    <string name="settings_proot_install_log_clear_dialog_title">Limpar registro de instalação?</string>
-    <string name="settings_proot_install_log_clear_dialog_text">Todos os eventos de instalação registrados serão removidos.</string>
     <string name="settings_ime_flag_no_suggestions_title">Ocultar barra de sugestões</string>
     <string name="settings_ime_flag_no_suggestions_detail">TYPE_TEXT_FLAG_NO_SUGGESTIONS — universalmente respeitado</string>
     <string name="settings_ime_flag_visible_password_title">Suprimir autocorreção / maiúsculas automáticas / espaço automático</string>
@@ -387,8 +352,6 @@
     <string name="settings_reflow_on_keyboard_subtitle">Quando o teclado abre, redimensiona o terminal para caber acima dele em vez de rolar a tela para cima. Ajuda apps em tela cheia que mostram uma linha de status no topo; deixe desativado para shells simples.</string>
     <string name="settings_tab_titles_follow_session_title">Preferir nomes de sessão nos títulos das guias</string>
     <string name="settings_tab_titles_follow_session_subtitle">As guias ligadas ao tmux/zellij/screen mantêm o nome da sessão em vez dos títulos definidos pelos programas em execução.</string>
-    <string name="settings_gpu_venus_title">Pilha de GPU experimental (venus + zink)</string>
-    <string name="settings_gpu_venus_subtitle">Usa o venus (Vulkan para a GPU) + zink para OpenGL moderno (~3.2 core) em desktops acelerados, em vez do virgl (GL 2.1). Apps Vulkan nativos são exibidos; a apresentação OpenGL está lenta no momento. Requer o mesa-vulkan-drivers instalado no guest. Desativado = virgl padrão.</string>
 
     <!-- Desktop key placement (#245.2) -->
     <string name="settings_toolbar_desktop_key">Tecla de área de trabalho</string>
@@ -402,15 +365,13 @@
     <string name="settings_prompt_chars_description">Caracteres extras que terminam seu prompt de shell, para que um comando enfileirado seja enviado quando o prompt reaparecer (ex.: após reconectar ou reanexar o tmux). Adicione o(s) caractere(s) final(is) do seu prompt personalizado — os padrões $ # % &gt; ❯ são sempre reconhecidos.</string>
     <string name="settings_prompt_chars_label">Caracteres extras de prompt</string>
     <string name="settings_terminal_locale_title">Localidade do terminal</string>
-    <string name="settings_terminal_locale_description">O valor de LANG exportado para o shell Linux local. en_US.UTF-8 (padrão) e C.UTF-8 sempre funcionam; outras localidades (ex.: zh_CN.UTF-8) podem precisar ser geradas no convidado com locale-gen antes que os programas as usem.</string>
+    <string name="settings_terminal_locale_description">O valor de LANG exportado para os shells locais do Android e do Shizuku.</string>
     <string name="settings_terminal_locale_label">LANG</string>
     <string name="settings_terminal_opacity_title">Opacidade do fundo</string>
     <string name="settings_terminal_opacity_value">%1$d%%</string>
     <string name="settings_terminal_opacity_hint" formatted="false">Abaixo de 100% o haven-lite fica translúcido e mostra o papel de parede do dispositivo atrás de todas as telas (terminal, listas, configurações). Uma substituição por conexão se aplica apenas àquele terminal.</string>
     <string name="settings_tailscale_discovery_title">Descoberta de pares do Tailscale</string>
     <string name="settings_tailscale_discovery_subtitle">Procurar hosts da sua rede Tailscale pela API local durante a varredura. Desative para impedir que o haven-lite leia a lista de pares; o Tailscale não é afetado.</string>
-    <string name="settings_audio_bridge_title">Áudio do proot (experimental)</string>
-    <string name="settings_audio_bridge_subtitle">Reproduz o som de apps Linux no alto-falante do dispositivo por uma ponte PulseAudio dentro do convidado. Apenas saída. Transmite continuamente enquanto ativado — desative quando não estiver em uso.</string>
     <string name="settings_remote_clipboard_title">Sincronizar área de transferência remota</string>
     <string name="settings_remote_clipboard_subtitle">Permite que uma área de trabalho remota (VNC) copie para a área de transferência do dispositivo. Desativado por padrão.</string>
     <string name="settings_rdp_progressive_upgrade_title">RDP: decodificar blocos de atualização progressiva (experimental)</string>
@@ -440,10 +401,6 @@
     <string name="settings_native_crash_copy">Copiar relatório</string>
     <string name="settings_native_crash_copied">Relatório de falha copiado</string>
     <string name="settings_native_crash_dismiss">Dispensar</string>
-    <plurals name="settings_proot_idle_minutes">
-        <item quantity="one">%1$d minuto</item>
-        <item quantity="other">%1$d minutos</item>
-    </plurals>
     <string name="settings_hide_nav_bar_in_terminal_title">Ocultar a barra de abas do app no terminal</string>
     <string name="settings_hide_nav_bar_in_terminal_subtitle">Oculta a barra de abas inferior do haven-lite na tela do terminal. As barras de status e navegação do Android continuam visíveis.</string>
     <string name="settings_shortcut_toolbar_title">Barra de atalhos</string>

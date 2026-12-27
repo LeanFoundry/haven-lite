@@ -9,7 +9,6 @@
     <string name="common_edit">Уреди</string>
     <string name="common_rename">Преименуј</string>
     <string name="common_create">Креирај</string>
-    <string name="common_connect">Повежи</string>
     <string name="common_disconnect">Прекини везу</string>
     <string name="common_copy">Копирај</string>
     <string name="common_paste">Налепи</string>
@@ -22,8 +21,6 @@
     <string name="common_reset">Ресетуј</string>
     <string name="common_allow">Дозволи</string>
     <string name="common_not_now">Не сада</string>
-    <string name="common_add">Додај</string>
-    <string name="common_download">Преузми</string>
     <string name="common_unlock">Откључај</string>
     <string name="sftp_navigate_up">Иди навише</string>
     <string name="sftp_hide_hidden_files">Сакриј скривене фајлове</string>
@@ -189,7 +186,6 @@
     <string name="sftp_sort_date_desc">Датум (најновије)</string>
     <string name="sftp_file_browser_title">SFTP прегледач фајлова</string>
     <string name="sftp_connect_to_browse">Повежите се на сервер да прегледате фајлове</string>
-    <string name="sftp_open_usb_drive">Отвори USB драјв…</string>
     <string name="sftp_new_folder_title">Нови фолдер</string>
     <string name="sftp_folder_name">Име фолдера</string>
     <string name="sftp_create">Креирај</string>

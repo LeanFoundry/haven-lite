@@ -45,7 +45,7 @@ import java.time.Instant
 private const val TAG = "HavenDocProvider"
 
 /**
- * Exposes connected SFTP, SMB, Rclone, and Local shell / PRoot rootfs
+ * Exposes connected SFTP, SMB, Rclone, and Local shell
  * filesystems as document roots in the Android system file picker (SAF).
  * Other apps can browse, open, edit, create, rename, and delete files
  * through Haven's active connections and local environments (#698).
@@ -95,7 +95,6 @@ class HavenDocumentsProvider : DocumentsProvider() {
     companion object {
         private val AUTHORITY = BuildConfig.APPLICATION_ID + ".provider"
         internal const val LOCAL_HOME_ROOT_ID = "local-home"
-        internal const val LOCAL_DISTRO_PREFIX = "local-distro-"
 
         private val ROOT_PROJECTION = arrayOf(
             Root.COLUMN_ROOT_ID,
@@ -229,7 +228,7 @@ class HavenDocumentsProvider : DocumentsProvider() {
         val isWrite = mode.contains("w")
         val filesDir = context!!.filesDir
 
-        // 1. Local shell / PRoot rootfs: open the underlying File directly (zero-copy).
+        // 1. Local shell: open the underlying File directly (zero-copy).
         val localRoot = resolveLocalRootDir(profileId, entryPoint, filesDir)
         if (localRoot != null) {
             val file = resolveLocalFile(localRoot, path)
@@ -429,48 +428,21 @@ class HavenDocumentsProvider : DocumentsProvider() {
             )
         }
 
-        // 4. Local shells & PRoot distros
+        // 4. Local shells
         val coveredLocalDirs = mutableSetOf<String>()
-        val pm = runCatching { local.prootManager }.getOrNull()
         val localSessions = local.sessions.value.values
             .filter { it.status == LocalSessionManager.SessionState.Status.CONNECTED }
             .distinctBy { it.profileId }
         for (session in localSessions) {
-            val distroId = session.prootDistroId ?: pm?.activeDistroId
-            val usesRootfs = session.localShellMode == sh.haven.core.data.db.entities.ConnectionProfile.LocalShellMode.PROOT &&
-                pm != null &&
-                distroId != null &&
-                pm.isRootfsInstalledFor(distroId)
-            val rootDir = if (usesRootfs) pm.rootfsDirFor(distroId) else filesDir
-            coveredLocalDirs.add(rootDir.absolutePath)
-            val summary = if (usesRootfs) "Local ($distroId)" else "Local"
+            coveredLocalDirs.add(filesDir.absolutePath)
             roots.add(
                 RootDescriptor(
                     rootId = session.profileId,
                     documentId = encodeDocId(session.profileId, "/"),
                     title = session.label.ifEmpty { session.profileId },
-                    summary = summary,
+                    summary = "Local",
                 ),
             )
-        }
-
-        // Also expose installed PRoot distros even when no terminal tab is actively open,
-        // mirroring Termux's always-available DocumentsProvider.
-        if (pm != null) {
-            for (distro in pm.installedDistros) {
-                val rootfsDir = pm.rootfsDirFor(distro.id)
-                if (coveredLocalDirs.add(rootfsDir.absolutePath)) {
-                    val rootId = "$LOCAL_DISTRO_PREFIX${distro.id}"
-                    roots.add(
-                        RootDescriptor(
-                            rootId = rootId,
-                            documentId = encodeDocId(rootId, "/"),
-                            title = "haven-lite (${distro.label})",
-                            summary = "Local (${distro.id})",
-                        ),
-                    )
-                }
-            }
         }
 
         // Expose Haven's app-private home directory (filesDir) if not already covered.
@@ -948,13 +920,6 @@ class HavenDocumentsProvider : DocumentsProvider() {
 
     internal fun getRootLabel(profileId: String, ep: ProviderEntryPoint): String {
         if (profileId == LOCAL_HOME_ROOT_ID) return "haven-lite Home"
-        if (profileId.startsWith(LOCAL_DISTRO_PREFIX)) {
-            val distroId = profileId.removePrefix(LOCAL_DISTRO_PREFIX)
-            val distro = runCatching {
-                ep.localSessionManager().prootManager.installedDistros.firstOrNull { it.id == distroId }
-            }.getOrNull()
-            return if (distro != null) "haven-lite (${distro.label})" else "haven-lite ($distroId)"
-        }
         val ssh = ep.sshSessionManager()
         val mosh = ep.moshSessionManager()
         val et = ep.etSessionManager()
@@ -976,27 +941,10 @@ class HavenDocumentsProvider : DocumentsProvider() {
         filesDir: File,
     ): File? {
         if (profileId == LOCAL_HOME_ROOT_ID) return filesDir
-        if (profileId.startsWith(LOCAL_DISTRO_PREFIX)) {
-            val distroId = profileId.removePrefix(LOCAL_DISTRO_PREFIX)
-            val pm = runCatching { ep.localSessionManager().prootManager }.getOrNull() ?: return null
-            return if (pm.isRootfsInstalledFor(distroId)) pm.rootfsDirFor(distroId) else null
-        }
-        val local = ep.localSessionManager()
-        val session = local.sessions.value.values.firstOrNull {
+        val connected = ep.localSessionManager().sessions.value.values.any {
             it.profileId == profileId && it.status == LocalSessionManager.SessionState.Status.CONNECTED
-        } ?: return null
-        val pm = runCatching { local.prootManager }.getOrNull()
-        val distroId = session.prootDistroId ?: pm?.activeDistroId
-        return if (
-            session.localShellMode == sh.haven.core.data.db.entities.ConnectionProfile.LocalShellMode.PROOT &&
-            pm != null &&
-            distroId != null &&
-            pm.isRootfsInstalledFor(distroId)
-        ) {
-            pm.rootfsDirFor(distroId)
-        } else {
-            filesDir
         }
+        return if (connected) filesDir else null
     }
 
     private fun getRcloneRemote(profileId: String, ep: ProviderEntryPoint): String? {

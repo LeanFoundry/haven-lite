@@ -10,7 +10,6 @@
     <string name="common_edit">تعديل</string>
     <string name="common_rename">إعادة تسمية</string>
     <string name="common_create">إنشاء</string>
-    <string name="common_connect">اتصال</string>
     <string name="connections_connect_without_saving">الاتصال دون حفظ</string>
     <string name="common_disconnect">قطع الاتصال</string>
     <string name="common_copy">نسخ</string>
@@ -24,8 +23,6 @@
     <string name="common_reset">إعادة تعيين</string>
     <string name="common_allow">سماح</string>
     <string name="common_not_now">ليس الآن</string>
-    <string name="common_add">إضافة</string>
-    <string name="common_download">تنزيل</string>
     <string name="common_unlock">فتح القفل</string>
 
     <!-- Common strings (shared across features) -->
@@ -48,11 +45,6 @@
     <string name="connections_status_connected">متصل</string>
     <string name="connections_status_error">خطأ</string>
     <string name="connections_status_disconnected">غير متصل</string>
-
-    <!-- Connection tree item -->
-    <string name="connections_proot_label">PRoot Alpine Linux</string>
-    <string name="connections_launch_desktop">تشغيل سطح المكتب</string>
-    <string name="connections_setup_desktop">إعداد سطح المكتب</string>
 
     <!-- Connection context menu -->
     <string name="connections_menu_port_forwards">إعادة توجيه المنافذ</string>
@@ -102,22 +94,6 @@
     <!-- Rename dialog -->
     <string name="connections_rename_title">إعادة تسمية الاتصال</string>
 
-    <!-- Linux VM card -->
-    <string name="connections_linux_vm">آلة Linux افتراضية</string>
-    <string name="connections_vm_tap_to_setup">اضغط للإعداد</string>
-    <string name="connections_vm_status_active">نشط</string>
-    <string name="connections_vm_refresh">تحديث حالة VM</string>
-
-    <!-- Desktop setup dialog -->
-    <string name="connections_desktop_setup_title">إعداد سطح المكتب</string>
-    <string name="connections_desktop_wayland_description">تثبيت مُركّب Wayland في بيئة PRoot. تجريبي — يستخدم العرض البرمجي.</string>
-    <string name="connections_desktop_openbox_description">تثبيت بيئة سطح مكتب وخادم VNC في بيئة PRoot. Openbox بسيط — انقر بزر الماوس الأيمن على سطح المكتب لقائمة التطبيقات.</string>
-    <string name="connections_desktop_vnc_description">تثبيت بيئة سطح مكتب وخادم VNC في بيئة PRoot.</string>
-    <string name="connections_desktop_vnc_password">كلمة مرور VNC</string>
-    <string name="connections_desktop_shell">Shell</string>
-    <string name="connections_desktop_installed">تم تثبيت سطح المكتب. جارٍ الاتصال بـ VNC\u2026</string>
-    <string name="connections_desktop_setup_failed">فشل الإعداد: %1$s</string>
-
     <!-- New group dialog -->
     <string name="connections_new_group_title">مجموعة جديدة</string>
     <string name="connections_group_name">اسم المجموعة</string>
@@ -129,14 +105,7 @@
     <string name="connections_menu_launch_all">تشغيل الكل</string>
     <string name="connections_menu_delete_group">حذف المجموعة</string>
     <string name="connections_new_group_action">مجموعة جديدة</string>
-    <string name="connections_desktop_addons_header">ميزات سطح المكتب (اختياري)</string>
     <string name="connections_menu_duplicate">تكرار</string>
-    <string name="connections_desktops_title">أسطح المكتب</string>
-    <string name="connections_desktop_start">بدء</string>
-    <string name="connections_desktop_stop">إيقاف</string>
-    <string name="connections_desktop_native_running">مُركِّب أصلي</string>
-    <string name="connections_desktop_uninstall_title">إلغاء تثبيت سطح المكتب؟</string>
-    <string name="connections_desktop_uninstall_message">إلغاء تثبيت %1$s؟ ستُزال الحزم من بيئة PRoot.</string>
     <string name="connections_use_android_shell">استخدام صدفة Android الأصلية</string>
     <!-- Backfilled translations (i18n drift fix) -->
     <string name="connections_new_session_create">إنشاء</string>
@@ -199,25 +168,9 @@
     <string name="connections_password_title">الاتصال بـ %1$s</string>
     <string name="connections_password_button">اتصال</string>
 
-
     <string name="connections_ki_submit">إرسال</string>
 
-    <string name="connections_vm_title">Linux VM</string>
-    <string name="connections_vm_detected_services">الخدمات المكتشَفة</string>
-    <string name="connections_vm_quick_setup">إعداد سريع</string>
-    <string name="connections_vm_copy_install">نسخ أمر التثبيت</string>
-    <string name="connections_vm_view_script">عرض السكربت</string>
-    <string name="connections_vm_step_start">1. تشغيل جهاز Linux الافتراضي</string>
-    <string name="connections_vm_open_terminal">فتح تطبيق الطرفية</string>
-    <string name="connections_vm_step_open_port">2. فتح المنفذ 8022</string>
-    <string name="connections_vm_step_password">3. تعيين كلمة المرور وتثبيت SSH</string>
-    <string name="connections_vm_step_vnc">4. تثبيت خادم VNC (اختياري)</string>
-    <string name="connections_vm_step_desktop">5. تثبيت سطح مكتب (اختياري)</string>
-    <string name="connections_vm_step_apps">6. تثبيت تطبيقات سطح المكتب (اختياري)</string>
-
-    <string name="connections_section_desktops">أسطح المكتب</string>
     <string name="connections_action_back">رجوع</string>
-    <string name="connections_vnc_password_title">كلمة مرور VNC</string>
     <string name="connections_action_local_terminal">طرفية محلية</string>
     <string name="connections_action_tunnels">الأنفاق</string>
     <string name="connections_action_reauthenticate">إعادة المصادقة</string>
@@ -237,17 +190,6 @@
     <string name="connections_ki_response_fallback">الاستجابة</string>
     <string name="connections_ki_title_additional">مطلوب مصادقة إضافية</string>
     <string name="connections_ki_title_server">مطالبة الخادم</string>
-    <string name="connections_vm_install_blurb">يثبّت SSH وVNC وسطح مكتب Xfce4 وتطبيقات (متصفح، محرر، مدير ملفات):</string>
-    <string name="connections_vm_copied">نُسخ إلى الحافظة</string>
-    <string name="connections_vm_show_steps">إظهار خطوات الإعداد</string>
-    <string name="connections_vm_hide_steps">إخفاء خطوات الإعداد</string>
-    <string name="connections_vm_step_start_body">افتح تطبيق طرفية Android لإقلاع الجهاز الافتراضي.</string>
-    <string name="connections_vm_step_open_port_body">في إعدادات تطبيق الطرفية، أضف المنفذ 8022 إلى قائمة منافذ الاستماع.</string>
-    <string name="connections_vm_step_password_body">شغّله في تطبيق الطرفية. سيُطلب منك تعيين كلمة مرور للمستخدم droid.</string>
-    <string name="connections_vm_step_password_hint">ثم اتصل بـ: droid@localhost:8022</string>
-    <string name="connections_vm_step_vnc_body">للوصول إلى سطح المكتب البعيد عبر تبويب Desktop في haven-lite.</string>
-    <string name="connections_vm_step_desktop_body">Xfce4 خفيف ويعمل جيدًا عبر VNC.</string>
-    <string name="connections_vm_step_apps_body">مدير ملفات، محرر نصوص، عارض صور، متصفح، آلة حاسبة.</string>
 
     <!-- #133 phase 2b: cert renewal status banner (en fallback) -->
     <string name="connections_renewing_cert">جارٍ تجديد شهادة %1$s عبر %2$s…</string>
@@ -343,8 +285,6 @@
     <string name="connections_helper_bind_address">اربط الاتصال الصادر بهذا العنوان المحلي (ssh -b). الاتصالات المباشرة فقط.</string>
     <string name="connections_section_general">عام</string>
     <string name="connections_section_local_shell">الصدفة المحلية</string>
-    <string name="connections_section_guest">ضيف لينكس</string>
-    <string name="connections_guest_desc">يُقلِع نواة لينكس حقيقية على هذا الجهاز، بنظام ملفات خاص وشبكة مستقلة. يُفكّ نظام الملفات (~512 ميغابايت) عند أول استخدام. لا حاجة لمضيف أو بيانات دخول.</string>
     <string name="connections_section_cloud_storage">التخزين السحابي</string>
     <string name="connections_section_vnc">إعدادات VNC</string>
     <string name="connections_section_rdp">إعدادات RDP</string>
@@ -357,7 +297,6 @@
     <string name="connections_section_routing">التوجيه</string>
     <string name="connections_section_reconnect">إعادة الاتصال</string>
     <string name="connections_local_shell_android_desc">يشغّل صدفة أندرويد الأصلية (/system/bin/sh). الوصول إلى أوامر أندرويد ونظام الملفات والجذر (إن توفّر).</string>
-    <string name="connections_local_shell_proot_desc">يشغّل صدفة Alpine Linux محليًا عبر PRoot. ينزّل نظام جذر أدنى (~4 ميجابايت) عند أول استخدام. لا حاجة إلى الجذر أو اتصال بالشبكة.</string>
     <string name="connections_dropdown_select_provider">اختر مزوّدًا…</string>
     <string name="connections_helper_rclone_signin">سجّل الدخول عبر متصفحك عند أول اتصال.</string>
     <string name="connections_helper_rclone_credentials">أدخل تفاصيل حساب هذا المزوّد، ثم اضغط تهيئة لحفظ السجل البعيد والتحقق منه.</string>
@@ -397,7 +336,6 @@
     <string name="connections_forget_password">نسيان كلمة المرور المحفوظة</string>
     <string name="connections_forget_password_title">نسيان كلمة المرور المحفوظة؟</string>
     <string name="connections_forget_password_message">مسح كلمة مرور SSH المحفوظة لـ \"%1$s\"؟ ستطلبها الاتصالات المستقبلية مجددًا.</string>
-    <string name="connections_desktop_installing">جارٍ تثبيت سطح المكتب…</string>
     <string name="connections_toggle_password_only">استخدام كلمة المرور فقط</string>
     <string name="connections_helper_password_only">لا تُعرض مفاتيح SSH المحفوظة على هذا الخادم — المصادقة بكلمة المرور (والتفاعل عبر لوحة المفاتيح) فقط. استخدم هذا لخادم يقبل كلمة المرور فقط حتى لا تفشل محاولات المفاتيح بصمت.</string>
     <string name="connections_ssh_key_none_hint">لا توجد مفاتيح SSH بعد — أضِف أو أنشئ واحدًا في تبويب المفاتيح، ثم أرفقه هنا.</string>
@@ -467,12 +405,6 @@
     <string name="connections_auth_confirm_otp">تأكيد OTP قبل الإرسال</string>
     <string name="connections_auth_confirm_otp_desc">عرض الرمز المُنشأ لتأكيد بنقرة واحدة بدلًا من إرساله تلقائيًا.</string>
     <string name="connections_vm_copied_short">تم النسخ</string>
-    <string name="connections_vm_terminal_not_found">تطبيق الطرفية غير موجود</string>
-    <string name="connections_local_distro_label">فتح في نظام التشغيل</string>
-    <string name="connections_local_share_storage_title">مشاركة تخزين الجهاز</string>
-    <string name="connections_local_share_storage_description">يضمّن التخزين المشترك في النظام الضيف على /storage و/sdcard ليصل إلى ملفاتك. يسري على جميع الأصداف المحلية عند التشغيل التالي. أوقفه لإخفاء صورك وتنزيلاتك عن النظام الضيف.</string>
-    <string name="connections_local_distro_active_default">التوزيعة النشطة (افتراضي)</string>
-
 
     <!-- Email account -->
 
@@ -566,9 +498,9 @@
     <string name="connections_field_glkvm_layout">أهداف تخطيط لوحة المفاتيح</string>
     <string name="connections_helper_glkvm">GLKVM (نظام PiKVM-style عبر HTTPS) — يعمل على لوحة مفاتيح الجهاز وفأرته الماديّتين مباشرة. يستخدم TLS بثقة أول استخدام، وتخطيط لوحة مفاتيح الجهاز هو ما يحدد الأحرف عند الكتابة. مرر عبر نفق SSH أو ملف تعريف WireGuard/Tailscale للوصول إليه من خارج الشبكة المحلية.</string>
     <string name="connections_toggle_forward_x11">توجيه عرض X11</string>
-    <string name="connections_helper_forward_x11">يمرر المنفذ البعيد 6010 إلى خادم X11 على هاتفك، ويشغل سطح مكتب X11 مثبتاً عند الحاجة، ويصدّر DISPLAY=localhost:10.0 في جلسة SSH.</string>
+    <string name="connections_helper_forward_x11">يمرر المنفذ البعيد 6010 إلى المنفذ 6010 على هاتفك، حيث يجب أن يكون خادم X11 قيد التشغيل، ويصدّر DISPLAY=localhost:10.0 في جلسة SSH.</string>
     <string name="connections_toggle_forward_pulseaudio">توجيه PulseAudio</string>
-    <string name="connections_helper_forward_pulseaudio">يشغل جسر PulseAudio على الهاتف، ويمرر المنفذ البعيد 14713 إلى المنفذ المحلي 4713، ويصدّر PULSE_SERVER=tcp:127.0.0.1:14713 في جلسة SSH.</string>
+    <string name="connections_helper_forward_pulseaudio">يمرر المنفذ البعيد 14713 إلى المنفذ المحلي 4713، حيث يجب أن يكون خادم PulseAudio قيد التشغيل، ويصدّر PULSE_SERVER=tcp:127.0.0.1:14713 في جلسة SSH.</string>
     <string name="connections_toggle_persist_rediscovered_host">حفظ عنوان الشبكة المحلية المكتشف مجددًا</string>
     <string name="connections_helper_persist_rediscovered_host">تحديث ملف الاتصال عندما يقدّم جهاز محلي نفس مفتاح مضيف SSH على عنوان IPv4 جديد. أوقف هذا الخيار للاتصال بالعنوان المكتشف لتلك الجلسة فقط مع الاحتفاظ بالمضيف المُعدّ (مثل عنوان WireGuard).</string>
     <string name="connections_toggle_legacy_host_key_fallback">إعادة المحاولة بمفتاح المضيف القديم ssh-rsa</string>
@@ -584,7 +516,6 @@
     <string name="connections_helper_keyboard_layout_rdp">يعلن عن هذا التخطيط لخادم RDP ويطابق الأحرف المكتوبة مع رموز المسح الخاصة به.</string>
     <string name="connections_helper_keyboard_layout_spice">يرسل SPICE رموز مسح خام، لذا اختر تخطيط لوحة المفاتيح المضبوط داخل الجهاز الافتراضي الضيف.</string>
     <string name="connections_shizuku_shell_label">صدفة Shizuku</string>
-    <string name="connections_local_mode_proot">PRoot</string>
     <string name="connections_local_mode_android">Android</string>
     <string name="connections_local_mode_shizuku">Shizuku</string>
     <string name="connections_local_shell_shizuku_desc">يشغّل صدفة Android بصلاحيات مرتفعة (/system/bin/sh) عبر Shizuku (معرّف ADB 2000 أو root). يتطلب أن تكون خدمة Shizuku قيد التشغيل ومصرّحًا بها.</string>

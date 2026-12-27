@@ -25,7 +25,7 @@ enum class Screen(
 ) {
     Connections("connections", R.string.nav_connections, Icons.Filled.Cable, isAlwaysVisible = true),
     Terminal("terminal", R.string.nav_terminal, Icons.Filled.Terminal, isAlwaysVisible = false),
-    Desktop("desktop", R.string.nav_desktop, Icons.Filled.DesktopWindows, isAlwaysVisible = false),
+    Desktop("desktop", R.string.nav_desktop, Icons.Filled.DesktopWindows, isAlwaysVisible = true),
     Keys("keys", R.string.nav_keys, Icons.Filled.VpnKey, isAlwaysVisible = false),
     Sftp("sftp", R.string.nav_sftp, Icons.Filled.Folder, isAlwaysVisible = false),
     Settings("settings", R.string.nav_settings, Icons.Filled.Settings, isAlwaysVisible = true),

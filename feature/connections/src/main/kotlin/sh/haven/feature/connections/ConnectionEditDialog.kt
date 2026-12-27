@@ -141,11 +141,6 @@ fun ConnectionEditDialog(
     sshKeys: List<sh.haven.core.data.db.entities.SshKey> = emptyList(),
     totpSecrets: List<sh.haven.core.data.db.entities.TotpSecret> = emptyList(),
     tunnelConfigs: List<sh.haven.core.data.db.entities.TunnelConfig> = emptyList(),
-    /** Installed distros `(id, label)` for a LOCAL profile's "open in" picker. */
-    availableDistros: List<Pair<String, String>> = emptyList(),
-    /** Guest-wide storage-share toggle (#849); live setting, not a profile field. */
-    shareStorageWithGuest: Boolean = true,
-    onSetShareStorageWithGuest: (Boolean) -> Unit = {},
     /** Attached phone USB devices `(vidPid, label)` for the SSH USB-forward picker. */
     usbDevices: List<Pair<String, String>> = emptyList(),
     /**
@@ -476,18 +471,14 @@ fun ConnectionEditDialog(
     var usbForwardVidPid by rememberSaveable { mutableStateOf(existing?.usbForwardVidPid) }
     var disableAltScreen by rememberSaveable { mutableStateOf(existing?.disableAltScreen ?: false) }
     var localShellMode by rememberSaveable {
-        mutableStateOf(existing?.resolvedLocalShellMode?.name ?: "PROOT")
+        mutableStateOf(existing?.resolvedLocalShellMode?.name ?: "ANDROID_SHELL")
     }
     val useAndroidShell = localShellMode == "ANDROID_SHELL"
-    val isProotShell = localShellMode == "PROOT"
     var localShellRoot by rememberSaveable { mutableStateOf(existing?.localShellRoot ?: false) }
     var localWorkingDir by rememberSaveable { mutableStateOf(existing?.localWorkingDir ?: "") }
     var localColorPrompt by rememberSaveable { mutableStateOf(existing?.localColorPrompt ?: false) }
     var localCustomPs1 by rememberSaveable { mutableStateOf(existing?.localCustomPs1 ?: "") }
     var localShellCommand by rememberSaveable { mutableStateOf(existing?.localShellCommand ?: "") }
-    // null = follow the active distro (the default). Set to a distro id to
-    // pin this LOCAL profile to a specific OS. (#per-distro-local)
-    var prootDistroId by rememberSaveable { mutableStateOf(existing?.prootDistroId) }
     var forwardAgent by rememberSaveable { mutableStateOf(existing?.forwardAgent ?: false) }
     var addressFamily by rememberSaveable { mutableStateOf(existing?.addressFamily ?: defaultAddressFamily) }
     var bindAddress by rememberSaveable { mutableStateOf(existing?.bindAddress ?: "") }
@@ -1172,7 +1163,6 @@ fun ConnectionEditDialog(
                     "TELNET" to "Telnet (plaintext)",
                     "TLS" to "TLS (stunnel)",
                     "LOCAL" to "Local Shell",
-                    "GUEST" to "Linux Guest (UML)",
                     "BTSERIAL" to "Bluetooth Serial",
                     "BLESERIAL" to "Bluetooth LE Serial",
                     "USBSERIAL" to "USB Serial",
@@ -1205,10 +1195,6 @@ fun ConnectionEditDialog(
                         // every build, but the terminal flavour's copy is
                         // built without rclone.
                         rclone = sh.haven.rclone.bridge.RcloneBridge.available,
-                        // Same missing-file gate as rdp/spice: the terminal
-                        // flavour drops the UML libraries, F-Droid skips the
-                        // fetch.
-                        uml = native.uml,
                     )
                 }
                 var transportExpanded by remember { mutableStateOf(false) }
@@ -1270,7 +1256,6 @@ fun ConnectionEditDialog(
                         Text(
                             when (connectionType) {
                                 "LOCAL" -> "Local Shell"
-                                "GUEST" -> "Linux Guest"
                                 "VNC" -> "My VNC Desktop"
                                 "RDP" -> "My RDP Desktop"
                                 "SPICE" -> "My SPICE Desktop"
@@ -1389,18 +1374,9 @@ fun ConnectionEditDialog(
                     Spacer(Modifier.height(4.dp))
                 }
 
-                if (connectionType == "GUEST") {
-                    ConnectionSection(stringResource(R.string.connections_section_guest))
-                    Text(
-                        stringResource(R.string.connections_guest_desc),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
                 if (connectionType == "LOCAL") {
                     ConnectionSection(stringResource(R.string.connections_section_local_shell))
                     val localShellOptions = listOf(
-                        "PROOT" to stringResource(R.string.connections_local_mode_proot),
                         "ANDROID_SHELL" to stringResource(R.string.connections_local_mode_android),
                         "SHIZUKU" to stringResource(R.string.connections_local_mode_shizuku),
                     )
@@ -1420,8 +1396,7 @@ fun ConnectionEditDialog(
                     Text(
                         when (localShellMode) {
                             "SHIZUKU" -> stringResource(R.string.connections_local_shell_shizuku_desc)
-                            "ANDROID_SHELL" -> stringResource(R.string.connections_local_shell_android_desc)
-                            else -> stringResource(R.string.connections_local_shell_proot_desc)
+                            else -> stringResource(R.string.connections_local_shell_android_desc)
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1470,65 +1445,6 @@ fun ConnectionEditDialog(
                             supportingText = { Text(stringResource(R.string.connections_helper_local_shell_command)) },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
-                    // Pin this Local profile to a specific OS (proot only).
-                    // Default "Active distro" = follow the global active one.
-                    if (isProotShell && availableDistros.isNotEmpty()) {
-                        Spacer(Modifier.height(8.dp))
-                        var distroExpanded by remember { mutableStateOf(false) }
-                        val activeDefault = stringResource(R.string.connections_local_distro_active_default)
-                        val selectedDistroLabel = availableDistros
-                            .firstOrNull { it.first == prootDistroId }?.second
-                            ?: activeDefault
-                        ExposedDropdownMenuBox(
-                            expanded = distroExpanded,
-                            onExpandedChange = { distroExpanded = it },
-                        ) {
-                            OutlinedTextField(
-                                value = selectedDistroLabel,
-                                onValueChange = {},
-                                readOnly = true,
-                                label = { Text(stringResource(R.string.connections_local_distro_label)) },
-                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(distroExpanded) },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
-                            )
-                            ExposedDropdownMenu(
-                                expanded = distroExpanded,
-                                onDismissRequest = { distroExpanded = false },
-                            ) {
-                                DropdownMenuItem(
-                                    text = { Text(activeDefault) },
-                                    onClick = {
-                                        prootDistroId = null
-                                        distroExpanded = false
-                                    },
-                                )
-                                availableDistros.forEach { (id, distroLabel) ->
-                                    DropdownMenuItem(
-                                        text = { Text(distroLabel) },
-                                        onClick = {
-                                            prootDistroId = id
-                                            distroExpanded = false
-                                        },
-                                    )
-                                }
-                            }
-                        }
-                    }
-                    // Guest-wide storage share (#849): reachable here so the
-                    // desktop screen is not required. Applies to all local
-                    // shells on next launch, so it writes through immediately
-                    // rather than waiting for Save.
-                    if (isProotShell) {
-                        Spacer(Modifier.height(8.dp))
-                        BooleanToggleRow(
-                            label = stringResource(R.string.connections_local_share_storage_title),
-                            description = stringResource(R.string.connections_local_share_storage_description),
-                            checked = shareStorageWithGuest,
-                            onCheckedChange = onSetShareStorageWithGuest,
                         )
                     }
                 } else if (connectionType == "BTSERIAL") {
@@ -4012,7 +3928,7 @@ fun ConnectionEditDialog(
                 proxyComplete(proxyType, proxyHost)
             val canSave = knockOk && proxyOk && when (connectionType) {
                 "LOCAL" -> true // No host/auth needed
-                "GUEST" -> true // No fields — the rootfs and kernel args are fixed
+                "GUEST" -> true // Legacy row: only label, colour and group are editable
                 "BTSERIAL" -> btDevice.isNotBlank() // a paired device must be picked
                 "BLESERIAL" -> bleDevice.isNotBlank() // a scanned device must be picked
                 "USBSERIAL" -> usbDevice.isNotBlank() && (usbBaud.toIntOrNull() ?: 0) > 0
@@ -4059,7 +3975,6 @@ fun ConnectionEditDialog(
                                 localColorPrompt = useAndroidShell && localColorPrompt,
                                 localCustomPs1 = if (useAndroidShell) localCustomPs1.ifBlank { null } else null,
                                 localShellCommand = if (useAndroidShell) localShellCommand.trim().ifBlank { null } else null,
-                                prootDistroId = if (isProotShell) prootDistroId else null,
                                 colorTag = colorTag,
                                 groupId = groupId,
                                 identityId = identityId,
@@ -4468,7 +4383,6 @@ fun ConnectionEditDialog(
                                 localColorPrompt = useAndroidShell && localColorPrompt,
                                 localCustomPs1 = if (useAndroidShell) localCustomPs1.ifBlank { null } else null,
                                 localShellCommand = if (useAndroidShell) localShellCommand.trim().ifBlank { null } else null,
-                                prootDistroId = if (isProotShell) prootDistroId else null,
                                 forwardAgent = forwardAgent,
                                 addressFamily = addressFamily,
                                 bindAddress = bindAddress.ifBlank { null },

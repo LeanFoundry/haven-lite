@@ -114,13 +114,6 @@ fun HavenNavHost(
         latestUpdateResult is sh.haven.core.data.update.UpdateChecker.Result.Available
     // Desktop multi-session ViewModel — hoisted to nav scope so it survives tab switches
     val desktopViewModel: DesktopViewModel = hiltViewModel()
-    // Native Wayland desktop — observe compositor transitions reactively
-    // without spinning an unconditional 500ms JNI poll timer.
-    val waylandRunning by sh.haven.core.wayland.WaylandBridge.compositorRunning.collectAsState()
-    LaunchedEffect(Unit) {
-        sh.haven.core.wayland.WaylandBridge.refreshCompositorState()
-    }
-
     // Tab visibility (#navbar-visibility): each nav tab has a per-tab
     // preference (AUTO / SHOW / HIDE). AUTO defers to the built-in usage rule
     // computed below; SHOW/HIDE override it. The connections list backs the
@@ -184,10 +177,9 @@ fun HavenNavHost(
     // selection across any set/order change.
     //
     // Hoisted out of this composition into an Activity-scoped ViewModel so the
-    // selection survives HavenNavHost leaving + re-entering the composition when
-    // a PiP app-window swaps the whole nav host out (MainActivity) — otherwise a
-    // fresh `remember` re-initialised it to page 0 (Connections) on PiP-exit and
-    // the user lost their place. SavedStateHandle also carries it across process
+    // selection survives HavenNavHost leaving + re-entering the composition
+    // (MainActivity) — otherwise a fresh `remember` re-initialised it to page 0
+    // (Connections) and the user lost their place. SavedStateHandle also carries it across process
     // death. See NavStateViewModel.
     val navStateViewModel: NavStateViewModel = hiltViewModel()
     val selectedScreen by navStateViewModel.selectedScreen.collectAsState()
@@ -355,8 +347,6 @@ fun HavenNavHost(
                 is sh.haven.core.data.agent.AgentUiCommand.FocusTerminalSession -> Screen.Terminal
                 is sh.haven.core.data.agent.AgentUiCommand.OpenTerminalSession -> Screen.Terminal
                 is sh.haven.core.data.agent.AgentUiCommand.OpenRemoteDesktop -> Screen.Desktop
-                is sh.haven.core.data.agent.AgentUiCommand.OpenWaylandDesktop -> Screen.Desktop
-                is sh.haven.core.data.agent.AgentUiCommand.OpenUsbDrive -> Screen.Desktop
                 is sh.haven.core.data.agent.AgentUiCommand.RegenerateStepCaCert -> Screen.Keys
                 is sh.haven.core.data.agent.AgentUiCommand.OpenArchiveExtraction -> Screen.Sftp
                 is sh.haven.core.data.agent.AgentUiCommand.ConnectProfile ->
@@ -518,41 +508,11 @@ fun HavenNavHost(
     var pendingTerminalProfileId by rememberSaveable { mutableStateOf<String?>(null) }
     // Profile ID for opening a new session (new tab) on an existing connection
     var pendingNewSessionProfileId by rememberSaveable { mutableStateOf<String?>(null) }
-    // Profile ID for opening a local-shell tab (Desktop → Manage shell button,
-    // #168). Routed through here rather than the AgentUiCommandBus because
-    // TerminalViewModel only collects the bus while TerminalScreen is composed,
-    // and the Desktop tab is outside the pager's composition window — the bus
-    // event was dropped and no tab opened. HavenNavHost is always composed.
-    var pendingLocalShellProfileId by rememberSaveable { mutableStateOf<String?>(null) }
-    // Desktop id to join (DISPLAY/WAYLAND_DISPLAY) when the pending shell opens (#285).
-    var pendingLocalShellDeId by rememberSaveable { mutableStateOf<String?>(null) }
-    // Explicit distro id, tab label, and request nonce (#863) so opening
-    // distinct distros through the shared unpinned "Local Shell" profile binds
-    // each tab to its selected rootfs and re-triggers even within the 6s clear window.
-    var pendingLocalShellDistroId by rememberSaveable { mutableStateOf<String?>(null) }
-    var pendingLocalShellLabel by rememberSaveable { mutableStateOf<String?>(null) }
-    var pendingLocalShellNonce by rememberSaveable { mutableStateOf(0L) }
-
     // SMB auto-connect params
     var pendingSmbProfileId by rememberSaveable { mutableStateOf<String?>(null) }
 
     // Rclone auto-connect params
     var pendingRcloneProfileId by rememberSaveable { mutableStateOf<String?>(null) }
-
-    // Local-shell open requests from the Desktop → Manage shell button (#168).
-    // Always-composed HavenNavHost collects them, sets the pending profile,
-    // and animates to the Terminal page; TerminalScreen creates the tab once
-    // composed (see pendingLocalShellProfileId).
-    LaunchedEffect(desktopViewModel) {
-        desktopViewModel.openLocalShellRequests.collect { req ->
-            pendingLocalShellProfileId = req.profileId
-            pendingLocalShellDeId = req.desktopDeId
-            pendingLocalShellDistroId = req.prootDistroId
-            pendingLocalShellLabel = req.label
-            pendingLocalShellNonce = req.requestNonce
-            requestScreen(Screen.Terminal)
-        }
-    }
 
     // Disable pager swipe while terminal text selection is active
     var terminalSelectionActive by remember { mutableStateOf(false) }
@@ -689,12 +649,6 @@ fun HavenNavHost(
                             requestScreen(Screen.Sftp)
                         }
                     },
-                    onNavigateToWayland = {
-                        desktopViewModel.addWaylandTab()
-                        coroutineScope.launch {
-                            requestScreen(Screen.Desktop)
-                        }
-                    },
                     onNavigateToConnections = {
                         coroutineScope.launch {
                             requestScreen(Screen.Connections)
@@ -706,11 +660,6 @@ fun HavenNavHost(
                     TerminalScreen(
                         navigateToProfileId = pendingTerminalProfileId,
                         newSessionProfileId = pendingNewSessionProfileId,
-                        openLocalShellProfileId = pendingLocalShellProfileId,
-                        openLocalShellDeId = pendingLocalShellDeId,
-                        openLocalShellDistroId = pendingLocalShellDistroId,
-                        openLocalShellLabel = pendingLocalShellLabel,
-                        openLocalShellNonce = pendingLocalShellNonce,
                         isActive = pagerState.settledPage == pageOf(Screen.Terminal),
                         fontSize = terminalFontSize,
                         horizontalPaddingDp = terminalHorizontalPadding,
@@ -818,22 +767,8 @@ fun HavenNavHost(
                             pendingNewSessionProfileId = null
                         }
                     }
-                    LaunchedEffect(pendingLocalShellProfileId, pendingLocalShellNonce) {
-                        if (pendingLocalShellProfileId != null) {
-                            kotlinx.coroutines.delay(6000)
-                            pendingLocalShellProfileId = null
-                            pendingLocalShellDeId = null
-                            pendingLocalShellDistroId = null
-                            pendingLocalShellLabel = null
-                        }
-                    }
                 }
                 Screen.Desktop -> {
-                    // Auto-add Wayland tab when compositor is running
-                    LaunchedEffect(waylandRunning) {
-                        if (waylandRunning) desktopViewModel.addWaylandTab()
-                        else desktopViewModel.removeWaylandTab()
-                    }
                     // The VNC/RDP toolbar's two-finger scroll/pan toggle is remembered.
                     androidx.compose.runtime.CompositionLocalProvider(
                         sh.haven.core.ui.LocalRemoteTwoFingerScroll provides
@@ -932,7 +867,6 @@ fun HavenNavHost(
                                 requestScreen(Screen.Terminal)
                             }
                         },
-                        onOpenUsbDrive = { desktopViewModel.openUsbDrive() },
                         viewModel = sftpViewModel,
                     )
                     LaunchedEffect(pendingSmbProfileId) {
@@ -1206,7 +1140,7 @@ fun HavenNavHost(
  * Always-composed bridge that keeps the projected [sh.haven.app.desktop.DesktopTab]
  * streaming frames and cursor state to [sh.haven.core.ui.ExternalDisplayProjectionController]
  * when the user exits fullscreen mode and switches to other tabs (`Terminal`,
- * `Connections`, `SFTP`, `Settings`, `Desktop -> Manage`, or another desktop tab) (#790).
+ * `Connections`, `SFTP`, `Settings`, or another desktop tab) (#790).
  */
 @Composable
 private fun DesktopExternalDisplaySync(
@@ -1216,18 +1150,15 @@ private fun DesktopExternalDisplaySync(
 ) {
     val tabs by desktopViewModel.tabs.collectAsState()
     val activeTab by desktopViewModel.activeTab.collectAsState()
-    val bitmapTabs = remember(tabs) {
-        tabs.filter { it !is sh.haven.app.desktop.DesktopTab.Wayland }
-    }
-    val validKeys = remember(bitmapTabs) { bitmapTabs.map { it.id }.toSet() }
+    val validKeys = remember(tabs) { tabs.map { it.id }.toSet() }
     val activeKey = controller.activeSessionKey
 
     LaunchedEffect(activeKey, validKeys, activeTab?.id) {
-        if (activeKey != null && !activeKey.startsWith("app-window:") && activeKey !in validKeys) {
+        if (activeKey != null && activeKey !in validKeys) {
             val fallback = activeTab
                 ?.takeIf { it.id in validKeys }
                 ?.id
-                ?: bitmapTabs.firstOrNull()?.id
+                ?: tabs.firstOrNull()?.id
             controller.releaseSession(activeKey, fallbackSessionKey = fallback)
         } else if (activeKey == null) {
             val candidate = activeTab?.takeIf { it.id in validKeys }?.id
@@ -1237,7 +1168,7 @@ private fun DesktopExternalDisplaySync(
         }
     }
 
-    val projectedTab = bitmapTabs.find { it.id == controller.activeSessionKey }
+    val projectedTab = tabs.find { it.id == controller.activeSessionKey }
     val projectedTabId = if (controller.isProjecting && projectedTab != null) projectedTab.id else null
     LaunchedEffect(projectedTabId) {
         desktopViewModel.setExternallyProjectedTabId(projectedTabId)
@@ -1297,7 +1228,7 @@ private fun DesktopExternalDisplaySync(
  * screens in the user's order (falling back to the default order), filtered by
  * each tab's [TabVisibility] preference: SHOW forces visible, HIDE forces
  * hidden, AUTO (or an unset tab) defers to the built-in usage rule. Always-
- * visible tabs ([Screen.isAlwaysVisible] — Connections and Settings) ignore a
+ * visible tabs ([Screen.isAlwaysVisible] — Connections, Desktop and Settings) ignore a
  * HIDE request, so the visibility control can never hide itself even if a raw
  * DataStore edit sets it.
  */
@@ -1326,9 +1257,7 @@ internal fun visibleScreens(
                     // Always shown — Connections is the master list, Settings
                     // hosts the tab-visibility controls (discoverability).
                     Screen.Connections, Screen.Settings -> true
-                    // Always shown: the Desktop tab is the sole entry point to
-                    // the local-desktop install hub (useful with no connection,
-                    // #215).
+                    // Always shown: the RDP/VNC viewer.
                     Screen.Desktop -> true
                     // SFTP file browser is useful even with no remote storage
                     // (local file paths work).

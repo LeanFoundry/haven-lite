@@ -16,11 +16,7 @@
  * Fork a child process with a pseudoterminal.
  *
  * raw != 0 puts the pty in raw mode (cfmakeraw) instead of the default
- * cooked termios. The UML console needs this: the guest kernel implements
- * its own tty semantics, so a cooked host pty double-processes input —
- * ICRNL turns Haven's \r into \n (Enter never submits inside the agent
- * TUI) and ISIG turns ctrl-c into a SIGINT to the UML kernel process
- * itself, killing the whole guest.
+ * cooked termios.
  *
  * Returns int[2]: [masterFd, childPid] on success, [-1, errno] on failure.
  */

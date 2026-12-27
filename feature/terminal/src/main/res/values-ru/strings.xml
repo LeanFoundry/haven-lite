@@ -10,7 +10,6 @@
     <string name="common_edit">Изменить</string>
     <string name="common_rename">Переименовать</string>
     <string name="common_create">Создать</string>
-    <string name="common_connect">Подключить</string>
     <string name="common_disconnect">Отключить</string>
     <string name="common_copy">Копировать</string>
     <string name="common_paste">Вставить</string>
@@ -23,8 +22,6 @@
     <string name="common_reset">Сбросить</string>
     <string name="common_allow">Разрешить</string>
     <string name="common_not_now">Не сейчас</string>
-    <string name="common_add">Добавить</string>
-    <string name="common_download">Скачать</string>
     <string name="common_unlock">Разблокировать</string>
 
     <!-- Tab bar -->
@@ -86,7 +83,6 @@
     <!-- #210 i18n sweep -->
     <string name="terminal_link_open_failed">Нет приложения для открытия этой ссылки</string>
     <string name="terminal_link_scheme_blocked">Заблокированная ссылка (неподдерживаемая схема)</string>
-    <string name="terminal_local_vnc_failed">Не удалось запустить локальный рабочий стол</string>
     <string name="terminal_attach_title">Прикрепить</string>
     <string name="terminal_attach_send_file">Отправить файл</string>
     <string name="terminal_attach_send_file_desc">Загрузить на удалённый сервер и вставить путь</string>

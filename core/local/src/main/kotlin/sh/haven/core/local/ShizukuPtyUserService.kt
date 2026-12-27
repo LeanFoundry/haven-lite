@@ -4,11 +4,8 @@ import android.content.Context
 import android.os.ParcelFileDescriptor
 import android.os.Process
 import androidx.annotation.Keep
-import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
-import java.io.InputStream
-import java.io.OutputStream
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
@@ -59,24 +56,6 @@ class ShizukuPtyUserService : IShizukuPtyService.Stub {
                 if (!exitFuture.isDone && childPid > 0) {
                     runCatching { Process.killProcess(childPid) }
                 }
-            }
-        }
-
-        class Pipe(
-            val process: java.lang.Process,
-            @Volatile var clientStdin: ParcelFileDescriptor?,
-            @Volatile var clientStdout: ParcelFileDescriptor?,
-            @Volatile var clientStderr: ParcelFileDescriptor?,
-            override val exitFuture: CompletableFuture<Int> = CompletableFuture(),
-        ) : ManagedSession() {
-            override fun close() {
-                runCatching { clientStdin?.close() }
-                runCatching { clientStdout?.close() }
-                runCatching { clientStderr?.close() }
-                clientStdin = null
-                clientStdout = null
-                clientStderr = null
-                runCatching { process.destroy() }
             }
         }
     }
@@ -187,95 +166,6 @@ class ShizukuPtyUserService : IShizukuPtyService.Stub {
         return clientEnd
     }
 
-    override fun startPipeSession(
-        sessionId: String,
-        cmd: String,
-        args: Array<String>,
-        env: Array<String>,
-    ) {
-        val argv = if (args.isNotEmpty()) args.toList() else listOf(cmd)
-        val pb = ProcessBuilder(argv)
-        val defaultCwd = File("/data/local/tmp")
-        if (defaultCwd.isDirectory) {
-            pb.directory(defaultCwd)
-        }
-        val pbEnv = pb.environment()
-        pbEnv.clear()
-        for (entry in env) {
-            val eq = entry.indexOf('=')
-            if (eq > 0) {
-                pbEnv[entry.substring(0, eq)] = entry.substring(eq + 1)
-            }
-        }
-
-        val proc = try {
-            pb.start()
-        } catch (t: Throwable) {
-            throw IllegalStateException("Shizuku process start failed: ${t.message}")
-        }
-
-        val stdinPipe = ParcelFileDescriptor.createPipe()
-        val stdoutPipe = ParcelFileDescriptor.createPipe()
-        val stderrPipe = ParcelFileDescriptor.createPipe()
-
-        val entry = ManagedSession.Pipe(
-            process = proc,
-            clientStdin = stdinPipe[1],
-            clientStdout = stdoutPipe[0],
-            clientStderr = stderrPipe[0],
-        )
-        sessions[sessionId]?.close()
-        sessions[sessionId] = entry
-
-        val stdoutDone = CompletableFuture<Unit>()
-        val stderrDone = CompletableFuture<Unit>()
-
-        pumpClose(
-            name = "shizuku-pipe-in-$sessionId",
-            src = ParcelFileDescriptor.AutoCloseInputStream(stdinPipe[0]),
-            dst = proc.outputStream,
-            onDone = {},
-        )
-        pumpClose(
-            name = "shizuku-pipe-out-$sessionId",
-            src = proc.inputStream,
-            dst = ParcelFileDescriptor.AutoCloseOutputStream(stdoutPipe[1]),
-            onDone = { stdoutDone.complete(Unit) },
-        )
-        pumpClose(
-            name = "shizuku-pipe-err-$sessionId",
-            src = proc.errorStream,
-            dst = ParcelFileDescriptor.AutoCloseOutputStream(stderrPipe[1]),
-            onDone = { stderrDone.complete(Unit) },
-        )
-
-        Thread({
-            val code = try {
-                proc.waitFor()
-            } catch (_: Throwable) {
-                -1
-            }
-            runCatching { stdoutDone.get(2, TimeUnit.SECONDS) }
-            runCatching { stderrDone.get(2, TimeUnit.SECONDS) }
-            entry.exitFuture.complete(code)
-        }, "shizuku-pipe-wait-$sessionId").apply {
-            isDaemon = true
-            start()
-        }
-    }
-
-    override fun takeSessionFd(sessionId: String, stream: Int): ParcelFileDescriptor {
-        val entry = sessions[sessionId] as? ManagedSession.Pipe
-            ?: throw IllegalStateException("Unknown pipe session: $sessionId")
-        val pfd = when (stream) {
-            STREAM_STDIN -> entry.clientStdin.also { entry.clientStdin = null }
-            STREAM_STDOUT -> entry.clientStdout.also { entry.clientStdout = null }
-            STREAM_STDERR -> entry.clientStderr.also { entry.clientStderr = null }
-            else -> throw IllegalArgumentException("Invalid stream index: $stream")
-        }
-        return pfd ?: throw IllegalStateException("Stream $stream already taken for $sessionId")
-    }
-
     override fun resizeSession(sessionId: String, rows: Int, cols: Int): Int {
         val entry = sessions[sessionId] as? ManagedSession.Pty ?: return -1
         if (entry.closed || entry.masterFd < 0) return -1
@@ -300,42 +190,5 @@ class ShizukuPtyUserService : IShizukuPtyService.Stub {
 
     override fun closeSession(sessionId: String) {
         sessions.remove(sessionId)?.close()
-    }
-
-    private fun pumpClose(
-        name: String,
-        src: InputStream,
-        dst: OutputStream,
-        onDone: () -> Unit,
-    ) {
-        Thread({
-            val buf = ByteArray(8192)
-            try {
-                src.use { input ->
-                    dst.use { output ->
-                        while (true) {
-                            val n = input.read(buf)
-                            if (n < 0) break
-                            if (n > 0) {
-                                output.write(buf, 0, n)
-                                output.flush()
-                            }
-                        }
-                    }
-                }
-            } catch (_: Throwable) {
-            } finally {
-                onDone()
-            }
-        }, name).apply {
-            isDaemon = true
-            start()
-        }
-    }
-
-    companion object {
-        const val STREAM_STDIN = 0
-        const val STREAM_STDOUT = 1
-        const val STREAM_STDERR = 2
     }
 }

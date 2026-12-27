@@ -145,7 +145,6 @@ include(":core:rclone")
 include(":core:fido")
 include(":core:usb")
 include(":core:local")
-include(":core:wayland")
 include(":core:ffmpeg")
 include(":core:scan")
 

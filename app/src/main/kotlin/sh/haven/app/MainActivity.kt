@@ -1,24 +1,16 @@
 package sh.haven.app
 
-import android.app.PictureInPictureParams
 import android.content.Intent
-import android.content.res.Configuration
-import android.os.Build
 import android.os.Bundle
 import android.util.Log
-import android.util.Rational
 import android.view.KeyEvent
 import android.view.WindowManager
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -26,15 +18,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.layout.ContentScale
-import sh.haven.app.desktop.AppWindowConnectionStore
-import sh.haven.app.desktop.AppWindowVncController
-import sh.haven.app.desktop.PipController
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -65,7 +48,6 @@ class MainActivity : AppCompatActivity() {
     // SoloKey / YubiKey-over-NFC flows never saw a Tag (#15).
     @Inject lateinit var fidoAuthenticator: FidoAuthenticator
 
-    @Inject lateinit var prootIdleReaper: ProotIdleReaper
     // Cross-tab navigation verbs: HavenNavHost collects from this to switch
     // the pager to the right tab.
     @Inject lateinit var agentUiCommandBus: sh.haven.core.data.agent.AgentUiCommandBus
@@ -86,14 +68,6 @@ class MainActivity : AppCompatActivity() {
     // long-press shortcut routes the workspace id through onCreate /
     // onNewIntent.
     @Inject lateinit var workspaceLauncher: sh.haven.app.workspace.WorkspaceLauncher
-    // App-window launcher (singleton) — invoked when a home-screen pinned
-    // shortcut routes an app-window def id through onCreate / onNewIntent.
-    @Inject lateinit var appWindowLauncher: sh.haven.app.desktop.AppWindowLauncher
-    // Picture-in-Picture for app windows: PipController bridges PiP state to
-    // the composition; the store owns the live VNC connection so it survives
-    // the overlay→PiP→overlay round-trip.
-    @Inject lateinit var pipController: PipController
-    @Inject lateinit var appWindowConnectionStore: AppWindowConnectionStore
     @Inject lateinit var taskerOverlayCoordinator: sh.haven.app.tasker.TaskerOverlayCoordinator
 
     @Inject lateinit var updateChecker: sh.haven.core.data.update.UpdateChecker
@@ -132,7 +106,6 @@ class MainActivity : AppCompatActivity() {
         exitIfDisconnected()
         fidoAuthenticator.setActiveActivity(this)
         biometricGate.setForegroundActive(true)
-        prootIdleReaper.onForeground()
         // The keyboard grab service stays unbound after Haven's process dies.
         sh.haven.core.ui.KeyboardGrabFallback.recoverIfStopped(this)
     }
@@ -140,7 +113,6 @@ class MainActivity : AppCompatActivity() {
     override fun onPause() {
         fidoAuthenticator.clearActiveActivity(this)
         biometricGate.setForegroundActive(false)
-        prootIdleReaper.onBackground()
         super.onPause()
     }
 
@@ -167,11 +139,9 @@ class MainActivity : AppCompatActivity() {
         exitIfDisconnected()
         handleWorkspaceShortcut(intent)
         handleConnectionShortcut(intent)
-        handleAppWindowShortcut(intent)
         handleRenewCertDeepLink(intent)
         handleConnectDeepLink(intent)
         handleStandardSchemeDeepLink(intent)
-        handleOpenUsbDriveIntent(intent)
         handleTaskerRunIntent(intent)
         handleBackupShortcutIntent(intent)
         handleShareIntakeResult(intent)
@@ -245,101 +215,6 @@ class MainActivity : AppCompatActivity() {
         intent.removeExtra(sh.haven.app.tasker.TaskerFireReceiver.EXTRA_RUN_PROFILE_ID)
         intent.removeExtra(sh.haven.app.tasker.TaskerFireReceiver.EXTRA_RUN_COMMAND)
         pendingTaskerRun.value = profileId to command
-    }
-
-    /**
-     * If [intent] carries an app-window launch action (home-screen pinned
-     * shortcut tap), start the cage and present it. Cold-start safe — the
-     * launcher queues straight onto the retained presentation queue, so a
-     * tap that cold-starts Haven still opens the app. The extra is cleared
-     * once consumed so a configuration change doesn't relaunch.
-     */
-    private fun handleAppWindowShortcut(intent: Intent?) {
-        if (intent?.action != sh.haven.app.desktop.AppWindowShortcutManager.ACTION_LAUNCH_APP_WINDOW) return
-        val defId = intent.getStringExtra(
-            sh.haven.app.desktop.AppWindowShortcutManager.EXTRA_APP_WINDOW_ID,
-        ) ?: return
-        intent.removeExtra(sh.haven.app.desktop.AppWindowShortcutManager.EXTRA_APP_WINDOW_ID)
-        Log.d("MainActivity", "launching app window $defId from shortcut")
-        MainScope().launch {
-            appWindowLauncher.launchById(defId)?.let { userMessageBus.error(it) }
-        }
-    }
-
-    /**
-     * Handle the "USB drive detected" notification tap (#287): [HavenApp]'s
-     * mass-storage attach receiver posts a notification whose content intent
-     * carries [HavenApp.ACTION_OPEN_USB_DRIVE]. Re-publish onto the UI command
-     * bus so HavenNavHost switches to Desktop and DesktopViewModel opens the
-     * drive — the same flow as the in-app "Open USB drive…" tap. The receiver
-     * only fires while the app process is alive, so this lands on a live UI.
-     */
-    private fun handleOpenUsbDriveIntent(intent: Intent?) {
-        if (intent?.action != HavenApp.ACTION_OPEN_USB_DRIVE) return
-        val device = intent.getStringExtra(HavenApp.EXTRA_USB_DEVICE_NAME)
-        intent.removeExtra(HavenApp.EXTRA_USB_DEVICE_NAME)
-        intent.action = null
-        Log.d("MainActivity", "open-usb-drive intent for ${device ?: "(sole drive)"}")
-        agentUiCommandBus.emit(sh.haven.core.data.agent.AgentUiCommand.OpenUsbDrive(device))
-    }
-
-    // --- Picture-in-Picture (app windows) ---
-
-    override fun onPictureInPictureModeChanged(
-        isInPictureInPictureMode: Boolean,
-        newConfig: Configuration,
-    ) {
-        super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
-        pipController.setInPip(isInPictureInPictureMode)
-    }
-
-    /**
-     * API 26–30 auto-enter fallback: those releases lack
-     * `setAutoEnterEnabled`, so enter PiP explicitly when the user leaves
-     * while an app window is open. On API 31+ the armed params auto-enter.
-     */
-    override fun onUserLeaveHint() {
-        super.onUserLeaveHint()
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S &&
-            pipController.activePipMedia.value != null
-        ) {
-            runCatching { enterPictureInPictureMode(buildPipParams()) }
-        }
-    }
-
-    /** Explicit PiP from a presentation / app-window overlay button. */
-    fun enterPipForMedia() {
-        if (pipController.activePipMedia.value == null) return
-        runCatching { enterPictureInPictureMode(buildPipParams()) }
-    }
-
-    private fun buildPipParams(): PictureInPictureParams {
-        val builder = PictureInPictureParams.Builder()
-            .setAspectRatio(currentPipAspect())
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            builder.setAutoEnterEnabled(pipController.activePipMedia.value != null)
-        }
-        return builder.build()
-    }
-
-    /** Aspect ratio of the current PiP window's VNC frame, clamped to
-     *  Android's allowed PiP range, with a 16:9 fallback. (#225) */
-    private fun currentPipAspect(): Rational {
-        val media = pipController.activePipMedia.value ?: return Rational(16, 9)
-        val sid = media.sessionId
-        val host = media.host
-        val port = media.port
-        val dims: Pair<Int, Int>? = if (sid != null && host != null && port != null) {
-            appWindowConnectionStore.controllerFor(sid, host, port).frame.value
-                ?.let { it.width to it.height }
-        } else {
-            null
-        }
-        val (w, h) = dims ?: return Rational(16, 9)
-        if (w <= 0 || h <= 0) return Rational(16, 9)
-        val ratio = w.toFloat() / h.toFloat()
-        // Android rejects aspect ratios outside roughly [1:2.39, 2.39:1].
-        return if (ratio in 0.42f..2.39f) Rational(w, h) else Rational(16, 9)
     }
 
     /**
@@ -487,11 +362,9 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         handleWorkspaceShortcut(intent)
         handleConnectionShortcut(intent)
-        handleAppWindowShortcut(intent)
         handleRenewCertDeepLink(intent)
         handleConnectDeepLink(intent)
         handleStandardSchemeDeepLink(intent)
-        handleOpenUsbDriveIntent(intent)
         handleTaskerRunIntent(intent)
         handleBackupShortcutIntent(intent)
         handleShareIntakeResult(intent)
@@ -555,10 +428,7 @@ class MainActivity : AppCompatActivity() {
                 val lifecycleOwner = LocalLifecycleOwner.current
                 DisposableEffect(lifecycleOwner) {
                     val observer = LifecycleEventObserver { _, event ->
-                        // Don't arm the re-lock when we stop because we entered
-                        // PiP — the app window is still floating, and re-locking
-                        // would slam the lock screen over it on expand.
-                        if (event == Lifecycle.Event.ON_STOP && !pipController.isInPip.value) {
+                        if (event == Lifecycle.Event.ON_STOP) {
                             backgroundedAt = System.currentTimeMillis()
                         }
                         if (event == Lifecycle.Event.ON_START && unlocked && backgroundedAt > 0) {
@@ -573,29 +443,8 @@ class MainActivity : AppCompatActivity() {
                     onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
                 }
 
-                val inPip by pipController.isInPip.collectAsState()
-                val activePipMedia by pipController.activePipMedia.collectAsState()
-                // Keep PiP params current so API 31+ auto-enters PiP when an
-                // app window is open, and disarms when it closes.
-                LaunchedEffect(activePipMedia?.id) {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                        runCatching { setPictureInPictureParams(buildPipParams()) }
-                    }
-                }
-
-                val pipWin = activePipMedia
                 sh.haven.core.ui.ProvideExternalDisplayProjection {
-                    if (inPip && pipWin != null) {
-                        // In PiP: render just the window, full-bleed on black. PiP is
-                        // view-only on Android — interaction resumes on expand. (#225)
-                        if (pipWin.sessionId != null && pipWin.host != null && pipWin.port != null) {
-                            PipAppWindow(
-                                appWindowConnectionStore.controllerFor(
-                                    pipWin.sessionId!!, pipWin.host!!, pipWin.port!!,
-                                ),
-                            )
-                        }
-                    } else if (biometricEnabled && !unlocked) {
+                    if (biometricEnabled && !unlocked) {
                         BiometricLockScreen(
                             authenticator = biometricAuthenticator,
                             onUnlocked = { unlocked = true },
@@ -616,13 +465,7 @@ class MainActivity : AppCompatActivity() {
                                 pendingConnectionId.value = null
                             }
                         }
-                        // Top-of-tree: a presented app window floats over
-                        // the active screen.
-                        sh.haven.app.desktop.PresentationHost()
-                        // Backgrounded app windows dock here as draggable edge
-                        // icons; tap restores one to the PresentationHost overlay.
-                        sh.haven.app.desktop.EdgeIconDock()
-                        // Same pattern for BIOMETRIC_PROTECTED keystore
+                        // BIOMETRIC_PROTECTED keystore
                         // fetches — the gate publishes; this host renders
                         // BiometricPrompt; the result resumes the
                         // suspending fetch caller.
@@ -671,36 +514,5 @@ class MainActivity : AppCompatActivity() {
         private var activeInstanceRef: java.lang.ref.WeakReference<MainActivity>? = null
 
         fun getActiveInstance(): MainActivity? = activeInstanceRef?.get()
-    }
-}
-
-/**
- * The minimal Picture-in-Picture view: the app window's live frame,
- * full-bleed on black. PiP content is view-only on Android (taps expand the
- * window), so no input wiring — interaction resumes in the expanded overlay.
- */
-@Composable
-private fun PipAppWindow(controller: AppWindowVncController) {
-    val frame by controller.frame.collectAsState()
-    PipBitmap(frame?.asImageBitmap())
-}
-
-/** Full-bleed bitmap on black. */
-@Composable
-private fun PipBitmap(bitmap: ImageBitmap?) {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color.Black),
-        contentAlignment = Alignment.Center,
-    ) {
-        if (bitmap != null) {
-            Image(
-                bitmap = bitmap,
-                contentDescription = null,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Fit,
-            )
-        }
     }
 }

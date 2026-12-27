@@ -10,7 +10,6 @@
     <string name="common_edit">编辑</string>
     <string name="common_rename">重命名</string>
     <string name="common_create">创建</string>
-    <string name="common_connect">连接</string>
     <string name="common_disconnect">断开</string>
     <string name="common_copy">复制</string>
     <string name="common_paste">粘贴</string>
@@ -23,8 +22,6 @@
     <string name="common_reset">重置</string>
     <string name="common_allow">允许</string>
     <string name="common_not_now">暂不</string>
-    <string name="common_add">添加</string>
-    <string name="common_download">下载</string>
     <string name="common_unlock">解锁</string>
 
     <!-- Tab bar -->
@@ -86,7 +83,6 @@
     <!-- i18n sweep #210 -->
     <string name="terminal_link_open_failed">没有应用可以打开此链接</string>
     <string name="terminal_link_scheme_blocked">已拦截的链接（不支持的协议）</string>
-    <string name="terminal_local_vnc_failed">无法启动本地桌面</string>
     <string name="terminal_attach_title">附加</string>
     <string name="terminal_attach_send_file">发送文件</string>
     <string name="terminal_attach_send_file_desc">上传到远程并粘贴其路径</string>

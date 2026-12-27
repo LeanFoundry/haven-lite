@@ -10,7 +10,6 @@
     <string name="common_edit">Modifier</string>
     <string name="common_rename">Renommer</string>
     <string name="common_create">Créer</string>
-    <string name="common_connect">Connecter</string>
     <string name="common_disconnect">Déconnecter</string>
     <string name="common_copy">Copier</string>
     <string name="common_paste">Coller</string>
@@ -23,8 +22,6 @@
     <string name="common_reset">Réinitialiser</string>
     <string name="common_allow">Autoriser</string>
     <string name="common_not_now">Pas maintenant</string>
-    <string name="common_add">Ajouter</string>
-    <string name="common_download">Télécharger</string>
     <string name="common_unlock">Déverrouiller</string>
 
     <!-- Top-level screen -->
@@ -83,18 +80,11 @@
     <string name="settings_navigation_tabs_subtitle">Réorganisez les onglets et choisissez ceux qui sont affichés</string>
 
     <!-- Wayland section -->
-    <string name="settings_wayland_shell_title">Shell bureau Wayland</string>
-    <string name="settings_proot_idle_title">Arrêter l\'invité Linux inactif</string>
-    <string name="settings_proot_idle_off">Désactivé — l\'invité Linux continue de tourner jusqu\'à ce que vous l\'arrêtiez</string>
-    <string name="settings_proot_idle_on">Arrête l\'invité %1$d min après avoir quitté haven-lite (un service invité en cours le maintient actif)</string>
-    <string name="settings_proot_idle_dialog_title">Arrêter l\'invité Linux inactif</string>
-    <string name="settings_proot_idle_dialog_body">Lorsque haven-lite est resté en arrière-plan aussi longtemps, arrête les terminaux et bureaux de l\'invité Linux pour libérer de la mémoire. Un service invité en cours le maintient actif. Une tâche longue dans un terminal en arrière-plan serait aussi arrêtée — laissez ceci désactivé sauf si vous voulez récupérer les ressources en cas d\'inactivité.</string>
-    <string name="settings_proot_idle_off_label">Désactivé</string>
     <string name="settings_shizuku_title">Intégration Shizuku</string>
-    <string name="settings_shizuku_enabled">Activé — exemption batterie auto, partage socket Wayland</string>
+    <string name="settings_shizuku_enabled">Activé — exemption batterie auto</string>
     <string name="settings_shizuku_available">Shizuku installé -- appuyez pour accorder la permission</string>
     <string name="settings_shizuku_not_running">Shizuku installé mais inactif — appuyez pour ouvrir et démarrer via Débogage sans fil</string>
-    <string name="settings_shizuku_not_installed">Installer Shizuku pour exemption batterie et accès Wayland</string>
+    <string name="settings_shizuku_not_installed">Installer Shizuku pour exemption batterie</string>
 
     <!-- Backup section -->
     <string name="settings_backup_sync_title">Synchroniser vers un distant</string>
@@ -123,11 +113,6 @@
     <string name="settings_support_title">Soutenir Haven</string>
     <string name="settings_support_subtitle">Offrir un café au développeur</string>
     <string name="settings_version_unknown">inconnu</string>
-
-    <!-- Wayland shell dialog -->
-    <string name="settings_wayland_dialog_title">Shell bureau Wayland</string>
-    <string name="settings_wayland_dialog_description">Commande shell à exécuter dans le terminal foot du bureau Wayland. Installez des shells supplémentaires avec apk (ex. apk add bash).</string>
-    <string name="settings_wayland_shell_command_label">Commande shell</string>
 
     <!-- Lock timeout dialog -->
     <string name="settings_lock_timeout_dialog_title">Délai de verrouillage</string>
@@ -224,10 +209,6 @@
     <string name="settings_media_extensions_title">Extensions de fichiers multimédias</string>
     <string name="settings_media_extensions_description">Extensions de fichiers séparées par des espaces à traiter comme des médias diffusables dans l’explorateur de fichiers.</string>
     <string name="settings_media_extensions_label">Extensions</string>
-    <string name="settings_show_desktops_title">Afficher la carte Bureaux</string>
-    <string name="settings_show_desktops_subtitle">Afficher le gestionnaire d’environnements de bureau sur l’écran Connexions</string>
-    <string name="settings_show_linux_vm_title">Afficher la carte VM Linux</string>
-    <string name="settings_show_linux_vm_subtitle">Afficher la configuration de la VM Linux d’Android sur l’écran Connexions</string>
     <!-- Backfilled translations (i18n drift fix) -->
     <string name="settings_keep_screen_on_title">Garder l’écran allumé dans le terminal</string>
     <string name="settings_keep_screen_on_subtitle">L’écran reste allumé tant qu’un onglet de terminal est ouvert. Cela consomme la batterie ; n’activez que si vous surveillez de longues sorties.</string>
@@ -328,14 +309,6 @@
     <string name="settings_nav_tab_visibility_hide_title">Masquer</string>
     <string name="settings_nav_tab_visibility_always_hint">Toujours visible</string>
 
-    <string name="settings_usb_guest_title">Exposer les périphériques USB au guest Linux</string>
-    <string name="settings_usb_guest_subtitle">Permettre aux périphériques USB connectés d\'atteindre les apps du guest via le shim haven-usb. Chaque connexion demande confirmation.</string>
-    <string name="settings_gps_guest_title">Exposer le GPS au guest Linux</string>
-    <string name="settings_gps_guest_subtitle">Diffuser la position GPS du téléphone dans le guest en tant que périphérique NMEA (haven-gps). Une fois activé, tout processus du guest peut lire la position. Chaque connexion demande confirmation.</string>
-    <string name="settings_notify_guest_title">Notifications du guest</string>
-    <string name="settings_notify_guest_subtitle">Autoriser les programmes du guest Linux à publier des notifications Android via haven-notify. Une fois activé, tout processus du guest peut ajouter des notifications au panneau. Chaque connexion demande confirmation.</string>
-    <string name="settings_proot_install_log_title">Voir le journal d\'installation PRoot</string>
-    <string name="settings_proot_install_log_subtitle">Événements par phase des installations de distros Linux (issue #162)</string>
     <string name="settings_logcat_capture_title">Capture Logcat</string>
     <string name="settings_logcat_capture_subtitle_on">Enregistrement dans /sdcard/Download/haven-logcat.txt</string>
     <string name="settings_logcat_capture_subtitle_off">Capturer le logcat pour le débogage à distance</string>
@@ -350,9 +323,6 @@
     <string name="settings_filter_all">Tout</string>
     <string name="settings_action_clear">Effacer</string>
     <string name="settings_cannot_be_undone">Cette action est irréversible.</string>
-    <string name="settings_cd_collapse">Réduire</string>
-    <string name="settings_cd_expand">Développer</string>
-    <string name="settings_cd_failed">Échec</string>
     <string name="settings_audit_log_title">Journal des connexions</string>
     <string name="settings_audit_log_cd_clear">Effacer les journaux</string>
     <string name="settings_audit_log_cd_toggle_details">Afficher/masquer les détails</string>
@@ -364,11 +334,6 @@
     <string name="settings_audit_log_share_chooser">Partager le journal</string>
     <string name="settings_audit_log_status_sync">Sync</string>
     <string name="settings_audit_log_status_sync_failed">Échec de la synchronisation</string>
-    <string name="settings_proot_install_log_screen_title">Journal d\'installation PRoot</string>
-    <string name="settings_proot_install_log_cd_clear">Effacer le journal</string>
-    <string name="settings_proot_install_log_empty">Aucun événement d\'installation enregistré. Installez une distro via Connexions → Bureaux pour alimenter ce journal.</string>
-    <string name="settings_proot_install_log_clear_dialog_title">Effacer le journal d\'installation ?</string>
-    <string name="settings_proot_install_log_clear_dialog_text">Tous les événements d\'installation enregistrés seront supprimés.</string>
     <string name="settings_ime_flag_no_suggestions_title">Masquer la barre de suggestions</string>
     <string name="settings_ime_flag_no_suggestions_detail">TYPE_TEXT_FLAG_NO_SUGGESTIONS — universellement respecté</string>
     <string name="settings_ime_flag_visible_password_title">Supprimer la correction/majuscule/espace automatiques</string>
@@ -387,8 +352,6 @@
     <string name="settings_reflow_on_keyboard_subtitle">Quand le clavier s\'ouvre, redimensionne le terminal pour qu\'il tienne au-dessus plutôt que de faire défiler la vue vers le haut. Utile pour les applis plein écran qui affichent une ligne d\'état en haut ; laissez désactivé pour les shells simples.</string>
     <string name="settings_tab_titles_follow_session_title">Privilégier les noms de session dans les onglets</string>
     <string name="settings_tab_titles_follow_session_subtitle">Les onglets attachés à tmux/zellij/screen conservent le nom de la session au lieu des titres définis par les programmes en cours.</string>
-    <string name="settings_gpu_venus_title">Pile GPU expérimentale (venus + zink)</string>
-    <string name="settings_gpu_venus_subtitle">Utilise venus (Vulkan vers le GPU) + zink pour l\'OpenGL moderne (~3.2 core) sur les bureaux accélérés, au lieu de virgl (GL 2.1). Les applis Vulkan natives s\'affichent ; le rendu OpenGL est lent pour l\'instant. Nécessite mesa-vulkan-drivers installé dans le guest. Désactivé = virgl par défaut.</string>
 
     <!-- Desktop key placement (#245.2) -->
     <string name="settings_toolbar_desktop_key">Touche bureau</string>
@@ -402,15 +365,13 @@
     <string name="settings_prompt_chars_description">Caractères supplémentaires qui terminent votre invite shell, afin qu\'une commande en file d\'attente soit envoyée dès que l\'invite réapparaît (ex. après une reconnexion ou un rattachement tmux). Ajoutez le ou les caractères finaux de votre invite personnalisée — les caractères intégrés $ # % &gt; ❯ sont toujours reconnus.</string>
     <string name="settings_prompt_chars_label">Caractères d\'invite supplémentaires</string>
     <string name="settings_terminal_locale_title">Locale du terminal</string>
-    <string name="settings_terminal_locale_description">La valeur LANG exportée dans le shell Linux local. en_US.UTF-8 (par défaut) et C.UTF-8 fonctionnent toujours ; d\'autres locales (ex. zh_CN.UTF-8) peuvent devoir être générées dans le guest avec locale-gen avant que les programmes puissent les utiliser.</string>
+    <string name="settings_terminal_locale_description">La valeur LANG exportée dans les shells locaux Android et Shizuku.</string>
     <string name="settings_terminal_locale_label">LANG</string>
     <string name="settings_terminal_opacity_title">Opacité de l\'arrière-plan</string>
     <string name="settings_terminal_opacity_value">%1$d%%</string>
     <string name="settings_terminal_opacity_hint" formatted="false">En dessous de 100%, haven-lite devient translucide et affiche votre fond d\'écran derrière chaque écran (terminal, listes, paramètres). Un remplacement par connexion ne s\'applique qu\'à ce terminal.</string>
     <string name="settings_tailscale_discovery_title">Découverte des pairs Tailscale</string>
     <string name="settings_tailscale_discovery_subtitle">Rechercher les hôtes de votre réseau Tailscale via son API locale lors de l’analyse. Désactivez pour empêcher haven-lite de lire la liste des pairs ; Tailscale n’est pas affecté.</string>
-    <string name="settings_audio_bridge_title">Audio proot (expérimental)</string>
-    <string name="settings_audio_bridge_subtitle">Diffuse le son des applis Linux sur le haut-parleur de l\'appareil via un pont PulseAudio dans le guest. Sortie uniquement. Diffuse en continu tant que c\'est activé — désactivez quand vous ne l\'utilisez pas.</string>
     <string name="settings_remote_clipboard_title">Synchroniser le presse-papiers distant</string>
     <string name="settings_remote_clipboard_subtitle">Autorise un bureau distant (VNC) à copier dans le presse-papiers de l\'appareil. Désactivé par défaut.</string>
     <string name="settings_rdp_progressive_upgrade_title">RDP : décoder les tuiles de mise à niveau progressive (expérimental)</string>
@@ -440,10 +401,6 @@
     <string name="settings_native_crash_copy">Copier le rapport</string>
     <string name="settings_native_crash_copied">Rapport de plantage copié</string>
     <string name="settings_native_crash_dismiss">Ignorer</string>
-    <plurals name="settings_proot_idle_minutes">
-        <item quantity="one">%1$d minute</item>
-        <item quantity="other">%1$d minutes</item>
-    </plurals>
     <string name="settings_hide_nav_bar_in_terminal_title">Masquer la barre d\'onglets de l\'appli dans le terminal</string>
     <string name="settings_hide_nav_bar_in_terminal_subtitle">Masque la barre d\'onglets inférieure de haven-lite sur l\'écran du terminal. Les barres d\'état et de navigation d\'Android restent visibles.</string>
     <string name="settings_shortcut_toolbar_title">Barre de raccourcis</string>

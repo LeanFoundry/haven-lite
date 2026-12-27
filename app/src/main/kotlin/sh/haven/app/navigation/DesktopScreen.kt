@@ -21,7 +21,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DesktopWindows
-import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.ButtonDefaults
@@ -45,18 +44,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import sh.haven.app.R
-import sh.haven.app.desktop.DesktopManagerScreen
 import sh.haven.app.desktop.DesktopTab
 import sh.haven.app.desktop.DesktopViewModel
 import sh.haven.core.data.preferences.NavBlockMode
 import sh.haven.core.data.preferences.ToolbarLayout
-import sh.haven.core.wayland.WaylandDesktopView
 import sh.haven.feature.rdp.RdpSessionContent
 import androidx.lifecycle.compose.currentStateAsState
 import sh.haven.feature.vnc.VncSessionContent
@@ -74,7 +70,7 @@ private val TAB_COLORS = listOf(
 )
 
 /**
- * Multi-session desktop screen with VNC/RDP/Wayland tabs.
+ * Multi-session desktop screen with VNC/RDP tabs.
  * Mirrors the terminal's multi-tab pattern.
  */
 @OptIn(ExperimentalFoundationApi::class)
@@ -89,7 +85,7 @@ fun DesktopScreen(
     toolbarUniformGrid: Boolean = false,
     toolbarHapticFeedback: Boolean = true,
     toolbarMinKeyWidth: Int = 0,
-    /** Same toolbar_key_scale pref the terminal toolbar reads; wires the wayland desktop toolbar to #641's key scale. */
+    /** Same toolbar_key_scale pref the terminal toolbar reads; wires the desktop toolbar to #641's key scale. */
     toolbarKeyScale: Float = 1f,
     editModeControlsPlacement: sh.haven.core.data.preferences.EditModeControlsPlacement =
         sh.haven.core.data.preferences.EditModeControlsPlacement.LEFT,
@@ -119,19 +115,6 @@ fun DesktopScreen(
     val anyConnected by desktopViewModel.activeTabConnected.collectAsState()
 
     LaunchedEffect(anyConnected) { onConnectedChanged(anyConnected) }
-
-    // Surface transient errors from background tasks (desktop start
-    // failures, timeouts — #169). Toast is consistent with how
-    // ConnectionsScreen renders the same class of message and works
-    // without requiring a Scaffold restructure.
-    val context = LocalContext.current
-    LaunchedEffect(desktopViewModel) {
-        desktopViewModel.userMessages.collect { message ->
-            android.widget.Toast.makeText(
-                context, message, android.widget.Toast.LENGTH_LONG,
-            ).show()
-        }
-    }
 
     // Orientation is owned by DesktopViewModel — keeping the state
     // outside the inner composables sidesteps the slot-position shift
@@ -167,34 +150,11 @@ fun DesktopScreen(
         }
     }
 
-    // Manage toggle: a single TopAppBar action that flips between
-    // Sessions view (today's tabs + frame) and Manage view (distro
-    // picker + DE install/start/stop rows, moved from the old
-    // Connections topbar dialog in issue #162 Phase 3c).
-    //
-    // User override: a non-null userManageOverride takes precedence;
-    // when null, default to Manage when no sessions are running so the
-    // empty state lands on something actionable, otherwise Sessions.
-    var userManageOverride by remember { mutableStateOf<Boolean?>(null) }
-    val showManage = userManageOverride ?: tabs.isEmpty()
-
-    // When the Sessions/monitor view is shown, connect a viewer to any
-    // running desktop that doesn't have one — e.g. a desktop started
-    // backend-only, with no UI viewer. Without this, the monitor view sits
-    // empty even though the compositor + wayvnc are up. addVncSession
-    // dedupes, so an already-open viewer is untouched.
-    LaunchedEffect(showManage) {
-        if (!showManage) desktopViewModel.connectRunningDesktopViewers()
-    }
-
     Column(modifier = Modifier.fillMaxSize()) {
-        // Compact action row at the very top — surfaces the Manage
-        // toggle without consuming the full TopAppBar height. Stays
-        // visible while a session is running so the user can switch
-        // to Manage at any time. Hidden in fullscreen (#212) so the
-        // viewer goes edge-to-edge on small screens; the viewer's
-        // floating overlay still exits fullscreen.
-        if (!fullscreen) {
+        // Compact action row at the very top for the VNC and SPICE controls.
+        // Hidden in fullscreen (#212) so the viewer goes edge-to-edge on
+        // small screens; the viewer's floating overlay still exits fullscreen.
+        if (!fullscreen && (activeTab is DesktopTab.Vnc || activeTab is DesktopTab.Spice)) {
             Surface(tonalElevation = 1.dp) {
                 Row(
                     modifier = Modifier
@@ -274,21 +234,8 @@ fun DesktopScreen(
                             }
                         }
                     }
-                    IconButton(
-                        onClick = { userManageOverride = !showManage },
-                    ) {
-                        Icon(
-                            imageVector = if (showManage) Icons.Filled.DesktopWindows else Icons.Filled.Tune,
-                            contentDescription = if (showManage) stringResource(R.string.app_desktop_sessions_cd) else stringResource(R.string.app_desktop_manage_cd),
-                        )
-                    }
                 }
             }
-        }
-
-        if (showManage) {
-            DesktopManagerScreen(viewModel = desktopViewModel)
-            return@Column
         }
 
         if (tabs.isEmpty()) {
@@ -651,16 +598,6 @@ fun DesktopScreen(
                             onRetry = { desktopViewModel.retryTab(tab.id) },
                             isActive = isActive,
                             sessionKey = tab.id,
-                        )
-
-                        is DesktopTab.Wayland -> WaylandDesktopView(
-                            modifier = Modifier.fillMaxSize(),
-                            toolbarLayout = toolbarLayout,
-                            navBlockMode = navBlockMode,
-                            uniformGrid = toolbarUniformGrid,
-                            hapticFeedback = toolbarHapticFeedback,
-                            keyScale = toolbarKeyScale,
-                            onFullscreenChanged = onFullscreenChanged,
                         )
                     }
                 }

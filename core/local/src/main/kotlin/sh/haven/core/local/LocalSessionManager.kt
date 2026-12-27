@@ -9,7 +9,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import sh.haven.core.data.db.entities.ConnectionLog
@@ -22,56 +21,6 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 private const val TAG = "LocalSessionManager"
-
-/**
- * The `sh -c` wrapper that launches the picked session manager ([cmd], whose
- * first word is [bin]) and degrades gracefully so the tab never dies silently
- * (#294 — "pick tmux, open a proot shell, it exits instantly"). Two failure
- * modes are handled:
- *  - binary not installed → fall straight to a login shell.
- *  - installed but exits non-zero — tmux can't create its socket under proot,
- *    an unknown option on an old build, etc. — leave the error on screen (it's
- *    also captured in the connection log) and drop to a login shell instead of
- *    ejecting the user. tmux/zellij/screen/byobu all exit 0 on a normal detach
- *    or quit, so the fallback only trips on a real startup failure, not on the
- *    user ending the session.
- *
- * [cmd] is run (not exec'd) so the `||` fallback can fire; on a clean exit the
- * wrapper simply ends and the PTY closes as before.
- */
-/**
- * Exec a login shell in the guest, preferring `bash` when the distro ships one.
- *
- * `/bin/sh` was execed unconditionally, which on Debian is dash and on
- * Alpine/Void is busybox — so a guest with bash installed still dropped the
- * user into a minimal shell every time (#501). The test is made in the guest
- * rather than by looking for a binary from the app, so it holds for any distro
- * added under #162 without a per-distro table, and it falls back to exactly
- * the previous behaviour when there is no bash.
- */
-internal const val GUEST_LOGIN_SHELL: String =
-    "exec \"${'$'}(command -v bash 2>/dev/null || echo /bin/sh)\" -l"
-
-internal fun sessionManagerWrapper(bin: String, cmd: String): String =
-    "if command -v $bin >/dev/null 2>&1; then " +
-        "$cmd || { echo \"[haven] $bin exited unexpectedly - falling back to a shell\" >&2; $GUEST_LOGIN_SHELL; }; " +
-        "else $GUEST_LOGIN_SHELL; fi"
-
-/**
- * Merge [overlay] into [base] env entries with KEY-OVERRIDE semantics: an
- * overlay key replaces the matching base `KEY=...` entry rather than relying on
- * execve duplicate-key ordering (which is libc-defined). New keys append. Used
- * to point a local shell at a running desktop's display sockets (#285).
- */
-internal fun mergeEnv(base: Array<String>, overlay: Map<String, String>): Array<String> {
-    val merged = LinkedHashMap<String, String>(base.size + overlay.size)
-    for (entry in base) {
-        val eq = entry.indexOf('=')
-        if (eq < 0) merged[entry] = "" else merged[entry.substring(0, eq)] = entry.substring(eq + 1)
-    }
-    overlay.forEach { (k, v) -> merged[k] = v }
-    return merged.map { (k, v) -> "$k=$v" }.toTypedArray()
-}
 
 private val ANDROID_SHELL_FALLBACK_DIRS = listOf(
     "/system/bin",
@@ -306,71 +255,16 @@ internal fun buildAndroidShellPath(inheritedPath: String? = System.getenv("PATH"
 }
 
 /**
- * Resolve the effective locale to export into [rootfsDir] (#721).
- * On glibc distros (where `usr/lib/locale` exists), exporting `LC_ALL=en_US.UTF-8`
- * before `locale-gen` has generated `/usr/lib/locale/locale-archive` (or
- * `/usr/lib/locale/en_US.utf8`) causes bash and every child tool to emit
- * `setlocale: LC_ALL: cannot change locale (en_US.UTF-8): No such file or directory`.
- * Fall back to `C.UTF-8` (built into glibc) until the requested locale is present.
- * Non-glibc rootfses (e.g. Alpine musl, no `usr/lib/locale`) return [requestedLocale] unchanged.
- */
-internal fun resolveGuestLocale(rootfsDir: java.io.File, requestedLocale: String): String {
-    if (
-        requestedLocale.isBlank() ||
-        requestedLocale.equals("C.UTF-8", ignoreCase = true) ||
-        requestedLocale.equals("C", ignoreCase = true) ||
-        requestedLocale.equals("POSIX", ignoreCase = true)
-    ) {
-        return requestedLocale
-    }
-    val localeRoot = java.io.File(rootfsDir, "usr/lib/locale")
-    if (!localeRoot.isDirectory) return requestedLocale
-    if (java.io.File(localeRoot, "locale-archive").exists()) return requestedLocale
-    val normalized = requestedLocale.replace("UTF-8", "utf8").replace("utf-8", "utf8")
-    if (
-        java.io.File(localeRoot, requestedLocale).exists() ||
-        java.io.File(localeRoot, normalized).exists()
-    ) {
-        return requestedLocale
-    }
-    return "C.UTF-8"
-}
-
-/**
  * Manages active local terminal sessions.
  * Follows the same lifecycle pattern as MoshSessionManager.
  */
 @Singleton
 class LocalSessionManager @Inject constructor(
     @ApplicationContext private val context: Context,
-    val prootManager: ProotManager,
-    val desktopManager: DesktopManager,
-    val systemVmManager: SystemVmManager,
-    val guestServiceManager: GuestServiceManager,
-    val guestRecipeRepository: sh.haven.core.local.proot.GuestRecipeRepository,
-    val audioBridge: AudioBridge,
     private val preferences: UserPreferencesRepository,
     private val connectionLog: ConnectionLogRepository,
     private val shizukuPtyClient: ShizukuPtyClient,
-    private val notifyBridge: sh.haven.core.local.guestnotify.GuestNotifyBridge,
 ) {
-
-    /**
-     * Latest user-configured session manager (tmux/zellij/screen/byobu/none).
-     * Cached from the preferences flow on a private scope so [buildCommand]
-     * can read it synchronously. Defaults to NONE until the first emission.
-     *
-     * Why this matters: when Haven is killed (process crash, force-stop,
-     * Android lifecycle), every PRoot child dies — including any agent
-     * the user was running inside the local session. Wrapping the shell
-     * in a tmux/zellij/screen session means the next time Haven launches
-     * the same profile, `tmux new-session -A` re-attaches if the server
-     * survived (it does in some lifecycles) or starts cleanly otherwise,
-     * preserving scrollback and process state across restarts.
-     */
-    @Volatile
-    private var sessionManager: UserPreferencesRepository.SessionManager =
-        UserPreferencesRepository.SessionManager.NONE
 
     /** LANG exported into newly-opened local shells (#282). */
     @Volatile
@@ -384,29 +278,10 @@ class LocalSessionManager @Inject constructor(
 
     init {
         prefScope.launch {
-            preferences.sessionManager.collect { sessionManager = it }
-        }
-        prefScope.launch {
             preferences.terminalLocale.collect { terminalLocale = it }
         }
         prefScope.launch {
             preferences.rootShellInitMountNamespace.collect { rootShellInitMountNamespace = it }
-        }
-    }
-
-    /**
-     * Auto-start the guest notification bridge (#851) when a local session
-     * opens and the master opt-in is enabled, so `haven-notify` "just works"
-     * without further setup. Stages the helper (re-copy idiom) and
-     * binds the abstract socket; both are idempotent. The bridge is cheap (no
-     * hardware engine), so it simply runs while started; detach/pref-off stops
-     * it. Async on [prefScope] so session start is never blocked on DataStore.
-     */
-    private fun maybeStartNotifyBridge() {
-        prefScope.launch {
-            if (!preferences.notifyGuestExposureEnabled.first()) return@launch
-            prootManager.stageHavenNotifyArtifacts()
-            runCatching { notifyBridge.start() }
         }
     }
 
@@ -416,24 +291,13 @@ class LocalSessionManager @Inject constructor(
         val label: String,
         val status: Status,
         val localSession: LocalSession? = null,
-        val useAndroidShell: Boolean = false,
         val localShellMode: ConnectionProfile.LocalShellMode =
-            if (useAndroidShell) ConnectionProfile.LocalShellMode.ANDROID_SHELL
-            else ConnectionProfile.LocalShellMode.PROOT,
+            ConnectionProfile.LocalShellMode.ANDROID_SHELL,
         val localShellRoot: Boolean = false,
         val localWorkingDir: String? = null,
         val localColorPrompt: Boolean = false,
         val localCustomPs1: String? = null,
         val localShellCommand: String? = null,
-        /** Distro to open the proot shell in; null = the active distro. */
-        val prootDistroId: String? = null,
-        /**
-         * Extra env merged (key-override) into the proot launch so this shell
-         * joins a running desktop session — DISPLAY / WAYLAND_DISPLAY /
-         * XDG_RUNTIME_DIR (#285). Null = a plain shell. Resolved by the
-         * suspend caller via [resolveDesktopEnv]; ignored for Android shells.
-         */
-        val desktopEnv: Map<String, String>? = null,
     ) {
         enum class Status { CONNECTING, CONNECTED, DISCONNECTED, ERROR }
     }
@@ -454,12 +318,8 @@ class LocalSessionManager @Inject constructor(
     fun registerSession(
         profileId: String,
         label: String,
-        useAndroidShell: Boolean = false,
-        prootDistroId: String? = null,
-        desktopEnv: Map<String, String>? = null,
         localShellMode: ConnectionProfile.LocalShellMode =
-            if (useAndroidShell) ConnectionProfile.LocalShellMode.ANDROID_SHELL
-            else ConnectionProfile.LocalShellMode.PROOT,
+            ConnectionProfile.LocalShellMode.ANDROID_SHELL,
         localShellRoot: Boolean = false,
         localWorkingDir: String? = null,
         localColorPrompt: Boolean = false,
@@ -469,8 +329,8 @@ class LocalSessionManager @Inject constructor(
         // Reap any superseded dead shells for this profile before minting a
         // fresh one. A local shell never reconnects, so a DISCONNECTED entry is
         // dead forever.
-        // Without this, every disconnect→reconnect (or a proot stream drop that
-        // exits the PTY via LocalSession.onExited) leaves the old DISCONNECTED
+        // Without this, every disconnect→reconnect (or an exit of the PTY via
+        // LocalSession.onExited) leaves the old DISCONNECTED
         // session and its ring behind.
         reapDeadSessionsForProfile(profileId)
         val sessionId = UUID.randomUUID().toString()
@@ -480,15 +340,12 @@ class LocalSessionManager @Inject constructor(
                 profileId = profileId,
                 label = label,
                 status = SessionState.Status.CONNECTING,
-                useAndroidShell = localShellMode == ConnectionProfile.LocalShellMode.ANDROID_SHELL,
                 localShellMode = localShellMode,
                 localShellRoot = localShellRoot,
                 localWorkingDir = localWorkingDir,
                 localColorPrompt = localColorPrompt,
                 localCustomPs1 = localCustomPs1,
                 localShellCommand = localShellCommand,
-                prootDistroId = prootDistroId,
-                desktopEnv = desktopEnv,
             ))
         }
         return sessionId
@@ -531,315 +388,48 @@ class LocalSessionManager @Inject constructor(
         }
     }
 
-    /**
-     * Returns the busybox sh argv for this session, optionally wrapped
-     * in the user's chosen session manager. The wrapper uses
-     * `command -v <bin>` so that picking tmux/zellij/etc without the
-     * binary installed in the rootfs falls back to a plain login shell
-     * instead of leaving the user with a dead PTY. The wrapper `exec`s
-     * the session-manager binary so signals (SIGWINCH, SIGHUP) reach
-     * tmux directly, not through an intermediate sh.
-     *
-     * When [plain] is true the user's `sessionManager` preference is
-     * ignored entirely and a bare login shell is execed — needed for
-     * sessions that depend on Haven's own scrollback
-     * ring being filled (which a multiplexer's DECSTBM-based status bar
-     * defeats).
-     */
-    private fun sessionManagerShellArgs(sessionName: String, plain: Boolean = false): Array<String> {
-        // Use /bin/sh rather than /bin/busybox: Alpine's /bin/sh is a
-        // symlink to busybox, Debian's is a symlink to dash, both
-        // accept -l / -c with the same semantics. Hardcoding busybox
-        // breaks any non-Alpine distro added under issue #162.
-        if (plain) return arrayOf("/bin/sh", "-c", GUEST_LOGIN_SHELL)
-        val mgr = sessionManager
-        val template = mgr.command
-        if (template == null) {
-            return arrayOf("/bin/sh", "-c", GUEST_LOGIN_SHELL)
-        }
-        // No '.' or ':' — tmux treats them as session:window.pane separators (#358).
-        val sanitizedName = sessionName.replace(Regex("[^A-Za-z0-9_-]"), "-")
-        val cmd = template(sanitizedName)
-        // First word of the command is the binary we test for. tmux,
-        // zellij, screen, byobu — all single-word executables.
-        val bin = cmd.substringBefore(' ')
-        return arrayOf("/bin/sh", "-l", "-c", sessionManagerWrapper(bin, cmd))
-    }
-
-    /**
-     * Build the shell command for a local session.
-     * Uses proot if a rootfs is installed, otherwise falls back to /system/bin/sh.
-     *
-     * When [plain] is true the session-manager wrapper (tmux/zellij/screen/byobu)
-     * is skipped and a bare login shell is execed — see
-     * [sessionManagerShellArgs].
-     */
-    /**
-     * `(id, label)` for every installed distro — the choices a LOCAL
-     * profile's distro picker offers (#per-distro-local). Empty when no
-     * rootfs is installed (the picker then just isn't shown).
-     */
-    fun installedDistros(): List<Pair<String, String>> =
-        prootManager.installedDistros.map { it.id to it.label }
-
+    /** Build the Android shell command for a local session (#270, #894, #896, #897). */
     fun buildCommand(
-        useAndroidShell: Boolean = false,
-        plain: Boolean = false,
-        distroId: String? = null,
         startAsRoot: Boolean = false,
         workingDir: String? = null,
         colorPrompt: Boolean = false,
         customPs1: String? = null,
         customShell: String? = null,
     ): Triple<String, Array<String>, Array<String>> {
-        val prootBinary = prootManager.prootBinary
-        // A LOCAL profile may pin a specific distro; otherwise follow the
-        // global active distro (the original behaviour). If the pinned
-        // distro isn't installed, fall through to the Android-shell branch
-        // rather than launching a broken rootfs.
-        val targetDistro = distroId ?: prootManager.activeDistroId
-
-        return if (!useAndroidShell && prootBinary != null && prootManager.isRootfsInstalledFor(targetDistro)) {
-            // PRoot with the target distro's rootfs
-            val rootfsDir = prootManager.rootfsDirFor(targetDistro)
-            Log.d(
-                TAG,
-                "Preparing guest session: distro=$targetDistro rootfs=${rootfsDir.name} active=${prootManager.activeDistroId}",
-            )
-
-            // Android has no /etc/resolv.conf, so Haven owns the guest's. Rewrite it
-            // on every launch from the configured DNS mode (#446) so changing the
-            // setting takes effect without reinstalling the distro.
-            prootManager.applyResolvConf(rootfsDir, targetDistro)
-            prootManager.applyMirrorConfig(rootfsDir, targetDistro)
-            val cmd = prootBinary
-            // Append a session-manager wrapper if the user picked one
-            // (tmux/zellij/screen/byobu). The wrapper falls back to a
-            // plain login shell if the binary isn't installed in the
-            // rootfs, so picking tmux without `apk add tmux` degrades
-            // to today's behaviour rather than failing the session.
-            val routingCfg = prootManager.routingConfig(targetDistro)
-            val tunnelEnv = prootManager.guestTunnelEnvVars(targetDistro)
-            val baseShellArgs: Array<String> = sessionManagerShellArgs("haven-local", plain = plain)
-            val shellArgs: Array<String> = if (
-                routingCfg.useProxychains &&
-                tunnelEnv.containsKey("PROXYCHAINS_CONF_FILE") &&
-                ProotRouting.isProxychainsInstalled(rootfsDir)
-            ) {
-                arrayOf("proxychains4", "-q", "-f", ProotRouting.GUEST_PROXYCHAINS_CONF_ABS) + baseShellArgs
-            } else {
-                baseShellArgs
-            }
-            // Writable /dev/shm overlay (Android's /dev is read-only with no shm),
-            // matching the one-shot (runCommandInProot) and desktop launch paths.
-            val devShm = prootManager.ensureDevShm()
-            // #300: shift privileged (<1024) binds up by +2000 so guest
-            // services on low ports are reachable despite Android blocking
-            // the app uid from binding them. Opt-in (default off).
-            val portRemap = if (prootManager.remapLowPorts) arrayOf("-p") else emptyArray()
-            // #301: opt out of exposing the user's shared storage to the guest.
-            // Same binds the desktop launchers use (#420) — see storageBindShortArgs.
-            val storageBinds = prootManager.storageBindShortArgs().toTypedArray()
-            // #301: per-distro user-defined extra binds (any Android path into
-            // the guest). Keyed on the distro this session actually runs.
-            val customBinds = prootManager.customBindShortArgs(targetDistro).toTypedArray()
-            val guestUser = prootManager.ensureGuestUser(rootfsDir, targetDistro)
-            ProotManager.ensureAptSandboxConfig(rootfsDir)
-            val netPolicy = prootManager.netPolicyArgs(targetDistro)
-            val effectiveLocale = resolveGuestLocale(rootfsDir, terminalLocale)
-            val chrootNgBin = prootManager.resolveChrootNgBinaryIfEligible(
-                distroId = targetDistro,
-                hasNetPolicy = netPolicy.isNotEmpty(),
-                allowPortRemapFallback = true,
-            )
-            if (chrootNgBin != null) {
-                val inv = buildChrootNgCommand(
-                    chrootNgBinary = chrootNgBin,
-                    rootfsDir = rootfsDir,
-                    guestUser = guestUser,
-                    workdir = guestUser.home,
-                    rawBindSpecs = buildList {
-                        add("/sys:/sys")
-                        add(prootManager.selinuxMaskBind(rootfsDir))
-                        addAll(storageBinds)
-                        addAll(customBinds)
-                        add("${context.cacheDir.absolutePath}:/tmp")
-                        addAll(prootManager.shizukuGuestBindArgs(rootfsDir, longForm = false))
-                        addAll(prootManager.ociGuestBindArgs(rootfsDir, longForm = false))
-                        prootManager.deviceModelDevicetreeBind()?.let(::add)
-                        addAll(prootManager.androidSystemBindArgs(longForm = false))
-                    },
-                    guestEnv = buildList {
-                        add("HOME=${guestUser.home}")
-                        add("USER=${guestUser.username}")
-                        add("LOGNAME=${guestUser.username}")
-                        add("TERM=xterm-256color")
-                        add("LANG=$effectiveLocale")
-                        add("LC_ALL=$effectiveLocale")
-                        add("PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:${guestUser.home}/.local/bin:${guestUser.home}/.cargo/bin")
-                        add("SHELL=/bin/sh")
-                        add("TMPDIR=/tmp")
-                        add("XDG_RUNTIME_DIR=/tmp")
-                        add("XDG_DATA_HOME=${guestUser.home}/.local/share")
-                        add("XDG_DATA_DIRS=/usr/local/share:/usr/share")
-                        add("XDG_CONFIG_HOME=${guestUser.home}/.config")
-                        add("XDG_CACHE_HOME=${guestUser.home}/.cache")
-                        add("${ShizukuBridgeProtocol.SOCKET_ENV_VAR}=${ShizukuBridgeProtocol.GUEST_SOCKET_PATH}")
-                        add("${OciBridgeProtocol.SOCKET_ENV_VAR}=${OciBridgeProtocol.GUEST_SOCKET_PATH}")
-                        add("${OciBridgeProtocol.DISTRO_ENV_VAR}=$targetDistro")
-                        addAll(ProotManager.PROOT_SANDBOX_ENV)
-                        tunnelEnv.forEach { (k, v) -> add("$k=$v") }
-                    },
-                    programAndArgs = shellArgs.toList(),
-                    cngTmpDir = prootManager.ensureChrootNgTmpDir(),
-                )
-                return Triple(
-                    inv.binary,
-                    inv.args.toTypedArray(),
-                    inv.hostEnv.map { (k, v) -> "$k=$v" }.toTypedArray(),
-                )
-            }
-
-            val identityArgs = if (guestUser.isRoot) {
-                arrayOf("-0")
-            } else {
-                arrayOf("-i", "${guestUser.uid}:${guestUser.gid}")
-            }
-            val args = arrayOf(
-                prootBinary,
-                *identityArgs,           // #718: -0 (root) or -i 1000:1000 (non-root user)
-                "--kernel-release=6.2.1",
-                "--link2symlink",        // fix link() for X11 lock files
-                "--sysvipc",             // #375: SysV IPC emulation (fakeroot/makepkg)
-                // #325: foreign-arch rootfs runs through the bundled qemu-user
-                // loader. Empty for host-arch rootfses.
-                *prootManager.qemuUserArgs(targetDistro).toTypedArray(),
-                *netPolicy.toTypedArray(),
-                *portRemap,
-                "-r", rootfsDir.absolutePath,
-                "-b", "/dev",
-                // Device nodes Android's read-only /dev lacks. Without these the
-                // interactive shell can't do POSIX shared memory or /dev/fd I/O,
-                // so apps (browsers, .NET/Mono, anything using shm_open) fail —
-                // these are the same binds the one-shot/desktop paths already use
-                // on this proot binary (#266).
-                "-b", "/dev/urandom:/dev/random",
-                "-b", "$devShm:/dev/shm",
-                "-b", "/proc/self/fd:/dev/fd",
-                "-b", "/proc/self/fd/0:/dev/stdin",
-                "-b", "/proc/self/fd/1:/dev/stdout",
-                "-b", "/proc/self/fd/2:/dev/stderr",
-                "-b", "/proc",
-                "-b", "/sys",
-                // #780: overlay readable synthetic /proc files (/proc/version,
-                // /proc/loadavg, /proc/stat, /proc/uptime, /proc/vmstat, sysctls)
-                // after `-b /proc` so tools like VS Code (`grep /proc/version`),
-                // `free`, `top`, and `ps` don't hit Android SELinux EACCES.
-                *prootManager.fakeProcBindArgs(rootfsDir, longForm = false),
-                // Mask the guest's /sys/fs/selinux: Android is SELinux-enforcing,
-                // and exposing enforce=1 makes guest coreutils fail cp -Z/mkdir -Z/
-                // restorecon in package postinst scripts (e.g. openssh-server → no
-                // /etc/ssh/sshd_config, #283). Matches the one-shot install path.
-                "-b", prootManager.selinuxMaskBind(rootfsDir),
-                *storageBinds,
-                *customBinds,
-                "-b", "${context.cacheDir.absolutePath}:/tmp",
-                *prootManager.shizukuGuestBindArgs(rootfsDir, longForm = false),
-                *prootManager.ociGuestBindArgs(rootfsDir, longForm = false),
-                // #304: surface the device model at the devicetree path fastfetch reads.
-                *(prootManager.deviceModelDevicetreeBind()?.let { arrayOf("-b", it) } ?: emptyArray()),
-                // #304 part 2: optionally expose Android's system partitions (opt-in).
-                *prootManager.androidSystemBindArgs(longForm = false),
-                "-w", guestUser.home,
-            ) + shellArgs
-            val env = arrayOf(
-                "HOME=${guestUser.home}",
-                "USER=${guestUser.username}",
-                "LOGNAME=${guestUser.username}",
-                "TERM=xterm-256color",
-                "LANG=$effectiveLocale",
-                // LC_ALL outranks LANG for every locale category, and older seeded
-                // .profiles force LC_ALL=C.UTF-8 when unset — set it too so the
-                // user's chosen locale actually takes effect (#374).
-                "LC_ALL=$effectiveLocale",
-                "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:${guestUser.home}/.local/bin:${guestUser.home}/.cargo/bin",
-                "SHELL=/bin/sh",
-                // XDG base dirs so desktop/X11 apps and `startx`/dbus-run-session
-                // launched from the shell find their config/data and a writable
-                // runtime dir instead of erroring (#261). RUNTIME_DIR == /tmp,
-                // which is the cacheDir bind (writable).
-                "XDG_RUNTIME_DIR=/tmp",
-                "XDG_DATA_HOME=${guestUser.home}/.local/share",
-                "XDG_DATA_DIRS=/usr/local/share:/usr/share",
-                "XDG_CONFIG_HOME=${guestUser.home}/.config",
-                "XDG_CACHE_HOME=${guestUser.home}/.cache",
-                // #718 / #780 / #827: disable bubblewrap (glycin SVG loader),
-                // Chromium/Electron user-namespace, and Mozilla seccomp child sandboxes inside PRoot.
-                *ProotManager.PROOT_SANDBOX_ENV.toTypedArray(),
-                *tunnelEnv.map { (k, v) -> "$k=$v" }.toTypedArray(),
-                "PROOT_TMP_DIR=${context.cacheDir.absolutePath}",
-                "${ShizukuBridgeProtocol.SOCKET_ENV_VAR}=${ShizukuBridgeProtocol.GUEST_SOCKET_PATH}",
-                "${OciBridgeProtocol.SOCKET_ENV_VAR}=${OciBridgeProtocol.GUEST_SOCKET_PATH}",
-                "${OciBridgeProtocol.DISTRO_ENV_VAR}=$targetDistro",
-                "PROOT_LOADER=${java.io.File(context.applicationInfo.nativeLibraryDir, "libproot_loader.so").absolutePath}",
-                "PROOT_L2S_DIR=${prootManager.l2sEnvValue(targetDistro)}",
-            )
-            Triple(cmd, args, env)
-        } else {
-            // Fallback / explicit Android shell (#270, #894, #896, #897)
-            val home = context.filesDir.absolutePath
-            val effectiveColorPrompt = useAndroidShell && colorPrompt
-            val effectiveCustomPs1 = if (useAndroidShell) customPs1 else null
-            val effectiveCustomShell = if (useAndroidShell) customShell else null
-            val mkshrcContent = buildAndroidMkshrcContent(
-                colorPrompt = effectiveColorPrompt,
-                customPs1 = effectiveCustomPs1,
-            )
-            val hashSuffix = Integer.toUnsignedString(mkshrcContent.hashCode(), 16)
-            val mkshrcFile = java.io.File(context.cacheDir, ".haven-mkshrc-$hashSuffix.sh")
-            val stagedMkshrcPath = runCatching {
-                context.cacheDir.mkdirs()
-                mkshrcFile.writeText(mkshrcContent)
-                mkshrcFile.setReadable(true, false)
-                mkshrcFile.absolutePath
-            }.getOrNull()
-            val (cmd, args) = buildAndroidShellInvocation(
-                defaultHomeDir = home,
-                startAsRoot = useAndroidShell && startAsRoot,
-                workingDir = if (useAndroidShell) workingDir else null,
-                mkshrcPath = stagedMkshrcPath,
-                customShell = effectiveCustomShell,
-                customPs1 = effectiveCustomPs1,
-                colorPrompt = effectiveColorPrompt,
-                useInitMountNamespace = useAndroidShell && startAsRoot && rootShellInitMountNamespace,
-            )
-            val env = buildList {
-                add("HOME=$home")
-                add("TERM=xterm-256color")
-                add("LANG=$terminalLocale")
-                add("LC_ALL=$terminalLocale")
-                add("PATH=${buildAndroidShellPath()}")
-                add("SHELL=/system/bin/sh")
-                add("TMPDIR=${context.cacheDir.absolutePath}")
-                if (stagedMkshrcPath != null) add("ENV=$stagedMkshrcPath")
-            }.toTypedArray()
-            Triple(cmd, args, env)
-        }
-    }
-
-    /**
-     * Resolve the desktop client env (DISPLAY / WAYLAND_DISPLAY /
-     * XDG_RUNTIME_DIR) for a running desktop [deId], for passing as
-     * [registerSession]'s `desktopEnv` so the shell joins that desktop (#285).
-     * Null when [deId] is null. Throws if the id is unknown or not running.
-     * Suspend (the Wayland socket name is probed in-guest), so callers must be
-     * suspend — done in the UI entry points, not [createTerminalSession].
-     */
-    suspend fun resolveDesktopEnv(deId: String?): Map<String, String>? {
-        if (deId == null) return null
-        val de = ProotManager.DesktopEnvironment.entries.firstOrNull { it.spec.id == deId }
-            ?: throw IllegalArgumentException("Unknown desktop id: $deId")
-        return desktopManager.resolveClientEnv(de)
+        val home = context.filesDir.absolutePath
+        val mkshrcContent = buildAndroidMkshrcContent(
+            colorPrompt = colorPrompt,
+            customPs1 = customPs1,
+        )
+        val hashSuffix = Integer.toUnsignedString(mkshrcContent.hashCode(), 16)
+        val mkshrcFile = java.io.File(context.cacheDir, ".haven-mkshrc-$hashSuffix.sh")
+        val stagedMkshrcPath = runCatching {
+            context.cacheDir.mkdirs()
+            mkshrcFile.writeText(mkshrcContent)
+            mkshrcFile.setReadable(true, false)
+            mkshrcFile.absolutePath
+        }.getOrNull()
+        val (cmd, args) = buildAndroidShellInvocation(
+            defaultHomeDir = home,
+            startAsRoot = startAsRoot,
+            workingDir = workingDir,
+            mkshrcPath = stagedMkshrcPath,
+            customShell = customShell,
+            customPs1 = customPs1,
+            colorPrompt = colorPrompt,
+            useInitMountNamespace = startAsRoot && rootShellInitMountNamespace,
+        )
+        val env = buildList {
+            add("HOME=$home")
+            add("TERM=xterm-256color")
+            add("LANG=$terminalLocale")
+            add("LC_ALL=$terminalLocale")
+            add("PATH=${buildAndroidShellPath()}")
+            add("SHELL=/system/bin/sh")
+            add("TMPDIR=${context.cacheDir.absolutePath}")
+            if (stagedMkshrcPath != null) add("ENV=$stagedMkshrcPath")
+        }.toTypedArray()
+        return Triple(cmd, args, env)
     }
 
     /**
@@ -857,24 +447,18 @@ class LocalSessionManager @Inject constructor(
         onDataReceived: (ByteArray, Int, Int) -> Unit,
         rows: Int = 24,
         cols: Int = 80,
-        plain: Boolean = false,
     ): LocalSession? {
         synchronized(sessionAttachLock) {
             val session = _sessions.value[sessionId] ?: return null
             if (session.status != SessionState.Status.CONNECTED) return null
             if (session.localSession != null) return null
 
-            maybeStartNotifyBridge()
-
         val isShizuku = session.localShellMode == ConnectionProfile.LocalShellMode.SHIZUKU
-        val (cmd, args, baseEnv) = if (isShizuku) {
+        val (cmd, args, env) = if (isShizuku) {
             val (shCmd, shArgs) = shizukuPtyClient.buildShellCommand()
             Triple(shCmd, shArgs, shizukuPtyClient.buildShellEnv(locale = terminalLocale))
         } else {
             buildCommand(
-                useAndroidShell = session.localShellMode == ConnectionProfile.LocalShellMode.ANDROID_SHELL,
-                plain = plain,
-                distroId = session.prootDistroId,
                 startAsRoot = session.localShellRoot,
                 workingDir = session.localWorkingDir,
                 colorPrompt = session.localColorPrompt,
@@ -882,14 +466,6 @@ class LocalSessionManager @Inject constructor(
                 customShell = session.localShellCommand,
             )
         }
-        // Join a running desktop session (#285): override DISPLAY / WAYLAND_DISPLAY
-        // / XDG_RUNTIME_DIR so the shell can drive the desktop's apps. The desktop's
-        // sockets are in the shared cacheDir (bound at /tmp), so only the env needs
-        // pointing. Irrelevant for Android / Shizuku shells (no proot /tmp bind).
-        val env = session.desktopEnv
-            ?.takeIf { it.isNotEmpty() && session.localShellMode == ConnectionProfile.LocalShellMode.PROOT }
-            ?.let { mergeEnv(baseEnv, it) }
-            ?: baseEnv
 
         val customBackend = if (isShizuku) {
             shizukuPtyClient.createSessionBackend(locale = terminalLocale)
@@ -968,7 +544,7 @@ class LocalSessionManager @Inject constructor(
         _sessions.value[sessionId]?.localSession
 
     /**
-     * Detach the terminal UI from a local session WITHOUT killing the proot
+     * Detach the terminal UI from a local session WITHOUT killing the
      * PTY. Called when the Activity (and its TerminalViewModel) is torn down
      * while the process stays alive — background under memory pressure, "Don't
      * keep activities", etc. Mirrors SSH, whose detach keeps the connection so
@@ -983,7 +559,7 @@ class LocalSessionManager @Inject constructor(
      * rather than forking a second shell).
      */
     fun detachTerminalSession(sessionId: String) {
-        // No-op by design (#272): the proot PTY is intentionally kept running and
+        // No-op by design (#272): the PTY is intentionally kept running and
         // localSession kept non-null, so a new TerminalViewModel reattaches via
         // [reattachTerminalSession] instead of the shell being killed and
         // restarted blank. The old emulator's callback is left in place — it
@@ -1035,9 +611,7 @@ class LocalSessionManager @Inject constructor(
         }
     }
 
-    // The ring + tee maps and their byte cap live in [AgentSessionMirror],
-    // shared with UmlGuestManager so console-side UI features land once for
-    // both PTY transports instead of being rediscovered per transport.
+    // The ring + tee maps and their byte cap live in [AgentSessionMirror].
     private val agentMirror = AgentSessionMirror()
 
     fun removeAllSessionsForProfile(profileId: String) {
@@ -1066,45 +640,6 @@ class LocalSessionManager @Inject constructor(
                 }
             }
         }
-    }
-
-    /**
-     * Kill every proot process tree this app launched that no live session
-     * closed — the orphan a detached local shell leaves behind, and the root
-     * of "proot is hard to kill" (#409/#411). proot launchers are forkpty
-     * children of this process (comm `libproot.so`); each is signalled with its
-     * ptrace tracees, which proot's own teardown doesn't reap.
-     *
-     * Reaps unconditionally, so the caller MUST first rule out anything
-     * legitimately holding the guest up (a running guest service, System VM, or
-     * desktop). Returns the number of proot trees reaped.
-     */
-    fun killOrphanedGuestProot(): Int {
-        val myPid = android.os.Process.myPid()
-        val launchers = descendantPidsOf(myPid).filter {
-            val comm = commOf(it)
-            comm == "libproot.so" || comm == "libchrootng.so"
-        }
-        for (pid in launchers) {
-            val tracees = runCatching { descendantPidsOf(pid) }.getOrDefault(emptyList())
-            runCatching { android.os.Process.killProcess(pid) }
-            tracees.forEach { runCatching { android.os.Process.killProcess(it) } }
-        }
-        if (launchers.isNotEmpty()) Log.d(TAG, "reaped ${launchers.size} orphaned proot tree(s): $launchers")
-        return launchers.size
-    }
-
-    /**
-     * Send a VNC start command to an active PRoot session's PTY.
-     */
-    fun startVncInSession(profileId: String) {
-        val session = _sessions.value.values
-            .find { it.profileId == profileId && it.status == SessionState.Status.CONNECTED }
-            ?: return
-        session.localSession?.sendInput(
-            "vncserver :1 2>&1 &\n".toByteArray()
-        )
-        Log.d(TAG, "Sent VNC start command to session ${session.sessionId}")
     }
 
     fun getSessionsForProfile(profileId: String): List<SessionState> =

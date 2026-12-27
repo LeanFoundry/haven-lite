@@ -36,7 +36,6 @@ class TransportBindingsTest {
             bleSerial(manager()),
             usbSerial(manager()),
             local(manager()),
-            guest(manager()),
             smb(manager()),
             rclone(manager()),
             tls(manager()),
@@ -71,11 +70,11 @@ class TransportBindingsTest {
     }
 
     @Test
-    fun `ForegroundSessionParticipantModule covers serial, desktop, and system VM sessions`() {
+    fun `ForegroundSessionParticipantModule covers serial sessions`() {
         val methodNames = ForegroundSessionParticipantModule::class.java.declaredMethods
             .map { it.name }
             .toSet()
-        for (expected in listOf("btSerial", "bleSerial", "usbSerial", "prootDesktops", "systemVm", "prootSetup", "localWorkKeepAlive")) {
+        for (expected in listOf("btSerial", "bleSerial", "usbSerial")) {
             org.junit.Assert.assertTrue(
                 "ForegroundSessionParticipantModule must register '$expected' (found: $methodNames)",
                 expected in methodNames,

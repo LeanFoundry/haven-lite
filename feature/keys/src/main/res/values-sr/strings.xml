@@ -9,7 +9,6 @@
     <string name="common_edit">Уреди</string>
     <string name="common_rename">Преименуј</string>
     <string name="common_create">Креирај</string>
-    <string name="common_connect">Повежи</string>
     <string name="common_disconnect">Раскини</string>
     <string name="common_copy">Копирај</string>
     <string name="common_paste">Налепи</string>
@@ -22,8 +21,6 @@
     <string name="common_reset">Ресетуј</string>
     <string name="common_allow">Дозволи</string>
     <string name="common_not_now">Не сада</string>
-    <string name="common_add">Додај</string>
-    <string name="common_download">Преузми</string>
     <string name="common_unlock">Откључај</string>
     <string name="keys_add_key">Додај кључ</string>
     <string name="keys_no_ssh_keys">Нема SSH кључева</string>

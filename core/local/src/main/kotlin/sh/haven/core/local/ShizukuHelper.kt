@@ -7,15 +7,13 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * Creates a symlink to the Wayland socket in /data/local/tmp/ via Shizuku
- * so external clients (Termux, chroot) can connect.
+ * Shizuku availability, permission, shell commands and APK install.
  *
  * Requires Shizuku to be installed and permission granted.
  * Gracefully no-ops if Shizuku is unavailable.
  */
 object ShizukuHelper {
-    private const val TAG = "WaylandSocket"
-    private const val LINK_DIR = "/data/local/tmp/haven-wayland"
+    private const val TAG = "ShizukuHelper"
 
     /**
      * Tracks Shizuku binder availability reactively.
@@ -369,45 +367,6 @@ object ShizukuHelper {
         return false
     }
 
-    /**
-     * Try to create a symlink at /data/local/tmp/haven-wayland/wayland-0
-     * pointing to the app's Wayland socket. Returns true if successful.
-     */
-    fun tryCreateSymlink(socketPath: String): Boolean {
-        if (!isShizukuAvailable()) {
-            Log.d(TAG, "Shizuku not available — external socket access disabled")
-            return false
-        }
-        if (!hasShizukuPermission()) {
-            Log.d(TAG, "Shizuku permission not granted")
-            return false
-        }
-        return try {
-            val cmd = "mkdir -p $LINK_DIR && chmod 0755 $LINK_DIR && " +
-                "rm -f $LINK_DIR/wayland-0 && " +
-                "ln -s $socketPath $LINK_DIR/wayland-0"
-            val result = runShizukuCommand(cmd)
-            if (result == 0) {
-                Log.i(TAG, "Symlink created: $LINK_DIR/wayland-0 → $socketPath")
-                true
-            } else {
-                Log.w(TAG, "Symlink command failed with exit code $result")
-                false
-            }
-        } catch (e: Exception) {
-            Log.w(TAG, "Shizuku symlink failed: ${e.message}")
-            false
-        }
-    }
-
-    /** Clean up the symlink when the compositor stops. */
-    fun tryRemoveSymlink() {
-        if (!isShizukuAvailable() || !hasShizukuPermission()) return
-        try {
-            runShizukuCommand("rm -f $LINK_DIR/wayland-0")
-        } catch (_: Exception) {}
-    }
-
     /** Shizuku is installed AND its binder service is running. */
     fun isShizukuAvailable(): Boolean {
         initShizukuListeners()
@@ -500,47 +459,6 @@ object ShizukuHelper {
         } catch (e: Exception) {
             Log.w(TAG, "Shizuku permission request failed: ${e.message}")
         }
-    }
-
-    /**
-     * Forward a local TCP port to the Android Terminal VM's guest port via Shizuku.
-     * Equivalent to: adb forward tcp:<localPort> vsock:<cid>:<guestPort>
-     *
-     * The Terminal VM uses vsock for communication. CID 2 is the standard guest CID
-     * in Android's pKVM implementation.
-     *
-     * @return true if the forward was created
-     */
-    fun tryVsockForward(localPort: Int, guestPort: Int, cid: Int = 2): Boolean {
-        if (!isShizukuAvailable() || !hasShizukuPermission()) return false
-        return try {
-            // The Terminal app's port forwarding uses iptables + socat internally.
-            // With shell access we can create a socat relay directly.
-            val result = runShizukuCommand(
-                "nohup socat TCP-LISTEN:$localPort,fork,reuseaddr VSOCK-CONNECT:$cid:$guestPort " +
-                    "</dev/null >/dev/null 2>&1 &"
-            )
-            if (result == 0) {
-                Log.i(TAG, "Vsock forward created: localhost:$localPort → vsock:$cid:$guestPort")
-                true
-            } else {
-                Log.w(TAG, "Vsock forward failed with exit code $result")
-                false
-            }
-        } catch (e: Exception) {
-            Log.w(TAG, "Vsock forward via Shizuku failed: ${e.message}")
-            false
-        }
-    }
-
-    /**
-     * Stop a vsock port forward previously created by [tryVsockForward].
-     */
-    fun tryStopVsockForward(localPort: Int) {
-        if (!isShizukuAvailable() || !hasShizukuPermission()) return
-        try {
-            runShizukuCommand("pkill -f 'socat TCP-LISTEN:$localPort'")
-        } catch (_: Exception) {}
     }
 
     /**

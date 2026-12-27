@@ -9,7 +9,6 @@
     <string name="common_edit">Уреди</string>
     <string name="common_rename">Преименуј</string>
     <string name="common_create">Креирај</string>
-    <string name="common_connect">Повежи</string>
     <string name="connections_connect_without_saving">Повези без чувања</string>
     <string name="common_disconnect">Прекини везу</string>
     <string name="common_copy">Копирај</string>
@@ -23,8 +22,6 @@
     <string name="common_reset">Ресетуј</string>
     <string name="common_allow">Дозволи</string>
     <string name="common_not_now">Не сада</string>
-    <string name="common_add">Додај</string>
-    <string name="common_download">Преузми</string>
     <string name="common_unlock">Откључај</string>
     <string name="connections_title">Везе</string>
     <string name="connections_add">Додај везу</string>
@@ -39,10 +36,7 @@
     <string name="connections_status_connected">Успостављена је веза</string>
     <string name="connections_status_error">Грешка</string>
     <string name="connections_status_disconnected">Прекинута је веза</string>
-    <string name="connections_proot_label">PRoot Алпајн Линукс</string>
     <string name="connections_android_shell_label">Својствена Андроид љуска</string>
-    <string name="connections_launch_desktop">Покрени десктоп</string>
-    <string name="connections_setup_desktop">Подеси десктоп</string>
     <string name="connections_menu_port_forwards">Прослеђивања порта</string>
     <string name="connections_menu_connect_with_password">Повежи се уз лозинку</string>
     <string name="connections_menu_sessions">Сесије</string>
@@ -82,26 +76,6 @@
     <string name="connections_new_session_create">Креирај</string>
     <string name="connections_open_plain_shell">Отвори просту љуску</string>
     <string name="connections_rename_title">Преименовање везе</string>
-    <string name="connections_linux_vm">Линукс ВМ</string>
-    <string name="connections_vm_tap_to_setup">Тапните да је подесите</string>
-    <string name="connections_vm_status_active">Активна</string>
-    <string name="connections_vm_refresh">Освежи статус ВМ</string>
-    <string name="connections_desktops_title">Десктопи</string>
-    <string name="connections_desktop_start">Покрени</string>
-    <string name="connections_desktop_stop">Заустави</string>
-    <string name="connections_desktop_native_running">Својствени композитор</string>
-    <string name="connections_desktop_uninstall_title">Желите ли да деинсталирате десктоп?</string>
-    <string name="connections_desktop_uninstall_message">Да деинсталирам %1$s? Пакети ће се уклонити из PRoot окружења.</string>
-    <string name="connections_desktop_setup_title">Инсталација десктопа</string>
-    <string name="connections_desktop_installing">Десктоп се инсталира…</string>
-    <string name="connections_desktop_wayland_description">Инсталира Wayland композитор у PRoot окружење. Експериментално — користи се софтверско исцртавање.</string>
-    <string name="connections_desktop_openbox_description">Инсталира десктоп окружење и VNC сервер у PRoot окружење. Openbox је минималан — извршите десни клик на десктоп да се отвори мени апликација.</string>
-    <string name="connections_desktop_vnc_description">Инсталира десктоп окружење и VNC сервер у PRoot окружење.</string>
-    <string name="connections_desktop_vnc_password">VNC лозинка</string>
-    <string name="connections_desktop_shell">Љуска</string>
-    <string name="connections_desktop_addons_header">Функционалности десктопа (није обавезно)</string>
-    <string name="connections_desktop_installed">Десктоп је инсталиран. Успоставља се веза са VNC…</string>
-    <string name="connections_desktop_setup_failed">Подешавање није успело: %1$s</string>
     <string name="connections_new_group_title">Нова група</string>
     <string name="connections_group_name">Име групе</string>
     <string name="connections_launch_group">Покрени групу</string>
@@ -266,32 +240,7 @@
     <string name="connections_ki_response_fallback">Одговор</string>
     <string name="connections_ki_title_additional">Потребна је додатна провера идентитета</string>
     <string name="connections_ki_title_server">Одзив сервера</string>
-    <string name="connections_vm_title">Линукс ВМ</string>
-    <string name="connections_vm_detected_services">Детектовани сервиси</string>
-    <string name="connections_vm_quick_setup">Брзо подешавање</string>
-    <string name="connections_vm_copy_install">Копирај команду за инсталирање</string>
-    <string name="connections_vm_view_script">Прикажи скрипту</string>
-    <string name="connections_vm_step_start">1. Покрените Линукс ВМ</string>
-    <string name="connections_vm_open_terminal">Отворите Терминал апликацију</string>
-    <string name="connections_vm_step_open_port">2. Отворите порт 8022</string>
-    <string name="connections_vm_step_password">3. Поставите лозинку &amp; инсталирајте SSH</string>
-    <string name="connections_vm_step_vnc">4. Инсталирајте VNC сервер (није обавезно)</string>
-    <string name="connections_vm_step_desktop">5. Инсталирајте десктоп (није обавезно)</string>
-    <string name="connections_vm_step_apps">6. Инсталирајте десктоп апликације (није обавезно)</string>
-    <string name="connections_vm_install_blurb">Инсталира SSH, VNC, Xfce4 десктоп, и апликације (прегледач, едитор, менаџер фајлова):</string>
-    <string name="connections_vm_copied">Копирано у оставу</string>
-    <string name="connections_vm_show_steps">Прикажи кораке подешавања</string>
-    <string name="connections_vm_hide_steps">Сакриј кораке подешавања</string>
-    <string name="connections_vm_step_start_body">Отворите Андроид апликацију Терминал да се подигне ВМ.</string>
-    <string name="connections_vm_step_open_port_body">У подешавањима апликације Терминал, додајте порт 8022 на листу портова на којима се слуша.</string>
-    <string name="connections_vm_step_password_body">Извршите у апликацији Терминал. Поставиће вам се питање да поставите лозинку за корисника droid.</string>
-    <string name="connections_vm_step_password_hint">Затим успоставите везу са droid@localhost:8022</string>
-    <string name="connections_vm_step_vnc_body">За приступ удаљеном десктопу преко Десктоп картице апликације haven-lite.</string>
-    <string name="connections_vm_step_desktop_body">Xfce4 користи мало ресурса и добро ради преко VNC.</string>
-    <string name="connections_vm_step_apps_body">Менаџер фајлова, текст едитор, приказивач слика, интернет прегледач, калкулатор.</string>
-    <string name="connections_section_desktops">Десктопи</string>
     <string name="connections_action_back">Назад</string>
-    <string name="connections_vnc_password_title">VNC лозинка</string>
     <string name="connections_action_local_terminal">Локални терминал</string>
     <string name="connections_action_tunnels">Тунели</string>
     <string name="connections_action_reauthenticate">Поново потврди идентитет</string>
@@ -336,8 +285,6 @@
     <string name="connections_spa_failed">Није успело након %1$d ms: %2$s</string>
     <string name="connections_section_general">Опште</string>
     <string name="connections_section_local_shell">Локална љуска</string>
-    <string name="connections_section_guest">Linux гост</string>
-    <string name="connections_guest_desc">Покреће право Линукс језгро на овом уређају, са сопственим кореним фајл системом и мрежом. Рут фајл систем се распакује (~512 MB) при првој употреби. Није потребан хост ни акредитиви.</string>
     <string name="connections_section_btserial">Bluetooth серијски</string>
     <string name="connections_btserial_desc">Повезивање са упареним Bluetooth-у-серијски адаптер (нпр. конзолни порт свича или рутера).</string>
     <string name="connections_btserial_device">Упарени уређај</string>
@@ -396,11 +343,6 @@
     <string name="connections_section_routing">Рутирање</string>
     <string name="connections_section_reconnect">Повежи се поново</string>
     <string name="connections_local_shell_android_desc">Покреће својствену Андроид љуску (/system/bin/sh). Приступа Андроид командама, фајл систему и root (ако је доступно).</string>
-    <string name="connections_local_shell_proot_desc">Покреће Алпајн Линукс љуску локално помоћу PRoot. Приликом прве употребе преузима минимални rootfs (~4MB). Није потребан root приступ или мрежна веза.</string>
-    <string name="connections_local_distro_label">Отвори у ОС</string>
-    <string name="connections_local_share_storage_title">Дели меморију уређаја</string>
-    <string name="connections_local_share_storage_description">Монтира дељену меморију у госту на /storage и /sdcard да би могао да приступи твојим датотекама. Важи за све локалне љуске при следећем покретању. Искључи да сакријеш слике и преузимања од госта.</string>
-    <string name="connections_local_distro_active_default">Активна дистрибуција (подразумевано)</string>
     <string name="connections_dropdown_select_provider">Изаберите пружаоца…</string>
     <string name="connections_helper_rclone_signin">Пријавите се у свом прегледачу приликом првог повезивања.</string>
     <string name="connections_helper_rclone_credentials">Унесите детаље налога за овог пружаоца, затим тапните Конфигуриши да сачувате и потврдите подешавања удаљеног.</string>
@@ -485,7 +427,6 @@
     <string name="connections_auth_confirm_otp">Потврди OTP пре слања</string>
     <string name="connections_auth_confirm_otp_desc">Приказује генерисани кôд да се потврди једним тапом, уместо да се аутоматски преда.</string>
     <string name="connections_vm_copied_short">Копирано</string>
-    <string name="connections_vm_terminal_not_found">Није пронађена Терминал апликација</string>
     <string name="connections_deeplink_confirm_title">Желите ли да се повеже?</string>
     <string name="connections_deeplink_confirm_message">Линк жели да се повеже на %1$s.</string>
     <string name="connections_deeplink_confirm_session">Линк жели да се повеже на %1$s и да прикачи сесију „%2$s“.</string>
@@ -500,9 +441,9 @@
     <string name="connections_identity_install_failed">Идентитет није могао да се инсталира: %1$s. Претходни је још увек на месту.</string>
     <string name="connections_identity_unreadable">Тај фајл није могао да се чита.</string>
     <string name="connections_toggle_forward_x11">Проследи X11 екран</string>
-    <string name="connections_helper_forward_x11">Тунелује удаљени порт 6010 ка X11 серверу на телефону, покреће инсталирано X11 радно окружење по потреби и извози DISPLAY=localhost:10.0 у SSH љуски.</string>
+    <string name="connections_helper_forward_x11">Тунелује удаљени порт 6010 ка порту 6010 на телефону, где мора да ради X11 сервер, и извози DISPLAY=localhost:10.0 у SSH љуски.</string>
     <string name="connections_toggle_forward_pulseaudio">Проследи PulseAudio</string>
-    <string name="connections_helper_forward_pulseaudio">Покреће PulseAudio мост на телефону, тунелује удаљени порт 14713 ка локалном порту 4713 и извози PULSE_SERVER=tcp:127.0.0.1:14713 у SSH љуски.</string>
+    <string name="connections_helper_forward_pulseaudio">Тунелује удаљени порт 14713 ка локалном порту 4713, где мора да ради PulseAudio сервер, и извози PULSE_SERVER=tcp:127.0.0.1:14713 у SSH љуски.</string>
     <string name="connections_toggle_persist_rediscovered_host">Сачувај поново откривену LAN адресу</string>
     <string name="connections_helper_persist_rediscovered_host">Ажурира профил када локални рачунар понуди исти SSH кључ домаћина на новој IPv4 адреси. Искључите да бисте се повезали преко откривене адресе само за ту сесију и задржали подешени домаћин (нпр. WireGuard IP).</string>
     <string name="connections_toggle_legacy_host_key_fallback">Понови покушај са старим ssh-rsa кључем домаћина</string>
@@ -516,7 +457,6 @@
     <string name="connections_helper_keyboard_layout_rdp">Објављује овај распоред RDP серверу и мапира унете знакове у његове скан-кодове.</string>
     <string name="connections_helper_keyboard_layout_spice">SPICE шаље сирове скан-кодове — изаберите распоред тастатуре подешен у гостујућој ВМ.</string>
     <string name="connections_shizuku_shell_label">Shizuku љуска</string>
-    <string name="connections_local_mode_proot">PRoot</string>
     <string name="connections_local_mode_android">Android</string>
     <string name="connections_local_mode_shizuku">Shizuku</string>
     <string name="connections_local_shell_shizuku_desc">Покреће привилеговану Андроид љуску (/system/bin/sh) преко сервиса Shizuku (ADB uid 2000 или root). Потребно је да Shizuku буде покренут и одобрен.</string>

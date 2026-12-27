@@ -2,15 +2,10 @@
 # Log4j2, and Unix sockets which are unavailable on Android)
 -ignorewarnings
 
-# Phase 2/3 distro infrastructure — keep class + member names so the
-# tagged Log.d / Log.e lines stay diagnosable when users hit edge
-# cases (stale pacman DB, partial pacman -Syu, etc.). Without this,
-# R8 can rename the classes/methods and stack-traces from these
-# code paths become impossible to map back to source.
--keep class sh.haven.core.local.ProotManager { *; }
--keep class sh.haven.core.local.DesktopManager { *; }
+# Keep class + member names so the tagged Log.d / Log.e lines stay
+# diagnosable. Without this, R8 can rename the classes/methods and stack
+# traces from these code paths become impossible to map back to source.
 -keep class sh.haven.core.local.LocalSessionManager { *; }
--keep class sh.haven.core.local.proot.** { *; }
 
 # Defensive: if any future AGP / library bump adds an
 # `-assumenosideeffects class android.util.Log { ... }` rule (which

@@ -17,14 +17,9 @@ import kotlin.concurrent.thread
  * device node — no per-app shim, every guest app (ssh, libfido2, browsers) sees
  * it, touch happens on the phone.
  *
- * This is the remote-host counterpart to [UsbProxyServer] (which serves the
- * proot guest over a LocalSocket): the proot guest can't be a usbip *client*
- * because the Android kernel ships no `vhci-hcd`, so usbip is the over-the-wire
- * path and the bespoke proxy stays the local-guest path.
- *
  * One shared server (one port) can export multiple devices at once, each
  * client's IMPORT request selecting one by busid ([export]/[unexport]) —
- * e.g. two concurrent on-device USB-drive VMs (#287). [start]/[stop] keep
+ * e.g. two drives at once. [start]/[stop] keep
  * the older single-device replace-everything behaviour for the remote-host
  * export. URBs are serialized **per (endpoint,
  * direction)** lane: same endpoint runs in submission order (a multi-frame

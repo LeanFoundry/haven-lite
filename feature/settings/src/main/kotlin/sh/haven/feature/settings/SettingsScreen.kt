@@ -33,7 +33,6 @@ import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.Sync
-import androidx.compose.material.icons.filled.Laptop
 import androidx.compose.material.icons.filled.Mouse
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.InstallMobile
@@ -56,9 +55,6 @@ import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.LockReset
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material.icons.filled.Reorder
-import androidx.compose.material.icons.filled.Usb
-import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material.icons.filled.ListAlt
 import androidx.compose.material.icons.filled.Image
@@ -144,7 +140,6 @@ import androidx.compose.ui.text.input.PlatformImeOptions
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -191,8 +186,6 @@ fun SettingsScreen(
     val updateCheckResult by viewModel.updateCheckResult.collectAsState()
     val updateCheckRunning by viewModel.updateCheckRunning.collectAsState()
     val updateInstallState by viewModel.updateInstallState.collectAsState()
-    val showLinuxVmCard by viewModel.showLinuxVmCard.collectAsState()
-    val showDesktopsCard by viewModel.showDesktopsCard.collectAsState()
     val lockTimeout by viewModel.lockTimeout.collectAsState()
     val fontSize by viewModel.terminalFontSize.collectAsState()
     val horizontalPadding by viewModel.terminalHorizontalPadding.collectAsState()
@@ -245,7 +238,6 @@ fun SettingsScreen(
     val desktopScrollSpeed by viewModel.desktopScrollSpeed.collectAsState()
     val desktopScrollInertia by viewModel.desktopScrollInertia.collectAsState()
     var showScrollSpeedDialog by remember { mutableStateOf(false) }
-    val gpuUseVenus by viewModel.gpuUseVenus.collectAsState()
     val bandwidthAutoSuggest by viewModel.bandwidthAutoSuggest.collectAsState()
     val terminalRightClick by viewModel.terminalRightClick.collectAsState()
     val terminalMouseDrag by viewModel.terminalMouseDrag.collectAsState()
@@ -263,12 +255,10 @@ fun SettingsScreen(
     val terminalShortcutToolbar by viewModel.terminalShortcutToolbar.collectAsState()
     val showTerminalTabBar by viewModel.showTerminalTabBar.collectAsState()
     val backupStatus by viewModel.backupStatus.collectAsState()
-    val waylandShellCommand by viewModel.waylandShellCommand.collectAsState()
     val mediaExtensions by viewModel.mediaExtensions.collectAsState()
     val terminalPromptChars by viewModel.terminalPromptChars.collectAsState()
     val terminalLocale by viewModel.terminalLocale.collectAsState()
     var showAuditLog by remember { mutableStateOf(false) }
-    var showProotInstallLog by remember { mutableStateOf(false) }
     var showFontUrlDialog by remember { mutableStateOf(false) }
     var showRecommendedFontsDialog by remember { mutableStateOf(false) }
     // Lifted to SettingsScreen scope so a dialog's confirm handler can
@@ -279,9 +269,6 @@ fun SettingsScreen(
     // the launched coroutine produced anything — silent install bug.
     val settingsScope = rememberCoroutineScope()
     var showLanguageDialog by remember { mutableStateOf(false) }
-    var showWaylandShellDialog by remember { mutableStateOf(false) }
-    var showProotIdleDialog by remember { mutableStateOf(false) }
-    val prootIdleMinutes by viewModel.prootIdleTimeoutMinutes.collectAsState()
     var showMediaExtensionsDialog by remember { mutableStateOf(false) }
     var showPromptCharsDialog by remember { mutableStateOf(false) }
     var showLocaleDialog by remember { mutableStateOf(false) }
@@ -329,7 +316,7 @@ fun SettingsScreen(
 
     val context = LocalContext.current
 
-    // #510: the terminal build ships no RDP client, no Wayland compositor and
+    // #510: the terminal build ships no RDP client and
     // no ffmpeg, so the settings that tune them are noise there — a toggle for
     // something that cannot run is worse than no toggle at all.
     //
@@ -419,10 +406,6 @@ fun SettingsScreen(
 
     if (showAuditLog) {
         AuditLogScreen(onBack = { showAuditLog = false })
-        return
-    }
-    if (showProotInstallLog) {
-        ProotInstallLogScreen(onBack = { showProotInstallLog = false })
         return
     }
     if (showFontUrlDialog) {
@@ -1013,16 +996,6 @@ fun SettingsScreen(
             checked = desktopScrollInertia,
             onCheckedChange = viewModel::setDesktopScrollInertia,
         )
-        // Selects the GPU stack for the native compositor.
-        if (nativeFeatures.wayland) {
-            SettingsToggleItem(
-                icon = Icons.Filled.DesktopWindows,
-                title = stringResource(R.string.settings_gpu_venus_title),
-                subtitle = stringResource(R.string.settings_gpu_venus_subtitle),
-                checked = gpuUseVenus,
-                onCheckedChange = viewModel::setGpuUseVenus,
-            )
-        }
         SettingsToggleItem(
             icon = Icons.Filled.CloudDownload,
             title = stringResource(R.string.settings_bandwidth_suggest_title),
@@ -1033,55 +1006,6 @@ fun SettingsScreen(
 
         }
         CollapsibleSettingsSection(stringResource(R.string.settings_section_connections_screen), settingsExpanded[5], { settingsExpanded[5] = !settingsExpanded[5] }) {
-        SettingsToggleItem(
-            icon = Icons.Filled.DesktopWindows,
-            title = stringResource(R.string.settings_show_desktops_title),
-            subtitle = stringResource(R.string.settings_show_desktops_subtitle),
-            checked = showDesktopsCard,
-            onCheckedChange = viewModel::setShowDesktopsCard,
-        )
-        SettingsToggleItem(
-            icon = Icons.Filled.Laptop,
-            title = stringResource(R.string.settings_show_linux_vm_title),
-            subtitle = stringResource(R.string.settings_show_linux_vm_subtitle),
-            checked = showLinuxVmCard,
-            onCheckedChange = viewModel::setShowLinuxVmCard,
-        )
-        // USB-to-guest is a privileged capability: once on, any app in the
-        // Linux guest can reach a USB device the agent attaches. Off by
-        // default; each attach still asks for consent on top of this.
-        val usbGuestExposure by viewModel.usbGuestExposureEnabled.collectAsState()
-        SettingsToggleItem(
-            icon = Icons.Filled.Usb,
-            title = stringResource(R.string.settings_usb_guest_title),
-            subtitle = stringResource(R.string.settings_usb_guest_subtitle),
-            checked = usbGuestExposure,
-            onCheckedChange = viewModel::setUsbGuestExposureEnabled,
-        )
-        // GPS-to-guest mirrors the USB toggle: once on, any process in the
-        // Linux guest can read the phone's GPS position via the NMEA bridge.
-        // Off by default; each attach still asks for consent on top of this.
-        val gpsGuestExposure by viewModel.gpsGuestExposureEnabled.collectAsState()
-        SettingsToggleItem(
-            icon = Icons.Filled.LocationOn,
-            title = stringResource(R.string.settings_gps_guest_title),
-            subtitle = stringResource(R.string.settings_gps_guest_subtitle),
-            checked = gpsGuestExposure,
-            onCheckedChange = viewModel::setGpsGuestExposureEnabled,
-        )
-        // Guest notifications (#851): once on, any process in the Linux guest
-        // can post into the phone's notification shade via haven-notify. Off
-        // by default; each attach still asks for consent, and a rate limiter
-        // caps spam once enabled.
-        val notifyGuestExposure by viewModel.notifyGuestExposureEnabled.collectAsState()
-        SettingsToggleItem(
-            icon = Icons.Filled.Notifications,
-            title = stringResource(R.string.settings_notify_guest_title),
-            subtitle = stringResource(R.string.settings_notify_guest_subtitle),
-            checked = notifyGuestExposure,
-            onCheckedChange = viewModel::setNotifyGuestExposureEnabled,
-        )
-
         // Tailscale peer discovery (#654): off stops the quad-100 LocalAPI
         // probe reading the peer list during scans; Tailscale itself is
         // untouched. On by default to keep the scan behaviour unchanged.
@@ -1092,18 +1016,6 @@ fun SettingsScreen(
             subtitle = stringResource(R.string.settings_tailscale_discovery_subtitle),
             checked = tailscaleDiscovery,
             onCheckedChange = viewModel::setTailscaleDiscoveryEnabled,
-        )
-
-        // Audio bridge (#257): play Linux app sound through the speaker via an
-        // in-guest PulseAudio daemon. Experimental — streams continuously while
-        // on, so it's off by default.
-        val audioBridge by viewModel.audioBridgeEnabled.collectAsState()
-        SettingsToggleItem(
-            icon = Icons.Filled.VolumeUp,
-            title = stringResource(R.string.settings_audio_bridge_title),
-            subtitle = stringResource(R.string.settings_audio_bridge_subtitle),
-            checked = audioBridge,
-            onCheckedChange = viewModel::setAudioBridgeEnabled,
         )
 
         }
@@ -1156,12 +1068,6 @@ fun SettingsScreen(
                 subtitle = stringResource(R.string.settings_view_connection_log_subtitle),
                 onClick = { showAuditLog = true },
             )
-            SettingsItem(
-                icon = Icons.Filled.ListAlt,
-                title = stringResource(R.string.settings_proot_install_log_title),
-                subtitle = stringResource(R.string.settings_proot_install_log_subtitle),
-                onClick = { showProotInstallLog = true },
-            )
             SettingsToggleItem(
                 icon = Icons.Filled.BugReport,
                 title = stringResource(R.string.settings_verbose_logging_title),
@@ -1204,25 +1110,6 @@ fun SettingsScreen(
 
         }
         CollapsibleSettingsSection(stringResource(R.string.settings_section_advanced), settingsExpanded[7], { settingsExpanded[7] = !settingsExpanded[7] }) {
-        // The command the native compositor launches.
-        if (nativeFeatures.wayland) {
-            SettingsItem(
-                icon = Icons.Filled.DesktopWindows,
-                title = stringResource(R.string.settings_wayland_shell_title),
-                subtitle = waylandShellCommand,
-                onClick = { showWaylandShellDialog = true },
-            )
-        }
-        SettingsItem(
-            icon = Icons.Filled.Timer,
-            title = stringResource(R.string.settings_proot_idle_title),
-            subtitle = if (prootIdleMinutes <= 0) {
-                stringResource(R.string.settings_proot_idle_off)
-            } else {
-                stringResource(R.string.settings_proot_idle_on, prootIdleMinutes)
-            },
-            onClick = { showProotIdleDialog = true },
-        )
         run {
             val context = LocalContext.current
             val helper = sh.haven.core.local.ShizukuHelper
@@ -1660,46 +1547,6 @@ fun SettingsScreen(
         )
     }
 
-    if (showWaylandShellDialog) {
-        var shellCmd by rememberSaveable { mutableStateOf(waylandShellCommand) }
-        val shellOptions = listOf("/bin/sh -l", "/bin/ash -l", "/bin/bash -l", "/bin/zsh", "/bin/fish")
-        AlertDialog(
-            onDismissRequest = { showWaylandShellDialog = false },
-            title = { Text(stringResource(R.string.settings_wayland_dialog_title)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        stringResource(R.string.settings_wayland_dialog_description),
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                    OutlinedTextField(
-                        value = shellCmd,
-                        onValueChange = { v -> shellCmd = v },
-                        label = { Text(stringResource(R.string.settings_wayland_shell_command_label)) },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    shellOptions.forEach { option ->
-                        FilterChip(
-                            selected = shellCmd == option,
-                            onClick = { shellCmd = option },
-                            label = { Text(option) },
-                        )
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    viewModel.setWaylandShellCommand(shellCmd)
-                    showWaylandShellDialog = false
-                }) { Text(stringResource(R.string.common_save)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showWaylandShellDialog = false }) { Text(stringResource(R.string.common_cancel)) }
-            },
-        )
-    }
-
     if (showMediaExtensionsDialog) {
         var extText by rememberSaveable { mutableStateOf(mediaExtensions) }
         AlertDialog(
@@ -2077,17 +1924,6 @@ fun SettingsScreen(
             onConfirm = { newRows ->
                 viewModel.setTerminalScrollbackRows(newRows)
                 showScrollbackRowsDialog = false
-            },
-        )
-    }
-
-    if (showProotIdleDialog) {
-        ProotIdleTimeoutDialog(
-            currentMinutes = prootIdleMinutes,
-            onDismiss = { showProotIdleDialog = false },
-            onConfirm = { minutes ->
-                viewModel.setProotIdleTimeoutMinutes(minutes)
-                showProotIdleDialog = false
             },
         )
     }
@@ -2747,7 +2583,6 @@ private fun AboutDialog(
                     "JSch" to "SSH/SFTP protocol — BSD",
                     "smbj" to "SMB/CIFS protocol — Apache-2.0",
                     "ConnectBot termlib" to "Terminal emulator — Apache-2.0",
-                    "PRoot" to "Local Linux shell — GPL-2.0",
                     "Jetpack Compose" to "UI toolkit — Apache-2.0",
                     "Hack Nerd Font Mono" to "Terminal default font — Hack (MIT/Bitstream Vera) + Nerd Fonts patcher (MIT) + Font Awesome (CC-BY 4.0) + Material Design Icons (Apache-2.0) + Devicons/Octicons/Codicons/Powerline/Pomicons/Seti UI (MIT) + Weather Icons (SIL OFL 1.1) + IEC Power Symbols (Public Domain). See NOTICE-Fonts.md.",
                 )
@@ -3507,63 +3342,6 @@ private fun ScrollbackRowsDialog(
                 )
                 presets.forEach { preset ->
                     val label = stringResource(R.string.settings_scrollback_rows_value, preset)
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { selected = preset }
-                            .padding(vertical = 6.dp),
-                    ) {
-                        RadioButton(
-                            selected = selected == preset,
-                            onClick = { selected = preset },
-                        )
-                        Text(label, modifier = Modifier.padding(start = 8.dp))
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = { onConfirm(selected) }) {
-                Text(stringResource(R.string.common_ok))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.common_cancel))
-            }
-        },
-    )
-}
-
-/**
- * Idle-timeout picker for the PRoot auto-stop (#409). Presets in minutes; 0 = off.
- */
-@Composable
-private fun ProotIdleTimeoutDialog(
-    currentMinutes: Int,
-    onDismiss: () -> Unit,
-    onConfirm: (Int) -> Unit,
-) {
-    val presets = listOf(0, 5, 15, 30, 60)
-    var selected by remember { mutableIntStateOf(currentMinutes) }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.settings_proot_idle_dialog_title)) },
-        text = {
-            Column(modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    text = stringResource(R.string.settings_proot_idle_dialog_body),
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(bottom = 12.dp),
-                )
-                presets.forEach { preset ->
-                    val label = if (preset <= 0) {
-                        stringResource(R.string.settings_proot_idle_off_label)
-                    } else {
-                        pluralStringResource(R.plurals.settings_proot_idle_minutes, preset, preset)
-                    }
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier

@@ -170,9 +170,6 @@ class WorkspaceViewModelTest {
         )
 
         val drafts = vm.captureFromSingletons("ws-new")
-        // Wayland adds a row only when the JNI lib is loaded, which it
-        // isn't under unit tests — so we assert exactly the 5 connected
-        // session items.
         assertEquals(5, drafts.size)
         assertEquals(
             listOf("p-ssh", "p-mosh", "p-local", "p-smb", "p-rdp"),

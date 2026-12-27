@@ -10,7 +10,6 @@
     <string name="common_edit">Bearbeiten</string>
     <string name="common_rename">Umbenennen</string>
     <string name="common_create">Erstellen</string>
-    <string name="common_connect">Verbinden</string>
     <string name="common_disconnect">Trennen</string>
     <string name="common_copy">Kopieren</string>
     <string name="common_paste">Einfügen</string>
@@ -23,8 +22,6 @@
     <string name="common_reset">Zurücksetzen</string>
     <string name="common_allow">Erlauben</string>
     <string name="common_not_now">Nicht jetzt</string>
-    <string name="common_add">Hinzufügen</string>
-    <string name="common_download">Herunterladen</string>
     <string name="common_unlock">Entsperren</string>
 
     <!-- Tab bar -->
@@ -86,7 +83,6 @@
     <!-- i18n sweep #210 -->
     <string name="terminal_link_open_failed">Kein App kann diesen Link öffnen</string>
     <string name="terminal_link_scheme_blocked">Blockierter Link (nicht unterstütztes Schema)</string>
-    <string name="terminal_local_vnc_failed">Lokaler Desktop konnte nicht gestartet werden</string>
     <string name="terminal_attach_title">Anhängen</string>
     <string name="terminal_attach_send_file">Datei senden</string>
     <string name="terminal_attach_send_file_desc">Auf Remote hochladen und Pfad einfügen</string>

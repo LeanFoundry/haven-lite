@@ -45,23 +45,21 @@ class ProtectedItemKeyTest {
     }
 
     @Test
-    fun `namespaced keys isolate connections distros and system vms`() = runBlocking {
+    fun `pinning and locking one connection leaves the others alone`() = runBlocking {
         val repo = repo()
-        val connKey = ProtectedItemKey.connection("ubuntu")
-        val distroKey = ProtectedItemKey.distro("ubuntu")
-        val vmKey = ProtectedItemKey.systemVm("ubuntu")
+        val pinned = ProtectedItemKey.connection("ubuntu")
+        val locked = ProtectedItemKey.connection("debian")
 
-        repo.toggleItemPinned(connKey)
-        repo.setItemLocked(vmKey, true)
+        repo.toggleItemPinned(pinned)
+        repo.setItemLocked(locked, true)
 
-        assertEquals(setOf(connKey), repo.pinnedItemKeys.first())
-        assertTrue(repo.isItemLocked(vmKey))
-        assertFalse(repo.isItemLocked(connKey))
-        assertFalse(repo.isItemLocked(distroKey))
+        assertEquals(setOf(pinned), repo.pinnedItemKeys.first())
+        assertTrue(repo.isItemLocked(locked))
+        assertFalse(repo.isItemLocked(pinned))
 
-        repo.clearProtectedItem(vmKey)
-        assertFalse(repo.isItemLocked(vmKey))
-        assertEquals(setOf(connKey), repo.pinnedItemKeys.first())
+        repo.clearProtectedItem(locked)
+        assertFalse(repo.isItemLocked(locked))
+        assertEquals(setOf(pinned), repo.pinnedItemKeys.first())
     }
 
     @Test

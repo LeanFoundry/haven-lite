@@ -10,7 +10,6 @@
     <string name="common_edit">Modifier</string>
     <string name="common_rename">Renommer</string>
     <string name="common_create">Créer</string>
-    <string name="common_connect">Connecter</string>
     <string name="common_disconnect">Déconnecter</string>
     <string name="common_copy">Copier</string>
     <string name="common_paste">Coller</string>
@@ -23,8 +22,6 @@
     <string name="common_reset">Réinitialiser</string>
     <string name="common_allow">Autoriser</string>
     <string name="common_not_now">Pas maintenant</string>
-    <string name="common_add">Ajouter</string>
-    <string name="common_download">Télécharger</string>
     <string name="common_unlock">Déverrouiller</string>
 
     <!-- Tab bar -->
@@ -86,7 +83,6 @@
     <!-- i18n sweep #210 -->
     <string name="terminal_link_open_failed">Aucune application ne peut ouvrir ce lien</string>
     <string name="terminal_link_scheme_blocked">Lien bloqué (schéma non pris en charge)</string>
-    <string name="terminal_local_vnc_failed">Impossible de démarrer le bureau local</string>
     <string name="terminal_attach_title">Joindre</string>
     <string name="terminal_attach_send_file">Envoyer un fichier</string>
     <string name="terminal_attach_send_file_desc">Téléverser sur le serveur distant et coller son chemin</string>

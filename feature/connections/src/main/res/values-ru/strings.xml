@@ -10,7 +10,6 @@
     <string name="common_edit">Изменить</string>
     <string name="common_rename">Переименовать</string>
     <string name="common_create">Создать</string>
-    <string name="common_connect">Подключить</string>
     <string name="connections_connect_without_saving">Подключиться без сохранения</string>
     <string name="common_disconnect">Отключить</string>
     <string name="common_copy">Копировать</string>
@@ -24,8 +23,6 @@
     <string name="common_reset">Сбросить</string>
     <string name="common_allow">Разрешить</string>
     <string name="common_not_now">Не сейчас</string>
-    <string name="common_add">Добавить</string>
-    <string name="common_download">Скачать</string>
     <string name="common_unlock">Разблокировать</string>
 
     <!-- Common strings (shared across features) -->
@@ -48,11 +45,6 @@
     <string name="connections_status_connected">Подключено</string>
     <string name="connections_status_error">Ошибка</string>
     <string name="connections_status_disconnected">Отключено</string>
-
-    <!-- Connection tree item -->
-    <string name="connections_proot_label">PRoot Alpine Linux</string>
-    <string name="connections_launch_desktop">Запустить рабочий стол</string>
-    <string name="connections_setup_desktop">Настроить рабочий стол</string>
 
     <!-- Connection context menu -->
     <string name="connections_menu_port_forwards">Проброс портов</string>
@@ -102,22 +94,6 @@
     <!-- Rename dialog -->
     <string name="connections_rename_title">Переименовать подключение</string>
 
-    <!-- Linux VM card -->
-    <string name="connections_linux_vm">Linux VM</string>
-    <string name="connections_vm_tap_to_setup">Нажмите для настройки</string>
-    <string name="connections_vm_status_active">Активна</string>
-    <string name="connections_vm_refresh">Обновить статус VM</string>
-
-    <!-- Desktop setup dialog -->
-    <string name="connections_desktop_setup_title">Настройка рабочего стола</string>
-    <string name="connections_desktop_wayland_description">Установить Wayland-композитор в среде PRoot. Экспериментально — используется программный рендеринг.</string>
-    <string name="connections_desktop_openbox_description">Установить рабочий стол и VNC-сервер в среде PRoot. Openbox минималистичен — меню приложений по правому клику.</string>
-    <string name="connections_desktop_vnc_description">Установить рабочий стол и VNC-сервер в среде PRoot.</string>
-    <string name="connections_desktop_vnc_password">Пароль VNC</string>
-    <string name="connections_desktop_shell">Оболочка</string>
-    <string name="connections_desktop_installed">Рабочий стол установлен. Подключение к VNC\u2026</string>
-    <string name="connections_desktop_setup_failed">Ошибка настройки: %1$s</string>
-
     <!-- New group dialog -->
     <string name="connections_new_group_title">Новая группа</string>
     <string name="connections_group_name">Имя группы</string>
@@ -129,14 +105,7 @@
     <string name="connections_menu_launch_all">Запустить все</string>
     <string name="connections_menu_delete_group">Удалить группу</string>
     <string name="connections_new_group_action">Новая группа</string>
-    <string name="connections_desktop_addons_header">Функции рабочего стола (необязательно)</string>
     <string name="connections_menu_duplicate">Дублировать</string>
-    <string name="connections_desktops_title">Рабочие столы</string>
-    <string name="connections_desktop_start">Запустить</string>
-    <string name="connections_desktop_stop">Остановить</string>
-    <string name="connections_desktop_native_running">Нативный композитор</string>
-    <string name="connections_desktop_uninstall_title">Удалить рабочий стол?</string>
-    <string name="connections_desktop_uninstall_message">Удалить %1$s? Пакеты будут удалены из окружения PRoot.</string>
     <string name="connections_use_android_shell">Использовать нативную оболочку Android</string>
     <!-- Backfilled translations (i18n drift fix) -->
     <string name="connections_new_session_create">Создать</string>
@@ -199,25 +168,9 @@
     <string name="connections_password_title">Подключение к %1$s</string>
     <string name="connections_password_button">Подключиться</string>
 
-
     <string name="connections_ki_submit">Отправить</string>
 
-    <string name="connections_vm_title">Linux VM</string>
-    <string name="connections_vm_detected_services">Обнаруженные службы</string>
-    <string name="connections_vm_quick_setup">Быстрая настройка</string>
-    <string name="connections_vm_copy_install">Скопировать команду установки</string>
-    <string name="connections_vm_view_script">Показать скрипт</string>
-    <string name="connections_vm_step_start">1. Запустите Linux VM</string>
-    <string name="connections_vm_open_terminal">Открыть приложение «Терминал»</string>
-    <string name="connections_vm_step_open_port">2. Откройте порт 8022</string>
-    <string name="connections_vm_step_password">3. Задайте пароль и установите SSH</string>
-    <string name="connections_vm_step_vnc">4. Установите сервер VNC (необязательно)</string>
-    <string name="connections_vm_step_desktop">5. Установите рабочий стол (необязательно)</string>
-    <string name="connections_vm_step_apps">6. Установите приложения рабочего стола (необязательно)</string>
-
-    <string name="connections_section_desktops">Рабочие столы</string>
     <string name="connections_action_back">Назад</string>
-    <string name="connections_vnc_password_title">Пароль VNC</string>
     <string name="connections_action_local_terminal">Локальный терминал</string>
     <string name="connections_action_tunnels">Туннели</string>
     <string name="connections_action_reauthenticate">Пройти проверку заново</string>
@@ -237,17 +190,6 @@
     <string name="connections_ki_response_fallback">Ответ</string>
     <string name="connections_ki_title_additional">Требуется дополнительная проверка</string>
     <string name="connections_ki_title_server">Запрос сервера</string>
-    <string name="connections_vm_install_blurb">Устанавливает SSH, VNC, рабочий стол Xfce4 и приложения (браузер, редактор, файловый менеджер):</string>
-    <string name="connections_vm_copied">Скопировано в буфер обмена</string>
-    <string name="connections_vm_show_steps">Показать шаги настройки</string>
-    <string name="connections_vm_hide_steps">Скрыть шаги настройки</string>
-    <string name="connections_vm_step_start_body">Откройте приложение «Терминал» Android, чтобы загрузить ВМ.</string>
-    <string name="connections_vm_step_open_port_body">В настройках приложения «Терминал» добавьте порт 8022 в список прослушиваемых портов.</string>
-    <string name="connections_vm_step_password_body">Выполните в приложении «Терминал». Вам предложат задать пароль для пользователя droid.</string>
-    <string name="connections_vm_step_password_hint">Затем подключитесь: droid@localhost:8022</string>
-    <string name="connections_vm_step_vnc_body">Для доступа к удалённому рабочему столу через вкладку Desktop в haven-lite.</string>
-    <string name="connections_vm_step_desktop_body">Xfce4 лёгкий и хорошо работает через VNC.</string>
-    <string name="connections_vm_step_apps_body">Файловый менеджер, текстовый редактор, просмотрщик изображений, браузер, калькулятор.</string>
 
     <!-- #133 phase 2b: cert renewal status banner (en fallback) -->
     <string name="connections_renewing_cert">Обновление сертификата %1$s через %2$s…</string>
@@ -343,8 +285,6 @@
     <string name="connections_helper_bind_address">Привязать исходящее соединение к этому локальному адресу (ssh -b). Только прямые подключения.</string>
     <string name="connections_section_general">Общие</string>
     <string name="connections_section_local_shell">Локальная оболочка</string>
-    <string name="connections_section_guest">Гостевая Linux</string>
-    <string name="connections_guest_desc">Запускает настоящее ядро Linux на этом устройстве, со своей корневой файловой системой и сетью. Корневая ФС распаковывается (~512 МБ) при первом использовании. Хост и учётные данные не нужны.</string>
     <string name="connections_section_cloud_storage">Облачное хранилище</string>
     <string name="connections_section_vnc">Настройки VNC</string>
     <string name="connections_section_rdp">Настройки RDP</string>
@@ -357,7 +297,6 @@
     <string name="connections_section_routing">Маршрутизация</string>
     <string name="connections_section_reconnect">Переподключение</string>
     <string name="connections_local_shell_android_desc">Запускает встроенную оболочку Android (/system/bin/sh). Доступ к командам Android, файловой системе и root (если доступен).</string>
-    <string name="connections_local_shell_proot_desc">Запускает оболочку Alpine Linux локально через PRoot. При первом использовании загружает минимальный rootfs (~4 МБ). Root и сетевое подключение не нужны.</string>
     <string name="connections_dropdown_select_provider">Выберите поставщика…</string>
     <string name="connections_helper_rclone_signin">Войдите через браузер при первом подключении.</string>
     <string name="connections_helper_rclone_credentials">Введите данные учётной записи этого провайдера, затем нажмите «Настроить», чтобы сохранить и проверить удалённое хранилище.</string>
@@ -397,7 +336,6 @@
     <string name="connections_forget_password">Забыть сохранённый пароль</string>
     <string name="connections_forget_password_title">Забыть сохранённый пароль?</string>
     <string name="connections_forget_password_message">Удалить сохранённый SSH-пароль для \"%1$s\"? При следующем подключении он будет запрошен снова.</string>
-    <string name="connections_desktop_installing">Установка рабочего стола…</string>
     <string name="connections_toggle_password_only">Использовать только пароль</string>
     <string name="connections_helper_password_only">Никогда не предлагать сохранённые SSH-ключи этому серверу — аутентифицироваться только по паролю (и клавиатурно-интерактивному методу). Используйте для сервера без ключей, чтобы запрашивался пароль, а не происходил молчаливый сбой попыток ключей.</string>
     <string name="connections_ssh_key_none_hint">SSH-ключей пока нет — добавьте или создайте один на вкладке «Ключи», затем прикрепите его здесь.</string>
@@ -467,12 +405,6 @@
     <string name="connections_auth_confirm_otp">Подтверждать OTP перед отправкой</string>
     <string name="connections_auth_confirm_otp_desc">Показывать сгенерированный код для подтверждения одним касанием вместо автоматической отправки.</string>
     <string name="connections_vm_copied_short">Скопировано</string>
-    <string name="connections_vm_terminal_not_found">Приложение «Терминал» не найдено</string>
-    <string name="connections_local_distro_label">Открыть в ОС</string>
-    <string name="connections_local_share_storage_title">Открыть доступ к хранилищу устройства</string>
-    <string name="connections_local_share_storage_description">Подключает общее хранилище в гостевой системе в /storage и /sdcard, чтобы она могла читать ваши файлы. Применяется ко всем локальным оболочкам при следующем запуске. Отключите, чтобы скрыть фото и загрузки от гостевой системы.</string>
-    <string name="connections_local_distro_active_default">Активный дистрибутив (по умолчанию)</string>
-
 
     <!-- Email accounts (Proton / IMAP-SMTP) -->
 
@@ -566,9 +498,9 @@
     <string name="connections_field_glkvm_layout">Раскладка клавиатуры цели</string>
     <string name="connections_helper_glkvm">GLKVM (KVM в стиле PiKVM через HTTPS) — управляет физической мышью и клавиатурой целевой машины. TLS использует доверие при первом использовании; раскладка клавиатуры цели определяет вводимые символы. Через SSH-туннель или профиль WireGuard/Tailscale доступен и из-за пределами LAN.</string>
     <string name="connections_toggle_forward_x11">Перенаправлять дисплей X11</string>
-    <string name="connections_helper_forward_x11">Туннелирует удалённый порт 6010 на X11-сервер телефона, при необходимости запускает установленный рабочий стол X11 и экспортирует DISPLAY=localhost:10.0 в оболочке SSH.</string>
+    <string name="connections_helper_forward_x11">Туннелирует удалённый порт 6010 на порт 6010 телефона, где должен работать X11-сервер, и экспортирует DISPLAY=localhost:10.0 в оболочке SSH.</string>
     <string name="connections_toggle_forward_pulseaudio">Перенаправлять PulseAudio</string>
-    <string name="connections_helper_forward_pulseaudio">Запускает мост PulseAudio на телефоне, туннелирует удалённый порт 14713 на локальный порт 4713 и экспортирует PULSE_SERVER=tcp:127.0.0.1:14713 в оболочке SSH.</string>
+    <string name="connections_helper_forward_pulseaudio">Туннелирует удалённый порт 14713 на локальный порт 4713, где должен работать сервер PulseAudio, и экспортирует PULSE_SERVER=tcp:127.0.0.1:14713 в оболочке SSH.</string>
     <string name="connections_toggle_persist_rediscovered_host">Сохранять переобнаруженный LAN-адрес</string>
     <string name="connections_helper_persist_rediscovered_host">Обновлять профиль, когда локальный узел предъявляет тот же SSH-ключ хоста по новому адресу IPv4. Отключите, чтобы подключаться по найденному адресу только на время сеанса и сохранять настроенный хост (например, IP WireGuard).</string>
     <string name="connections_toggle_legacy_host_key_fallback">Повторить с устаревшим ключом хоста ssh-rsa</string>
@@ -584,7 +516,6 @@
     <string name="connections_helper_keyboard_layout_rdp">Сообщает эту раскладку RDP-серверу и преобразует вводимые символы в её скан-коды.</string>
     <string name="connections_helper_keyboard_layout_spice">SPICE передаёт прямые скан-коды — выберите раскладку клавиатуры, настроенную внутри гостевой ВМ.</string>
     <string name="connections_shizuku_shell_label">Оболочка Shizuku</string>
-    <string name="connections_local_mode_proot">PRoot</string>
     <string name="connections_local_mode_android">Android</string>
     <string name="connections_local_mode_shizuku">Shizuku</string>
     <string name="connections_local_shell_shizuku_desc">Запускает привилегированную оболочку Android (/system/bin/sh) через Shizuku (ADB uid 2000 или root). Требуется запущенный и авторизованный сервис Shizuku.</string>

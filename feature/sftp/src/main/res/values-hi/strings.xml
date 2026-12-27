@@ -10,7 +10,6 @@
     <string name="common_edit">संपादित करें</string>
     <string name="common_rename">नाम बदलें</string>
     <string name="common_create">बनाएँ</string>
-    <string name="common_connect">कनेक्ट करें</string>
     <string name="common_disconnect">डिस्कनेक्ट करें</string>
     <string name="common_copy">कॉपी करें</string>
     <string name="common_paste">पेस्ट करें</string>
@@ -23,8 +22,6 @@
     <string name="common_reset">रीसेट करें</string>
     <string name="common_allow">अनुमति दें</string>
     <string name="common_not_now">अभी नहीं</string>
-    <string name="common_add">जोड़ें</string>
-    <string name="common_download">डाउनलोड करें</string>
     <string name="common_unlock">अनलॉक करें</string>
 
     <!-- SftpScreen navigation -->
@@ -295,7 +292,6 @@
     <string name="sftp_encrypt_action">एन्क्रिप्ट करें</string>
     <string name="sftp_age_no_identity">कोई age पहचान नहीं। कुंजियाँ टैब में एक बनाएँ, या कोई प्राप्तकर्ता पेस्ट करें।</string>
     <string name="sftp_age_failed">age ऑपरेशन विफल — गलत कुंजी या खराब फ़ाइल</string>
-    <string name="sftp_open_usb_drive">USB ड्राइव खोलें…</string>
     <string name="sftp_add_folder_location">फ़ोल्डर स्थान जोड़ें</string>
     <string name="sftp_saf_grant_failed">उस फ़ोल्डर तक पहुँच बनाए नहीं रखी जा सकी</string>
     <string name="sftp_remove_folder_location">फ़ोल्डर स्थान हटाएँ</string>

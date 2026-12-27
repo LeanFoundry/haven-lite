@@ -10,7 +10,6 @@
     <string name="common_edit">编辑</string>
     <string name="common_rename">重命名</string>
     <string name="common_create">创建</string>
-    <string name="common_connect">连接</string>
     <string name="connections_connect_without_saving">不保存并连接</string>
     <string name="common_disconnect">断开</string>
     <string name="common_copy">复制</string>
@@ -24,8 +23,6 @@
     <string name="common_reset">重置</string>
     <string name="common_allow">允许</string>
     <string name="common_not_now">暂不</string>
-    <string name="common_add">添加</string>
-    <string name="common_download">下载</string>
     <string name="common_unlock">解锁</string>
 
     <!-- Common strings (shared across features) -->
@@ -48,11 +45,6 @@
     <string name="connections_status_connected">已连接</string>
     <string name="connections_status_error">错误</string>
     <string name="connections_status_disconnected">已断开</string>
-
-    <!-- Connection tree item -->
-    <string name="connections_proot_label">PRoot Alpine Linux</string>
-    <string name="connections_launch_desktop">启动桌面</string>
-    <string name="connections_setup_desktop">设置桌面</string>
 
     <!-- Connection context menu -->
     <string name="connections_menu_port_forwards">端口转发</string>
@@ -102,22 +94,6 @@
     <!-- Rename dialog -->
     <string name="connections_rename_title">重命名连接</string>
 
-    <!-- Linux VM card -->
-    <string name="connections_linux_vm">Linux 虚拟机</string>
-    <string name="connections_vm_tap_to_setup">点击以设置</string>
-    <string name="connections_vm_status_active">活动中</string>
-    <string name="connections_vm_refresh">刷新虚拟机状态</string>
-
-    <!-- Desktop setup dialog -->
-    <string name="connections_desktop_setup_title">设置桌面</string>
-    <string name="connections_desktop_wayland_description">在 PRoot 环境中安装 Wayland 合成器。实验性功能——使用软件渲染。</string>
-    <string name="connections_desktop_openbox_description">在 PRoot 环境中安装桌面环境和 VNC 服务器。Openbox 是最小化的——右键点击桌面打开应用菜单。</string>
-    <string name="connections_desktop_vnc_description">在 PRoot 环境中安装桌面环境和 VNC 服务器。</string>
-    <string name="connections_desktop_vnc_password">VNC 密码</string>
-    <string name="connections_desktop_shell">终端</string>
-    <string name="connections_desktop_installed">桌面已安装。正在连接 VNC\u2026</string>
-    <string name="connections_desktop_setup_failed">设置失败：%1$s</string>
-
     <!-- New group dialog -->
     <string name="connections_new_group_title">新建分组</string>
     <string name="connections_group_name">分组名称</string>
@@ -129,14 +105,7 @@
     <string name="connections_menu_launch_all">全部启动</string>
     <string name="connections_menu_delete_group">删除分组</string>
     <string name="connections_new_group_action">新建分组</string>
-    <string name="connections_desktop_addons_header">桌面功能（可选）</string>
     <string name="connections_menu_duplicate">复制连接</string>
-    <string name="connections_desktops_title">桌面</string>
-    <string name="connections_desktop_start">启动</string>
-    <string name="connections_desktop_stop">停止</string>
-    <string name="connections_desktop_native_running">原生合成器</string>
-    <string name="connections_desktop_uninstall_title">卸载桌面？</string>
-    <string name="connections_desktop_uninstall_message">卸载 %1$s？将从 PRoot 环境中移除相关包。</string>
     <string name="connections_use_android_shell">使用原生 Android shell</string>
     <!-- Backfilled translations (i18n drift fix) -->
     <string name="connections_new_session_create">创建</string>
@@ -281,39 +250,12 @@
     <string name="connections_password_remember_passphrase">记住密钥口令</string>
     <string name="connections_password_leave_empty_for_key">留空以使用 SSH 密钥连接</string>
 
-
     <string name="connections_ki_submit">提交</string>
     <string name="connections_ki_response_fallback">回答</string>
     <string name="connections_ki_title_additional">需要进一步的认证</string>
     <string name="connections_ki_title_server">服务器提示</string>
 
-    <string name="connections_vm_title">Linux 虚拟机</string>
-    <string name="connections_vm_detected_services">已检测到的服务</string>
-    <string name="connections_vm_quick_setup">快速设置</string>
-    <string name="connections_vm_copy_install">复制安装命令</string>
-    <string name="connections_vm_view_script">查看脚本</string>
-    <string name="connections_vm_step_start">1. 启动 Linux 虚拟机</string>
-    <string name="connections_vm_open_terminal">打开终端应用</string>
-    <string name="connections_vm_step_open_port">2. 开放 8022 端口</string>
-    <string name="connections_vm_step_password">3. 设置密码并安装 SSH</string>
-    <string name="connections_vm_step_vnc">4. 安装 VNC 服务器（可选）</string>
-    <string name="connections_vm_step_desktop">5. 安装桌面环境（可选）</string>
-    <string name="connections_vm_step_apps">6. 安装桌面应用（可选）</string>
-    <string name="connections_vm_install_blurb">一键安装 SSH、VNC、Xfce4 桌面以及常用应用（浏览器、编辑器、文件管理器）：</string>
-    <string name="connections_vm_copied">已复制到剪贴板</string>
-    <string name="connections_vm_show_steps">显示设置步骤</string>
-    <string name="connections_vm_hide_steps">隐藏设置步骤</string>
-    <string name="connections_vm_step_start_body">打开 Android 终端应用以启动虚拟机。</string>
-    <string name="connections_vm_step_open_port_body">在终端应用的设置中，将 8022 端口添加到监听端口列表。</string>
-    <string name="connections_vm_step_password_body">在终端应用中运行。系统会提示为 droid 用户设置密码。</string>
-    <string name="connections_vm_step_password_hint">然后通过 droid@localhost:8022 连接</string>
-    <string name="connections_vm_step_vnc_body">用于通过 haven-lite 的桌面标签页进行远程桌面访问。</string>
-    <string name="connections_vm_step_desktop_body">Xfce4 轻量且通过 VNC 表现良好。</string>
-    <string name="connections_vm_step_apps_body">文件管理器、文本编辑器、图片查看器、浏览器、计算器。</string>
-
-    <string name="connections_section_desktops">桌面</string>
     <string name="connections_action_back">返回</string>
-    <string name="connections_vnc_password_title">VNC 密码</string>
     <string name="connections_action_local_terminal">本地终端</string>
     <string name="connections_action_tunnels">隧道</string>
     <string name="connections_action_reauthenticate">重新认证</string>
@@ -341,8 +283,6 @@
     <string name="connections_dropdown_cloudflare_tunnel">Cloudflare Tunnel</string>
     <string name="connections_section_general">常规</string>
     <string name="connections_section_local_shell">本地 Shell</string>
-    <string name="connections_section_guest">Linux 虚拟机</string>
-    <string name="connections_guest_desc">在此设备上引导真实的 Linux 内核，拥有独立的根文件系统和网络。首次使用时解压根文件系统（约 512 MB）。无需主机或登录凭据。</string>
     <string name="connections_section_cloud_storage">云存储</string>
     <string name="connections_section_vnc">VNC 设置</string>
     <string name="connections_section_rdp">RDP 设置</string>
@@ -355,7 +295,6 @@
     <string name="connections_section_routing">路由</string>
     <string name="connections_section_reconnect">重新连接</string>
     <string name="connections_local_shell_android_desc">运行原生 Android shell (/system/bin/sh)。可访问 Android 命令、文件系统和 root（如果可用）。</string>
-    <string name="connections_local_shell_proot_desc">通过 PRoot 在本地运行 Alpine Linux shell。首次使用时下载最小 rootfs（约 4MB）。无需 root 或网络连接。</string>
     <string name="connections_dropdown_select_provider">选择提供商…</string>
     <string name="connections_helper_rclone_signin">首次连接时通过浏览器登录。</string>
     <string name="connections_helper_rclone_credentials">输入此提供商的账户信息，然后点按配置以保存并验证远程。</string>
@@ -395,7 +334,6 @@
     <string name="connections_forget_password">忘记已保存的密码</string>
     <string name="connections_forget_password_title">忘记已保存的密码？</string>
     <string name="connections_forget_password_message">清除"%1$s"已保存的 SSH 密码？以后连接时将重新提示输入。</string>
-    <string name="connections_desktop_installing">正在安装桌面…</string>
     <string name="connections_toggle_password_only">仅使用密码</string>
     <string name="connections_helper_password_only">不向此服务器提供已保存的 SSH 密钥——仅使用密码（及键盘交互）进行身份验证。用于仅支持密码的服务器，避免静默失败的密钥尝试。</string>
     <string name="connections_ssh_key_none_hint">暂无 SSH 密钥——请在密钥标签页添加或生成一个，然后在此处附加。</string>
@@ -465,12 +403,6 @@
     <string name="connections_auth_confirm_otp">发送前确认 OTP</string>
     <string name="connections_auth_confirm_otp_desc">显示生成的验证码供一键确认，而非自动提交。</string>
     <string name="connections_vm_copied_short">已复制</string>
-    <string name="connections_vm_terminal_not_found">未找到终端应用</string>
-    <string name="connections_local_distro_label">在系统中打开</string>
-    <string name="connections_local_share_storage_title">共享设备存储</string>
-    <string name="connections_local_share_storage_description">将你的共享存储挂载到客户机的 /storage 和 /sdcard，使其能够访问你的文件。下次启动时对所有本地 shell 生效。关闭可向客户机隐藏你的照片和下载内容。</string>
-    <string name="connections_local_distro_active_default">活动发行版（默认）</string>
-
 
     <!-- Email account (embedded mail) -->
 
@@ -564,9 +496,9 @@
     <string name="connections_field_glkvm_layout">目标键盘布局</string>
     <string name="connections_helper_glkvm">GLKVM（基于 HTTPS 的 PiKVM 式 KVM）— 直接操控目标机的物理鼠标和键盘。TLS 使用首次信任；录入的字符由目标机的键盘布局决定。通过 SSH 隧道或 WireGuard/Tailscale 配置文件即可从局域网之外访问。</string>
     <string name="connections_toggle_forward_x11">转发 X11 显示</string>
-    <string name="connections_helper_forward_x11">将远程端口 6010 隧道转发到手机的 X11 服务器，按需启动已安装的 X11 桌面，并在 SSH shell 中导出 DISPLAY=localhost:10.0。</string>
+    <string name="connections_helper_forward_x11">将远程端口 6010 隧道转发到手机的 6010 端口（该端口上需运行 X11 服务器），并在 SSH shell 中导出 DISPLAY=localhost:10.0。</string>
     <string name="connections_toggle_forward_pulseaudio">转发 PulseAudio</string>
-    <string name="connections_helper_forward_pulseaudio">启动手机的 PulseAudio 音频桥接，将远程端口 14713 隧道转发到本地端口 4713，并在 SSH shell 中导出 PULSE_SERVER=tcp:127.0.0.1:14713。</string>
+    <string name="connections_helper_forward_pulseaudio">将远程端口 14713 隧道转发到本地端口 4713（该端口上需运行 PulseAudio 服务器），并在 SSH shell 中导出 PULSE_SERVER=tcp:127.0.0.1:14713。</string>
     <string name="connections_toggle_persist_rediscovered_host">保存重新发现的局域网地址</string>
     <string name="connections_helper_persist_rediscovered_host">当本地机器在新的 IPv4 地址上出示相同的 SSH 主机密钥时更新配置。关闭后仅在当前会话使用重新发现的地址连接，并保留已配置的主机地址（例如 WireGuard IP）。</string>
     <string name="connections_toggle_legacy_host_key_fallback">使用旧式 ssh-rsa 主机密钥重试</string>
@@ -582,7 +514,6 @@
     <string name="connections_helper_keyboard_layout_rdp">向 RDP 服务器声明此键盘布局，并将输入字符映射为对应扫描码。</string>
     <string name="connections_helper_keyboard_layout_spice">SPICE 发送原始扫描码，请选择客户机虚拟机内配置的键盘布局。</string>
     <string name="connections_shizuku_shell_label">Shizuku shell</string>
-    <string name="connections_local_mode_proot">PRoot</string>
     <string name="connections_local_mode_android">Android</string>
     <string name="connections_local_mode_shizuku">Shizuku</string>
     <string name="connections_local_shell_shizuku_desc">通过 Shizuku（ADB uid 2000 或 root）运行特权 Android shell (/system/bin/sh)。需要 Shizuku 正在运行且已授权。</string>

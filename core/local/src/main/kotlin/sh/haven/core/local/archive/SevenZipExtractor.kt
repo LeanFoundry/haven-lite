@@ -19,7 +19,7 @@ import java.util.zip.InflaterInputStream
  * (unRAR is license-restricted). Header-encrypted archives (`-mhe=on`) are
  * detected and reported — [list7zEntries] returns
  * [SevenZipListOutcome.HeaderEncrypted], [extract7zSafely] refuses before
- * writing — and routed to the guest tools by [routeArchive]; 7z has no
+ * writing — and refused by [routeArchive]; 7z has no
  * content encryption, so the header is the only encrypted part there is.
  *
  * Hygiene mirrors [extractZipSafely]: a pre-pass refuses absolute paths and

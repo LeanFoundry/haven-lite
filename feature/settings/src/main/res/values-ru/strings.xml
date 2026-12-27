@@ -10,7 +10,6 @@
     <string name="common_edit">Изменить</string>
     <string name="common_rename">Переименовать</string>
     <string name="common_create">Создать</string>
-    <string name="common_connect">Подключить</string>
     <string name="common_disconnect">Отключить</string>
     <string name="common_copy">Копировать</string>
     <string name="common_paste">Вставить</string>
@@ -23,8 +22,6 @@
     <string name="common_reset">Сбросить</string>
     <string name="common_allow">Разрешить</string>
     <string name="common_not_now">Не сейчас</string>
-    <string name="common_add">Добавить</string>
-    <string name="common_download">Скачать</string>
     <string name="common_unlock">Разблокировать</string>
 
     <!-- Top-level screen -->
@@ -83,18 +80,11 @@
     <string name="settings_navigation_tabs_subtitle">Измените порядок вкладок и выберите, какие из них показывать</string>
 
     <!-- Wayland section -->
-    <string name="settings_wayland_shell_title">Оболочка рабочего стола Wayland</string>
-    <string name="settings_proot_idle_title">Автоостановка простаивающего гостя Linux</string>
-    <string name="settings_proot_idle_off">Выключено — гость Linux работает, пока вы его не остановите</string>
-    <string name="settings_proot_idle_on">Останавливает гостя через %1$d мин после выхода из haven-lite (запущенная гостевая служба удерживает его)</string>
-    <string name="settings_proot_idle_dialog_title">Автоостановка простаивающего гостя Linux</string>
-    <string name="settings_proot_idle_dialog_body">Когда haven-lite пробыл в фоне столько времени, остановить терминалы и рабочие столы гостя Linux, чтобы освободить память. Запущенная гостевая служба удерживает его. Долгая задача в фоновом терминале тоже будет остановлена — оставьте выключенным, если не нужна очистка при простое.</string>
-    <string name="settings_proot_idle_off_label">Выключено</string>
     <string name="settings_shizuku_title">Интеграция Shizuku</string>
-    <string name="settings_shizuku_enabled">Включено — автоисключение батареи, общий сокет Wayland</string>
+    <string name="settings_shizuku_enabled">Включено — автоисключение батареи</string>
     <string name="settings_shizuku_available">Shizuku установлен — нажмите для предоставления доступа</string>
     <string name="settings_shizuku_not_running">Shizuku установлен, но не запущен — нажмите для запуска через Беспроводную отладку</string>
-    <string name="settings_shizuku_not_installed">Установить Shizuku для исключения батареи и доступа Wayland</string>
+    <string name="settings_shizuku_not_installed">Установить Shizuku для исключения батареи</string>
 
     <!-- Backup section -->
     <string name="settings_backup_sync_title">Синхронизировать с удалённым</string>
@@ -123,11 +113,6 @@
     <string name="settings_support_title">Поддержать Haven</string>
     <string name="settings_support_subtitle">Угостить разработчика кофе</string>
     <string name="settings_version_unknown">неизвестно</string>
-
-    <!-- Wayland shell dialog -->
-    <string name="settings_wayland_dialog_title">Оболочка рабочего стола Wayland</string>
-    <string name="settings_wayland_dialog_description">Команда оболочки для терминала foot в Wayland-рабочем столе. Дополнительные оболочки можно установить через apk (напр. apk add bash).</string>
-    <string name="settings_wayland_shell_command_label">Команда оболочки</string>
 
     <!-- Lock timeout dialog -->
     <string name="settings_lock_timeout_dialog_title">Время блокировки</string>
@@ -224,10 +209,6 @@
     <string name="settings_media_extensions_title">Расширения медиафайлов</string>
     <string name="settings_media_extensions_description">Расширения файлов через пробел, которые в файловом браузере считаются потоковым медиа.</string>
     <string name="settings_media_extensions_label">Расширения</string>
-    <string name="settings_show_desktops_title">Показывать карточку рабочих столов</string>
-    <string name="settings_show_desktops_subtitle">Показывать менеджер окружений рабочего стола на экране подключений</string>
-    <string name="settings_show_linux_vm_title">Показывать карточку Linux VM</string>
-    <string name="settings_show_linux_vm_subtitle">Показывать настройку Android Linux VM на экране подключений</string>
     <!-- Backfilled translations (i18n drift fix) -->
     <string name="settings_keep_screen_on_title">Не выключать экран в терминале</string>
     <string name="settings_keep_screen_on_subtitle">Дисплей остаётся включённым, пока открыта вкладка терминала. Расходует заряд; включайте только если следите за длительным выводом.</string>
@@ -328,14 +309,6 @@
     <string name="settings_nav_tab_visibility_hide_title">Скрывать</string>
     <string name="settings_nav_tab_visibility_always_hint">Всегда виден</string>
 
-    <string name="settings_usb_guest_title">Открыть USB-устройства для Linux-гостя</string>
-    <string name="settings_usb_guest_subtitle">Разрешить подключённым USB-устройствам работать с гостевыми приложениями через шим haven-usb. Каждое подключение запрашивает согласие.</string>
-    <string name="settings_gps_guest_title">Открыть GPS для Linux-гостя</string>
-    <string name="settings_gps_guest_subtitle">Передавать GPS-позицию телефона в гостя как NMEA-устройство (haven-gps). После включения любой гостевой процесс может читать позицию. Каждое подключение запрашивает согласие.</string>
-    <string name="settings_notify_guest_title">Гостевые уведомления</string>
-    <string name="settings_notify_guest_subtitle">Разрешить гостевым программам Linux отправлять уведомления Android через haven-notify. После включения любой гостевой процесс может добавлять уведомления в шторку. Каждое подключение запрашивает согласие.</string>
-    <string name="settings_proot_install_log_title">Просмотр журнала установки PRoot</string>
-    <string name="settings_proot_install_log_subtitle">Пофазные события установки дистрибутивов Linux (задача #162)</string>
     <string name="settings_logcat_capture_title">Захват Logcat</string>
     <string name="settings_logcat_capture_subtitle_on">Запись в /sdcard/Download/haven-logcat.txt</string>
     <string name="settings_logcat_capture_subtitle_off">Захват logcat для удалённой отладки</string>
@@ -350,9 +323,6 @@
     <string name="settings_filter_all">Все</string>
     <string name="settings_action_clear">Очистить</string>
     <string name="settings_cannot_be_undone">Это действие нельзя отменить.</string>
-    <string name="settings_cd_collapse">Свернуть</string>
-    <string name="settings_cd_expand">Развернуть</string>
-    <string name="settings_cd_failed">Сбой</string>
     <string name="settings_audit_log_title">Журнал подключений</string>
     <string name="settings_audit_log_cd_clear">Очистить журналы</string>
     <string name="settings_audit_log_cd_toggle_details">Показать/скрыть подробности</string>
@@ -364,11 +334,6 @@
     <string name="settings_audit_log_share_chooser">Поделиться журналом</string>
     <string name="settings_audit_log_status_sync">Синхронизация</string>
     <string name="settings_audit_log_status_sync_failed">Ошибка синхронизации</string>
-    <string name="settings_proot_install_log_screen_title">Журнал установки PRoot</string>
-    <string name="settings_proot_install_log_cd_clear">Очистить журнал</string>
-    <string name="settings_proot_install_log_empty">Событий установки пока не записано. Установите дистрибутив через «Подключения → Рабочие столы», чтобы заполнить журнал.</string>
-    <string name="settings_proot_install_log_clear_dialog_title">Очистить журнал установки?</string>
-    <string name="settings_proot_install_log_clear_dialog_text">Все записанные события установки будут удалены.</string>
     <string name="settings_ime_flag_no_suggestions_title">Скрыть панель подсказок</string>
     <string name="settings_ime_flag_no_suggestions_detail">TYPE_TEXT_FLAG_NO_SUGGESTIONS — поддерживается повсеместно</string>
     <string name="settings_ime_flag_visible_password_title">Отключить автокоррекцию / автозаглавные / автопробел</string>
@@ -387,8 +352,6 @@
     <string name="settings_reflow_on_keyboard_subtitle">Когда открывается клавиатура, терминал уменьшается, чтобы поместиться над ней, вместо прокрутки экрана вверх. Помогает полноэкранным приложениям со строкой состояния вверху; для обычных оболочек оставьте выключенным.</string>
     <string name="settings_tab_titles_follow_session_title">Предпочитать имена сеансов в заголовках вкладок</string>
     <string name="settings_tab_titles_follow_session_subtitle">Вкладки, подключённые к tmux/zellij/screen, сохраняют имя сеанса вместо заголовков, задаваемых запущенными программами.</string>
-    <string name="settings_gpu_venus_title">Экспериментальный стек GPU (venus + zink)</string>
-    <string name="settings_gpu_venus_subtitle">Использует venus (Vulkan к GPU) + zink для современного OpenGL (~3.2 core) на ускоренных рабочих столах вместо virgl (GL 2.1). Нативные приложения Vulkan отображаются; вывод OpenGL пока медленный. Требуется mesa-vulkan-drivers в гостевой системе. Выключено = virgl по умолчанию.</string>
 
     <!-- Desktop key placement (#245.2) -->
     <string name="settings_toolbar_desktop_key">Кнопка рабочего стола</string>
@@ -402,15 +365,13 @@
     <string name="settings_prompt_chars_description">Дополнительные символы, которыми заканчивается ваше приглашение shell, чтобы отложенная команда отправлялась, как только приглашение появится снова (напр. после переподключения или повторного подключения tmux). Добавьте завершающие символы вашего приглашения — встроенные $ # % &gt; ❯ распознаются всегда.</string>
     <string name="settings_prompt_chars_label">Дополнительные символы приглашения</string>
     <string name="settings_terminal_locale_title">Локаль терминала</string>
-    <string name="settings_terminal_locale_description">Значение LANG, экспортируемое в локальный shell Linux. en_US.UTF-8 (по умолчанию) и C.UTF-8 работают всегда; другие локали (напр. zh_CN.UTF-8) может потребоваться сгенерировать в гостевой системе командой locale-gen, прежде чем программы смогут их использовать.</string>
+    <string name="settings_terminal_locale_description">Значение LANG, экспортируемое в локальные оболочки Android и Shizuku.</string>
     <string name="settings_terminal_locale_label">LANG</string>
     <string name="settings_terminal_opacity_title">Непрозрачность фона</string>
     <string name="settings_terminal_opacity_value">%1$d%%</string>
     <string name="settings_terminal_opacity_hint" formatted="false">Ниже 100% haven-lite становится полупрозрачным и показывает обои устройства за каждым экраном (терминал, списки, настройки). Переопределение для отдельного подключения действует только на его терминал.</string>
     <string name="settings_tailscale_discovery_title">Обнаружение узлов Tailscale</string>
     <string name="settings_tailscale_discovery_subtitle">Искать хосты вашей сети Tailscale через локальный API при сканировании. Отключите, чтобы haven-lite не читал список узлов; на сам Tailscale это не влияет.</string>
-    <string name="settings_audio_bridge_title">Звук proot (экспериментально)</string>
-    <string name="settings_audio_bridge_subtitle">Воспроизводит звук из приложений Linux через динамик устройства с помощью моста PulseAudio в гостевой системе. Только вывод. Поток идёт непрерывно, пока включено — выключайте, когда не используется.</string>
     <string name="settings_remote_clipboard_title">Синхронизировать удалённый буфер обмена</string>
     <string name="settings_remote_clipboard_subtitle">Разрешить удалённому рабочему столу (VNC) копировать в буфер обмена устройства. По умолчанию выключено.</string>
     <string name="settings_rdp_progressive_upgrade_title">RDP: декодирование плиток прогрессивного обновления (экспериментально)</string>
@@ -440,12 +401,6 @@
     <string name="settings_native_crash_copy">Скопировать отчёт</string>
     <string name="settings_native_crash_copied">Отчёт о сбое скопирован</string>
     <string name="settings_native_crash_dismiss">Скрыть</string>
-    <plurals name="settings_proot_idle_minutes">
-        <item quantity="one">%1$d минута</item>
-        <item quantity="few">%1$d минуты</item>
-        <item quantity="many">%1$d минут</item>
-        <item quantity="other">%1$d минуты</item>
-    </plurals>
     <string name="settings_hide_nav_bar_in_terminal_title">Скрывать панель вкладок приложения в терминале</string>
     <string name="settings_hide_nav_bar_in_terminal_subtitle">Скрывает нижнюю панель вкладок haven-lite на экране терминала. Строка состояния и панель навигации Android остаются видимыми.</string>
     <string name="settings_shortcut_toolbar_title">Панель ярлыков</string>

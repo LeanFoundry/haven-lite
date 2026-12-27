@@ -151,13 +151,11 @@ class BackupServiceTest {
         // a small-valued Long pref (JSON collapses 1.0 -> 1 and 0L -> 0, so import
         // sees java.lang.Integer).
         val fracKey = floatPreferencesKey("terminal_background_opacity")
-        val wholeScaleKey = floatPreferencesKey("app_window_default_scale")
         val toolbarScaleKey = floatPreferencesKey("toolbar_key_scale")
         val touchpadKey = floatPreferencesKey("desktop_touchpad_sensitivity")
         val updateRunKey = longPreferencesKey("update_check_last_run_ms")
         dataStore.edit {
             it[fracKey] = 0.85f
-            it[wholeScaleKey] = 1.0f
             it[toolbarScaleKey] = 2.0f
             it[touchpadKey] = 1.0f
             it[updateRunKey] = 0L
@@ -172,7 +170,6 @@ class BackupServiceTest {
         // and every Long key must read back directly as Long.
         val prefs = dataStore.data.first()
         assertEquals(0.85f, prefs[fracKey])
-        assertEquals(1.0f, prefs[wholeScaleKey])
         assertEquals(2.0f, prefs[toolbarScaleKey])
         assertEquals(1.0f, prefs[touchpadKey])
         assertEquals(0L, prefs[updateRunKey])
@@ -185,7 +182,6 @@ class BackupServiceTest {
         dataStore.edit {
             it[intPreferencesKey("toolbar_key_scale")] = 2
             it[intPreferencesKey("desktop_touchpad_sensitivity")] = 3
-            it[intPreferencesKey("app_window_default_scale")] = 2
             it[intPreferencesKey("terminal_background_opacity")] = 1
             it[intPreferencesKey("update_check_last_run_ms")] = 12345
         }
@@ -193,7 +189,6 @@ class BackupServiceTest {
         val repo = UserPreferencesRepository(mockk(relaxed = true), dataStore)
         assertEquals(2.0f, repo.toolbarKeyScale.first())
         assertEquals(3.0f, repo.desktopTouchpadSensitivity.first())
-        assertEquals(2.0f, repo.appWindowDefaultScale.first())
         assertEquals(1.0f, repo.terminalBackgroundOpacity.first())
         assertEquals(12345L, repo.updateCheckLastRunMs.first())
     }

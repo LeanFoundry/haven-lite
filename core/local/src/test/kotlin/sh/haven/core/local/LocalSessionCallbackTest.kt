@@ -5,7 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * The PTY output sink must be swappable so the proot shell can outlive the
+ * The PTY output sink must be swappable so the shell can outlive the
  * emulator across an Activity/ViewModel teardown and be rewired to a fresh one
  * (#272) — instead of being killed and restarted blank. forkpty isn't available
  * off-device, so this drives the sink via [LocalSession.dispatchForTest] rather

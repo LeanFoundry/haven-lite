@@ -15,7 +15,7 @@ private const val READ_BUFFER_SIZE = 8192
 /**
  * Bridges a local PTY process to the terminal emulator.
  *
- * Manages a child process (shell, proot, or Shizuku UserService PTY) with a
+ * Manages a child process (shell or Shizuku UserService PTY) with a
  * pseudoterminal, reading output on a background thread and writing input from
  * any thread.
  */
@@ -28,9 +28,6 @@ class LocalSession(
     private val env: Array<String>,
     onDataReceived: (ByteArray, Int, Int) -> Unit,
     private val onExited: ((exitCode: Int) -> Unit)? = null,
-    /** Raw pty termios — for UML guest consoles, which implement their own
-     * tty semantics in the guest (a cooked host pty mangles \r and ctrl-c). */
-    private val rawTermios: Boolean = false,
     /**
      * Optional out-of-process PTY backend (#837 Shizuku UserService). When
      * non-null, [start] attaches on the background reader thread so synchronous
@@ -48,7 +45,7 @@ class LocalSession(
     }
 
     // Swappable so the PTY can outlive the emulator: when the Activity (and its
-    // TerminalViewModel) is torn down while the proot shell keeps running, the
+    // TerminalViewModel) is torn down while the shell keeps running, the
     // new ViewModel rewires this to a fresh emulator instead of the shell being
     // killed and restarted blank (#272). Volatile: set on the main thread,
     // read on the PTY reader thread.
@@ -95,14 +92,8 @@ class LocalSession(
     }
 
     companion object {
-        // Linux PR_SET_PDEATHSIG (used by uml_net.c so libvmlinux.so and passt
-        // do not outlive Haven) fires when the *creating thread*
-        // (task->real_parent) exits, NOT when the thread group leader exits.
-        // If start() is called from a transient Dispatchers.IO or Ktor worker
-        // thread, that worker thread times out after 60 s of inactivity and the
-        // kernel sends SIGKILL (exit 137) to the child! Forking on a single
-        // immortal daemon thread guarantees task->real_parent lives for the
-        // lifetime of the app process.
+        // Fork on a single immortal daemon thread: a PR_SET_PDEATHSIG child
+        // is killed when the thread that created it exits.
         private val forkExecutor = Executors.newSingleThreadExecutor { r ->
             Thread(r, "local-pty-fork").apply { isDaemon = true }
         }
@@ -124,7 +115,7 @@ class LocalSession(
 
         val result = try {
             forkExecutor.submit<IntArray> {
-                PtyBridge.nativeForkPty(command, args, env, rows, cols, rawTermios)
+                PtyBridge.nativeForkPty(command, args, env, rows, cols, false)
             }.get()
         } catch (e: java.util.concurrent.ExecutionException) {
             throw (e.cause ?: e)
@@ -306,16 +297,8 @@ class LocalSession(
         try { masterPfd?.close() } catch (_: Exception) {}
         try { customBackend?.close() } catch (_: Exception) {}
 
-        // Kill the child process AND its proot tracees. proot's --kill-on-exit
-        // doesn't reap the ptrace tracees when the launcher is signalled, so
-        // snapshot the descendants while the tree is intact, then kill the
-        // launcher + every tracee. Killing only childPid (the old behaviour)
-        // left the whole guest (libproot + bash + …) running — the "proot is
-        // hard to kill" orphan (#409/#411).
         if (childPid > 0) {
-            val tracees = runCatching { descendantPidsOf(childPid) }.getOrDefault(emptyList())
             runCatching { android.os.Process.killProcess(childPid) }
-            tracees.forEach { runCatching { android.os.Process.killProcess(it) } }
         }
 
         writeExecutor.shutdown()

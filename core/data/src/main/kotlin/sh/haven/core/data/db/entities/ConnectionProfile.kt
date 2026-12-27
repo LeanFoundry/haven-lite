@@ -292,9 +292,9 @@ data class ConnectionProfile @Ignore constructor(
     /** Use native Android shell instead of PRoot for local connections. */
     val useAndroidShell: Boolean = false,
     /**
-     * Explicit shell backend for `LOCAL` profiles (#837): `"PROOT"`,
-     * `"ANDROID_SHELL"`, or `"SHIZUKU"`. Null on pre-#837 rows, which fall
-     * back to [useAndroidShell] via [resolvedLocalShellMode].
+     * Shell backend for `LOCAL` profiles (#837): `"ANDROID_SHELL"` or
+     * `"SHIZUKU"`. Anything else, including null and a saved `"PROOT"`, opens
+     * the Android shell (see [resolvedLocalShellMode]).
      */
     val localShellMode: String? = null,
     /**
@@ -327,14 +327,7 @@ data class ConnectionProfile @Ignore constructor(
      * `"/system/bin/sh"`.
      */
     val localShellCommand: String? = null,
-    /**
-     * For LOCAL profiles: open the proot shell directly in this distro
-     * (e.g. `debian-bookworm`, `alpine-3.21`) instead of the global active
-     * distro. Null = follow the active distro (the original behaviour, so
-     * existing profiles are unchanged). Ignored unless
-     * [resolvedLocalShellMode] is [LocalShellMode.PROOT]. Each distro has its
-     * own rootfs, so distinct profiles can run different OSes side by side.
-     */
+    /** Unused: held the local Linux distro. The column stays for the schema. */
     val prootDistroId: String? = null,
     /** Custom mosh-server command (overrides the default `mosh-server new -s -c 256 -l LANG=en_US.UTF-8`). */
     val moshServerCommand: String? = null,
@@ -510,15 +503,7 @@ data class ConnectionProfile @Ignore constructor(
     val spaExplicitIp: String? = null,
     /** Destination UDP port for the SPA packet (fwknopd default 62201). */
     val spaPort: Int = 62201,
-    /**
-     * USB-drive VM bookmark (#287): the serial number of the physical drive
-     * this connection reads (via `UsbDriveVmManager`'s on-device Linux VM),
-     * so the connection survives the VM stopping (sleep, eject, app restart)
-     * instead of pointing at a dead loopback port. Null for every other
-     * profile. On connect, a non-null value means "re-find the drive by this
-     * serial and (re)open its VM first if it isn't already running" — see
-     * `ConnectionPreflight`.
-     */
+    /** Serial of a saved USB-drive VM connection, which can no longer be opened. */
     val usbDriveSerial: String? = null,
     /**
      * Runtime-only marker (#751): this profile was dialed as a one-off
@@ -967,32 +952,24 @@ data class ConnectionProfile @Ignore constructor(
     val isGlkvm: Boolean get() = connectionType == "GLKVM"
     val isSmb: Boolean get() = connectionType == "SMB"
     enum class LocalShellMode {
-        PROOT,
         ANDROID_SHELL,
         SHIZUKU;
 
         companion object {
-            fun fromRaw(raw: String?, legacyUseAndroidShell: Boolean = false): LocalShellMode =
-                when (raw) {
-                    SHIZUKU.name -> SHIZUKU
-                    ANDROID_SHELL.name -> ANDROID_SHELL
-                    PROOT.name -> PROOT
-                    else -> if (legacyUseAndroidShell) ANDROID_SHELL else PROOT
-                }
+            /** Anything else, including a saved `PROOT` row, opens the Android shell. */
+            fun fromRaw(raw: String?): LocalShellMode =
+                if (raw == SHIZUKU.name) SHIZUKU else ANDROID_SHELL
         }
     }
 
     val resolvedLocalShellMode: LocalShellMode
-        get() = LocalShellMode.fromRaw(localShellMode, useAndroidShell)
+        get() = LocalShellMode.fromRaw(localShellMode)
 
     val isLocal: Boolean get() = connectionType == "LOCAL"
-    val isProotShell: Boolean get() = isLocal && resolvedLocalShellMode == LocalShellMode.PROOT
     val isAndroidShell: Boolean get() = isLocal && resolvedLocalShellMode == LocalShellMode.ANDROID_SHELL
     val isShizukuShell: Boolean get() = isLocal && resolvedLocalShellMode == LocalShellMode.SHIZUKU
 
-    // UML guest (#uml): a whole Linux kernel running as the app's own process.
-    // Fields are unused (the kernel args are fixed in UmlGuestManager), so no
-    // Room columns are involved; [isTerminal] above already covers it.
+    // Saved local Linux guest row. It can no longer be opened.
     val isGuest: Boolean get() = connectionType == "GUEST"
 
     val isRclone: Boolean get() = connectionType == "RCLONE"

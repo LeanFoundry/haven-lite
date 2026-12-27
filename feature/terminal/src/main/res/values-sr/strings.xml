@@ -9,7 +9,6 @@
     <string name="common_edit">Уреди</string>
     <string name="common_rename">Преименуј</string>
     <string name="common_create">Креирај</string>
-    <string name="common_connect">Повежи</string>
     <string name="common_disconnect">Раскини везу</string>
     <string name="common_copy">Копирај</string>
     <string name="common_paste">Налепи</string>
@@ -25,8 +24,6 @@
     <string name="common_reset">Ресетуј</string>
     <string name="common_allow">Дозволи</string>
     <string name="common_not_now">Не сада</string>
-    <string name="common_add">Додај</string>
-    <string name="common_download">Преузми</string>
     <string name="common_unlock">Откључај</string>
     <string name="terminal_reconnecting">Поновно повезивање</string>
     <string name="terminal_no_contact">Нема контакта са сервером већ %1$ds — покушава се поново</string>
@@ -43,7 +40,6 @@
     <string name="terminal_paste_no_active_tab">Нема активне картице у коју може да се налепи</string>
     <string name="terminal_link_open_failed">Овај линк не може да отвори ниједна апликација</string>
     <string name="terminal_link_scheme_blocked">Блокирани линк (схема се не подржава)</string>
-    <string name="terminal_local_vnc_failed">Није могао да се покрене локални десктоп</string>
     <string name="terminal_search">Претражи</string>
     <string name="terminal_new_tab_no_active">Нема активне сесије која може да се клонира</string>
     <string name="terminal_new_tab_no_config">Није пронађена конфиг везе \t— пробајте прво да поново успоставите везу</string>

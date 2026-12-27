@@ -10,7 +10,6 @@
     <string name="common_edit">편집</string>
     <string name="common_rename">이름 변경</string>
     <string name="common_create">생성</string>
-    <string name="common_connect">연결</string>
     <string name="connections_connect_without_saving">저장 없이 연결</string>
     <string name="common_disconnect">연결 해제</string>
     <string name="common_copy">복사</string>
@@ -24,8 +23,6 @@
     <string name="common_reset">재설정</string>
     <string name="common_allow">허용</string>
     <string name="common_not_now">나중에</string>
-    <string name="common_add">추가</string>
-    <string name="common_download">다운로드</string>
     <string name="common_unlock">잠금 해제</string>
 
     <!-- Common strings (shared across features) -->
@@ -48,11 +45,6 @@
     <string name="connections_status_connected">연결됨</string>
     <string name="connections_status_error">오류</string>
     <string name="connections_status_disconnected">연결 끊김</string>
-
-    <!-- Connection tree item -->
-    <string name="connections_proot_label">PRoot Alpine Linux</string>
-    <string name="connections_launch_desktop">데스크톱 실행</string>
-    <string name="connections_setup_desktop">데스크톱 설정</string>
 
     <!-- Connection context menu -->
     <string name="connections_menu_port_forwards">포트 포워딩</string>
@@ -104,31 +96,6 @@
 
     <!-- Rename dialog -->
     <string name="connections_rename_title">연결 이름 변경</string>
-
-    <!-- Linux VM card -->
-    <string name="connections_linux_vm">Linux VM</string>
-    <string name="connections_vm_tap_to_setup">탭하여 설정</string>
-    <string name="connections_vm_status_active">활성</string>
-    <string name="connections_vm_refresh">VM 상태 새로고침</string>
-
-    <!-- Desktop Manager -->
-    <string name="connections_desktops_title">데스크톱</string>
-    <string name="connections_desktop_start">시작</string>
-    <string name="connections_desktop_stop">중지</string>
-    <string name="connections_desktop_native_running">네이티브 컴포지터</string>
-    <string name="connections_desktop_uninstall_title">데스크톱을 제거할까요?</string>
-    <string name="connections_desktop_uninstall_message">%1$s을(를) 제거할까요? 패키지가 PRoot 환경에서 제거됩니다.</string>
-
-    <!-- Desktop setup dialog -->
-    <string name="connections_desktop_setup_title">데스크톱 설치</string>
-    <string name="connections_desktop_wayland_description">PRoot 환경에 Wayland 컴포지터를 설치합니다. 실험적 기능이며 소프트웨어 렌더링을 사용합니다.</string>
-    <string name="connections_desktop_openbox_description">PRoot 환경에 데스크톱 환경과 VNC 서버를 설치합니다. Openbox는 최소 구성입니다. 데스크톱을 우클릭하면 앱 메뉴가 열립니다.</string>
-    <string name="connections_desktop_vnc_description">PRoot 환경에 데스크톱 환경과 VNC 서버를 설치합니다.</string>
-    <string name="connections_desktop_vnc_password">VNC 비밀번호</string>
-    <string name="connections_desktop_shell">셸</string>
-    <string name="connections_desktop_addons_header">데스크톱 기능(선택 사항)</string>
-    <string name="connections_desktop_installed">데스크톱이 설치되었습니다. VNC에 연결 중…</string>
-    <string name="connections_desktop_setup_failed">설정 실패: %1$s</string>
 
     <!-- New group dialog -->
     <string name="connections_new_group_title">새 그룹</string>
@@ -291,32 +258,7 @@
     <string name="connections_pf_empty">이 프로필에 대한 포트 포워드가 없습니다</string>
     <string name="connections_pf_local">로컬</string>
     <string name="connections_pf_remote">원격</string>
-    <string name="connections_section_desktops">데스크톱</string>
     <string name="connections_session_default_with">기본 (%1$s)</string>
-    <string name="connections_vm_copied">복사됨</string>
-    <string name="connections_vm_copy_install">설치 명령 복사</string>
-    <string name="connections_vm_detected_services">감지된 서비스</string>
-    <string name="connections_vm_hide_steps">단계 숨기기</string>
-    <string name="connections_vm_install_blurb">SSH, VNC, Xfce4 데스크톱 및 앱(브라우저, 편집기, 파일 관리자)을 설치합니다:</string>
-    <string name="connections_vm_open_terminal">Terminal 앱 열기</string>
-    <string name="connections_vm_quick_setup">빠른 설정</string>
-    <string name="connections_vm_show_steps">단계 표시</string>
-    <string name="connections_vm_step_apps">6. 데스크톱 앱 설치 (선택)</string>
-    <string name="connections_vm_step_apps_body">파일 관리자, 텍스트 편집기, 이미지 뷰어, 브라우저, 계산기.</string>
-    <string name="connections_vm_step_desktop">5. 데스크톱 설치 (선택)</string>
-    <string name="connections_vm_step_desktop_body">Xfce4는 가볍고 VNC에서 잘 작동합니다.</string>
-    <string name="connections_vm_step_open_port">2. 포트 8022 열기</string>
-    <string name="connections_vm_step_open_port_body">Terminal 앱 설정에서 수신 포트 목록에 포트 8022를 추가하세요.</string>
-    <string name="connections_vm_step_password">3. 비밀번호 설정 및 SSH 설치</string>
-    <string name="connections_vm_step_password_body">Terminal 앱에서 실행하세요. droid 사용자의 비밀번호를 설정하라는 메시지가 표시됩니다.</string>
-    <string name="connections_vm_step_password_hint">그 다음 연결은: droid@localhost:8022</string>
-    <string name="connections_vm_step_start">1. Linux VM 시작</string>
-    <string name="connections_vm_step_start_body">Android Terminal 앱을 열어 VM을 부팅하세요.</string>
-    <string name="connections_vm_step_vnc">4. VNC 서버 설치 (선택)</string>
-    <string name="connections_vm_step_vnc_body">haven-lite 데스크톱 탭을 통한 원격 데스크톱 접근용.</string>
-    <string name="connections_vm_title">Linux VM</string>
-    <string name="connections_vm_view_script">스크립트 보기</string>
-    <string name="connections_vnc_password_title">VNC 비밀번호</string>
 
     <!-- Port knocking -->
     <string name="connections_section_port_knock">포트 노킹</string>
@@ -335,8 +277,6 @@
     <string name="connections_dropdown_cloudflare_tunnel">Cloudflare Tunnel</string>
     <string name="connections_section_general">일반</string>
     <string name="connections_section_local_shell">로컬 셸</string>
-    <string name="connections_section_guest">Linux 게스트</string>
-    <string name="connections_guest_desc">이 기기에서 실제 Linux 커널을 부팅합니다. 자체 루트 파일시스템과 네트워크를 갖습니다. 첫 사용 시 루트파일시스템(~512 MB)을 압축 해제합니다. 호스트나 자격증명이 필요 없습니다.</string>
     <string name="connections_section_cloud_storage">클라우드 저장소</string>
     <string name="connections_section_vnc">VNC 설정</string>
     <string name="connections_section_rdp">RDP 설정</string>
@@ -349,7 +289,6 @@
     <string name="connections_section_routing">라우팅</string>
     <string name="connections_section_reconnect">재연결</string>
     <string name="connections_local_shell_android_desc">네이티브 Android 셸(/system/bin/sh)을 실행합니다. Android 명령, 파일 시스템, root(사용 가능한 경우)에 접근합니다.</string>
-    <string name="connections_local_shell_proot_desc">PRoot를 통해 Alpine Linux 셸을 로컬에서 실행합니다. 처음 사용할 때 최소 rootfs(~4MB)를 다운로드합니다. root나 네트워크 연결이 필요하지 않습니다.</string>
     <string name="connections_dropdown_select_provider">공급자 선택…</string>
     <string name="connections_helper_rclone_signin">처음 연결할 때 브라우저를 통해 로그인하세요.</string>
     <string name="connections_helper_rclone_credentials">이 제공업체의 계정 정보를 입력한 다음 구성을 눌러 원격을 저장하고 확인하세요.</string>
@@ -389,7 +328,6 @@
     <string name="connections_forget_password">저장된 비밀번호 삭제</string>
     <string name="connections_forget_password_title">저장된 비밀번호를 삭제할까요?</string>
     <string name="connections_forget_password_message">\"%1$s\"의 저장된 SSH 비밀번호를 지울까요? 이후 연결 시 다시 입력하라는 메시지가 표시됩니다.</string>
-    <string name="connections_desktop_installing">데스크톱 설치 중…</string>
     <string name="connections_toggle_password_only">비밀번호만 사용</string>
     <string name="connections_helper_password_only">저장된 SSH 키를 이 서버에 제공하지 않으며 비밀번호(키보드 대화형 포함)로만 인증합니다. 비밀번호 전용 서버에서 키 시도가 자동으로 실패하는 대신 비밀번호를 묻도록 합니다.</string>
     <string name="connections_ssh_key_none_hint">SSH 키가 없습니다 — 키 탭에서 추가하거나 생성한 후 여기에 연결하세요.</string>
@@ -459,12 +397,6 @@
     <string name="connections_auth_confirm_otp">전송 전 OTP 확인</string>
     <string name="connections_auth_confirm_otp_desc">자동 제출 대신 한 번의 탭으로 확인할 수 있도록 생성된 코드를 표시합니다.</string>
     <string name="connections_vm_copied_short">복사됨</string>
-    <string name="connections_vm_terminal_not_found">Terminal 앱을 찾을 수 없습니다</string>
-    <string name="connections_local_distro_label">OS에서 열기</string>
-    <string name="connections_local_share_storage_title">기기 저장소 공유</string>
-    <string name="connections_local_share_storage_description">공유 저장소를 게스트의 /storage 및 /sdcard에 마운트하여 파일에 접근할 수 있게 합니다. 다음 실행 시 모든 로컬 셸에 적용됩니다. 끄면 사진과 다운로드를 게스트에서 숨길 수 있습니다.</string>
-    <string name="connections_local_distro_active_default">활성 배포판 (기본값)</string>
-
 
     <!-- Email account (embedded mail) -->
 
@@ -558,9 +490,9 @@
     <string name="connections_field_glkvm_layout">대상 키보드 레이아웃</string>
     <string name="connections_helper_glkvm">GLKVM (HTTPS 기반 PiKVM 방식 KVM) — 대상 장비의 실제 마우스와 키보드를 직접 제어합니다. TLS는 trust-on-first-use를 사용하며 입력되는 문자는 대상 장비의 키보드 레이아웃을 따릅니다. SSH 터널이나 WireGuard/Tailscale 프로필로 LAN 밖에서도 접근할 수 있습니다.</string>
     <string name="connections_toggle_forward_x11">X11 디스플레이 포워딩</string>
-    <string name="connections_helper_forward_x11">원격 포트 6010을 휴대폰의 X11 서버로 터널링하고 필요한 경우 설치된 X11 데스크톱을 시작한 뒤 SSH 셸에서 DISPLAY=localhost:10.0을 내보냅니다.</string>
+    <string name="connections_helper_forward_x11">원격 포트 6010을 휴대폰의 6010 포트(X11 서버가 실행 중이어야 함)로 터널링하고 SSH 셸에서 DISPLAY=localhost:10.0을 내보냅니다.</string>
     <string name="connections_toggle_forward_pulseaudio">PulseAudio 포워딩</string>
-    <string name="connections_helper_forward_pulseaudio">휴대폰의 PulseAudio 브리지를 시작하고 원격 포트 14713을 로컬 포트 4713으로 터널링한 뒤 SSH 셸에서 PULSE_SERVER=tcp:127.0.0.1:14713을 내보냅니다.</string>
+    <string name="connections_helper_forward_pulseaudio">원격 포트 14713을 로컬 포트 4713(PulseAudio 서버가 실행 중이어야 함)으로 터널링하고 SSH 셸에서 PULSE_SERVER=tcp:127.0.0.1:14713을 내보냅니다.</string>
     <string name="connections_toggle_persist_rediscovered_host">재발견된 LAN 주소 저장</string>
     <string name="connections_helper_persist_rediscovered_host">로컬 머신이 새 IPv4 주소에서 동일한 SSH 호스트 키를 제시할 때 프로필을 업데이트합니다. 끄면 해당 세션에서만 재발견된 주소로 연결하고 설정된 호스트(예: WireGuard IP)를 유지합니다.</string>
     <string name="connections_toggle_legacy_host_key_fallback">레거시 ssh-rsa 호스트 키로 다시 시도</string>
@@ -576,7 +508,6 @@
     <string name="connections_helper_keyboard_layout_rdp">RDP 서버에 이 레이아웃을 알리고 입력한 문자를 해당 스캔코드로 변환합니다.</string>
     <string name="connections_helper_keyboard_layout_spice">SPICE는 원시 스캔코드를 전송하므로 게스트 VM 내부에 설정된 키보드 레이아웃을 선택하세요.</string>
     <string name="connections_shizuku_shell_label">Shizuku 셸</string>
-    <string name="connections_local_mode_proot">PRoot</string>
     <string name="connections_local_mode_android">Android</string>
     <string name="connections_local_mode_shizuku">Shizuku</string>
     <string name="connections_local_shell_shizuku_desc">Shizuku(ADB uid 2000 또는 root)를 통해 권한 있는 Android 셸(/system/bin/sh)을 실행합니다. Shizuku 서비스가 실행 중이고 권한이 허용되어 있어야 합니다.</string>

@@ -34,8 +34,7 @@ class ShizukuPermissionDeniedException(message: String) : IllegalStateException(
 
 /**
  * Manages binding Haven's [ShizukuPtyUserService] via Shizuku and creating
- * privileged PTY / pipe sessions for both direct `LOCAL` Shizuku profiles and
- * `/usr/local/bin/shizuku` (`rish`) inside PRoot (#837).
+ * privileged PTY sessions for `LOCAL` Shizuku profiles (#837).
  */
 @Singleton
 class ShizukuPtyClient @Inject constructor(
@@ -128,27 +127,22 @@ class ShizukuPtyClient @Inject constructor(
         }
     }
 
-    fun buildShellCommand(extraArgs: List<String> = emptyList()): Pair<String, Array<String>> {
+    fun buildShellCommand(): Pair<String, Array<String>> {
         val sh = "/system/bin/sh"
-        return if (extraArgs.isEmpty()) {
-            sh to arrayOf(
-                sh,
-                "-c",
-                buildShizukuShellStartupScript(),
-            )
-        } else {
-            sh to (listOf(sh) + extraArgs).toTypedArray()
-        }
+        return sh to arrayOf(
+            sh,
+            "-c",
+            buildShizukuShellStartupScript(),
+        )
     }
 
     fun buildShellEnv(
         locale: String = "en_US.UTF-8",
-        term: String = "xterm-256color",
     ): Array<String> = arrayOf(
         "HOME=/data/local/tmp",
         "TMPDIR=/data/local/tmp",
         "SHELL=/system/bin/sh",
-        "TERM=${term.ifBlank { "xterm-256color" }}",
+        "TERM=xterm-256color",
         "LANG=$locale",
         "LC_ALL=$locale",
         "PATH=/system/bin:/system/system_ext/bin:/system/xbin:/vendor/bin:/apex/com.android.runtime/bin:/apex/com.android.art/bin",
@@ -162,7 +156,6 @@ class ShizukuPtyClient @Inject constructor(
      */
     fun createSessionBackend(
         locale: String,
-        extraArgs: List<String> = emptyList(),
     ): LocalSession.CustomPtyBackend = object : LocalSession.CustomPtyBackend {
         private val remoteSessionId = UUID.randomUUID().toString()
         @Volatile
@@ -171,7 +164,7 @@ class ShizukuPtyClient @Inject constructor(
         override fun open(rows: Int, cols: Int): ParcelFileDescriptor {
             val svc = runBlocking(Dispatchers.IO) { ensureReady() }
             boundService = svc
-            val (cmd, args) = buildShellCommand(extraArgs)
+            val (cmd, args) = buildShellCommand()
             val env = buildShellEnv(locale = locale)
             return svc.openPtySession(remoteSessionId, cmd, args, env, rows, cols)
         }

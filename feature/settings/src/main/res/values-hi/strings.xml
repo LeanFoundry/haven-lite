@@ -10,7 +10,6 @@
     <string name="common_edit">संपादित करें</string>
     <string name="common_rename">नाम बदलें</string>
     <string name="common_create">बनाएँ</string>
-    <string name="common_connect">कनेक्ट करें</string>
     <string name="common_disconnect">डिस्कनेक्ट करें</string>
     <string name="common_copy">कॉपी करें</string>
     <string name="common_paste">पेस्ट करें</string>
@@ -23,8 +22,6 @@
     <string name="common_reset">रीसेट करें</string>
     <string name="common_allow">अनुमति दें</string>
     <string name="common_not_now">अभी नहीं</string>
-    <string name="common_add">जोड़ें</string>
-    <string name="common_download">डाउनलोड करें</string>
     <string name="common_unlock">अनलॉक करें</string>
 
     <!-- Top-level screen -->
@@ -83,18 +80,11 @@
     <string name="settings_navigation_tabs_subtitle">टैब को फिर से क्रमबद्ध करें और चुनें कि कौन से दिखें</string>
 
     <!-- Wayland section -->
-    <string name="settings_wayland_shell_title">Wayland डेस्कटॉप Shell</string>
-    <string name="settings_proot_idle_title">निष्क्रिय Linux गेस्ट स्वतः बंद करें</string>
-    <string name="settings_proot_idle_off">बंद — जब तक आप न रोकें, Linux गेस्ट चलता रहता है</string>
-    <string name="settings_proot_idle_on">haven-lite छोड़ने के %1$d मिनट बाद गेस्ट रोक देता है (कोई चालू गेस्ट सेवा इसे चालू रखती है)</string>
-    <string name="settings_proot_idle_dialog_title">निष्क्रिय Linux गेस्ट स्वतः बंद करें</string>
-    <string name="settings_proot_idle_dialog_body">जब haven-lite इतनी देर बैकग्राउंड में रहे, तो मेमोरी खाली करने के लिए Linux गेस्ट के टर्मिनल और डेस्कटॉप बंद कर दें। कोई चालू गेस्ट सेवा इसे चालू रखती है। बैकग्राउंड टर्मिनल में चल रहा लंबा काम भी रुक जाएगा — जब तक निष्क्रियता पर संसाधन वापस न चाहें, इसे बंद रखें।</string>
-    <string name="settings_proot_idle_off_label">बंद</string>
     <string name="settings_shizuku_title">Shizuku एकीकरण</string>
-    <string name="settings_shizuku_enabled">सक्रिय — स्वचालित बैटरी छूट, Wayland सॉकेट शेयरिंग</string>
+    <string name="settings_shizuku_enabled">सक्रिय — स्वचालित बैटरी छूट</string>
     <string name="settings_shizuku_available">Shizuku इंस्टॉल है — अनुमति देने के लिए टैप करें</string>
     <string name="settings_shizuku_not_running">Shizuku इंस्टॉल लेकिन चल नहीं रहा — वायरलेस डिबगिंग से शुरू करने के लिए टैप करें</string>
-    <string name="settings_shizuku_not_installed">बैटरी छूट और Wayland एक्सेस के लिए Shizuku इंस्टॉल करें</string>
+    <string name="settings_shizuku_not_installed">बैटरी छूट के लिए Shizuku इंस्टॉल करें</string>
 
     <!-- Backup section -->
     <string name="settings_backup_sync_title">रिमोट से सिंक करें</string>
@@ -123,11 +113,6 @@
     <string name="settings_support_title">Haven का समर्थन करें</string>
     <string name="settings_support_subtitle">डेवलपर को कॉफ़ी पिलाएँ</string>
     <string name="settings_version_unknown">अज्ञात</string>
-
-    <!-- Wayland shell dialog -->
-    <string name="settings_wayland_dialog_title">Wayland डेस्कटॉप Shell</string>
-    <string name="settings_wayland_dialog_description">Wayland डेस्कटॉप foot टर्मिनल में चलाने का Shell कमांड। अतिरिक्त Shell apk से इंस्टॉल करें (जैसे apk add bash)।</string>
-    <string name="settings_wayland_shell_command_label">Shell कमांड</string>
 
     <!-- Lock timeout dialog -->
     <string name="settings_lock_timeout_dialog_title">लॉक टाइमआउट</string>
@@ -224,10 +209,6 @@
     <string name="settings_media_extensions_title">मीडिया फ़ाइल एक्सटेंशन</string>
     <string name="settings_media_extensions_description">स्पेस से अलग किए गए फ़ाइल एक्सटेंशन, जिन्हें फ़ाइल ब्राउज़र में स्ट्रीम करने योग्य मीडिया माना जाएगा।</string>
     <string name="settings_media_extensions_label">एक्सटेंशन</string>
-    <string name="settings_show_desktops_title">डेस्कटॉप कार्ड दिखाएँ</string>
-    <string name="settings_show_desktops_subtitle">कनेक्शन स्क्रीन पर डेस्कटॉप एनवायरनमेंट मैनेजर दिखाएँ</string>
-    <string name="settings_show_linux_vm_title">Linux VM कार्ड दिखाएँ</string>
-    <string name="settings_show_linux_vm_subtitle">कनेक्शन स्क्रीन पर Android Linux VM सेटअप दिखाएँ</string>
     <!-- Backfilled translations (i18n drift fix) -->
     <string name="settings_keep_screen_on_title">टर्मिनल में स्क्रीन चालू रखें</string>
     <string name="settings_keep_screen_on_subtitle">टर्मिनल टैब खुले रहने पर डिस्प्ले चालू रहता है। बैटरी खर्च होती है; केवल लंबी आउटपुट देखते समय चालू रखना उचित है।</string>
@@ -328,14 +309,6 @@
     <string name="settings_nav_tab_visibility_hide_title">छिपाएँ</string>
     <string name="settings_nav_tab_visibility_always_hint">हमेशा दिखाई देता है</string>
 
-    <string name="settings_usb_guest_title">Linux guest को USB devices expose करें</string>
-    <string name="settings_usb_guest_subtitle">haven-usb shim के माध्यम से guest apps को संलग्न USB devices तक पहुँचने दें। प्रत्येक attach पर consent माँगी जाती है।</string>
-    <string name="settings_gps_guest_title">Linux guest को GPS expose करें</string>
-    <string name="settings_gps_guest_subtitle">फ़ोन की GPS location को NMEA device (haven-gps) के रूप में guest में stream करें। चालू होने पर guest की कोई भी process location पढ़ सकती है। प्रत्येक attach पर consent माँगी जाती है।</string>
-    <string name="settings_notify_guest_title">गेस्ट सूचनाएँ</string>
-    <string name="settings_notify_guest_subtitle">Linux गेस्ट प्रोग्राम को haven-notify के ज़रिए Android सूचनाएँ पोस्ट करने दें। चालू होने पर guest की कोई भी process शेड में सूचनाएँ जोड़ सकती है। प्रत्येक attach पर consent माँगी जाती है।</string>
-    <string name="settings_proot_install_log_title">PRoot install log देखें</string>
-    <string name="settings_proot_install_log_subtitle">Linux distro installs के चरण-वार events (issue #162)</string>
     <string name="settings_logcat_capture_title">Logcat Capture</string>
     <string name="settings_logcat_capture_subtitle_on">/sdcard/Download/haven-logcat.txt पर रिकॉर्ड हो रहा है</string>
     <string name="settings_logcat_capture_subtitle_off">रिमोट debugging के लिए logcat capture करें</string>
@@ -350,9 +323,6 @@
     <string name="settings_filter_all">सभी</string>
     <string name="settings_action_clear">साफ़ करें</string>
     <string name="settings_cannot_be_undone">इसे पूर्ववत नहीं किया जा सकता।</string>
-    <string name="settings_cd_collapse">संक्षिप्त करें</string>
-    <string name="settings_cd_expand">विस्तार करें</string>
-    <string name="settings_cd_failed">विफल</string>
     <string name="settings_audit_log_title">Connection log</string>
     <string name="settings_audit_log_cd_clear">Logs साफ़ करें</string>
     <string name="settings_audit_log_cd_toggle_details">विवरण toggle करें</string>
@@ -364,11 +334,6 @@
     <string name="settings_audit_log_share_chooser">Log शेयर करें</string>
     <string name="settings_audit_log_status_sync">Sync</string>
     <string name="settings_audit_log_status_sync_failed">Sync विफल</string>
-    <string name="settings_proot_install_log_screen_title">PRoot इंस्टॉल लॉग</string>
-    <string name="settings_proot_install_log_cd_clear">Log साफ़ करें</string>
-    <string name="settings_proot_install_log_empty">अभी कोई install event रिकॉर्ड नहीं। इस log को भरने के लिए Connections → Desktops से कोई distro इंस्टॉल करें।</string>
-    <string name="settings_proot_install_log_clear_dialog_title">Install log साफ़ करें?</string>
-    <string name="settings_proot_install_log_clear_dialog_text">सभी रिकॉर्ड किए गए install events हटा दिए जाएँगे।</string>
     <string name="settings_ime_flag_no_suggestions_title">Suggestion strip छुपाएँ</string>
     <string name="settings_ime_flag_no_suggestions_detail">TYPE_TEXT_FLAG_NO_SUGGESTIONS — सार्वत्रिक रूप से माना जाता है</string>
     <string name="settings_ime_flag_visible_password_title">Autocorrect / autocap / autospace दबाएँ</string>
@@ -387,8 +352,6 @@
     <string name="settings_reflow_on_keyboard_subtitle">कीबोर्ड खुलने पर, व्यू को ऊपर स्क्रॉल करने के बजाय टर्मिनल का आकार उसके ऊपर फ़िट होने के लिए बदला जाता है। ऊपर स्टेटस लाइन दिखाने वाले फ़ुलस्क्रीन ऐप्स के लिए उपयोगी; सामान्य शेल के लिए बंद रहने दें।</string>
     <string name="settings_tab_titles_follow_session_title">टैब शीर्षकों में सत्र नाम पसंद करें</string>
     <string name="settings_tab_titles_follow_session_subtitle">tmux/zellij/screen से जुड़े टैब चालू प्रोग्रामों द्वारा सेट शीर्षकों के बजाय सत्र का नाम रखते हैं।</string>
-    <string name="settings_gpu_venus_title">प्रायोगिक GPU स्टैक (venus + zink)</string>
-    <string name="settings_gpu_venus_subtitle">एक्सेलेरेटेड डेस्कटॉप पर virgl (GL 2.1) के बजाय venus (GPU के लिए Vulkan) + zink का उपयोग करके आधुनिक OpenGL (लगभग 3.2 core) चलाता है। नेटिव Vulkan ऐप्स दिखते हैं; लेकिन OpenGL प्रदर्शन फ़िलहाल धीमा है। गेस्ट में mesa-vulkan-drivers इंस्टॉल होना आवश्यक है। बंद = virgl (डिफ़ॉल्ट)।</string>
 
     <!-- Desktop key placement (#245.2) -->
     <string name="settings_toolbar_desktop_key">डेस्कटॉप कुंजी</string>
@@ -402,15 +365,13 @@
     <string name="settings_prompt_chars_description">आपके शेल प्रॉम्प्ट के अंत में आने वाले अतिरिक्त वर्ण, ताकि प्रॉम्प्ट फिर से दिखते ही कतारबद्ध कमांड भेज दी जाए (जैसे पुनः कनेक्ट या tmux दोबारा अटैच करने के बाद)। अपने कस्टम प्रॉम्प्ट के अंतिम वर्ण जोड़ें — बिल्ट-इन $ # % &gt; ❯ हमेशा पहचाने जाते हैं।</string>
     <string name="settings_prompt_chars_label">अतिरिक्त प्रॉम्प्ट वर्ण</string>
     <string name="settings_terminal_locale_title">टर्मिनल लोकेल</string>
-    <string name="settings_terminal_locale_description">स्थानीय Linux शेल में एक्सपोर्ट होने वाला LANG मान। en_US.UTF-8 (डिफ़ॉल्ट) और C.UTF-8 हमेशा काम करते हैं; अन्य लोकेल (जैसे zh_CN.UTF-8) को प्रोग्रामों के उपयोग से पहले गेस्ट में locale-gen से जनरेट करना पड़ सकता है।</string>
+    <string name="settings_terminal_locale_description">स्थानीय Android और Shizuku शेल में एक्सपोर्ट होने वाला LANG मान।</string>
     <string name="settings_terminal_locale_label">LANG</string>
     <string name="settings_terminal_opacity_title">बैकग्राउंड अपारदर्शिता</string>
     <string name="settings_terminal_opacity_value">%1$d%%</string>
     <string name="settings_terminal_opacity_hint" formatted="false">100% से नीचे haven-lite पारभासी हो जाता है और हर स्क्रीन (टर्मिनल, सूचियाँ, सेटिंग्स) के पीछे आपके डिवाइस का वॉलपेपर दिखाता है। प्रति-कनेक्शन ओवरराइड केवल उसी टर्मिनल पर लागू होता है।</string>
     <string name="settings_tailscale_discovery_title">Tailscale पीयर खोज</string>
     <string name="settings_tailscale_discovery_subtitle">स्कैन करते समय स्थानीय API के ज़रिए आपके Tailscale नेटवर्क के होस्ट खोजें। बंद करें ताकि haven-lite पीयर सूची न पढ़े; Tailscale प्रभावित नहीं होता।</string>
-    <string name="settings_audio_bridge_title">Proot ऑडियो (प्रायोगिक)</string>
-    <string name="settings_audio_bridge_subtitle">गेस्ट के अंदर PulseAudio ब्रिज के ज़रिये Linux ऐप्स की आवाज़ डिवाइस स्पीकर से चलाएँ। केवल आउटपुट। चालू रहने पर लगातार स्ट्रीम होता है — उपयोग में न हो तो बंद करें।</string>
     <string name="settings_remote_clipboard_title">रिमोट क्लिपबोर्ड सिंक करें</string>
     <string name="settings_remote_clipboard_subtitle">किसी रिमोट डेस्कटॉप (VNC) को डिवाइस क्लिपबोर्ड में कॉपी करने दें। डिफ़ॉल्ट रूप से बंद।</string>
     <string name="settings_rdp_progressive_upgrade_title">RDP: प्रोग्रेसिव अपग्रेड टाइल डिकोड करें (प्रयोगात्मक)</string>
@@ -440,10 +401,6 @@
     <string name="settings_native_crash_copy">रिपोर्ट कॉपी करें</string>
     <string name="settings_native_crash_copied">क्रैश रिपोर्ट कॉपी हुई</string>
     <string name="settings_native_crash_dismiss">खारिज करें</string>
-    <plurals name="settings_proot_idle_minutes">
-        <item quantity="one">%1$d मिनट</item>
-        <item quantity="other">%1$d मिनट</item>
-    </plurals>
     <string name="settings_hide_nav_bar_in_terminal_title">टर्मिनल में ऐप टैब बार छिपाएँ</string>
     <string name="settings_hide_nav_bar_in_terminal_subtitle">टर्मिनल स्क्रीन पर haven-lite की निचली टैब बार छिपाता है। Android की स्थिति और नेविगेशन बार दिखाई देती रहती हैं।</string>
     <string name="settings_shortcut_toolbar_title">शॉर्टकट टूलबार</string>

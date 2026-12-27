@@ -33,13 +33,13 @@ import sh.haven.core.data.db.entities.WorkspaceItem
 import sh.haven.core.data.db.entities.WorkspaceProfile
 
 /**
- * Capture the user's currently-open singletons (sessions + Wayland)
+ * Capture the user's currently-open singletons (sessions)
  * into a draft list, let them tick which to keep, name the workspace,
  * and persist it.
  *
  * Items not present in app singletons (VNC tabs, SFTP path, rclone
  * tabs) aren't auto-captured here — the dialog covers terminal
- * sessions, SMB shares, RDP, Wayland. Manual additions land in a
+ * sessions, SMB shares, RDP. Manual additions land in a
  * follow-up: see VISION.md §1 "Workspace profiles".
  */
 @Composable

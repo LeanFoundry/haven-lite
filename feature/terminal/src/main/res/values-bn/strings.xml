@@ -10,7 +10,6 @@
     <string name="common_edit">সম্পাদনা</string>
     <string name="common_rename">নাম পরিবর্তন</string>
     <string name="common_create">তৈরি</string>
-    <string name="common_connect">সংযোগ</string>
     <string name="common_disconnect">সংযোগ বিচ্ছিন্ন</string>
     <string name="common_copy">কপি</string>
     <string name="common_paste">পেস্ট</string>
@@ -23,8 +22,6 @@
     <string name="common_reset">রিসেট</string>
     <string name="common_allow">অনুমতি</string>
     <string name="common_not_now">এখন নয়</string>
-    <string name="common_add">যোগ</string>
-    <string name="common_download">ডাউনলোড</string>
     <string name="common_unlock">আনলক</string>
 
     <!-- Tab bar -->
@@ -86,7 +83,6 @@
     <!-- i18n sweep #210 -->
     <string name="terminal_link_open_failed">এই লিংক খোলার জন্য কোনো অ্যাপ নেই</string>
     <string name="terminal_link_scheme_blocked">ব্লক করা লিংক (অসমর্থিত scheme)</string>
-    <string name="terminal_local_vnc_failed">স্থানীয় ডেস্কটপ শুরু করা যায়নি</string>
     <string name="terminal_attach_title">সংযুক্ত করুন</string>
     <string name="terminal_attach_send_file">একটি ফাইল পাঠান</string>
     <string name="terminal_attach_send_file_desc">রিমোটে আপলোড করুন এবং এর path পেস্ট করুন</string>

@@ -27,7 +27,6 @@ import sh.haven.core.data.agent.AgentUiCommand
 import sh.haven.core.data.agent.AgentUiCommandBus
 import sh.haven.core.data.preferences.UserPreferencesRepository
 import sh.haven.core.data.repository.ConnectionRepository
-import sh.haven.core.local.LocalSessionManager
 import sh.haven.feature.sftp.SftpViewModel
 import sh.haven.feature.sftp.transport.LocalFileBackend
 import sh.haven.feature.sftp.transport.TransportSelector
@@ -230,7 +229,6 @@ class RootFilesOptInIsolationTest {
             agentUiCommandBus = bus,
             attachCoordinator = mockk(relaxed = true) { every { pendingRequest } returns MutableStateFlow(null); every { progress } returns MutableStateFlow(null) },
             rootFsClient = realClient,
-            localSessionManager = mockk(relaxed = true),
             appContext = app,
         )
     }

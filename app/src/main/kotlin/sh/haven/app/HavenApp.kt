@@ -1,14 +1,7 @@
 package sh.haven.app
 
 import android.app.Application
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import android.app.PendingIntent
-import android.content.Context
-import android.content.Intent
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.core.app.NotificationCompat
-import androidx.core.app.NotificationManagerCompat
 import sh.haven.core.data.NativeCrashLog
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
@@ -34,16 +27,10 @@ class HavenApp : Application(), Configuration.Provider {
     @Inject lateinit var agentSignApprover: dagger.Lazy<sh.haven.app.agentsign.AgentSignApprover>
     @Inject lateinit var launcherShortcutManager: sh.haven.app.launcher.LauncherShortcutManager
     @Inject lateinit var workerFactory: HiltWorkerFactory
-    @Inject lateinit var prootManager: dagger.Lazy<sh.haven.core.local.ProotManager>
-    @Inject lateinit var desktopManager: dagger.Lazy<sh.haven.core.local.DesktopManager>
-    @Inject lateinit var systemVmManager: dagger.Lazy<sh.haven.core.local.SystemVmManager>
-    @Inject lateinit var sessionManagerRegistry: dagger.Lazy<sh.haven.core.session.SessionManagerRegistry>
     @Inject lateinit var backupAutoSyncScheduler: dagger.Lazy<sh.haven.app.backup.BackupAutoSyncScheduler>
     @Inject lateinit var backupAutoPullScheduler: dagger.Lazy<sh.haven.app.backup.BackupAutoPullScheduler>
     @Inject lateinit var sshTerminalEmulatorOwner: sh.haven.feature.terminal.SshTerminalEmulatorOwner
     @Inject lateinit var updateNotifier: dagger.Lazy<sh.haven.app.update.UpdateNotifier>
-    @Inject lateinit var usbMountCorrelator: dagger.Lazy<sh.haven.app.usb.UsbMountCorrelator>
-    @Inject lateinit var tunnelPortForwardManager: dagger.Lazy<sh.haven.core.tunnel.TunnelPortForwardManager>
 
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -150,50 +137,6 @@ class HavenApp : Application(), Configuration.Provider {
             }
         }
 
-        // Hold SshConnectionService (silent IMPORTANCE_LOW ongoing notification)
-        // while first-time PRoot distro/desktop package setup, a local PRoot
-        // desktop, or a System VM is running (#832), even when the user never
-        // opened ConnectionsViewModel or has zero SSH tabs open.
-        appScope.launch {
-            val proot = prootManager.get()
-            proot.tunnelSocksStarter = starter@{ configId ->
-                if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) {
-                    appScope.launch { tunnelPortForwardManager.get().connectStandalone(configId) }
-                    return@starter tunnelPortForwardManager.get().socksPorts.value[configId]
-                }
-                runCatching {
-                    runBlocking {
-                        kotlinx.coroutines.withTimeoutOrNull(12_000L) {
-                            tunnelPortForwardManager.get().connectStandalone(configId)?.socksAddress()?.port
-                        }
-                    }
-                }.getOrNull()
-            }
-            val desktops = desktopManager.get()
-            val vms = systemVmManager.get()
-            var localWorkWasActive = false
-            kotlinx.coroutines.flow.combine(
-                proot.state,
-                proot.desktopState,
-                desktops.desktops,
-                vms.state,
-            ) { rootfs, deSetup, deMap, vm ->
-                sh.haven.app.transport.isLocalWorkForegroundActive(rootfs, deSetup, deMap, vm)
-            }
-                .distinctUntilChanged()
-                .collect { active ->
-                    if (active) {
-                        localWorkWasActive = true
-                        startSessionServiceIfPossible()
-                    } else if (localWorkWasActive) {
-                        localWorkWasActive = false
-                        if (!sessionManagerRegistry.get().hasActiveSessions()) {
-                            stopService(Intent(this@HavenApp, sh.haven.core.ssh.SshConnectionService::class.java))
-                        }
-                    }
-                }
-        }
-
         // Extend the shell-prompt terminator set used for command-on-attach
         // detection with the user's custom prompt characters (#280). Replays
         // the current value on subscribe, so it's armed before the first
@@ -225,143 +168,6 @@ class HavenApp : Application(), Configuration.Provider {
             .distinctUntilChanged()
             .onEach { sh.haven.core.rdp.RdpDebugToggles.avcEnabled = it }
             .launchIn(appScope)
-
-        // Auto-detect a USB mass-storage drive on plug-in and offer (via a
-        // notification) to open it in a VM (#287). Runtime receiver — fires only
-        // while the app process is alive, so the notification tap always lands
-        // on a live UI. The open itself is still a deliberate tap, never automatic.
-        registerUsbDriveAttachReceiver()
-
-        // #603: seed the USB mount correlator's "preexisting volumes" set so
-        // the weak (no-attach-baseline) match can never claim a volume that
-        // was already mounted before this process started (e.g. a microSD).
-        appScope.launch { usbMountCorrelator.get().onAppStarted() }
-    }
-
-    private val usbDriveAttachReceiver = object : android.content.BroadcastReceiver() {
-        override fun onReceive(ctx: Context, intent: Intent) {
-            if (intent.action != android.hardware.usb.UsbManager.ACTION_USB_DEVICE_ATTACHED) return
-            val device: android.hardware.usb.UsbDevice? =
-                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-                    intent.getParcelableExtra(
-                        android.hardware.usb.UsbManager.EXTRA_DEVICE,
-                        android.hardware.usb.UsbDevice::class.java,
-                    )
-                } else {
-                    @Suppress("DEPRECATION")
-                    intent.getParcelableExtra(android.hardware.usb.UsbManager.EXTRA_DEVICE)
-                }
-            if (device == null) return
-            // Off the main thread: the interface scan + notification post touch
-            // USB metadata and the NotificationManager binder, which a stalled
-            // USB stack can make block — never on the broadcast thread.
-            appScope.launch {
-                if (isMassStorageDevice(device)) {
-                    // Record the pre-mount volume set for the #603 route
-                    // correlation BEFORE vold's mount can land (it follows the
-                    // attach by ~0.5–2s). Must stay before the notification so
-                    // a slow snapshot never runs after the mount appears.
-                    usbMountCorrelator.get().onDeviceAttached(device.deviceName)
-                    postUsbDriveDetectedNotification(device)
-                }
-            }
-        }
-    }
-
-    private fun registerUsbDriveAttachReceiver() {
-        val filter = android.content.IntentFilter(android.hardware.usb.UsbManager.ACTION_USB_DEVICE_ATTACHED)
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-            registerReceiver(usbDriveAttachReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
-        } else {
-            @Suppress("UnspecifiedRegisterReceiverFlag")
-            registerReceiver(usbDriveAttachReceiver, filter)
-        }
-    }
-
-    private fun isMassStorageDevice(device: android.hardware.usb.UsbDevice): Boolean {
-        for (i in 0 until device.interfaceCount) {
-            if (device.getInterface(i).interfaceClass == USB_CLASS_MASS_STORAGE) return true
-        }
-        return false
-    }
-
-    /**
-     * "USB drive detected — tap to open it" heads-up. The content intent carries
-     * [ACTION_OPEN_USB_DRIVE] + the device name; [MainActivity] re-publishes it
-     * onto the UI command bus (→ Desktop, open the drive). One stable id so
-     * re-plugging coalesces rather than spamming.
-     */
-    private fun postUsbDriveDetectedNotification(device: android.hardware.usb.UsbDevice) {
-        val mgr = NotificationManagerCompat.from(this)
-        if (!mgr.areNotificationsEnabled()) return
-        val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        if (nm.getNotificationChannel(USB_DRIVE_CHANNEL_ID) == null) {
-            nm.createNotificationChannel(
-                NotificationChannel(USB_DRIVE_CHANNEL_ID, "USB drives", NotificationManager.IMPORTANCE_HIGH).apply {
-                    description = "Offers to open a plugged-in USB drive in a small Linux VM so its " +
-                        "files are readable — even Linux-formatted (ext4/GPT) drives Android can't open."
-                },
-            )
-        }
-        val launch = Intent(this, MainActivity::class.java).apply {
-            action = ACTION_OPEN_USB_DRIVE
-            putExtra(EXTRA_USB_DEVICE_NAME, device.deviceName)
-            addFlags(
-                Intent.FLAG_ACTIVITY_NEW_TASK or
-                    Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or
-                    Intent.FLAG_ACTIVITY_SINGLE_TOP,
-            )
-        }
-        val contentIntent = PendingIntent.getActivity(
-            this, ACTION_OPEN_USB_DRIVE.hashCode(), launch,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
-        val name = device.productName ?: "USB drive"
-        val builder = NotificationCompat.Builder(this, USB_DRIVE_CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_menu_save)
-            .setContentTitle("USB drive detected")
-            .setContentText("Tap to open $name's files in Haven.")
-            .setStyle(
-                NotificationCompat.BigTextStyle().bigText(
-                    "Tap to open $name in a small on-device Linux VM and browse its files — even " +
-                        "Linux-formatted (ext4/GPT) drives your phone can't read directly. Read-only.",
-                ),
-            )
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setCategory(NotificationCompat.CATEGORY_RECOMMENDATION)
-            .setAutoCancel(true)
-            .setContentIntent(contentIntent)
-        try {
-            mgr.notify(USB_DRIVE_NOTIF_ID, builder.build())
-        } catch (_: SecurityException) {
-            // POST_NOTIFICATIONS revoked between the check and notify; ignore.
-        }
-    }
-
-    /**
-     * Start [SshConnectionService] from the Application context. The
-     * service's onStartCommand calls startForeground within Android's
-     * 5-second budget, so this is safe from a non-Activity context
-     * while the app is in the foreground. The OS may refuse a background
-     * start; the catch keeps Haven alive.
-     */
-    private fun startSessionServiceIfPossible() {
-        try {
-            val intent = Intent(this, sh.haven.core.ssh.SshConnectionService::class.java)
-            startForegroundService(intent)
-        } catch (e: Exception) {
-            android.util.Log.w("HavenApp", "startForegroundService for local work failed: ${e.message}")
-        }
-    }
-
-    companion object {
-        private const val USB_DRIVE_CHANNEL_ID = "haven-usb-drive-detected"
-        private const val USB_DRIVE_NOTIF_ID = 287_287
-        private const val USB_CLASS_MASS_STORAGE = 8
-
-        /** Explicit-intent action on the "USB drive detected" notification tap. */
-        const val ACTION_OPEN_USB_DRIVE = "sh.haven.app.action.OPEN_USB_DRIVE"
-        const val EXTRA_USB_DEVICE_NAME = "sh.haven.app.extra.USB_DEVICE_NAME"
     }
 }
 

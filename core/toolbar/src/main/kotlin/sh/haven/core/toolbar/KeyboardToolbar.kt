@@ -322,7 +322,6 @@ fun KeyboardToolbar(
     onToggleCtrl: () -> Unit = {},
     onToggleAlt: () -> Unit = {},
     onVncTap: (() -> Unit)? = null,
-    vncLoading: Boolean = false,
     selectionController: SelectionController? = null,
     selectionActive: Boolean = false,
     hyperlinkUri: String? = null,
@@ -599,7 +598,6 @@ fun KeyboardToolbar(
                             imeVisible = imeVisible,
                             view = view,
                             onVncTap = onVncTap,
-                            vncLoading = vncLoading,
                             desktopKeyPlacement = desktopKeyPlacement,
                         )
                     }
@@ -617,7 +615,6 @@ fun KeyboardToolbar(
                     imeVisible = imeVisible,
                     view = view,
                     onVncTap = onVncTap,
-                    vncLoading = vncLoading,
                     desktopKeyPlacement = desktopKeyPlacement,
                 )
             } else if (effectiveLayout.rows.size >= 2 && navBlockMode == sh.haven.core.data.preferences.NavBlockMode.ALIGNED) {
@@ -630,7 +627,6 @@ fun KeyboardToolbar(
                     imeVisible = imeVisible,
                     view = view,
                     onVncTap = onVncTap,
-                    vncLoading = vncLoading,
                     desktopKeyPlacement = desktopKeyPlacement,
                 )
             } else {
@@ -646,7 +642,6 @@ fun KeyboardToolbar(
                                 imeVisible = imeVisible,
                                 view = view,
                                 onVncTap = onVncTap,
-                                vncLoading = vncLoading,
                                 desktopKeyPlacement = desktopKeyPlacement,
                             )
                         }
@@ -833,7 +828,6 @@ private fun AlignedToolbarContent(
     imeVisible: Boolean,
     view: android.view.View,
     onVncTap: (() -> Unit)?,
-    vncLoading: Boolean = false,
     desktopKeyPlacement: sh.haven.core.data.preferences.DesktopKeyPlacement =
         sh.haven.core.data.preferences.DesktopKeyPlacement.LEFT,
 ) {
@@ -865,9 +859,9 @@ private fun AlignedToolbarContent(
     if (presentNavKeys.isEmpty()) {
         Column {
             ToolbarRow(layout.row1, focusRequester, ctrlActive, altActive,
-                shiftActive, imeVisible, view, onVncTap, vncLoading)
+                shiftActive, imeVisible, view, onVncTap)
             ToolbarRow(layout.row2, focusRequester, ctrlActive, altActive,
-                shiftActive, imeVisible, view, onVncTap, vncLoading)
+                shiftActive, imeVisible, view, onVncTap)
         }
         return
     }
@@ -915,19 +909,7 @@ private fun AlignedToolbarContent(
             desktopKeyPlacement != sh.haven.core.data.preferences.DesktopKeyPlacement.HIDDEN
         val desktopRenderer: (@Composable () -> Unit)? = if (showDesktop) {
             {
-                if (vncLoading) {
-                    Box(
-                        modifier = Modifier.size(32.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        androidx.compose.material3.CircularProgressIndicator(
-                            modifier = Modifier.size(18.dp),
-                            strokeWidth = 2.dp,
-                        )
-                    }
-                } else {
-                    ToolbarIconButton(Icons.Filled.DesktopWindows, stringResource(R.string.toolbar_vnc_desktop), onVncTap!!)
-                }
+                ToolbarIconButton(Icons.Filled.DesktopWindows, stringResource(R.string.toolbar_vnc_desktop), onVncTap!!)
             }
         } else {
             null
@@ -1129,26 +1111,13 @@ private fun ToolbarRow(
     imeVisible: Boolean,
     view: android.view.View,
     onVncTap: (() -> Unit)? = null,
-    vncLoading: Boolean = false,
     desktopKeyPlacement: sh.haven.core.data.preferences.DesktopKeyPlacement =
         sh.haven.core.data.preferences.DesktopKeyPlacement.LEFT,
 ) {
     val showDesktop = onVncTap != null &&
         desktopKeyPlacement != sh.haven.core.data.preferences.DesktopKeyPlacement.HIDDEN
     val desktopKey: @Composable () -> Unit = {
-        if (vncLoading) {
-            androidx.compose.foundation.layout.Box(
-                modifier = Modifier.size(32.dp),
-                contentAlignment = androidx.compose.ui.Alignment.Center,
-            ) {
-                androidx.compose.material3.CircularProgressIndicator(
-                    modifier = Modifier.size(18.dp),
-                    strokeWidth = 2.dp,
-                )
-            }
-        } else {
-            ToolbarIconButton(Icons.Filled.DesktopWindows, stringResource(R.string.toolbar_vnc_desktop), onVncTap!!)
-        }
+        ToolbarIconButton(Icons.Filled.DesktopWindows, stringResource(R.string.toolbar_vnc_desktop), onVncTap!!)
     }
     Row(
         modifier = Modifier
@@ -1196,25 +1165,12 @@ private fun GridToolbarContent(
     imeVisible: Boolean,
     view: android.view.View,
     onVncTap: (() -> Unit)?,
-    vncLoading: Boolean,
     desktopKeyPlacement: sh.haven.core.data.preferences.DesktopKeyPlacement,
 ) {
     val showDesktop = onVncTap != null &&
         desktopKeyPlacement != sh.haven.core.data.preferences.DesktopKeyPlacement.HIDDEN
     val desktopKey: @Composable () -> Unit = {
-        if (vncLoading) {
-            androidx.compose.foundation.layout.Box(
-                modifier = Modifier.size(32.dp),
-                contentAlignment = androidx.compose.ui.Alignment.Center,
-            ) {
-                androidx.compose.material3.CircularProgressIndicator(
-                    modifier = Modifier.size(18.dp),
-                    strokeWidth = 2.dp,
-                )
-            }
-        } else {
-            ToolbarIconButton(Icons.Filled.DesktopWindows, stringResource(R.string.toolbar_vnc_desktop), onVncTap!!)
-        }
+        ToolbarIconButton(Icons.Filled.DesktopWindows, stringResource(R.string.toolbar_vnc_desktop), onVncTap!!)
     }
     val visibleRows = layout.rows.filter { it.isNotEmpty() }
     val rows: List<List<@Composable () -> Unit>> = visibleRows

@@ -10,7 +10,6 @@
     <string name="common_edit">Editar</string>
     <string name="common_rename">Renombrar</string>
     <string name="common_create">Crear</string>
-    <string name="common_connect">Conectar</string>
     <string name="common_disconnect">Desconectar</string>
     <string name="common_copy">Copiar</string>
     <string name="common_paste">Pegar</string>
@@ -23,8 +22,6 @@
     <string name="common_reset">Restablecer</string>
     <string name="common_allow">Permitir</string>
     <string name="common_not_now">Ahora no</string>
-    <string name="common_add">Agregar</string>
-    <string name="common_download">Descargar</string>
     <string name="common_unlock">Desbloquear</string>
 
     <!-- SftpScreen navigation -->
@@ -284,7 +281,6 @@
     <string name="sftp_conflict_resume_hint">El archivo existente es más pequeño que el origen — reanudar continúa desde el desplazamiento actual.</string>
     <string name="sftp_conflict_apply_to_all">Aplicar a todos los archivos restantes</string>
 
-
     <!-- Backfill 2026-07: strings added since the last i18n pass -->
     <string name="sftp_new_sync">Nueva sincronización de rclone</string>
     <string name="sftp_encrypt">Cifrar (age)</string>
@@ -296,7 +292,6 @@
     <string name="sftp_encrypt_action">Cifrar</string>
     <string name="sftp_age_no_identity">No hay identidad age. Crea una en la pestaña Claves o pega un destinatario.</string>
     <string name="sftp_age_failed">La operación de age falló — clave incorrecta o archivo dañado</string>
-    <string name="sftp_open_usb_drive">Abrir una unidad USB…</string>
     <string name="sftp_add_folder_location">Añadir ubicación de carpeta</string>
     <string name="sftp_saf_grant_failed">No se pudo mantener el acceso a esa carpeta</string>
     <string name="sftp_remove_folder_location">Quitar ubicación de carpeta</string>

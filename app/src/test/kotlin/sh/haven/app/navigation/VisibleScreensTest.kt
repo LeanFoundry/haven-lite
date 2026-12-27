@@ -60,10 +60,17 @@ class VisibleScreensTest {
     // ---- HIDE forces hidden ----
 
     @Test
-    fun `hide removes an always-visible tab from the nav`() {
+    fun `hide removes an always-shown tab from the nav`() {
+        val prefs = mapOf(Screen.Keys.route to TabVisibility.HIDE)
+        val screens = visibleScreens(emptyList(), prefs, hasTerminalProfiles = false)
+        assertEquals(false, Screen.Keys.route in names(screens))
+    }
+
+    @Test
+    fun `desktop cannot be hidden`() {
         val prefs = mapOf(Screen.Desktop.route to TabVisibility.HIDE)
         val screens = visibleScreens(emptyList(), prefs, hasTerminalProfiles = false)
-        assertEquals(false, Screen.Desktop.route in names(screens))
+        assertEquals(true, Screen.Desktop.route in names(screens))
     }
 
     @Test
@@ -79,12 +86,12 @@ class VisibleScreensTest {
     fun `show beats a would-be-hidden usage rule and hide beats a would-be-shown one`() {
         val prefs = mapOf(
             Screen.Terminal.route to TabVisibility.SHOW, // no profile, forced on
-            Screen.Desktop.route to TabVisibility.HIDE, // always-on, forced off
+            Screen.Keys.route to TabVisibility.HIDE, // shown by default, forced off
         )
         val screens = visibleScreens(emptyList(), prefs, hasTerminalProfiles = false)
         val routes = names(screens)
         assertEquals(true, Screen.Terminal.route in routes)
-        assertEquals(false, Screen.Desktop.route in routes)
+        assertEquals(false, Screen.Keys.route in routes)
     }
 
     // ---- Settings guard ----
@@ -142,7 +149,7 @@ class VisibleScreensTest {
             Screen.Terminal.route,
         )
         val prefs = mapOf(
-            Screen.Desktop.route to TabVisibility.HIDE,
+            Screen.Keys.route to TabVisibility.HIDE,
             Screen.Terminal.route to TabVisibility.SHOW,
         )
         val screens = visibleScreens(
@@ -150,16 +157,16 @@ class VisibleScreensTest {
             tabVisibility = prefs,
             hasTerminalProfiles = false,
         )
-        // Desktop hidden; Keys then Sftp keep user order; Terminal shown; the
+        // Keys hidden; Desktop then Sftp keep user order; Terminal shown; the
         // default-order remainder (Connections, Settings) is appended, so
-        // the final list is Keys, Sftp, Terminal, Connections, Settings.
+        // the final list is Desktop, Sftp, Terminal, Connections, Settings.
         val routes = names(screens)
-        assertEquals(false, Screen.Desktop.route in routes)
-        assertEquals(Screen.Keys.route, routes.first())
+        assertEquals(false, Screen.Keys.route in routes)
+        assertEquals(Screen.Desktop.route, routes.first())
         assertEquals(true, Screen.Terminal.route in routes)
         assertEquals(
             listOf(
-                Screen.Keys.route,
+                Screen.Desktop.route,
                 Screen.Sftp.route,
                 Screen.Terminal.route,
                 Screen.Connections.route,

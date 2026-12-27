@@ -10,7 +10,6 @@
     <string name="common_edit">تعديل</string>
     <string name="common_rename">إعادة تسمية</string>
     <string name="common_create">إنشاء</string>
-    <string name="common_connect">اتصال</string>
     <string name="common_disconnect">قطع الاتصال</string>
     <string name="common_copy">نسخ</string>
     <string name="common_paste">لصق</string>
@@ -23,8 +22,6 @@
     <string name="common_reset">إعادة تعيين</string>
     <string name="common_allow">سماح</string>
     <string name="common_not_now">ليس الآن</string>
-    <string name="common_add">إضافة</string>
-    <string name="common_download">تنزيل</string>
     <string name="common_unlock">فتح القفل</string>
 
     <!-- KeysScreen -->

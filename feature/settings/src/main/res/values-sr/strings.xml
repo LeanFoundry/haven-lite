@@ -10,7 +10,6 @@
     <string name="common_edit">Уреди</string>
     <string name="common_rename">Преименуј</string>
     <string name="common_create">Креирај</string>
-    <string name="common_connect">Повежи</string>
     <string name="common_disconnect">Прекини</string>
     <string name="common_copy">Копирај</string>
     <string name="common_paste">Налепи</string>
@@ -23,8 +22,6 @@
     <string name="common_reset">Ресетуј</string>
     <string name="common_allow">Дозволи</string>
     <string name="common_not_now">Не сада</string>
-    <string name="common_add">Додај</string>
-    <string name="common_download">Преузми</string>
     <string name="common_unlock">Откључај</string>
     <string name="settings_title">Подешавања</string>
     <string name="settings_biometric_title">Закључавање екрана</string>
@@ -34,10 +31,6 @@
     <string name="settings_prevent_screenshots_subtitle">Блокира хватање екрана и прегледа пребацивача задатака</string>
     <string name="settings_remote_clipboard_title">Синхро удаљене оставе</string>
     <string name="settings_remote_clipboard_subtitle">Дозвољава да удаљени десктоп (VNC) копира у оставу уређаја. Подразумевано је искључено.</string>
-    <string name="settings_show_desktops_title">Прикажи картицу Десктопи</string>
-    <string name="settings_show_desktops_subtitle">На екрану Везе се приказује менаџер десктоп окружења</string>
-    <string name="settings_show_linux_vm_title">Прикажи картицу Линукс ВМ</string>
-    <string name="settings_show_linux_vm_subtitle">На екрану Везе се приказује подешавање Андроид Линукс ВМ</string>
     <string name="settings_exclude_recents_title">Сакриј из скорашњих апликација</string>
     <string name="settings_exclude_recents_subtitle">Сакрива haven-lite-ову картицу из екрана скорашњих; сесије настављају са извршавањем. Поново отворите интерфејс иконом апликације.</string>
     <string name="settings_connection_logging_title">Вођење дневника повезивања</string>
@@ -104,18 +97,11 @@
     <string name="settings_nav_tab_visibility_show_title">Прикажи</string>
     <string name="settings_nav_tab_visibility_hide_title">Сакриј</string>
     <string name="settings_nav_tab_visibility_always_hint">Увек видљиво</string>
-    <string name="settings_wayland_shell_title">Љуска за Wayland десктоп</string>
-    <string name="settings_proot_idle_title">Аутоматско заустављање Линукс госта</string>
-    <string name="settings_proot_idle_off">Искључено — Линукс гост се извршава све док га ви не зауставите</string>
-    <string name="settings_proot_idle_on">Гост се зауставља %1$d мин након што напустите haven-lite (сервис госта који се извршава наставља да га одржава активним)</string>
-    <string name="settings_proot_idle_dialog_title">Ауто заустављање Линукс госта</string>
-    <string name="settings_proot_idle_dialog_body">Након што haven-lite буде у позадини оволико дуго, заустављају се терминали и десктопи Линукс госта да би се ослободила меморија. Сервис госта који се извршава наставља да га одржава активним. Такође би се зауставио и дугачки посао у терминалу послатом у позадину — оставите ово искључено, осим ако желите ослобађање ресурса у празном ходу.</string>
-    <string name="settings_proot_idle_off_label">Искључено</string>
     <string name="settings_shizuku_title">Shizuku интеграција</string>
-    <string name="settings_shizuku_enabled">Укључено — ауто изузимање батерије, дељење Wayland сокета</string>
+    <string name="settings_shizuku_enabled">Укључено — ауто изузимање батерије</string>
     <string name="settings_shizuku_available">Shizuku се извршава — тапните да одобрите дозволу</string>
     <string name="settings_shizuku_not_running">Shizuku је инсталиран али се не извршава — тапните да отворите и покренете из Бежичног отклањања грешака</string>
-    <string name="settings_shizuku_not_installed">Инсталирајте Shizuku за изузимање батерије и приступ Wayland из различитих апликација</string>
+    <string name="settings_shizuku_not_installed">Инсталирајте Shizuku за изузимање батерије</string>
     <string name="settings_media_extensions_title">Екстензије медија фајла</string>
     <string name="settings_media_extensions_description">Екстензије фајла раздвојене запетама који се у прегледачу фајлова третирају као они који могу да се стримују.</string>
     <string name="settings_media_extensions_label">Екстензије</string>
@@ -124,7 +110,7 @@
     <string name="settings_prompt_chars_description">Додатни карактери којима се завршава одзив ваше љуске, тако да се команда из реда шаље тек онда када се поново појави одзив (нпр. након поновног повезивања или поновног прикачивања tmux). Додајте карактер (или више њих) са краја вашег произвољног одзива — уграђени $ # % > ❯ се увек препознају.</string>
     <string name="settings_prompt_chars_label">Додатни карактери одзива</string>
     <string name="settings_terminal_locale_title">Локалитет терминала</string>
-    <string name="settings_terminal_locale_description">Вредност LANG променљиве која се извози у локалну Линукс љуску. en_US.UTF-8 (подразумевано) и C.UTF-8 функционишу увек; осталим локалитетима (нпр. zh_CN.UTF-8) може бити потребно поновно генерисање у госту командом locale-gen пре него што програми буду могли да их користе.</string>
+    <string name="settings_terminal_locale_description">Вредност LANG променљиве која се извози у локалне Android и Shizuku љуске.</string>
     <string name="settings_terminal_locale_label">LANG</string>
     <string name="settings_backup_sync_title">Синхро са удаљеним</string>
     <string name="settings_backup_sync_subtitle_set">%1$s : %2$s</string>
@@ -170,9 +156,6 @@
     <string name="settings_update_check_failed">Није успела провера: %1$s</string>
     <string name="settings_update_check_other_channel">Ова копија није инсталирана из GitHub издања, тако да преузимање издања не може да је замени. Ажурирајте кроз извор који се користили да инсталирате апликацију haven-lite.</string>
     <string name="settings_version_unknown">непознато</string>
-    <string name="settings_wayland_dialog_title">Wayland десктоп љуска</string>
-    <string name="settings_wayland_dialog_description">Команда љуске која се извршава унутар foot терминала Wayland десктопа. Инсталирајте додатне љуске са apk (нпр. apk add bash).</string>
-    <string name="settings_wayland_shell_command_label">Команда љуске</string>
     <string name="settings_lock_timeout_dialog_title">Тајмаут закључавања</string>
     <string name="settings_osc133_dialog_title">Поставка интеграције љуске</string>
     <string name="settings_osc133_description">Копирање последњег излаза захтева да ваша љуска емитује OSC 133 маркере. Додајте један од следећих одломака у конфигурацију љуске:</string>
@@ -280,8 +263,6 @@
     <string name="settings_reflow_on_keyboard_subtitle">Када се отвори тастатура, терминал мења величину тако да стане изнад ње, уместо да се приказ скролује навише. Помаже апликацијама пуног екрана које на врху приказују статусну линију; оставите искључено за просте љуске.</string>
     <string name="settings_tab_titles_follow_session_title">Приказуј имена сесије у насловима картица</string>
     <string name="settings_tab_titles_follow_session_subtitle">Картице прикачене на tmux/zellij/screen задржавају име своје сесије уместо да приказују наслов који поставља програм који се извршава.</string>
-    <string name="settings_gpu_venus_title">Експериментални GPU стек (venus + zink)</string>
-    <string name="settings_gpu_venus_subtitle">Користи venus (Vulkan до GPU) + zink за модерни OpenGL (~3.2 core) на убрзаним десктопима, уместо virgl (GL 2.1). Својствени приказ Vulkan апликација; Постојећи OpenGL је тренутно спор. Потребно је да у госту буду инсталирани mesa-vulkan-драјвери. Искључено = virgl подразумевано.</string>
     <string name="settings_rdp_desktop_size_title">RDP величина десктопа</string>
     <string name="settings_rdp_desktop_size_subtitle">%1$d × %2$d — поставите као на вашем серверу, или ће се његова ажурирања ван ове области одбацивати</string>
     <string name="settings_rdp_desktop_size_hint">Поставите ово на резолуцију које удаљена машина заиста користи. Подразумевана вредност за VirtualBox је 2560 × 1600.</string>
@@ -329,12 +310,6 @@
     <string name="settings_ime_flags_subtitle">Изаберите EditorInfo битове које поставља терминал</string>
     <string name="settings_ctrl_shift_v_title">Ctrl+Shift+V налепљује</string>
     <string name="settings_ctrl_shift_v_subtitle">Ctrl+Shift+V на хардверској тастатури налепљује из Андроид оставе. Искључено прослеђује тастере удаљеној љусци.</string>
-    <string name="settings_usb_guest_title">Изложи USB уређаје Линукс госту</string>
-    <string name="settings_usb_guest_subtitle">Омогућава да апликације у госту дођу до привезаних USB уређаја преко haven-usb шима. Свако привезивање још увек пита за пристанак.</string>
-    <string name="settings_audio_bridge_title">Proot аудио (експериментално)</string>
-    <string name="settings_audio_bridge_subtitle">Пушта звук из Линукс апликација кроз звучник уређаја преко PulseAudio моста унутар госта. Само излаз. Непрекидно стримује док је укључено — искључите када се не користи.</string>
-    <string name="settings_proot_install_log_title">Прикажи дневник PRoot инсталације</string>
-    <string name="settings_proot_install_log_subtitle">Догађаји по фазама из инсталација Линукс дистрибуције (проблем #162)</string>
     <string name="settings_logcat_capture_title">Logcat хватање</string>
     <string name="settings_logcat_capture_subtitle_on">Снимање на /sdcard/Download/haven-logcat.txt</string>
     <string name="settings_logcat_capture_subtitle_off">Хвата logcat за удаљено отклањање грешака</string>
@@ -349,9 +324,6 @@
     <string name="settings_filter_all">Све</string>
     <string name="settings_action_clear">Обриши</string>
     <string name="settings_cannot_be_undone">Ово не може да се поништи.</string>
-    <string name="settings_cd_collapse">Сажми</string>
-    <string name="settings_cd_expand">Развиј</string>
-    <string name="settings_cd_failed">Није успело</string>
     <string name="settings_audit_log_title">Дневник везе</string>
     <string name="settings_audit_log_cd_clear">Обриши дневник</string>
     <string name="settings_audit_log_cd_toggle_details">Укљ./искљ. детаље</string>
@@ -370,11 +342,6 @@
     <string name="settings_native_crash_dismiss">Одбаци</string>
     <string name="settings_audit_log_status_sync">Синхро</string>
     <string name="settings_audit_log_status_sync_failed">Синхро није успела</string>
-    <string name="settings_proot_install_log_screen_title">Дневник PRoot инсталације</string>
-    <string name="settings_proot_install_log_cd_clear">Обриши дневник</string>
-    <string name="settings_proot_install_log_empty">Још увек није забележен ниједан догађај инсталације. Инсталирајте дистрибуцију из Повезивање → Десктопи да би се попунио овај дневник.</string>
-    <string name="settings_proot_install_log_clear_dialog_title">Желите ли да обришете дневник инсталације?</string>
-    <string name="settings_proot_install_log_clear_dialog_text">Уклониће се сви забележени догађаји инсталације.</string>
     <string name="settings_ime_flag_no_suggestions_title">Сакриј траку предлога</string>
     <string name="settings_ime_flag_no_suggestions_detail">TYPE_TEXT_FLAG_NO_SUGGESTIONS — поштује се универзално</string>
     <string name="settings_ime_flag_visible_password_title">Потисни аутоисправљање / ауто велика слова / ауто размак</string>
@@ -411,8 +378,6 @@
     <string name="settings_auto_show_keyboard_subtitle">Софтверска тастатура се аутоматски подиже када отворите или пређете на сесију терминала. Искључите ако не желите да се прикаже за сесије које су само-за-читање; тастер тастатуре на алатној линији и двоструки тап и даље могу да је подигну</string>
     <string name="settings_default_compose_mode_title">Подразумевани CJK режим композиције</string>
     <string name="settings_default_compose_mode_subtitle">Покрећите нове сесије терминала у режиму композиције (中) тако да кинески/јапански/корејски унос ради без пребацивања 中 сваке сесије. Тастер 中 на траци са алаткама га и даље искључује по сесији</string>
-    <string name="settings_gps_guest_title">Изложи GPS Линукс госту</string>
-    <string name="settings_gps_guest_subtitle">Стримује GPS позицију телефона у госта као NMEA уређај (haven-gps). Када се укључи, било који процес у госту може да чита позицију. Свако привезивање још увек пита за пристанак.</string>
     <string name="settings_ambiwidth_title">Руковање знаковима двосмислене ширине</string>
     <string name="settings_ambiwidth_subtitle">Како се приказују источноазијски знакови двосмислене ширине (симболи, грчки)</string>
     <string name="settings_ambiwidth_mode_narrow">Уско (1 ћелија)</string>
@@ -451,8 +416,6 @@
     <string name="settings_sudo_prompt_detection_subtitle">Приликом изврши-као и [sudo] упита, нуди биометријско ауто-попуњавање. Лозинке остају шифроване у Android Keystore на овом уређају и захтева се откључавање приликом сваке употребе.</string>
     <string name="settings_bell_notification_title">Обавештење звонцем</string>
     <string name="settings_bell_notification_subtitle">Када терминалски програм зазвони звонце док је haven-lite у позадини, објављује се обавештење које помиње картицу. Док гледате у терминал, ништа се не дешава</string>
-    <string name="settings_notify_guest_title">Обаветења госта</string>
-    <string name="settings_notify_guest_subtitle">Дозвољава да програми Линукс госта објављују Android обавештења кроз haven-notify. Када се укључи, било који процес госта можа да дода обавештења у сенку. Свако привезивање и даље тражи пристанак.</string>
     <string name="settings_tailscale_discovery_title">Откривање Tailscale парњака</string>
     <string name="settings_tailscale_discovery_subtitle">Претражује хостове на вашој Tailscale мрежи користећи његов локални локални API током скенирања. Искључите ако не желите да haven-lite чита листу парњака; сам Tailscale није обухваћен овиме.</string>
     <string name="settings_update_view_changelog_subtitle">Тапните да прочитате напомене о издању или да отворите страницу издања</string>

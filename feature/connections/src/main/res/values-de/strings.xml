@@ -10,7 +10,6 @@
     <string name="common_edit">Bearbeiten</string>
     <string name="common_rename">Umbenennen</string>
     <string name="common_create">Erstellen</string>
-    <string name="common_connect">Verbinden</string>
     <string name="connections_connect_without_saving">Ohne Speichern verbinden</string>
     <string name="common_disconnect">Trennen</string>
     <string name="common_copy">Kopieren</string>
@@ -24,8 +23,6 @@
     <string name="common_reset">Zurücksetzen</string>
     <string name="common_allow">Erlauben</string>
     <string name="common_not_now">Nicht jetzt</string>
-    <string name="common_add">Hinzufügen</string>
-    <string name="common_download">Herunterladen</string>
     <string name="common_unlock">Entsperren</string>
 
     <!-- Common strings (shared across features) -->
@@ -48,11 +45,6 @@
     <string name="connections_status_connected">Verbunden</string>
     <string name="connections_status_error">Fehler</string>
     <string name="connections_status_disconnected">Getrennt</string>
-
-    <!-- Connection tree item -->
-    <string name="connections_proot_label">PRoot Alpine Linux</string>
-    <string name="connections_launch_desktop">Desktop starten</string>
-    <string name="connections_setup_desktop">Desktop einrichten</string>
 
     <!-- Connection context menu -->
     <string name="connections_menu_port_forwards">Portweiterleitung</string>
@@ -102,22 +94,6 @@
     <!-- Rename dialog -->
     <string name="connections_rename_title">Verbindung umbenennen</string>
 
-    <!-- Linux VM card -->
-    <string name="connections_linux_vm">Linux VM</string>
-    <string name="connections_vm_tap_to_setup">Tippen zum Einrichten</string>
-    <string name="connections_vm_status_active">Aktiv</string>
-    <string name="connections_vm_refresh">VM-Status aktualisieren</string>
-
-    <!-- Desktop setup dialog -->
-    <string name="connections_desktop_setup_title">Desktop einrichten</string>
-    <string name="connections_desktop_wayland_description">Wayland-Compositor in der PRoot-Umgebung installieren. Experimentell — Software-Rendering.</string>
-    <string name="connections_desktop_openbox_description">Desktop und VNC-Server in der PRoot-Umgebung installieren. Openbox ist minimal — Rechtsklick auf dem Desktop für das App-Menü.</string>
-    <string name="connections_desktop_vnc_description">Desktop und VNC-Server in der PRoot-Umgebung installieren.</string>
-    <string name="connections_desktop_vnc_password">VNC-Passwort</string>
-    <string name="connections_desktop_shell">Shell</string>
-    <string name="connections_desktop_installed">Desktop installiert. Verbinde mit VNC\u2026</string>
-    <string name="connections_desktop_setup_failed">Einrichtung fehlgeschlagen: %1$s</string>
-
     <!-- New group dialog -->
     <string name="connections_new_group_title">Neue Gruppe</string>
     <string name="connections_group_name">Gruppenname</string>
@@ -129,14 +105,7 @@
     <string name="connections_menu_launch_all">Alle starten</string>
     <string name="connections_menu_delete_group">Gruppe löschen</string>
     <string name="connections_new_group_action">Neue Gruppe</string>
-    <string name="connections_desktop_addons_header">Desktop-Funktionen (optional)</string>
     <string name="connections_menu_duplicate">Duplicate</string>
-    <string name="connections_desktops_title">Desktops</string>
-    <string name="connections_desktop_start">Start</string>
-    <string name="connections_desktop_stop">Stop</string>
-    <string name="connections_desktop_native_running">Native compositor</string>
-    <string name="connections_desktop_uninstall_title">Uninstall desktop?</string>
-    <string name="connections_desktop_uninstall_message">%1$s deinstallieren? Die Pakete werden aus der PRoot-Umgebung entfernt.</string>
     <string name="connections_use_android_shell">Native Android-Shell verwenden</string>
     <!-- Backfilled translations (i18n drift fix) -->
     <string name="connections_new_session_create">Erstellen</string>
@@ -199,25 +168,9 @@
     <string name="connections_password_title">Mit %1$s verbinden</string>
     <string name="connections_password_button">Connect</string>
 
-
     <string name="connections_ki_submit">Submit</string>
 
-    <string name="connections_vm_title">Linux VM</string>
-    <string name="connections_vm_detected_services">Detected services</string>
-    <string name="connections_vm_quick_setup">Quick setup</string>
-    <string name="connections_vm_copy_install">Installationsbefehl kopieren</string>
-    <string name="connections_vm_view_script">View script</string>
-    <string name="connections_vm_step_start">1. Die Linux-VM starten</string>
-    <string name="connections_vm_open_terminal">Terminal-App öffnen</string>
-    <string name="connections_vm_step_open_port">2. Port 8022 öffnen</string>
-    <string name="connections_vm_step_password">3. Passwort setzen &amp; SSH installieren</string>
-    <string name="connections_vm_step_vnc">4. VNC-Server installieren (optional)</string>
-    <string name="connections_vm_step_desktop">5. Einen Desktop installieren (optional)</string>
-    <string name="connections_vm_step_apps">6. Desktop-Apps installieren (optional)</string>
-
-    <string name="connections_section_desktops">Desktops</string>
     <string name="connections_action_back">Back</string>
-    <string name="connections_vnc_password_title">VNC Password</string>
     <string name="connections_action_local_terminal">Local terminal</string>
     <string name="connections_action_tunnels">Tunnels</string>
     <string name="connections_action_reauthenticate">Re-authenticate</string>
@@ -237,17 +190,6 @@
     <string name="connections_ki_response_fallback">Response</string>
     <string name="connections_ki_title_additional">Zusätzliche Authentifizierung erforderlich</string>
     <string name="connections_ki_title_server">Server prompt</string>
-    <string name="connections_vm_install_blurb">Installiert SSH, VNC, den Xfce4-Desktop und Apps (Browser, Editor, Dateimanager):</string>
-    <string name="connections_vm_copied">In die Zwischenablage kopiert</string>
-    <string name="connections_vm_show_steps">Einrichtungsschritte anzeigen</string>
-    <string name="connections_vm_hide_steps">Einrichtungsschritte ausblenden</string>
-    <string name="connections_vm_step_start_body">Öffne die Android-Terminal-App, um die VM zu starten.</string>
-    <string name="connections_vm_step_open_port_body">Füge in den Einstellungen der Terminal-App Port 8022 zur Liste der überwachten Ports hinzu.</string>
-    <string name="connections_vm_step_password_body">In der Terminal-App ausführen. Du wirst aufgefordert, ein Passwort für den Benutzer droid zu setzen.</string>
-    <string name="connections_vm_step_password_hint">Dann verbinden mit: droid@localhost:8022</string>
-    <string name="connections_vm_step_vnc_body">Für den Fernzugriff auf den Desktop über haven-lites Desktop-Tab.</string>
-    <string name="connections_vm_step_desktop_body">Xfce4 ist ressourcenschonend und funktioniert gut über VNC.</string>
-    <string name="connections_vm_step_apps_body">Dateimanager, Texteditor, Bildbetrachter, Browser, Taschenrechner.</string>
 
     <!-- #133 phase 2b: cert renewal status banner (en fallback) -->
     <string name="connections_renewing_cert">Zertifikat von %1$s wird über %2$s erneuert…</string>
@@ -343,8 +285,6 @@
     <string name="connections_helper_bind_address">Verbindung an diese lokale Adresse binden (ssh -b). Nur direkte Verbindungen.</string>
     <string name="connections_section_general">Allgemein</string>
     <string name="connections_section_local_shell">Lokale Shell</string>
-    <string name="connections_section_guest">Linux-Gast</string>
-    <string name="connections_guest_desc">Startet einen echten Linux-Kernel auf diesem Gerät, mit eigenem Wurzeldateisystem und eigener Netzwerkverbindung. Das Rootfs wird beim ersten Benutzen entpackt (~512 MB). Kein Host und keine Zugangsdaten nötig.</string>
     <string name="connections_section_cloud_storage">Cloud-Speicher</string>
     <string name="connections_section_vnc">VNC-Einstellungen</string>
     <string name="connections_section_rdp">RDP-Einstellungen</string>
@@ -357,7 +297,6 @@
     <string name="connections_section_routing">Routing</string>
     <string name="connections_section_reconnect">Neu verbinden</string>
     <string name="connections_local_shell_android_desc">Führt die native Android-Shell (/system/bin/sh) aus. Zugriff auf Android-Befehle, Dateisystem und Root (falls verfügbar).</string>
-    <string name="connections_local_shell_proot_desc">Führt eine Alpine-Linux-Shell lokal über PRoot aus. Lädt bei der ersten Verwendung ein minimales rootfs (~4 MB) herunter. Kein Root oder keine Netzwerkverbindung erforderlich.</string>
     <string name="connections_dropdown_select_provider">Anbieter auswählen…</string>
     <string name="connections_helper_rclone_signin">Melden Sie sich bei der ersten Verbindung über Ihren Browser an.</string>
     <string name="connections_helper_rclone_credentials">Gib die Kontodaten für diesen Anbieter ein und tippe auf Konfigurieren, um das Remote zu speichern und zu prüfen.</string>
@@ -397,7 +336,6 @@
     <string name="connections_forget_password">Gespeichertes Passwort vergessen</string>
     <string name="connections_forget_password_title">Gespeichertes Passwort vergessen?</string>
     <string name="connections_forget_password_message">Gespeichertes SSH-Passwort für \"%1$s\" löschen? Zukünftige Verbindungen fragen erneut danach.</string>
-    <string name="connections_desktop_installing">Desktop wird installiert…</string>
     <string name="connections_toggle_password_only">Nur Passwort verwenden</string>
     <string name="connections_helper_password_only">Diesem Server niemals gespeicherte SSH-Schlüssel anbieten — nur mit Passwort (und Tastatur-interaktiv) authentifizieren. Für passwortbasierte Server verwenden, damit statt stiller Schlüsselversuche die Passworteingabe erscheint.</string>
     <string name="connections_ssh_key_none_hint">Noch keine SSH-Schlüssel — füge einen im Tab „Schlüssel" hinzu oder erstelle einen und verknüpfe ihn hier.</string>
@@ -467,12 +405,6 @@
     <string name="connections_auth_confirm_otp">OTP vor dem Senden bestätigen</string>
     <string name="connections_auth_confirm_otp_desc">Den generierten Code zum einmaligen Bestätigen anzeigen, statt ihn automatisch zu senden.</string>
     <string name="connections_vm_copied_short">Kopiert</string>
-    <string name="connections_vm_terminal_not_found">Terminal-App nicht gefunden</string>
-    <string name="connections_local_distro_label">In Betriebssystem öffnen</string>
-    <string name="connections_local_share_storage_title">Gerätespeicher freigeben</string>
-    <string name="connections_local_share_storage_description">Hängt Ihren freigegebenen Speicher unter /storage und /sdcard in den Gast ein, damit er auf Ihre Dateien zugreifen kann. Gilt für alle lokalen Shells beim nächsten Start. Ausschalten, um Ihre Fotos und Downloads vor dem Gast zu verbergen.</string>
-    <string name="connections_local_distro_active_default">Aktive Distribution (Standard)</string>
-
 
     <!-- Email accounts (Proton / IMAP+SMTP) -->
 
@@ -566,9 +498,9 @@
     <string name="connections_field_glkvm_layout">Tastaturlayout des Ziels</string>
     <string name="connections_helper_glkvm">GLKVM (PiKVM-artiges KVM über HTTPS) — steuert die physische Maus und Tastatur des Ziels. TLS nutzt Trust-on-first-use; das Tastaturlayout des Ziels bestimmt die getippten Zeichen. Über einen SSH-Tunnel oder ein WireGuard/Tailscale-Profil auch von außerhalb des LANs erreichbar.</string>
     <string name="connections_toggle_forward_x11">X11-Anzeige weiterleiten</string>
-    <string name="connections_helper_forward_x11">Tunnelt den entfernten Port 6010 zum X11-Server Ihres Telefons, startet bei Bedarf einen installierten X11-Desktop und exportiert DISPLAY=localhost:10.0 in der SSH-Shell.</string>
+    <string name="connections_helper_forward_x11">Tunnelt den entfernten Port 6010 zum Port 6010 Ihres Telefons, auf dem ein X11-Server laufen muss, und exportiert DISPLAY=localhost:10.0 in der SSH-Shell.</string>
     <string name="connections_toggle_forward_pulseaudio">PulseAudio weiterleiten</string>
-    <string name="connections_helper_forward_pulseaudio">Startet die PulseAudio-Brücke des Telefons, tunnelt den entfernten Port 14713 zum lokalen Port 4713 und exportiert PULSE_SERVER=tcp:127.0.0.1:14713 in der SSH-Shell.</string>
+    <string name="connections_helper_forward_pulseaudio">Tunnelt den entfernten Port 14713 zum lokalen Port 4713, auf dem ein PulseAudio-Server laufen muss, und exportiert PULSE_SERVER=tcp:127.0.0.1:14713 in der SSH-Shell.</string>
     <string name="connections_toggle_persist_rediscovered_host">Wiederentdeckte LAN-Adresse speichern</string>
     <string name="connections_helper_persist_rediscovered_host">Aktualisiert das Profil, wenn ein lokaler Rechner denselben SSH-Hostschlüssel unter einer neuen IPv4-Adresse präsentiert. Deaktivieren, um die wiederentdeckte Adresse nur für diese Sitzung zu nutzen und den konfigurierten Host (z. B. eine WireGuard-IP) beizubehalten.</string>
     <string name="connections_toggle_legacy_host_key_fallback">Mit altem ssh-rsa-Hostschlüssel erneut versuchen</string>
@@ -584,7 +516,6 @@
     <string name="connections_helper_keyboard_layout_rdp">Meldet dieses Layout dem RDP-Server und bildet eingegebene Zeichen auf dessen Scancodes ab.</string>
     <string name="connections_helper_keyboard_layout_spice">SPICE sendet rohe Scancodes — wählen Sie das in der Gast-VM eingestellte Tastaturlayout.</string>
     <string name="connections_shizuku_shell_label">Shizuku-Shell</string>
-    <string name="connections_local_mode_proot">PRoot</string>
     <string name="connections_local_mode_android">Android</string>
     <string name="connections_local_mode_shizuku">Shizuku</string>
     <string name="connections_local_shell_shizuku_desc">Führt eine privilegierte Android-Shell (/system/bin/sh) über Shizuku (ADB UID 2000 oder Root) aus. Erfordert einen laufenden und autorisierten Shizuku-Dienst.</string>

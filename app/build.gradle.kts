@@ -54,7 +54,7 @@ android {
             dimension = "features"
             buildConfigField("boolean", "DESKTOP", "false")
             // #848: terminal + rclone cloud storage, still without the
-            // desktop/media/UML payload. Unlike terminal it keeps the FULL
+            // desktop/media payload. Unlike terminal it keeps the FULL
             // libgojni.so (rclone present), so it takes :core:rclone's copy
             // rather than the jniLibs-terminal source set below. NativeFeatures
             // gates the UI by library presence, so rclone shows and desktop
@@ -189,8 +189,6 @@ androidComponents {
     // The modules stay on the compile classpath and are simply inert, which
     // works because each entry point already degrades when its library is
     // absent — and did so before this flavour existed:
-    //   WaylandBridge catches UnsatisfiedLinkError and reports available =
-    //     false; every call site checks it before any native call.
     //   FfmpegExecutor.isAvailable() tests canExecute() on both binaries,
     //     and the SFTP UI reads it as ffmpegAvailable.
     // So this rides existing contracts rather than inventing failure modes.
@@ -203,12 +201,6 @@ androidComponents {
             // Remote desktop transports
             "**/librdp_transport.so",
             "**/libspice_transport.so",
-            // Native Wayland compositor + GPU renderer
-            "**/liblabwc_android.so",
-            "**/libvirgl_render_server.so",
-            "**/libvirgl_test_server.so",
-            "**/libxwayland_wrapper.so",
-            "**/libbenchmark_gles.so",
             // Media conversion, preview and streaming. libc++_shared.so is
             // NOT here — other native modules link against it too.
             "**/libffmpeg.so",
@@ -220,13 +212,6 @@ androidComponents {
             "**/libavutil.so",
             "**/libswresample.so",
             "**/libswscale.so",
-            // UML guest transport (kernel is 79 MB; NativeFeatures.uml gates
-            // the UI — see core/local/fetch-uml.sh). libuml-net.so is
-            // CMake-built in every variant, so it must be excluded too.
-            "**/libvmlinux.so",
-            "**/libuml-stub.so",
-            "**/libuml-passt.so",
-            "**/libuml-net.so",
         )
     }
 
@@ -284,7 +269,6 @@ dependencies {
     implementation(project(":core:fido"))
     implementation(project(":core:usb"))
     implementation(project(":core:local"))
-    implementation(project(":core:wayland"))
     implementation(project(":core:terminal-haven"))
     implementation(libs.termlib)
     implementation(project(":core:stepca"))
@@ -349,31 +333,4 @@ kotlin {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
-}
-
-// The UML guest's recovery rootfs (Alpine minirootfs + ddrescue/nbd/mtools,
-// docs/features/usb-recovery-live.md) is fetched at build time the same way
-// the transport binaries are in :core:local. It cannot be committed:
-// fdroidserver's source scan hard-errors on gzip files in the tree, which is
-// how every F-Droid build from versionCode 8431 on failed. Files produced
-// during the build are not scanned. Skippable with -PskipUml; a file already
-// in place is left alone, so offline builds work via UML_RELEASE_MIRROR=file://.
-val fetchUmlRootfs by tasks.registering(Exec::class) {
-    val script = file("fetch-uml-rootfs.sh")
-    val targetAbi = providers.gradleProperty("targetAbi").orNull
-    inputs.file(script)
-    outputs.file(file("src/full/assets/uml/rootfs-aarch64.ext4.gz"))
-    onlyIf {
-        val abiWanted = targetAbi == null || targetAbi == "arm64"
-        !project.hasProperty("skipUml") && abiWanted
-    }
-
-    workingDir = projectDir
-    commandLine("bash", script.absolutePath)
-    if (project.hasProperty("skipUml"))
-        environment("SKIP_UML", "1")
-}
-
-tasks.named("preBuild") {
-    dependsOn(fetchUmlRootfs)
 }

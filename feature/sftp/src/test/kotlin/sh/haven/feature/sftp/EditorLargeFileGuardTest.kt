@@ -20,7 +20,6 @@ import org.junit.Before
 import org.junit.Test
 import sh.haven.core.data.agent.AgentUiCommandBus
 import sh.haven.core.data.preferences.UserPreferencesRepository
-import sh.haven.core.local.LocalSessionManager
 import sh.haven.feature.sftp.transport.FileBackend
 
 /**
@@ -76,7 +75,6 @@ class EditorLargeFileGuardTest {
             agentUiCommandBus = bus,
             attachCoordinator = mockk(relaxed = true),
             rootFsClient = mockk(relaxed = true),
-            localSessionManager = mockk(relaxed = true),
             appContext = app,
         ).also { it.backendOverride = { fakeBackend } }
     }

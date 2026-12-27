@@ -10,7 +10,6 @@
     <string name="common_edit">संपादित करें</string>
     <string name="common_rename">नाम बदलें</string>
     <string name="common_create">बनाएँ</string>
-    <string name="common_connect">कनेक्ट करें</string>
     <string name="common_disconnect">डिस्कनेक्ट करें</string>
     <string name="common_copy">कॉपी करें</string>
     <string name="common_paste">पेस्ट करें</string>
@@ -23,8 +22,6 @@
     <string name="common_reset">रीसेट करें</string>
     <string name="common_allow">अनुमति दें</string>
     <string name="common_not_now">अभी नहीं</string>
-    <string name="common_add">जोड़ें</string>
-    <string name="common_download">डाउनलोड करें</string>
     <string name="common_unlock">अनलॉक करें</string>
 
     <!-- Tab bar -->
@@ -86,7 +83,6 @@
     <!-- i18n sweep #210 -->
     <string name="terminal_link_open_failed">इस link को खोलने के लिए कोई ऐप नहीं</string>
     <string name="terminal_link_scheme_blocked">अवरुद्ध link (असमर्थित scheme)</string>
-    <string name="terminal_local_vnc_failed">Local desktop शुरू नहीं हो सका</string>
     <string name="terminal_attach_title">Attach</string>
     <string name="terminal_attach_send_file">फ़ाइल भेजें</string>
     <string name="terminal_attach_send_file_desc">रिमोट पर upload करें और उसका path paste करें</string>

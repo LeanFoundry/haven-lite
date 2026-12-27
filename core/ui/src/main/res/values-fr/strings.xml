@@ -15,7 +15,6 @@
     <string name="common_edit">Modifier</string>
     <string name="common_rename">Renommer</string>
     <string name="common_create">Créer</string>
-    <string name="common_connect">Connecter</string>
     <string name="common_disconnect">Déconnecter</string>
     <string name="common_copy">Copier</string>
     <string name="common_paste">Coller</string>
@@ -28,17 +27,9 @@
     <string name="common_reset">Réinitialiser</string>
     <string name="common_allow">Autoriser</string>
     <string name="common_not_now">Pas maintenant</string>
-    <string name="common_add">Ajouter</string>
-    <string name="common_download">Télécharger</string>
     <string name="common_github">GitHub</string>
     <string name="common_support">Support</string>
     <string name="common_unlock">Déverrouiller</string>
-    <string name="wayland_cd_session_menu">Menu de session</string>
-    <string name="wayland_cd_reset_zoom">Réinitialiser le zoom</string>
-    <string name="wayland_cd_exit_fullscreen">Quitter le plein écran</string>
-    <string name="wayland_cd_toggle_keyboard">Afficher/masquer le clavier</string>
-    <string name="wayland_cd_fullscreen">Plein écran</string>
-    <string name="wayland_cd_desktop_resolution">Résolution du bureau</string>
     <string name="external_display_cd_on">Sortie sur écran externe activée (appuyer pour afficher sur l\'appareil)</string>
     <string name="external_display_cd_off">Sortie sur écran externe désactivée (appuyer pour projeter sur l\'écran externe)</string>
     <string name="connections_fido_pin_title">Code PIN de la clé de sécurité</string>

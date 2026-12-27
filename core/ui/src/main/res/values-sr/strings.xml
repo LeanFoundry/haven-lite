@@ -15,7 +15,6 @@
     <string name="common_edit">Уреди</string>
     <string name="common_rename">Преименуј</string>
     <string name="common_create">Креирај</string>
-    <string name="common_connect">Повежи</string>
     <string name="common_disconnect">Прекини везу</string>
     <string name="common_copy">Копирај</string>
     <string name="common_paste">Налепи</string>
@@ -28,17 +27,9 @@
     <string name="common_reset">Ресетуј</string>
     <string name="common_allow">Дозволи</string>
     <string name="common_not_now">Не сада</string>
-    <string name="common_add">Додај</string>
-    <string name="common_download">Преузми</string>
     <string name="common_github">GitHub</string>
     <string name="common_support">Подршка</string>
     <string name="common_unlock">Откључај</string>
-    <string name="wayland_cd_session_menu">Мени сесије</string>
-    <string name="wayland_cd_reset_zoom">Ресетуј зумирање</string>
-    <string name="wayland_cd_exit_fullscreen">Напусти пуни екран</string>
-    <string name="wayland_cd_toggle_keyboard">Укљ./искљ. тастатуру</string>
-    <string name="wayland_cd_fullscreen">Пуни екран</string>
-    <string name="wayland_cd_desktop_resolution">Резолуција десктопа</string>
     <string name="external_display_cd_on">Приказ на спољном екрану укључен (додирните за екран уређаја)</string>
     <string name="external_display_cd_off">Приказ на спољном екрану искључен (додирните за спољни екран)</string>
     <string name="connections_fido_pin_title">PIN безбедносног кључа</string>

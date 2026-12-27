@@ -10,7 +10,6 @@
     <string name="common_edit">संपादित करें</string>
     <string name="common_rename">नाम बदलें</string>
     <string name="common_create">बनाएँ</string>
-    <string name="common_connect">कनेक्ट करें</string>
     <string name="connections_connect_without_saving">सहेजे बिना कनेक्ट करें</string>
     <string name="common_disconnect">डिस्कनेक्ट करें</string>
     <string name="common_copy">कॉपी करें</string>
@@ -24,8 +23,6 @@
     <string name="common_reset">रीसेट करें</string>
     <string name="common_allow">अनुमति दें</string>
     <string name="common_not_now">अभी नहीं</string>
-    <string name="common_add">जोड़ें</string>
-    <string name="common_download">डाउनलोड करें</string>
     <string name="common_unlock">अनलॉक करें</string>
 
     <!-- Common strings (shared across features) -->
@@ -48,11 +45,6 @@
     <string name="connections_status_connected">कनेक्टेड</string>
     <string name="connections_status_error">त्रुटि</string>
     <string name="connections_status_disconnected">डिस्कनेक्टेड</string>
-
-    <!-- Connection tree item -->
-    <string name="connections_proot_label">PRoot Alpine Linux</string>
-    <string name="connections_launch_desktop">डेस्कटॉप शुरू करें</string>
-    <string name="connections_setup_desktop">डेस्कटॉप सेटअप करें</string>
 
     <!-- Connection context menu -->
     <string name="connections_menu_port_forwards">पोर्ट फ़ॉरवर्ड</string>
@@ -102,22 +94,6 @@
     <!-- Rename dialog -->
     <string name="connections_rename_title">कनेक्शन का नाम बदलें</string>
 
-    <!-- Linux VM card -->
-    <string name="connections_linux_vm">Linux VM</string>
-    <string name="connections_vm_tap_to_setup">सेटअप करने के लिए टैप करें</string>
-    <string name="connections_vm_status_active">सक्रिय</string>
-    <string name="connections_vm_refresh">VM स्थिति रिफ़्रेश करें</string>
-
-    <!-- Desktop setup dialog -->
-    <string name="connections_desktop_setup_title">डेस्कटॉप सेटअप</string>
-    <string name="connections_desktop_wayland_description">PRoot वातावरण में Wayland कंपोज़िटर इंस्टॉल करें। प्रयोगात्मक — सॉफ़्टवेयर रेंडरिंग का उपयोग करता है।</string>
-    <string name="connections_desktop_openbox_description">PRoot वातावरण में डेस्कटॉप और VNC सर्वर इंस्टॉल करें। Openbox न्यूनतम है — ऐप मेन्यू के लिए डेस्कटॉप पर राइट-क्लिक करें।</string>
-    <string name="connections_desktop_vnc_description">PRoot वातावरण में डेस्कटॉप और VNC सर्वर इंस्टॉल करें।</string>
-    <string name="connections_desktop_vnc_password">VNC पासवर्ड</string>
-    <string name="connections_desktop_shell">Shell</string>
-    <string name="connections_desktop_installed">डेस्कटॉप इंस्टॉल हुआ। VNC से कनेक्ट हो रहा है\u2026</string>
-    <string name="connections_desktop_setup_failed">सेटअप विफल: %1$s</string>
-
     <!-- New group dialog -->
     <string name="connections_new_group_title">नया समूह</string>
     <string name="connections_group_name">समूह का नाम</string>
@@ -129,14 +105,7 @@
     <string name="connections_menu_launch_all">सभी शुरू करें</string>
     <string name="connections_menu_delete_group">समूह हटाएँ</string>
     <string name="connections_new_group_action">नया समूह</string>
-    <string name="connections_desktop_addons_header">डेस्कटॉप सुविधाएँ (वैकल्पिक)</string>
     <string name="connections_menu_duplicate">डुप्लिकेट करें</string>
-    <string name="connections_desktops_title">डेस्कटॉप</string>
-    <string name="connections_desktop_start">शुरू करें</string>
-    <string name="connections_desktop_stop">रोकें</string>
-    <string name="connections_desktop_native_running">नेटिव कंपोज़िटर</string>
-    <string name="connections_desktop_uninstall_title">डेस्कटॉप अनइंस्टॉल करें?</string>
-    <string name="connections_desktop_uninstall_message">%1$s अनइंस्टॉल करें? पैकेज PRoot परिवेश से हटा दिए जाएँगे।</string>
     <string name="connections_use_android_shell">नेटिव Android शेल उपयोग करें</string>
     <!-- Backfilled translations (i18n drift fix) -->
     <string name="connections_new_session_create">बनाएँ</string>
@@ -199,25 +168,9 @@
     <string name="connections_password_title">%1$s से कनेक्ट करें</string>
     <string name="connections_password_button">कनेक्ट करें</string>
 
-
     <string name="connections_ki_submit">सबमिट करें</string>
 
-    <string name="connections_vm_title">Linux VM</string>
-    <string name="connections_vm_detected_services">पहचानी गई सेवाएँ</string>
-    <string name="connections_vm_quick_setup">त्वरित सेटअप</string>
-    <string name="connections_vm_copy_install">इंस्टॉल कमांड कॉपी करें</string>
-    <string name="connections_vm_view_script">स्क्रिप्ट देखें</string>
-    <string name="connections_vm_step_start">1. Linux VM शुरू करें</string>
-    <string name="connections_vm_open_terminal">टर्मिनल ऐप खोलें</string>
-    <string name="connections_vm_step_open_port">2. पोर्ट 8022 खोलें</string>
-    <string name="connections_vm_step_password">3. पासवर्ड सेट करें और SSH इंस्टॉल करें</string>
-    <string name="connections_vm_step_vnc">4. VNC सर्वर इंस्टॉल करें (वैकल्पिक)</string>
-    <string name="connections_vm_step_desktop">5. एक डेस्कटॉप इंस्टॉल करें (वैकल्पिक)</string>
-    <string name="connections_vm_step_apps">6. डेस्कटॉप ऐप्स इंस्टॉल करें (वैकल्पिक)</string>
-
-    <string name="connections_section_desktops">डेस्कटॉप</string>
     <string name="connections_action_back">वापस</string>
-    <string name="connections_vnc_password_title">VNC पासवर्ड</string>
     <string name="connections_action_local_terminal">स्थानीय टर्मिनल</string>
     <string name="connections_action_tunnels">टनल</string>
     <string name="connections_action_reauthenticate">पुनः प्रमाणीकरण</string>
@@ -237,17 +190,6 @@
     <string name="connections_ki_response_fallback">प्रतिक्रिया</string>
     <string name="connections_ki_title_additional">अतिरिक्त प्रमाणीकरण आवश्यक</string>
     <string name="connections_ki_title_server">सर्वर संकेत</string>
-    <string name="connections_vm_install_blurb">SSH, VNC, Xfce4 डेस्कटॉप और ऐप्स (ब्राउज़र, एडिटर, फ़ाइल मैनेजर) इंस्टॉल करता है:</string>
-    <string name="connections_vm_copied">क्लिपबोर्ड पर कॉपी हुआ</string>
-    <string name="connections_vm_show_steps">सेटअप चरण दिखाएँ</string>
-    <string name="connections_vm_hide_steps">सेटअप चरण छिपाएँ</string>
-    <string name="connections_vm_step_start_body">VM बूट करने के लिए Android टर्मिनल ऐप खोलें।</string>
-    <string name="connections_vm_step_open_port_body">टर्मिनल ऐप सेटिंग्स में, लिसनिंग पोर्ट सूची में पोर्ट 8022 जोड़ें।</string>
-    <string name="connections_vm_step_password_body">टर्मिनल ऐप में चलाएँ। आपसे droid उपयोगकर्ता के लिए पासवर्ड सेट करने को कहा जाएगा।</string>
-    <string name="connections_vm_step_password_hint">फिर इससे कनेक्ट करें: droid@localhost:8022</string>
-    <string name="connections_vm_step_vnc_body">haven-lite के Desktop टैब से रिमोट डेस्कटॉप पहुँच के लिए।</string>
-    <string name="connections_vm_step_desktop_body">Xfce4 हल्का है और VNC पर अच्छा काम करता है।</string>
-    <string name="connections_vm_step_apps_body">फ़ाइल मैनेजर, टेक्स्ट एडिटर, इमेज व्यूअर, ब्राउज़र, कैलकुलेटर।</string>
 
     <!-- #133 phase 2b: cert renewal status banner (en fallback) -->
     <string name="connections_renewing_cert">%2$s के माध्यम से %1$s का प्रमाणपत्र नवीनीकृत हो रहा है…</string>
@@ -343,8 +285,6 @@
     <string name="connections_helper_bind_address">आउटगोइंग कनेक्शन को इस लोकल पते पर बाइंड करें (ssh -b)। केवल सीधे कनेक्शन।</string>
     <string name="connections_section_general">सामान्य</string>
     <string name="connections_section_local_shell">स्थानीय शेल</string>
-    <string name="connections_section_guest">लिनक्स गेस्ट</string>
-    <string name="connections_guest_desc">इस डिवाइस पर असली लिनक्स कर्नेल चलाता है, अपनी रूट फ़ाइलसिस्टम और नेटवर्क के साथ. पहली बार उपयोग पर रूटफ़्स (~512 MB) अनपैक होता है. किसी होस्ट या लॉगिन की ज़रूरत नहीं.</string>
     <string name="connections_section_cloud_storage">क्लाउड स्टोरेज</string>
     <string name="connections_section_vnc">VNC सेटिंग्स</string>
     <string name="connections_section_rdp">RDP सेटिंग्स</string>
@@ -357,7 +297,6 @@
     <string name="connections_section_routing">रूटिंग</string>
     <string name="connections_section_reconnect">पुनः कनेक्ट</string>
     <string name="connections_local_shell_android_desc">मूल Android शेल (/system/bin/sh) चलाता है। Android कमांड, फ़ाइल सिस्टम और root (यदि उपलब्ध हो) तक पहुँच।</string>
-    <string name="connections_local_shell_proot_desc">PRoot के माध्यम से स्थानीय रूप से Alpine Linux शेल चलाता है। पहली बार उपयोग पर एक न्यूनतम rootfs (~4MB) डाउनलोड करता है। root या नेटवर्क कनेक्शन की आवश्यकता नहीं।</string>
     <string name="connections_dropdown_select_provider">प्रदाता चुनें…</string>
     <string name="connections_helper_rclone_signin">पहली बार कनेक्ट करते समय अपने ब्राउज़र से साइन इन करें।</string>
     <string name="connections_helper_rclone_credentials">इस प्रदाता के खाते का विवरण दर्ज करें, फिर रिमोट को सहेजने और सत्यापित करने के लिए कॉन्फ़िगर पर टैप करें।</string>
@@ -397,7 +336,6 @@
     <string name="connections_forget_password">सहेजा पासवर्ड भूलें</string>
     <string name="connections_forget_password_title">सहेजा पासवर्ड भूलें?</string>
     <string name="connections_forget_password_message">\"%1$s\" का सहेजा SSH पासवर्ड मिटाएँ? भविष्य के कनेक्शन में फिर से पूछा जाएगा।</string>
-    <string name="connections_desktop_installing">डेस्कटॉप इंस्टॉल हो रहा है…</string>
     <string name="connections_toggle_password_only">केवल पासवर्ड उपयोग करें</string>
     <string name="connections_helper_password_only">इस सर्वर को कोई भी सहेजी SSH कुंजी नहीं दिखाई जाएगी — केवल पासवर्ड (और keyboard-interactive) से प्रमाणीकरण होगा। password-only सर्वर के लिए उपयोग करें ताकि मूक key attempts के बजाय पासवर्ड माँगा जाए।</string>
     <string name="connections_ssh_key_none_hint">अभी कोई SSH कुंजी नहीं — Keys टैब में जोड़ें या बनाएँ, फिर यहाँ संलग्न करें।</string>
@@ -467,12 +405,6 @@
     <string name="connections_auth_confirm_otp">भेजने से पहले OTP की पुष्टि करें</string>
     <string name="connections_auth_confirm_otp_desc">स्वचालित रूप से सबमिट करने के बजाय एक-टैप पुष्टि के लिए उत्पन्न कोड दिखाएँ।</string>
     <string name="connections_vm_copied_short">कॉपी हुआ</string>
-    <string name="connections_vm_terminal_not_found">Terminal app नहीं मिला</string>
-    <string name="connections_local_distro_label">OS में खोलें</string>
-    <string name="connections_local_share_storage_title">डिवाइस स्टोरेज साझा करें</string>
-    <string name="connections_local_share_storage_description">आपके साझा स्टोरेज को गेस्ट में /storage और /sdcard पर माउंट करता है ताकि वह आपकी फ़ाइलें पढ़ सके। अगले लॉन्च पर सभी लोकल शेल पर लागू। गेस्ट से अपनी फ़ोटो और डाउनलोड छिपाने के लिए बंद करें।</string>
-    <string name="connections_local_distro_active_default">सक्रिय डिस्ट्रो (डिफ़ॉल्ट)</string>
-
 
     <!-- Email account -->
 
@@ -566,9 +498,9 @@
     <string name="connections_field_glkvm_layout">लक्ष्य कीबोर्ड लेआउट</string>
     <string name="connections_helper_glkvm">GLKVM (HTTPS पर PiKVM-शैली KVM) — लक्ष्य मशीन के भौतिक माउस और कीबोर्ड को संचालित करता है। TLS trust-on-first-use का उपयोग करता है; टाइप किए गए अक्षर लक्ष्य के कीबोर्ड लेआउट से तय होते हैं। LAN के बाहर पहुँचने के लिए SSH टनल या WireGuard/Tailscale प्रोफ़ाइल से रूट करें।</string>
     <string name="connections_toggle_forward_x11">X11 डिस्प्ले फ़ॉरवर्ड करें</string>
-    <string name="connections_helper_forward_x11">रिमोट पोर्ट 6010 को आपके फ़ोन के X11 सर्वर पर टनल करता है, ज़रूरत पड़ने पर इंस्टॉल किया गया X11 डेस्कटॉप शुरू करता है और SSH शेल में DISPLAY=localhost:10.0 एक्सपोर्ट करता है।</string>
+    <string name="connections_helper_forward_x11">रिमोट पोर्ट 6010 को आपके फ़ोन के पोर्ट 6010 पर टनल करता है, जहाँ एक X11 सर्वर चल रहा होना चाहिए, और SSH शेल में DISPLAY=localhost:10.0 एक्सपोर्ट करता है।</string>
     <string name="connections_toggle_forward_pulseaudio">PulseAudio फ़ॉरवर्ड करें</string>
-    <string name="connections_helper_forward_pulseaudio">फ़ोन का PulseAudio ब्रिज शुरू करता है, रिमोट पोर्ट 14713 को लोकल पोर्ट 4713 पर टनल करता है और SSH शेल में PULSE_SERVER=tcp:127.0.0.1:14713 एक्सपोर्ट करता है।</string>
+    <string name="connections_helper_forward_pulseaudio">रिमोट पोर्ट 14713 को लोकल पोर्ट 4713 पर टनल करता है, जहाँ एक PulseAudio सर्वर चल रहा होना चाहिए, और SSH शेल में PULSE_SERVER=tcp:127.0.0.1:14713 एक्सपोर्ट करता है।</string>
     <string name="connections_toggle_persist_rediscovered_host">पुनः खोजा गया LAN पता सहेजें</string>
     <string name="connections_helper_persist_rediscovered_host">जब कोई स्थानीय मशीन नए IPv4 पते पर वही SSH होस्ट कुंजी प्रस्तुत करे तो प्रोफ़ाइल अपडेट करें। केवल उस सत्र के लिए पुनः खोजे गए पते से जुड़ने और अपने कॉन्फ़िगर किए गए होस्ट (जैसे WireGuard IP) को बनाए रखने के लिए इसे बंद करें।</string>
     <string name="connections_toggle_legacy_host_key_fallback">पुरानी ssh-rsa होस्ट कुंजी के साथ पुनः प्रयास करें</string>
@@ -584,7 +516,6 @@
     <string name="connections_helper_keyboard_layout_rdp">RDP सर्वर को यह लेआउट बताता है और टाइप किए गए अक्षरों को उसके स्कैनकोड में बदलता है।</string>
     <string name="connections_helper_keyboard_layout_spice">SPICE कच्चे स्कैनकोड भेजता है, इसलिए अतिथि VM के भीतर सेट किया गया कीबोर्ड लेआउट चुनें।</string>
     <string name="connections_shizuku_shell_label">Shizuku शेल</string>
-    <string name="connections_local_mode_proot">PRoot</string>
     <string name="connections_local_mode_android">Android</string>
     <string name="connections_local_mode_shizuku">Shizuku</string>
     <string name="connections_local_shell_shizuku_desc">Shizuku (ADB uid 2000 या root) के माध्यम से विशेषाधिकार प्राप्त Android शेल (/system/bin/sh) चलाता है। इसके लिए Shizuku का चालू और अधिकृत होना आवश्यक है।</string>

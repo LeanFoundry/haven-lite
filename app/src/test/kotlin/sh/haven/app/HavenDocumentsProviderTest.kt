@@ -19,8 +19,6 @@ import org.junit.Test
 import sh.haven.core.data.repository.ConnectionRepository
 import sh.haven.core.et.EtSessionManager
 import sh.haven.core.local.LocalSessionManager
-import sh.haven.core.local.ProotManager
-import sh.haven.core.local.proot.Distro
 import sh.haven.core.mosh.MoshSessionManager
 import sh.haven.core.rclone.RcloneClient
 import sh.haven.core.rclone.RcloneFileEntry
@@ -37,7 +35,6 @@ class HavenDocumentsProviderTest {
 
     private lateinit var tempDir: File
     private lateinit var filesDir: File
-    private lateinit var rootfsDir: File
     private lateinit var cacheDir: File
 
     private lateinit var sshSessionManager: SshSessionManager
@@ -47,7 +44,6 @@ class HavenDocumentsProviderTest {
     private lateinit var rcloneSessionManager: RcloneSessionManager
     private lateinit var rcloneClient: RcloneClient
     private lateinit var localSessionManager: LocalSessionManager
-    private lateinit var prootManager: ProotManager
     private lateinit var entryPoint: HavenDocumentsProvider.ProviderEntryPoint
     private lateinit var provider: HavenDocumentsProvider
 
@@ -55,7 +51,6 @@ class HavenDocumentsProviderTest {
     fun setUp() {
         tempDir = Files.createTempDirectory("haven_doc_provider_test").toFile()
         filesDir = File(tempDir, "files").apply { mkdirs() }
-        rootfsDir = File(filesDir, "proot/rootfs/alpine-3.21").apply { mkdirs() }
         cacheDir = File(tempDir, "cache").apply { mkdirs() }
 
         sshSessionManager = mockk(relaxed = true)
@@ -65,7 +60,6 @@ class HavenDocumentsProviderTest {
         rcloneSessionManager = mockk(relaxed = true)
         rcloneClient = mockk(relaxed = true)
         localSessionManager = mockk(relaxed = true)
-        prootManager = mockk(relaxed = true)
 
         every { sshSessionManager.sessions } returns MutableStateFlow(emptyMap())
         every { moshSessionManager.sessions } returns MutableStateFlow(emptyMap())
@@ -73,11 +67,6 @@ class HavenDocumentsProviderTest {
         every { smbSessionManager.sessions } returns MutableStateFlow(emptyMap())
         every { rcloneSessionManager.sessions } returns MutableStateFlow(emptyMap())
         every { localSessionManager.sessions } returns MutableStateFlow(emptyMap())
-        every { localSessionManager.prootManager } returns prootManager
-        every { prootManager.installedDistros } returns emptyList()
-        every { prootManager.activeDistroId } returns "alpine-3.21"
-        every { prootManager.isRootfsInstalledFor("alpine-3.21") } returns true
-        every { prootManager.rootfsDirFor("alpine-3.21") } returns rootfsDir
 
         entryPoint = object : HavenDocumentsProvider.ProviderEntryPoint {
             override fun sshSessionManager() = sshSessionManager
@@ -98,7 +87,7 @@ class HavenDocumentsProviderTest {
     }
 
     @Test
-    fun `collectRootDescriptors includes connected rclone, local shell, installed distros, and home`() {
+    fun `collectRootDescriptors includes connected rclone, local shell, and home`() {
         every { rcloneSessionManager.sessions } returns MutableStateFlow(
             mapOf(
                 "rc-1" to RcloneSessionManager.SessionState(
@@ -118,24 +107,9 @@ class HavenDocumentsProviderTest {
                     profileId = "prof-local",
                     label = "Work Shell",
                     status = LocalSessionManager.SessionState.Status.CONNECTED,
-                    useAndroidShell = false,
-                    prootDistroId = "alpine-3.21",
                 ),
             ),
         )
-        val alpineDistro = mockk<Distro> {
-            every { id } returns "alpine-3.21"
-            every { label } returns "Alpine Linux 3.21"
-        }
-        val debianDir = File(filesDir, "proot/rootfs/debian-12").apply { mkdirs() }
-        val debianDistro = mockk<Distro> {
-            every { id } returns "debian-12"
-            every { label } returns "Debian 12"
-        }
-        every { prootManager.installedDistros } returns listOf(alpineDistro, debianDistro)
-        every { prootManager.isRootfsInstalledFor("debian-12") } returns true
-        every { prootManager.rootfsDirFor("debian-12") } returns debianDir
-
         val roots = provider.collectRootDescriptors(entryPoint, filesDir)
 
         // 1. Connected Rclone session
@@ -145,51 +119,51 @@ class HavenDocumentsProviderTest {
         assertEquals("Rclone (drive)", rcloneRoot.summary)
         assertEquals("prof-gdrive:/", rcloneRoot.documentId)
 
-        // 2. Connected Local shell session covering alpine-3.21
+        // 2. Connected Local shell session
         val localSessionRoot = roots.firstOrNull { it.rootId == "prof-local" }
         assertNotNull(localSessionRoot)
         assertEquals("Work Shell", localSessionRoot!!.title)
-        assertEquals("Local (alpine-3.21)", localSessionRoot.summary)
+        assertEquals("Local", localSessionRoot.summary)
 
-        // 3. alpine-3.21 is deduplicated (already covered by prof-local), while debian-12 is exposed
-        assertNull(roots.firstOrNull { it.rootId == "local-distro-alpine-3.21" })
-        val debianRoot = roots.firstOrNull { it.rootId == "local-distro-debian-12" }
-        assertNotNull(debianRoot)
-        assertEquals("haven-lite (Debian 12)", debianRoot!!.title)
-        assertEquals("Local (debian-12)", debianRoot.summary)
+        // 3. The local shell already covers filesDir, so there is no second Home root
+        assertNull(roots.firstOrNull { it.rootId == "local-home" })
+        assertEquals(2, roots.size)
+    }
 
-        // 4. Haven Home (filesDir) is also exposed
-        val homeRoot = roots.firstOrNull { it.rootId == "local-home" }
-        assertNotNull(homeRoot)
-        assertEquals("haven-lite Home", homeRoot!!.title)
+    @Test
+    fun `home root is exposed when no local shell is connected`() {
+        val homeRoot = provider.collectRootDescriptors(entryPoint, filesDir).single()
+
+        assertEquals("local-home", homeRoot.rootId)
+        assertEquals("haven-lite Home", homeRoot.title)
         assertEquals("Local", homeRoot.summary)
     }
 
     @Test
     fun `local root supports query, create, rename, and delete`() {
-        val rootDir = File(rootfsDir, "root").apply { mkdirs() }
+        val rootDir = File(filesDir, "root").apply { mkdirs() }
         File(rootDir, "hello.txt").writeText("hello world")
 
         // List child documents under /root
         val children = provider.queryChildDescriptors(
-            "local-distro-alpine-3.21:/root",
+            "local-home:/root",
             entryPoint,
             filesDir,
         )
         assertEquals(1, children.size)
         assertEquals("hello.txt", children[0].displayName)
-        assertEquals("local-distro-alpine-3.21:/root/hello.txt", children[0].documentId)
+        assertEquals("local-home:/root/hello.txt", children[0].documentId)
         assertEquals(11L, children[0].size)
 
         // Create a subdirectory and a file
         val subDirDocId = provider.createDoc(
-            parentDocumentId = "local-distro-alpine-3.21:/root",
+            parentDocumentId = "local-home:/root",
             mimeType = Document.MIME_TYPE_DIR,
             displayName = "notes",
             ep = entryPoint,
             filesDir = filesDir,
         )
-        assertEquals("local-distro-alpine-3.21:/root/notes", subDirDocId)
+        assertEquals("local-home:/root/notes", subDirDocId)
         assertTrue(File(rootDir, "notes").isDirectory)
 
         val fileDocId = provider.createDoc(
@@ -199,7 +173,7 @@ class HavenDocumentsProviderTest {
             ep = entryPoint,
             filesDir = filesDir,
         )
-        assertEquals("local-distro-alpine-3.21:/root/notes/todo.md", fileDocId)
+        assertEquals("local-home:/root/notes/todo.md", fileDocId)
         assertTrue(File(rootDir, "notes/todo.md").isFile)
 
         // Rename file
@@ -209,7 +183,7 @@ class HavenDocumentsProviderTest {
             ep = entryPoint,
             filesDir = filesDir,
         )
-        assertEquals("local-distro-alpine-3.21:/root/notes/done.md", renamedDocId)
+        assertEquals("local-home:/root/notes/done.md", renamedDocId)
         assertFalse(File(rootDir, "notes/todo.md").exists())
         assertTrue(File(rootDir, "notes/done.md").isFile)
 
@@ -225,7 +199,7 @@ class HavenDocumentsProviderTest {
 
     @Test(expected = SecurityException::class)
     fun `resolveLocalFile rejects path traversal outside root`() {
-        HavenDocumentsProvider.resolveLocalFile(rootfsDir, "/../../etc/passwd")
+        HavenDocumentsProvider.resolveLocalFile(filesDir, "/../../etc/passwd")
     }
 
     @Test

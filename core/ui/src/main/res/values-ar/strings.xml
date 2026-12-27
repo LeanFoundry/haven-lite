@@ -15,7 +15,6 @@
     <string name="common_edit">تعديل</string>
     <string name="common_rename">إعادة تسمية</string>
     <string name="common_create">إنشاء</string>
-    <string name="common_connect">اتصال</string>
     <string name="common_disconnect">قطع الاتصال</string>
     <string name="common_copy">نسخ</string>
     <string name="common_paste">لصق</string>
@@ -28,17 +27,9 @@
     <string name="common_reset">إعادة تعيين</string>
     <string name="common_allow">سماح</string>
     <string name="common_not_now">ليس الآن</string>
-    <string name="common_add">إضافة</string>
-    <string name="common_download">تنزيل</string>
     <string name="common_github">GitHub</string>
     <string name="common_support">الدعم</string>
     <string name="common_unlock">فتح القفل</string>
-    <string name="wayland_cd_session_menu">قائمة الجلسة</string>
-    <string name="wayland_cd_reset_zoom">إعادة تعيين التكبير</string>
-    <string name="wayland_cd_exit_fullscreen">إنهاء ملء الشاشة</string>
-    <string name="wayland_cd_toggle_keyboard">إظهار/إخفاء لوحة المفاتيح</string>
-    <string name="wayland_cd_fullscreen">ملء الشاشة</string>
-    <string name="wayland_cd_desktop_resolution">دقة سطح المكتب</string>
     <string name="external_display_cd_on">العرض على الشاشة الخارجية مفعّل (اضغط للعرض على شاشة الجهاز)</string>
     <string name="external_display_cd_off">العرض على الشاشة الخارجية متوقف (اضغط للعرض على الشاشة الخارجية)</string>
     <string name="connections_fido_pin_title">رمز PIN لمفتاح الأمان</string>

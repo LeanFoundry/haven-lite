@@ -104,24 +104,25 @@ class WorkspaceLauncherTest {
 
         val state = launcher.state.value
         assertTrue("expected Completed, got $state", state is WorkspaceLaunchState.Completed)
-        assertTrue(
-            "all items succeed",
-            (state as WorkspaceLaunchState.Completed).items.all { it.status == ItemProgress.Status.Succeeded },
+        assertEquals(
+            "only the saved Wayland item fails",
+            listOf("wayland-item"),
+            (state as WorkspaceLaunchState.Completed).items
+                .filter { it.status != ItemProgress.Status.Succeeded }
+                .map { it.itemId },
         )
         // The terminal attached directly (no bus). Then: focus the terminal
-        // screen, then WAYLAND → FILE_BROWSER → DESKTOP.
-        assertEquals(4, emitted.size)
+        // screen, then FILE_BROWSER → DESKTOP. WAYLAND emits nothing.
+        assertEquals(3, emitted.size)
         assertEquals("s-1", (emitted[0] as AgentUiCommand.FocusTerminalSession).sessionId)
-        assertTrue("second should be OpenWaylandDesktop",
-            emitted[1] is AgentUiCommand.OpenWaylandDesktop)
-        assertTrue("third should be NavigateToSftpPath",
-            emitted[2] is AgentUiCommand.NavigateToSftpPath)
-        assertTrue("fourth should be OpenRemoteDesktop",
-            emitted[3] is AgentUiCommand.OpenRemoteDesktop)
+        assertTrue("second should be NavigateToSftpPath",
+            emitted[1] is AgentUiCommand.NavigateToSftpPath)
+        assertTrue("third should be OpenRemoteDesktop",
+            emitted[2] is AgentUiCommand.OpenRemoteDesktop)
         // SFTP item carries the path through.
         assertEquals(
             "/srv",
-            (emitted[2] as AgentUiCommand.NavigateToSftpPath).path,
+            (emitted[1] as AgentUiCommand.NavigateToSftpPath).path,
         )
     }
 

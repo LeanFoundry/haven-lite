@@ -140,7 +140,7 @@ const val SSH_X11_DISPLAY_EXPORT = "export DISPLAY=localhost:10.0"
 /** Remote loopback TCP port bound for forwarded PulseAudio native protocol. */
 const val SSH_PULSE_REMOTE_PORT = 14713
 
-/** Phone-side loopback TCP port exposed by `AudioBridge` (`module-native-protocol-tcp`). */
+/** Phone-side loopback TCP port a PulseAudio server listens on. */
 const val SSH_PULSE_LOCAL_PORT = 4713
 
 /** Remote shell export snippet for SSH-forwarded PulseAudio server. */

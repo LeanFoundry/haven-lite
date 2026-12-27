@@ -17,7 +17,6 @@ import sh.haven.core.session.Transport
 import sh.haven.core.session.TransportSessionManager
 import sh.haven.core.ssh.SessionManager
 import sh.haven.core.ssh.SshSessionManager
-import sh.haven.core.local.uml.UmlGuestManager
 import sh.haven.core.usbserial.UsbSerialSessionManager
 import sh.haven.core.telnet.TelnetSessionManager
 
@@ -128,17 +127,6 @@ object TransportSessionManagerModule {
         override val sessions
             get() = m.sessions.value.values.map {
                 UnifiedSession(it.sessionId, it.profileId, it.label, mapStatus(it.status.name), Transport.LOCAL)
-            }
-    }
-
-    @Provides @IntoSet
-    fun guest(m: UmlGuestManager): TransportSessionManager = object : TransportSessionManager {
-        override val transport = Transport.GUEST
-        override fun removeAllSessionsForProfile(profileId: String) = m.removeAllSessionsForProfile(profileId)
-        override val activeSessionCount get() = m.activeSessions.size
-        override val sessions
-            get() = m.sessions.value.values.map {
-                UnifiedSession(it.sessionId, it.profileId, it.label, mapStatus(it.status.name), Transport.GUEST)
             }
     }
 

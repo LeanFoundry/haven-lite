@@ -14,15 +14,6 @@ interface IShizukuPtyService {
         int cols
     ) = 1;
 
-    void startPipeSession(
-        String sessionId,
-        String cmd,
-        in String[] args,
-        in String[] env
-    ) = 2;
-
-    ParcelFileDescriptor takeSessionFd(String sessionId, int stream) = 3;
-
     int resizeSession(String sessionId, int rows, int cols) = 4;
 
     int waitExit(String sessionId) = 5;

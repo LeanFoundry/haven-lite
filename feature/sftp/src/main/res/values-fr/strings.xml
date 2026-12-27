@@ -10,7 +10,6 @@
     <string name="common_edit">Modifier</string>
     <string name="common_rename">Renommer</string>
     <string name="common_create">Créer</string>
-    <string name="common_connect">Connecter</string>
     <string name="common_disconnect">Déconnecter</string>
     <string name="common_copy">Copier</string>
     <string name="common_paste">Coller</string>
@@ -23,8 +22,6 @@
     <string name="common_reset">Réinitialiser</string>
     <string name="common_allow">Autoriser</string>
     <string name="common_not_now">Pas maintenant</string>
-    <string name="common_add">Ajouter</string>
-    <string name="common_download">Télécharger</string>
     <string name="common_unlock">Déverrouiller</string>
 
     <!-- SftpScreen navigation -->
@@ -284,7 +281,6 @@
     <string name="sftp_conflict_resume_hint">Le fichier existant est plus petit que la source — la reprise continue depuis le décalage actuel.</string>
     <string name="sftp_conflict_apply_to_all">Appliquer à tous les fichiers restants</string>
 
-
     <!-- Backfill 2026-07: strings added since the last i18n pass -->
     <string name="sftp_new_sync">Nouvelle synchronisation rclone</string>
     <string name="sftp_encrypt">Chiffrer (age)</string>
@@ -296,7 +292,6 @@
     <string name="sftp_encrypt_action">Chiffrer</string>
     <string name="sftp_age_no_identity">Aucune identité age. Créez-en une dans l\'onglet Clés, ou collez un destinataire.</string>
     <string name="sftp_age_failed">Échec de l\'opération age — mauvaise clé ou fichier corrompu</string>
-    <string name="sftp_open_usb_drive">Ouvrir un lecteur USB…</string>
     <string name="sftp_add_folder_location">Ajouter un emplacement de dossier</string>
     <string name="sftp_saf_grant_failed">Impossible de conserver l\'accès à ce dossier</string>
     <string name="sftp_remove_folder_location">Supprimer l\'emplacement du dossier</string>

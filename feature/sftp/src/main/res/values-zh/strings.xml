@@ -10,7 +10,6 @@
     <string name="common_edit">编辑</string>
     <string name="common_rename">重命名</string>
     <string name="common_create">创建</string>
-    <string name="common_connect">连接</string>
     <string name="common_disconnect">断开</string>
     <string name="common_copy">复制</string>
     <string name="common_paste">粘贴</string>
@@ -23,8 +22,6 @@
     <string name="common_reset">重置</string>
     <string name="common_allow">允许</string>
     <string name="common_not_now">暂不</string>
-    <string name="common_add">添加</string>
-    <string name="common_download">下载</string>
     <string name="common_unlock">解锁</string>
 
     <!-- SftpScreen navigation -->
@@ -295,7 +292,6 @@
     <string name="sftp_encrypt_action">加密</string>
     <string name="sftp_age_no_identity">没有 age 身份。请在“密钥”标签页创建一个，或粘贴接收者。</string>
     <string name="sftp_age_failed">age 操作失败——密钥错误或文件损坏</string>
-    <string name="sftp_open_usb_drive">打开 USB 驱动器…</string>
     <string name="sftp_add_folder_location">添加文件夹位置</string>
     <string name="sftp_saf_grant_failed">无法保留对该文件夹的访问权限</string>
     <string name="sftp_remove_folder_location">移除文件夹位置</string>

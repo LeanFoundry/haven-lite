@@ -77,13 +77,6 @@ sealed interface ArchiveListPhase {
     data object Loading : ArchiveListPhase
     data class Loaded(val entries: List<ArchiveEntryUi>) : ArchiveListPhase
     data class Failed(val reason: String) : ArchiveListPhase
-
-    /**
-     * #959 step 8 — the archive has no native listing (RAR, header-encrypted
-     * 7z) but the guest tools can extract it: the screen explains and offers
-     * Extract without entries.
-     */
-    data object GuestOnly : ArchiveListPhase
 }
 
 /**
@@ -120,23 +113,10 @@ data class ArchiveExtractionUiState(
     /** Set on extraction failure; the screen shows a dialog with the reason. */
     val failureReason: String? = null,
     /**
-     * Set when routing rejected the archive (no native path and no guest
-     * tools) — the screen explains why instead of offering extraction.
+     * Set when routing rejected the archive (no native path) — the screen
+     * explains why instead of offering extraction.
      */
     val routeBlock: ArchiveRouteBlock? = null,
-    /**
-     * #959 step 8 — guest-tool state for a blocked route.
-     * [guestToolsInstallable]: the active distro's family has an install
-     * script for the missing tools, so the screen offers Install (the same
-     * button doubles as Retry after a failure). [guestToolsUnsupported]: no
-     * distro, or a family the catalog cannot serve — the block message stays
-     * generic instead of promising an install that cannot happen.
-     */
-    val guestToolsInstallable: Boolean = false,
-    val guestToolsUnsupported: Boolean = false,
-    val isInstallingGuestTools: Boolean = false,
-    /** Set when the guest-tool install script failed; shown above the Retry button. */
-    val guestInstallFailure: String? = null,
 )
 
 /**
@@ -152,7 +132,6 @@ fun ExtractScreen(
     onPasswordChange: (String) -> Unit,
     onEncodingChange: (ZipNameEncoding) -> Unit,
     onExtract: () -> Unit,
-    onInstallGuestTools: () -> Unit,
     onOpenExtracted: () -> Unit,
     onDismissFailure: () -> Unit,
 ) {
@@ -189,14 +168,7 @@ fun ExtractScreen(
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    RouteBlockMessage(block, unsupported = state.guestToolsUnsupported)
-                    if (state.guestToolsInstallable) {
-                        GuestToolsInstallArea(
-                            installing = state.isInstallingGuestTools,
-                            failure = state.guestInstallFailure,
-                            onInstall = onInstallGuestTools,
-                        )
-                    }
+                    RouteBlockMessage(block)
                 }
             } else {
                 DestinationRow(state.destinationPath)
@@ -245,21 +217,11 @@ fun ExtractScreen(
 private fun RouteBlockMessage(
     block: ArchiveRouteBlock,
     modifier: Modifier = Modifier,
-    /**
-     * #959 step 8 — the guest tools cannot be installed here (no distro, or
-     * the family has no package list): every per-block message promises an
-     * install, so swap in one generic line instead.
-     */
-    unsupported: Boolean = false,
 ) {
-    val message = if (unsupported) {
-        stringResource(R.string.archive_block_tools_unsupported)
-    } else {
-        when (block) {
-            ArchiveRouteBlock.ZIP_CRYPTO -> stringResource(R.string.archive_block_zip_crypto)
-            ArchiveRouteBlock.SEVEN_ZIP_HEADER_ENCRYPTED -> stringResource(R.string.archive_block_seven_zip_header)
-            ArchiveRouteBlock.RAR -> stringResource(R.string.archive_block_rar)
-        }
+    val message = when (block) {
+        ArchiveRouteBlock.ZIP_CRYPTO -> stringResource(R.string.archive_block_zip_crypto)
+        ArchiveRouteBlock.SEVEN_ZIP_HEADER_ENCRYPTED -> stringResource(R.string.archive_block_seven_zip_header)
+        ArchiveRouteBlock.RAR -> stringResource(R.string.archive_block_rar)
     }
     Box(
         modifier = modifier
@@ -272,47 +234,6 @@ private fun RouteBlockMessage(
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-    }
-}
-
-/**
- * #959 step 8 — the guest-tool install affordance under a route block:
- * progress while the catalog's install script runs, otherwise the Install
- * button (which doubles as Retry once [failure] is set).
- */
-@Composable
-private fun GuestToolsInstallArea(
-    installing: Boolean,
-    failure: String?,
-    onInstall: () -> Unit,
-) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 16.dp),
-    ) {
-        if (installing) {
-            LinearProgressIndicator(modifier = Modifier.fillMaxWidth(0.6f))
-            Spacer(Modifier.height(12.dp))
-            Text(
-                stringResource(R.string.archive_installing_tools),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        } else {
-            failure?.let {
-                Text(
-                    stringResource(R.string.archive_install_tools_failed, it),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.error,
-                )
-                Spacer(Modifier.height(8.dp))
-            }
-            Button(onClick = onInstall) {
-                Text(stringResource(R.string.archive_install_tools))
-            }
-        }
     }
 }
 
@@ -388,7 +309,7 @@ private fun EncodingDropdown(
     }
 }
 
-/** The entry listing: loading, failed, guest-only, empty, or rows. */
+/** The entry listing: loading, failed, empty, or rows. */
 @Composable
 private fun ListingArea(phase: ArchiveListPhase, modifier: Modifier = Modifier) {
     Box(
@@ -410,12 +331,6 @@ private fun ListingArea(phase: ArchiveListPhase, modifier: Modifier = Modifier) 
                 stringResource(R.string.archive_list_failed, phase.reason),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.error,
-            )
-
-            ArchiveListPhase.GuestOnly -> Text(
-                stringResource(R.string.archive_guest_only),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
             is ArchiveListPhase.Loaded -> if (phase.entries.isEmpty()) {
@@ -517,7 +432,7 @@ private fun ActionBar(
         Button(
             onClick = onExtract,
             enabled = !state.isExtracting &&
-                (state.listPhase is ArchiveListPhase.Loaded || state.listPhase == ArchiveListPhase.GuestOnly),
+                state.listPhase is ArchiveListPhase.Loaded,
             modifier = Modifier.fillMaxWidth(),
         ) {
             Text(stringResource(R.string.archive_extract))

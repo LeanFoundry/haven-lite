@@ -13,8 +13,8 @@ import java.io.IOException
  * Pure and stateless: it builds fully-framed request packets and parses one
  * already-complete response packet. It has no I/O and no coroutines — the
  * reassembly of length-prefixed packets from an arbitrary byte stream lives in
- * [SftpV3Client]. This mirrors `core/usb/UsbProxyProtocol`'s big-endian
- * `DataOutputStream`/`DataInputStream` framing idiom.
+ * [SftpV3Client]. It uses big-endian
+ * `DataOutputStream`/`DataInputStream` framing.
  *
  * Wire format (RFC draft-ietf-secsh-filexfer-02 / SFTP v3): every packet is
  * `uint32 length · byte type · [uint32 request-id] · type-specific`. All

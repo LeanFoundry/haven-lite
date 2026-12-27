@@ -4,13 +4,11 @@ import sh.haven.core.data.keystore.BiometricGate
 
 /**
  * Namespaced DataStore item keys for Pin-to-top (`pinned_item_keys`) and
- * biometric/device-credential Delete-Lock (`locked_item_keys`) across
- * Connections, PRoot distros, and QEMU System VM images (#940).
+ * biometric/device-credential Delete-Lock (`locked_item_keys`) for
+ * Connections (#940).
  */
 object ProtectedItemKey {
     fun connection(profileId: String): String = "conn:$profileId"
-    fun distro(distroId: String): String = "distro:$distroId"
-    fun systemVm(imageId: String): String = "vm:$imageId"
 
     /**
      * Stable partition placing items whose [keyOf] is in [pinnedKeys] ahead of

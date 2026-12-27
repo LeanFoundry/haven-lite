@@ -10,7 +10,6 @@
     <string name="common_edit">Изменить</string>
     <string name="common_rename">Переименовать</string>
     <string name="common_create">Создать</string>
-    <string name="common_connect">Подключить</string>
     <string name="common_disconnect">Отключить</string>
     <string name="common_copy">Копировать</string>
     <string name="common_paste">Вставить</string>
@@ -23,8 +22,6 @@
     <string name="common_reset">Сбросить</string>
     <string name="common_allow">Разрешить</string>
     <string name="common_not_now">Не сейчас</string>
-    <string name="common_add">Добавить</string>
-    <string name="common_download">Скачать</string>
     <string name="common_unlock">Разблокировать</string>
 
     <!-- KeysScreen -->

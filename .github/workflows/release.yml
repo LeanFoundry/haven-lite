@@ -86,7 +86,6 @@ jobs:
             spice-kotlin
             reticulum-kt
             rnsh-kt
-            build-proot/proot-termux
       - uses: ./.github/actions/setup-toolchain
       - name: Run release unit tests
         # Same gating set as ci.yml: name :app:testArm64FullDebugUnitTest

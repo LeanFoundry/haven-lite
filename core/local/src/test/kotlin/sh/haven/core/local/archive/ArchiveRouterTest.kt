@@ -5,8 +5,8 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 /**
- * #959 — the archive routing matrix: sniffed format + listing facts + guest
- * availability decide NATIVE / GUEST / NONE, before anything is written.
+ * #959 — the archive routing matrix: sniffed format + listing facts decide
+ * NATIVE / NONE, before anything is written.
  * Pure function, so the whole matrix is table-driven here.
  */
 class ArchiveRouterTest {
@@ -19,14 +19,7 @@ class ArchiveRouterTest {
     }
 
     @Test
-    fun `a zip with zipcrypto entries routes guest when tools exist`() {
-        val decision = routeArchive(ArchiveFormat.ZIP, zipHasZipCrypto = true, guestArchiveToolsAvailable = true)
-        assertEquals(ArchiveRoute.GUEST, decision.route)
-        assertNull(decision.blockedBy)
-    }
-
-    @Test
-    fun `a zip with zipcrypto entries is refused without guest tools`() {
+    fun `a zip with zipcrypto entries is refused`() {
         val decision = routeArchive(ArchiveFormat.ZIP, zipHasZipCrypto = true)
         assertEquals(ArchiveRoute.NONE, decision.route)
         assertEquals(ArchiveRouteBlock.ZIP_CRYPTO, decision.blockedBy)
@@ -40,28 +33,17 @@ class ArchiveRouterTest {
     }
 
     @Test
-    fun `a header-encrypted 7z routes guest when tools exist`() {
-        val decision =
-            routeArchive(ArchiveFormat.SEVEN_ZIP, sevenZipHeaderEncrypted = true, guestArchiveToolsAvailable = true)
-        assertEquals(ArchiveRoute.GUEST, decision.route)
-        assertNull(decision.blockedBy)
-    }
-
-    @Test
-    fun `a header-encrypted 7z is refused without guest tools`() {
+    fun `a header-encrypted 7z is refused`() {
         val decision = routeArchive(ArchiveFormat.SEVEN_ZIP, sevenZipHeaderEncrypted = true)
         assertEquals(ArchiveRoute.NONE, decision.route)
         assertEquals(ArchiveRouteBlock.SEVEN_ZIP_HEADER_ENCRYPTED, decision.blockedBy)
     }
 
     @Test
-    fun `rar always needs the guest tools`() {
-        val withTools = routeArchive(ArchiveFormat.RAR, guestArchiveToolsAvailable = true)
-        assertEquals(ArchiveRoute.GUEST, withTools.route)
-        assertNull(withTools.blockedBy)
-        val withoutTools = routeArchive(ArchiveFormat.RAR)
-        assertEquals(ArchiveRoute.NONE, withoutTools.route)
-        assertEquals(ArchiveRouteBlock.RAR, withoutTools.blockedBy)
+    fun `rar is refused`() {
+        val decision = routeArchive(ArchiveFormat.RAR)
+        assertEquals(ArchiveRoute.NONE, decision.route)
+        assertEquals(ArchiveRouteBlock.RAR, decision.blockedBy)
     }
 
     @Test

@@ -518,7 +518,6 @@ class TerminalViewModel @Inject constructor(
     private val telnetSessionManager: sh.haven.core.telnet.TelnetSessionManager,
     private val usbBroker: sh.haven.core.usb.UsbBroker,
     private val localSessionManager: sh.haven.core.local.LocalSessionManager,
-    private val umlGuestManager: sh.haven.core.local.uml.UmlGuestManager,
     private val hostKeyVerifier: HostKeyVerifier,
     private val fidoAuthenticator: sh.haven.core.fido.FidoAuthenticator,
     private val keystoreSshKeySigner: sh.haven.core.ssh.KeystoreSshKeySigner,
@@ -824,7 +823,6 @@ class TerminalViewModel @Inject constructor(
                 "USBSERIAL" -> usbSerialSessionManager.detachTerminalSession(tab.sessionId)
                 "TELNET" -> telnetSessionManager.detachTerminalSession(tab.sessionId)
                 "LOCAL" -> localSessionManager.detachTerminalSession(tab.sessionId)
-                "GUEST" -> umlGuestManager.detachTerminalSession(tab.sessionId)
             }
         }
         trackedSessionIds.clear()
@@ -1203,27 +1201,6 @@ class TerminalViewModel @Inject constructor(
         }
     }
 
-    /** True when any PRoot desktop environment is installed. */
-    val isLocalDesktopInstalled: Boolean
-        get() = localSessionManager.prootManager.hasAnyDesktopInstalled
-
-    /** Start the first installed desktop via DesktopManager. */
-    suspend fun startLocalVncServer() {
-        val de = localSessionManager.prootManager.installedDesktop ?: return
-        withContext(Dispatchers.IO) {
-            localSessionManager.desktopManager.startDesktop(de)
-        }
-    }
-
-    /** No-op — VNC profiles are no longer needed for local desktops. */
-    suspend fun ensureLocalVncProfile() { }
-
-    /** Get the stored VNC password for local desktop (localhost:5901). */
-    suspend fun getLocalVncPassword(): String? =
-        connectionRepository.getAll()
-            .find { it.connectionType == "VNC" && it.host == "localhost" && it.vncPort == 5901 }
-            ?.vncPassword
-
     /** Get VNC connection info for the active terminal tab's SSH host. */
     suspend fun getActiveVncInfo(): VncInfo? {
         val tab = _tabs.value.getOrNull(_activeTabIndex.value) ?: return null
@@ -1434,20 +1411,16 @@ class TerminalViewModel @Inject constructor(
         viewModelScope.launch {
             localSessionManager.sessions.collect { syncSessions() }
         }
-        viewModelScope.launch {
-            umlGuestManager.sessions.collect { syncSessions() }
-        }
     }
 
-    /** The per-transport facts the shared LOCAL/GUEST tab loop needs. */
+    /** The per-transport facts the PTY tab loop needs. */
     private class PtyTabSource(
         val transportType: String,
         val activeIds: Set<String>,
         val sessionOf: (String) -> PtyTabSession?,
         val getActive: (String) -> sh.haven.core.local.LocalSession?,
         val isReady: (String) -> Boolean,
-        /** `plain` is only meaningful for LOCAL; GUEST has no plain-shell mode. */
-        val create: (String, (ByteArray, Int, Int) -> Unit, Boolean) -> sh.haven.core.local.LocalSession?,
+        val create: (String, (ByteArray, Int, Int) -> Unit) -> sh.haven.core.local.LocalSession?,
         val reattach: (String, (ByteArray, Int, Int) -> Unit) -> sh.haven.core.local.LocalSession?,
         val snapshot: (String) -> ByteArray?,
     )
@@ -1732,9 +1705,7 @@ class TerminalViewModel @Inject constructor(
 
     private fun buildPtyTabSources(
         localStates: Map<String, sh.haven.core.local.LocalSessionManager.SessionState>,
-        guestStates: Map<String, sh.haven.core.local.uml.UmlGuestManager.SessionState>,
         activeLocalIds: Set<String>,
-        activeGuestIds: Set<String>,
     ): List<PtyTabSource> = listOf(
         PtyTabSource(
             transportType = "LOCAL",
@@ -1742,26 +1713,14 @@ class TerminalViewModel @Inject constructor(
             sessionOf = { id -> localStates[id]?.let { PtyTabSession(it.sessionId, it.profileId, it.label) } },
             getActive = { localSessionManager.getActiveSession(it) },
             isReady = { localSessionManager.isReadyForTerminal(it) },
-            create = { id, onData, plain ->
-                localSessionManager.createTerminalSession(id, onData, plain = plain)
-            },
+            create = { id, onData -> localSessionManager.createTerminalSession(id, onData) },
             reattach = { id, onData -> localSessionManager.reattachTerminalSession(id, onData) },
             snapshot = { localSessionManager.snapshotScrollback(it) },
-        ),
-        PtyTabSource(
-            transportType = "GUEST",
-            activeIds = activeGuestIds,
-            sessionOf = { id -> guestStates[id]?.let { PtyTabSession(it.sessionId, it.profileId, it.label) } },
-            getActive = { umlGuestManager.getActiveSession(it) },
-            isReady = { umlGuestManager.isReadyForTerminal(it) },
-            create = { id, onData, _ -> umlGuestManager.createTerminalSession(id, onData) },
-            reattach = { id, onData -> umlGuestManager.reattachTerminalSession(id, onData) },
-            snapshot = { umlGuestManager.snapshotScrollback(it) },
         ),
     )
 
     /**
-     * The shared tab builder for the two PTY-backed transports (LOCAL and GUEST).
+     * The shared tab builder for the PTY-backed LOCAL transport.
      * One loop, two attach branches (UI reattach, fresh),
      * driven entirely by the [PtyTabSource] adapter.
      */
@@ -1773,7 +1732,7 @@ class TerminalViewModel @Inject constructor(
     ) {
         for (sessionId in source.activeIds) {
             if (sessionId in trackedSessionIds) continue
-            // UI reattach: the proot PTY survived a ViewModel teardown (Activity
+            // UI reattach: the PTY survived a ViewModel teardown (Activity
             // destroyed while the process stayed alive). The shell is still
             // running but its old emulator died with the previous ViewModel.
             // Build a fresh emulator, replay the buffered output so the screen +
@@ -1829,15 +1788,6 @@ class TerminalViewModel @Inject constructor(
                 onBell = bellCallback(tabLabel),
                 xtversion = XtversionIdentity.of(appContext),
                 )
-                // The guest console runs opencode, whose Ink renderer diffs
-                // line-by-line against its own model; a backfilling grow
-                // reflows content under it and every skipped line strands
-                // popped scrollback (see GrowBackfillDiffRenderTest). Anchor
-                // grows at the top instead — the app's WINCH repaint fills
-                // the new rows.
-                if (source.transportType == "GUEST") {
-                    reEmulator.backfillScrollbackOnGrow = false
-                }
                 // Replay buffered output into the fresh emulator BEFORE wiring the
                 // live stream, so the restore and new output don't interleave.
                 source.snapshot(sessionId)?.let { buffered ->
@@ -1909,7 +1859,6 @@ class TerminalViewModel @Inject constructor(
             val localSession = source.create(
                 sessionId,
                 { data, offset, length -> localFeedOutput(data, offset, length) },
-                plainSessionIds.remove(sessionId),
             ) ?: continue
 
             val localCoalescer = InputCoalescer { data ->
@@ -1936,12 +1885,6 @@ class TerminalViewModel @Inject constructor(
                 ambiwidthMode = currentTermlibAmbiwidthMode(),
                 onBell = bellCallback(tabLabel),
             )
-            // Guest console: disable grow backfill — Ink's line-diff repaint
-            // strands popped scrollback in skipped rows (GrowBackfillDiffRenderTest).
-            if (source.transportType == "GUEST") {
-                emulator.backfillScrollbackOnGrow = false
-            }
-
             localSession.start()
 
             currentTabs.add(
@@ -1994,7 +1937,6 @@ class TerminalViewModel @Inject constructor(
         val usbSerialSessions = usbSerialSessionManager.sessions.value
         val telnetSessions = telnetSessionManager.sessions.value
         val localSessions = localSessionManager.sessions.value
-        val guestSessions = umlGuestManager.sessions.value
 
         // Resolve the display config (color scheme, alt-screen, color tag) for
         // every active session's profile in one off-main batch. The per-branch
@@ -2012,7 +1954,6 @@ class TerminalViewModel @Inject constructor(
                 usbSerialSessions.values.forEach { add(it.profileId) }
                 telnetSessions.values.forEach { add(it.profileId) }
                 localSessions.values.forEach { add(it.profileId) }
-                guestSessions.values.forEach { add(it.profileId) }
             }.associateWith { connectionRepository.getById(it) }
         }
 
@@ -2088,18 +2029,7 @@ class TerminalViewModel @Inject constructor(
             .map { it.sessionId }
             .toSet()
 
-        // Find UML guest sessions that are connected (excluding internal
-        // headless desktop/cage boots driven by UmlDesktopManager, which pass
-        // `haven.desktop=1` and have no ConnectionProfile row).
-        val activeGuestIds = guestSessions.values
-            .filter {
-                it.status == sh.haven.core.local.uml.UmlGuestManager.SessionState.Status.CONNECTED &&
-                    sh.haven.core.local.uml.UmlDesktopManager.DESKTOP_KERNEL_ARG !in it.extraKernelArgs
-            }
-            .map { it.sessionId }
-            .toSet()
-
-        val allActiveIds = activeSshIds + activeRnsIds + activeMoshIds + activeEtIds + activeBtIds + activeBleIds + activeUsbIds + activeTelnetIds + activeLocalIds + activeGuestIds
+        val allActiveIds = activeSshIds + activeRnsIds + activeMoshIds + activeEtIds + activeBtIds + activeBleIds + activeUsbIds + activeTelnetIds + activeLocalIds
 
         val currentTabs = _tabs.value.toMutableList()
 
@@ -2116,8 +2046,6 @@ class TerminalViewModel @Inject constructor(
                     etSessions[tab.sessionId]?.etSession == null
                 "LOCAL" -> tab.sessionId !in activeLocalIds ||
                     localSessions[tab.sessionId]?.localSession == null
-                "GUEST" -> tab.sessionId !in activeGuestIds ||
-                    guestSessions[tab.sessionId]?.localSession == null
                 "BTSERIAL" -> tab.sessionId !in activeBtIds ||
                     btSerialSessions[tab.sessionId]?.session == null
                 "BLESERIAL" -> tab.sessionId !in activeBleIds ||
@@ -2410,11 +2338,9 @@ class TerminalViewModel @Inject constructor(
             buildRoamingShellTabs(source, currentTabs, trackedSessionIds, profilesById)
         }
 
-        // Create tabs for new Local + UML-guest sessions. Both transports run
-        // a LocalSession-backed PTY (a real pty owned by PtyBridge), so one
-        // loop serves both through a per-transport [PtyTabSource]; only the
-        // manager behind the adapter and the tab's transportType differ.
-        for (source in buildPtyTabSources(localSessions, guestSessions, activeLocalIds, activeGuestIds)) {
+        // Create tabs for new Local sessions: a LocalSession-backed PTY (a real
+        // pty owned by PtyBridge).
+        for (source in buildPtyTabSources(localSessions, activeLocalIds)) {
             buildPtyTabs(source, currentTabs, trackedSessionIds, profilesById)
         }
 
@@ -2675,14 +2601,6 @@ class TerminalViewModel @Inject constructor(
             bleSerialSessionManager.removeSession(sessionId)
         } else if (usbSerialSessionManager.sessions.value.containsKey(sessionId)) {
             usbSerialSessionManager.removeSession(sessionId)
-        } else if (umlGuestManager.sessions.value.containsKey(sessionId)) {
-            // Graceful poweroff can take up to 5 s in closeGuest; keep it off
-            // the main thread. The manager still marks the session DISCONNECTED
-            // before the tab reconciliation runs (the collector fires
-            // syncSessions), so this only affects when the process exits.
-            viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-                umlGuestManager.closeGuest(sessionId)
-            }
         } else {
             reticulumSessionManager.removeSession(sessionId)
         }
@@ -2713,7 +2631,6 @@ class TerminalViewModel @Inject constructor(
         btSerialSessionManager.removeAllSessionsForProfile(profileId)
         bleSerialSessionManager.removeAllSessionsForProfile(profileId)
         usbSerialSessionManager.removeAllSessionsForProfile(profileId)
-        umlGuestManager.removeAllSessionsForProfile(profileId)
         trackedSessionIds.removeAll(
             _tabs.value.filter { it.profileId == profileId }.map { it.sessionId }.toSet()
         )
@@ -2835,21 +2752,11 @@ class TerminalViewModel @Inject constructor(
             return
         }
 
-        if (activeTab.transportType == "GUEST") {
-            addGuestTabForProfile(activeTab.profileId, activeTab.label)
-            return
-        }
-
         addSshTabForProfile(activeTab.profileId)
     }
 
     private fun addLocalTab(activeTab: TerminalTab) {
-        val sourceSession = localSessionManager.sessions.value[activeTab.sessionId]
-        addLocalTabForProfile(
-            activeTab.profileId,
-            activeTab.label,
-            prootDistroIdOverride = sourceSession?.prootDistroId,
-        )
+        addLocalTabForProfile(activeTab.profileId, activeTab.label)
     }
 
     /**
@@ -2861,27 +2768,13 @@ class TerminalViewModel @Inject constructor(
      * clone-current-tab path.
      */
     /**
-     * Sessions opened as plain shells, consumed once when the PTY is created.
+     * True when a plain shell is meaningful for this tab: an SSH profile configured with a
+     * session manager.
      *
-     * The session manager takes `plain` at [LocalSessionManager.createTerminalSession] time,
-     * which happens later in syncSessions than the call that asked for the shell, so the
-     * request has to be parked somewhere in between. Removed on use so a session id that is
-     * later reused cannot inherit it.
-     */
-    private val plainSessionIds = java.util.Collections.newSetFromMap(
-        java.util.concurrent.ConcurrentHashMap<String, Boolean>(),
-    )
-
-    /**
-     * True when a plain shell is meaningful for this tab: a local shell (whose PTY can skip
-     * the session-manager wrapper) or an SSH profile configured with one.
-     *
-     * The point of the affordance is escaping a multiplexer, so it appears wherever there is
-     * a multiplexer to escape — not only on local tabs. Serial and other transports have no
-     * session-manager concept and are left alone.
+     * The point of the affordance is escaping a multiplexer. Local, serial and other
+     * transports have no session-manager concept and are left alone.
      */
     fun canOpenPlainShell(sessionId: String): Boolean {
-        if (localSessionManager.sessions.value[sessionId] != null) return true
         val profileId = sessionManager.getSession(sessionId)?.profileId ?: return false
         return sessionManager.getConnectionConfigForProfile(profileId)?.second?.listCommand != null
     }
@@ -2895,15 +2788,6 @@ class TerminalViewModel @Inject constructor(
      * debug from a shell that is not inside it.
      */
     fun addPlainShellTab(sessionId: String) {
-        localSessionManager.sessions.value[sessionId]?.let { localSession ->
-            addLocalTabForProfile(
-                localSession.profileId,
-                label = localSession.label,
-                plain = true,
-                prootDistroIdOverride = localSession.prootDistroId,
-            )
-            return
-        }
         val profileId = sessionManager.getSession(sessionId)?.profileId ?: return
         addSshTabForProfile(profileId, plain = true)
     }
@@ -2917,50 +2801,24 @@ class TerminalViewModel @Inject constructor(
     fun addLocalTabForProfile(
         profileId: String,
         label: String? = null,
-        desktopDeId: String? = null,
-        plain: Boolean = false,
-        prootDistroIdOverride: String? = null,
     ) {
         viewModelScope.launch {
             _newTabLoading.value = true
             try {
                 val profile = connectionRepository.getById(profileId)
-                val requestedDistroId = prootDistroIdOverride?.takeIf { it.isNotBlank() }
                 val existingSession = localSessionManager.sessions.value.values
-                    .find { session ->
-                        session.profileId == profileId &&
-                            (requestedDistroId == null || session.prootDistroId == requestedDistroId)
-                    }
+                    .find { it.profileId == profileId }
                 val resolvedLabel = label
                     ?: profile?.label
                     ?: profileId.take(8)
-                val shellMode = if (requestedDistroId != null) {
-                    ConnectionProfile.LocalShellMode.PROOT
-                } else {
-                    existingSession?.localShellMode
-                        ?: profile?.resolvedLocalShellMode
-                        ?: ConnectionProfile.LocalShellMode.PROOT
-                }
+                val shellMode = existingSession?.localShellMode
+                    ?: profile?.resolvedLocalShellMode
+                    ?: ConnectionProfile.LocalShellMode.ANDROID_SHELL
                 if (shellMode == ConnectionProfile.LocalShellMode.SHIZUKU) {
                     localSessionManager.ensureShizukuReady()
                 }
-                // Join a running desktop session (#285) when a deId was supplied.
-                val desktopEnv = if (shellMode == ConnectionProfile.LocalShellMode.PROOT) {
-                    localSessionManager.resolveDesktopEnv(desktopDeId)
-                } else {
-                    null
-                }
-                val resolvedDistroId = requestedDistroId
-                    ?: if (profile != null) {
-                        profile.prootDistroId?.takeIf { it.isNotBlank() }
-                    } else {
-                        existingSession?.prootDistroId?.takeIf { it.isNotBlank() }
-                    }
                 val sessionId = localSessionManager.registerSession(
                     profileId, resolvedLabel,
-                    useAndroidShell = shellMode == ConnectionProfile.LocalShellMode.ANDROID_SHELL,
-                    prootDistroId = resolvedDistroId,
-                    desktopEnv = desktopEnv,
                     localShellMode = shellMode,
                     localShellRoot = existingSession?.localShellRoot ?: profile?.localShellRoot ?: false,
                     localWorkingDir = existingSession?.localWorkingDir ?: profile?.localWorkingDir,
@@ -2968,42 +2826,11 @@ class TerminalViewModel @Inject constructor(
                     localCustomPs1 = existingSession?.localCustomPs1 ?: profile?.localCustomPs1,
                     localShellCommand = existingSession?.localShellCommand ?: profile?.localShellCommand,
                 )
-                if (plain) plainSessionIds.add(sessionId)
                 localSessionManager.connectSession(sessionId)
                 syncSessions()
                 selectTabBySessionId(sessionId)
             } catch (e: Exception) {
                 Log.e(TAG, "addLocalTabForProfile failed: ${e.message}", e)
-                _newTabMessage.value = appContext.getString(
-                    R.string.terminal_new_tab_connection_failed,
-                    e.message ?: e.javaClass.simpleName,
-                )
-            } finally {
-                _newTabLoading.value = false
-            }
-        }
-    }
-
-    /**
-     * Open a UML-guest terminal for a GUEST profile: register + connect a
-     * session, then let [syncSessions] build the tab (the kernel boots when
-     * the tab's PTY is created). Mirrors [addLocalTabForProfile] minus the
-     * desktop/plain options a guest doesn't have.
-     */
-    fun addGuestTabForProfile(profileId: String, label: String? = null) {
-        viewModelScope.launch {
-            _newTabLoading.value = true
-            try {
-                val profile = connectionRepository.getById(profileId)
-                val resolvedLabel = label
-                    ?: profile?.label
-                    ?: profileId.take(8)
-                val sessionId = umlGuestManager.registerSession(profileId, resolvedLabel)
-                umlGuestManager.connectSession(sessionId)
-                syncSessions()
-                selectTabBySessionId(sessionId)
-            } catch (e: Exception) {
-                Log.e(TAG, "addGuestTabForProfile failed: ${e.message}", e)
                 _newTabMessage.value = appContext.getString(
                     R.string.terminal_new_tab_connection_failed,
                     e.message ?: e.javaClass.simpleName,
@@ -4031,7 +3858,6 @@ class TerminalViewModel @Inject constructor(
     ): String = when (transportType) {
         "ET" -> "Eternal Terminal"
         "MOSH" -> "Mosh"
-        "GUEST" -> "Linux Guest"
         "TELNET" -> "Telnet"
         "SSH" -> when {
             profile.useEternalTerminal -> "Eternal Terminal"

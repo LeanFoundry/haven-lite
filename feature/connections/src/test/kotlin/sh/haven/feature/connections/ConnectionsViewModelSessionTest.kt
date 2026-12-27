@@ -44,9 +44,7 @@ import sh.haven.core.data.repository.SshKeyRepository
 import sh.haven.core.ssh.ConnectionConfig
 import sh.haven.core.et.EtSessionManager
 import sh.haven.core.fido.FidoAuthenticator
-import sh.haven.core.local.DesktopManager
 import sh.haven.core.local.LocalSessionManager
-import sh.haven.core.local.ProotManager
 import sh.haven.core.mosh.MoshSessionManager
 import sh.haven.core.reticulum.ReticulumTransport
 import sh.haven.core.reticulum.ReticulumSessionManager
@@ -90,8 +88,6 @@ class ConnectionsViewModelSessionTest {
     private lateinit var localSessionManager: LocalSessionManager
     private lateinit var rcloneSessionManager: sh.haven.core.rclone.RcloneSessionManager
     private lateinit var rcloneClient: sh.haven.core.rclone.RcloneClient
-    private lateinit var prootManager: ProotManager
-    private lateinit var desktopManager: DesktopManager
     private lateinit var sessionManagerRegistry: SessionManagerRegistry
     private lateinit var sshKeyRepository: SshKeyRepository
     private lateinit var preferencesRepository: UserPreferencesRepository
@@ -138,15 +134,9 @@ class ConnectionsViewModelSessionTest {
         smbSessionManager = mockk(relaxed = true) {
             every { sessions } returns MutableStateFlow(emptyMap())
         }
-        prootManager = mockk(relaxed = true)
-        desktopManager = mockk(relaxed = true) {
-            every { desktops } returns MutableStateFlow(emptyMap())
-        }
         localSessionManager = mockk(relaxed = true) {
             every { sessions } returns MutableStateFlow(emptyMap())
             every { activeSessions } returns emptyList()
-            every { prootManager } returns this@ConnectionsViewModelSessionTest.prootManager
-            every { desktopManager } returns this@ConnectionsViewModelSessionTest.desktopManager
         }
         rcloneSessionManager = mockk(relaxed = true) {
             every { sessions } returns MutableStateFlow(emptyMap())
@@ -238,9 +228,6 @@ class ConnectionsViewModelSessionTest {
             fidoAuthenticator = mockk(relaxed = true),
             keystoreSshKeySigner = mockk(relaxed = true),
             localSessionManager = localSessionManager,
-            umlGuestManager = mockk(relaxed = true) {
-                every { sessions } returns kotlinx.coroutines.flow.MutableStateFlow(emptyMap())
-            },
             sessionManagerRegistry = sessionManagerRegistry,
             sshKeyRepository = sshKeyRepository,
             totpSecretRepository = mockk(relaxed = true) {
@@ -275,11 +262,6 @@ class ConnectionsViewModelSessionTest {
             },
             usbipForwarder = mockk(relaxed = true),
             biometricGate = biometricGate,
-            connectionPreflight = mockk(relaxed = true) {
-                coEvery { beforeConnect(any()) } answers {
-                    sh.haven.core.data.repository.ConnectionPreflight.Result.Proceed(firstArg())
-                }
-            },
             stunnelProfileSessionManager = stunnelProfileSessionManager,
         )
 
@@ -313,13 +295,6 @@ class ConnectionsViewModelSessionTest {
         // #363: rclone was missing from the registry, so disconnect left
         // the storage card CONNECTED forever.
         verify { rcloneSessionManager.removeAllSessionsForProfile("profile1") }
-    }
-
-    @Test
-    fun `disconnect stops VNC server`() {
-        viewModel.disconnect("profile1")
-
-        verify { desktopManager.stopAll() }
     }
 
     @Test
@@ -375,11 +350,10 @@ class ConnectionsViewModelSessionTest {
     }
 
     @Test
-    fun `deleteConnection stops VNC server and deletes from repository`() = runTest {
+    fun `deleteConnection deletes from repository`() = runTest {
         viewModel.deleteConnection("profile1")
         testDispatcher.scheduler.advanceUntilIdle()
 
-        verify { desktopManager.stopAll() }
         coVerify { repository.delete("profile1") }
     }
 
@@ -1680,7 +1654,7 @@ class ConnectionsViewModelSessionTest {
     }
 
     @Test
-    fun `launchGroup forwards useAndroidShell and prootDistroId and never routes a saved OPENAI profile to SSH`() = runTest {
+    fun `launchGroup opens a saved PROOT shell as the Android shell and never routes a saved OPENAI profile to SSH`() = runTest {
         val localProfile = ConnectionProfile(
             id = "local-android",
             label = "Android Shell",
@@ -1688,7 +1662,7 @@ class ConnectionsViewModelSessionTest {
             username = "u0_a123",
             connectionType = "LOCAL",
             groupId = "grp-1",
-            useAndroidShell = true,
+            localShellMode = "PROOT",
             prootDistroId = "debian-trixie",
         )
         val openAiProfile = ConnectionProfile(
@@ -1715,8 +1689,6 @@ class ConnectionsViewModelSessionTest {
             localSessionManager.registerSession(
                 profileId = "local-android",
                 label = "Android Shell",
-                useAndroidShell = true,
-                prootDistroId = "debian-trixie",
                 localShellMode = ConnectionProfile.LocalShellMode.ANDROID_SHELL,
             )
         } returns "local-sess-1"
@@ -1735,8 +1707,6 @@ class ConnectionsViewModelSessionTest {
             localSessionManager.registerSession(
                 profileId = "local-android",
                 label = "Android Shell",
-                useAndroidShell = true,
-                prootDistroId = "debian-trixie",
                 localShellMode = ConnectionProfile.LocalShellMode.ANDROID_SHELL,
             )
         }
@@ -1747,7 +1717,7 @@ class ConnectionsViewModelSessionTest {
     }
 
     @Test
-    fun `shizuku local profile verifies Shizuku readiness and registers SHIZUKU session without installing proot`() = runTest {
+    fun `shizuku local profile verifies Shizuku readiness and registers SHIZUKU session`() = runTest {
         val shizukuProfile = ConnectionProfile(
             id = "local-shizuku",
             label = "Shizuku Shell",
@@ -1762,8 +1732,6 @@ class ConnectionsViewModelSessionTest {
             localSessionManager.registerSession(
                 profileId = "local-shizuku",
                 label = "Shizuku Shell",
-                useAndroidShell = false,
-                prootDistroId = null,
                 localShellMode = ConnectionProfile.LocalShellMode.SHIZUKU,
             )
         } returns "shizuku-sess-1"
@@ -1776,8 +1744,6 @@ class ConnectionsViewModelSessionTest {
             localSessionManager.registerSession(
                 profileId = "local-shizuku",
                 label = "Shizuku Shell",
-                useAndroidShell = false,
-                prootDistroId = null,
                 localShellMode = ConnectionProfile.LocalShellMode.SHIZUKU,
             )
         }
@@ -1804,8 +1770,35 @@ class ConnectionsViewModelSessionTest {
         assertEquals("Shizuku service is not running.", viewModel.error.value)
         org.junit.Assert.assertNull(viewModel.navigateToTerminal.value)
         io.mockk.verify(exactly = 0) {
-            localSessionManager.registerSession(any(), any(), any(), any(), any(), any())
+            localSessionManager.registerSession(any(), any(), any(), any(), any(), any(), any(), any())
         }
+    }
+
+    @Test
+    fun `connecting a saved Linux guest row only shows a message`() = runTest {
+        val profile = ConnectionProfile(
+            id = "guest1", label = "Linux Guest", host = "localhost", username = "", connectionType = "GUEST",
+        )
+
+        viewModel.connect(profile, "")
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        assertEquals("Linux guest connections are no longer available", viewModel.error.value)
+        org.junit.Assert.assertNull(viewModel.passwordFallback.value)
+        org.junit.Assert.assertNull(viewModel.navigateToTerminal.value)
+    }
+
+    @Test
+    fun `connecting a saved USB drive row only shows a message`() = runTest {
+        val profile = ConnectionProfile(
+            id = "usb1", label = "USB: stick", host = "127.0.0.1", username = "root", usbDriveSerial = "1234",
+        )
+
+        viewModel.connect(profile, "pw")
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        assertEquals("USB drive connections are no longer available", viewModel.error.value)
+        verify(exactly = 0) { sshSessionManager.registerSession(any(), any(), any()) }
     }
 
     @Test

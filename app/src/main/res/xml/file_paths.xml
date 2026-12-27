@@ -12,13 +12,10 @@
       external-path covers the local-browser "Internal Storage" and
       "Downloads" roots — user data the user already controls.
 
-      files-path is narrowed to the PRoot alpine rootfs only, so the
-      Tink credential keystore, DataStore preferences, and any other
-      filesDir contents stay off-limits. The previous <root-path .="."/>
-      entry exposed the entire app data directory including the Room
-      database with encrypted credentials and is intentionally removed.
+      No files-path is declared, so the Tink credential keystore,
+      DataStore preferences, the Room database with encrypted credentials
+      and all other filesDir contents stay off-limits.
     -->
     <cache-path name="cache" path="." />
     <external-path name="external" path="." />
-    <files-path name="proot" path="proot/" />
 </paths>

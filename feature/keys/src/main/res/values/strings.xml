@@ -10,7 +10,6 @@
     <string name="common_edit">Edit</string>
     <string name="common_rename">Rename</string>
     <string name="common_create">Create</string>
-    <string name="common_connect">Connect</string>
     <string name="common_disconnect">Disconnect</string>
     <string name="common_copy">Copy</string>
     <string name="common_paste">Paste</string>
@@ -23,8 +22,6 @@
     <string name="common_reset">Reset</string>
     <string name="common_allow">Allow</string>
     <string name="common_not_now">Not now</string>
-    <string name="common_add">Add</string>
-    <string name="common_download">Download</string>
     <string name="common_unlock">Unlock</string>
 
     <!-- KeysScreen -->

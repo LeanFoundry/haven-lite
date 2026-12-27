@@ -18,7 +18,6 @@
     <string name="common_edit">Edit</string>
     <string name="common_rename">Rename</string>
     <string name="common_create">Create</string>
-    <string name="common_connect">Connect</string>
     <string name="common_disconnect">Disconnect</string>
     <string name="common_copy">Copy</string>
     <string name="common_paste">Paste</string>
@@ -31,17 +30,9 @@
     <string name="common_reset">Reset</string>
     <string name="common_allow">Allow</string>
     <string name="common_not_now">Not now</string>
-    <string name="common_add">Add</string>
-    <string name="common_download">Download</string>
     <string name="common_github">GitHub</string>
     <string name="common_support">Support</string>
     <string name="common_unlock">Unlock</string>
-    <string name="wayland_cd_session_menu">Session menu</string>
-    <string name="wayland_cd_reset_zoom">Reset zoom</string>
-    <string name="wayland_cd_exit_fullscreen">Exit fullscreen</string>
-    <string name="wayland_cd_toggle_keyboard">Toggle keyboard</string>
-    <string name="wayland_cd_fullscreen">Fullscreen</string>
-    <string name="wayland_cd_desktop_resolution">Desktop resolution</string>
     <string name="external_display_cd_on">External display output on (tap to show on device screen)</string>
     <string name="external_display_cd_off">External display output off (tap to project to external display)</string>
     <string name="connections_fido_pin_title">Security key PIN</string>

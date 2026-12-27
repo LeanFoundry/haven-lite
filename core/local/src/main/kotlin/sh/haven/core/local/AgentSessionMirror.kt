@@ -4,17 +4,13 @@ import sh.haven.core.data.terminal.ScrollbackRing
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Agent-scope mirror of PTY output, shared by the two PTY-backed session
- * managers ([LocalSessionManager] for LOCAL and
- * [sh.haven.core.local.uml.UmlGuestManager] for GUEST): a scrollback ring per
+ * Agent-scope mirror of PTY output for [LocalSessionManager]: a scrollback ring per
  * session, plus a permanent
  * headless-emulator tee that survives the UI's replaceable data-callback swap.
  *
- * Both transports build their [LocalSession]s with [mirror] as the data
- * callback, so EVERY session — UI-opened or headless — feeds the ring even
- * when no tab has ever been on top of it. Kept in one place so a UI feature
- * added on the LOCAL side lands on GUEST (and any future PTY transport) for
- * free instead of being rediscovered per transport.
+ * [LocalSession]s are built with [mirror] as the data callback, so EVERY
+ * session — UI-opened or headless — feeds the ring even when no tab has ever
+ * been on top of it.
  */
 class AgentSessionMirror(private val scrollbackBytes: Int = 256 * 1024) {
 
