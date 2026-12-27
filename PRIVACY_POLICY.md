@@ -37,6 +37,7 @@ Those services see your IP address and handle it under their own policies. Proto
 
 - Internet and network state: connect to servers.
 - Foreground service, notifications, wake lock and battery optimisation exemption: keep sessions running in the background.
+- Run at startup: resumes scheduled backup checks after a restart, if you turned them on.
 - Biometric: app lock and security-chip keys.
 - NFC and USB: hardware security keys and USB devices.
 - Bluetooth: serial consoles.
