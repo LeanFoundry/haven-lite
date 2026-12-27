@@ -35,7 +35,7 @@ okhttp = "5.5.1"
 # Real org.json for JVM unit tests: the mockable android.jar stub (returnDefaultValues)
 # makes JSONObject every method return defaults — clients parsing server JSON in tests
 # need the real artifact. Runtime code keeps android.jar's org.json.
-orgjson = "20260814"
+orgjson = "20261213"
 # USB serial driver library (mik3y). MIT-licensed, no transitive deps — pure
 # Android USB host API. Drives CDC-ACM + CH34x/FTDI/CP21xx/Prolific adapters
 # for the USB-serial terminal connection type. JitPack, like jsch.
