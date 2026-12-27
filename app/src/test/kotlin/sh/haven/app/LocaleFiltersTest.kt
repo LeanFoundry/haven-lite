@@ -34,5 +34,12 @@ class LocaleFiltersTest {
             .toList()
 
         assertEquals((translated + "en").toSortedSet().toList(), filters.sorted())
+
+        // Android's per-app language picker offers the same languages.
+        val picker = Regex("""<locale android:name="([^"]+)"""")
+            .findAll(File(root, "app/src/main/res/xml/locales_config.xml").readText())
+            .map { it.groupValues[1] }
+            .toList()
+        assertEquals(filters.sorted(), picker.sorted())
     }
 }
