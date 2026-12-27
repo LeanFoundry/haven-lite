@@ -456,7 +456,7 @@ haven-lite 中已存储的每一个私钥都需要重新导入或生成。它们
 
     <!-- Offline user guide (#833) -->
     <string name="settings_user_guide_title">使用指南</string>
-    <string name="settings_user_guide_subtitle">SSH、远程与本地桌面、本地 Linux、文件、USB 与安全的离线参考手册</string>
+    <string name="settings_user_guide_subtitle">SSH、远程桌面、文件、USB 与安全的离线参考手册</string>
     <string name="settings_user_guide_home">全部主题</string>
     <string name="settings_user_guide_search_hint">搜索使用指南…</string>
     <string name="settings_user_guide_search_cd">搜索指南</string>

@@ -457,7 +457,7 @@ Cada clave privada ya almacenada en haven-lite deberá importarse o generarse de
 
     <!-- Offline user guide (#833) -->
     <string name="settings_user_guide_title">Guía de usuario</string>
-    <string name="settings_user_guide_subtitle">Referencia sin conexión de SSH, escritorios, Linux local, archivos, USB y seguridad</string>
+    <string name="settings_user_guide_subtitle">Referencia sin conexión de SSH, escritorios, archivos, USB y seguridad</string>
     <string name="settings_user_guide_home">Todos los temas</string>
     <string name="settings_user_guide_search_hint">Buscar en la guía…</string>
     <string name="settings_user_guide_search_cd">Buscar en la guía</string>

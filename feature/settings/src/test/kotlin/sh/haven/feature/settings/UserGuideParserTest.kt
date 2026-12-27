@@ -123,17 +123,17 @@ class UserGuideParserTest {
             UserGuideParser.resolveLink("features/usb.md", "#device-class-support", available),
         )
         assertEquals(
-            GuideLinkTarget.External("https://github.com/GlassHaven/Haven/blob/main/VISION.md"),
+            GuideLinkTarget.External("https://github.com/LeanFoundry/haven-lite/blob/main/VISION.md"),
             UserGuideParser.resolveLink("gpu-acceleration.md", "../VISION.md", available),
         )
         assertEquals(
-            GuideLinkTarget.External("https://github.com/GlassHaven/Haven/blob/main/docs/mcp-tools.md"),
+            GuideLinkTarget.External("https://github.com/LeanFoundry/haven-lite/blob/main/docs/mcp-tools.md"),
             UserGuideParser.resolveLink("features/terminal.md", "../mcp-tools.md", available),
         )
     }
 
     @Test
-    fun `parses all 19 real repository docs pages cleanly and searches them`() {
+    fun `parses all 12 real repository docs pages cleanly and searches them`() {
         val repoDocs = sequenceOf(
             File("../../docs"),
             File("docs"),
@@ -145,13 +145,12 @@ class UserGuideParserTest {
             add("FEATURES.md")
             add("index.md")
             add("backup-format.md")
-            add("gpu-acceleration.md")
             docsDir.resolve("features")
                 .listFiles { f -> f.isFile && f.extension == "md" }
                 ?.sortedBy { it.name }
                 ?.forEach { add("features/${it.name}") }
         }
-        assertEquals(19, paths.size)
+        assertEquals(12, paths.size)
 
         val pages = paths.map { rel ->
             UserGuideParser.parsePage(rel, docsDir.resolve(rel).readText(Charsets.UTF_8))
@@ -165,7 +164,7 @@ class UserGuideParserTest {
             assertFalse("Leaked <video> tag in ${page.path}", page.plainText.contains("<video"))
         }
 
-        val hits = UserGuideParser.searchPages(pages, "WireGuard")
+        val hits = UserGuideParser.searchPages(pages, "fwknop")
         assertTrue(hits.isNotEmpty())
         assertTrue(hits.any { it.page.path == "features/connections.md" })
 

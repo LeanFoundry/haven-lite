@@ -1,11 +1,11 @@
-/* Haven translation contribution page.
+/* haven-lite translation contribution page.
  * Browses docs/i18n/strings.json and hands off edits to GitHub's own
  * editor / fork / PR flow (GitHub does the auth). No backend, no secrets.
  * Vanilla JS — the Pages site has no bundler. */
 (function () {
   "use strict";
 
-  var REPO = "GlassHaven/Haven", BRANCH = "main", RENDER_CAP = 800;
+  var REPO = "LeanFoundry/haven-lite", BRANCH = "main", RENDER_CAP = 800;
 
   var LOCALE_NAMES = {
     ar: "Arabic · العربية", bn: "Bengali · বাংলা", de: "German · Deutsch",

@@ -395,7 +395,7 @@
 
     <!-- Offline user guide (#833) -->
     <string name="settings_user_guide_title">Корисничко упутство</string>
-    <string name="settings_user_guide_subtitle">Офлајн водич за SSH, радне површине, локални Linux, датотеке, USB и безбедност</string>
+    <string name="settings_user_guide_subtitle">Офлајн водич за SSH, радне површине, датотеке, USB и безбедност</string>
     <string name="settings_user_guide_home">Све теме</string>
     <string name="settings_user_guide_search_hint">Претражи упутство…</string>
     <string name="settings_user_guide_search_cd">Претражи упутство</string>

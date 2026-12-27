@@ -1,8 +1,8 @@
-title: Haven
-description: Free SSH, VNC, RDP, SFTP & cloud storage client for Android
+title: haven-lite
+description: Android remote access app for SSH, RDP, VNC, SPICE, SFTP, SMB and Google Drive
 theme: jekyll-theme-cayman
-url: https://glasshaven.github.io
-baseurl: /Haven
+url: https://leanfoundry.github.io
+baseurl: /haven-lite
 github:
-  repository_url: https://github.com/GlassHaven/Haven
+  repository_url: https://github.com/LeanFoundry/haven-lite
 show_downloads: false

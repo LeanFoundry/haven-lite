@@ -4,10 +4,10 @@
 
 Please report security vulnerabilities privately through GitHub Security Advisories rather than opening a public issue:
 
-https://github.com/GlassHaven/Haven/security/advisories/new
+https://github.com/LeanFoundry/haven-lite/security/advisories/new
 
-Include the Haven version, affected protocol or component, reproduction steps, and the security impact. We review private advisory reports promptly and coordinate fixes before public disclosure.
+Include the haven-lite version, affected protocol or component, reproduction steps, and the security impact.
 
 ## Supported Versions
 
-Security fixes land on `main` and ship in the latest `5.94.x` release on GitHub Releases and F-Droid.
+Security fixes land on `main` and ship in the next version tag. Only the latest version is supported.

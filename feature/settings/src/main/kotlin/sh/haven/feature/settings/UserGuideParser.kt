@@ -40,8 +40,8 @@ data class GuideSearchHit(
 )
 
 object UserGuideParser {
-    private const val DOCS_WEB_BASE = "https://glasshaven.github.io/Haven/"
-    private const val REPO_BLOB_BASE = "https://github.com/GlassHaven/Haven/blob/main/"
+    private const val DOCS_WEB_BASE = "https://leanfoundry.github.io/haven-lite/"
+    private const val REPO_BLOB_BASE = "https://github.com/LeanFoundry/haven-lite/blob/main/"
 
     private val videoBlockRegex = Regex("<video\\b[\\s\\S]*?</video>", RegexOption.IGNORE_CASE)
     private val htmlTableRegex = Regex("<table\\b[^>]*>([\\s\\S]*?)</table>", RegexOption.IGNORE_CASE)

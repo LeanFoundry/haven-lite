@@ -457,7 +457,7 @@ haven-lite में पहले से संग्रहीत प्रत�
 
     <!-- Offline user guide (#833) -->
     <string name="settings_user_guide_title">उपयोगकर्ता मार्गदर्शिका</string>
-    <string name="settings_user_guide_subtitle">SSH, डेस्कटॉप, लोकल Linux, फ़ाइलें, USB और सुरक्षा के लिए ऑफ़लाइन संदर्भ</string>
+    <string name="settings_user_guide_subtitle">SSH, डेस्कटॉप, फ़ाइलें, USB और सुरक्षा के लिए ऑफ़लाइन संदर्भ</string>
     <string name="settings_user_guide_home">सभी विषय</string>
     <string name="settings_user_guide_search_hint">मार्गदर्शिका में खोजें…</string>
     <string name="settings_user_guide_search_cd">मार्गदर्शिका खोजें</string>

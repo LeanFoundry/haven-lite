@@ -1,14 +1,14 @@
 # Bundled Font Attribution
 
-Haven ships **Hack Nerd Font Mono Regular** as the default terminal
+haven-lite ships **Hack Nerd Font Mono Regular** as the default terminal
 typeface. The file lives at
 `core/ui/src/main/res/font/hack_nerd_font_mono_regular.ttf`.
 
 The font is the Hack base font passed through the Nerd Fonts icon
 patcher. Each component carries its own license; this NOTICE collects
-the upstream attributions so distributors of Haven (including F-Droid)
+the upstream attributions so distributors of haven-lite
 can verify them in one place. All licenses below are compatible with
-Haven's AGPL-3.0.
+haven-lite's AGPL-3.0.
 
 ## Hack base font
 
@@ -45,9 +45,9 @@ each under its own license:
 ### Required attribution
 
 The CC-BY 4.0 component (Font Awesome icons) requires visible
-attribution. Haven satisfies this by listing "Hack Nerd Font Mono" with
+attribution. haven-lite satisfies this by listing "Hack Nerd Font Mono" with
 the composite license text in the in-app About dialog
-(`Settings → About Haven`) and by shipping this file in source.
+(`Settings → About haven-lite`) and by shipping this file in source.
 
 ## Updating the font
 

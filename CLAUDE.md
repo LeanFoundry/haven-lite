@@ -7,21 +7,21 @@ Haven is an Android application with a multi-module Gradle architecture using Ko
 ### Unit Tests
 - **Run all unit tests:**
   ```bash
-  ./gradlew testDebugUnitTest :app:testArm64FullDebugUnitTest -PexcludeSshlibContractTests=true -PskipWaylandNatives=true -PskipFfmpegNatives=true
+  ./gradlew testDebugUnitTest :app:testArm64FullDebugUnitTest -PexcludeSshlibContractTests=true
   ```
 - **Run specific module tests (force fresh rerun):**
   ```bash
-  ./gradlew :<module>:testDebugUnitTest --rerun-tasks -PskipWaylandNatives=true -PskipFfmpegNatives=true
+  ./gradlew :<module>:testDebugUnitTest --rerun-tasks
   ```
 - **Run a specific test class:**
   ```bash
-  ./gradlew :<module>:testDebugUnitTest --tests "sh.haven.<module>.<TestClass>" --rerun-tasks -PskipWaylandNatives=true -PskipFfmpegNatives=true
+  ./gradlew :<module>:testDebugUnitTest --tests "sh.haven.<module>.<TestClass>" --rerun-tasks
   ```
 
 ### Build & Verification
 - **Assemble Debug APK:**
   ```bash
-  ./gradlew :app:assembleArm64FullDebug -PtargetAbi=arm64 -PskipWaylandNatives=true -PskipFfmpegNatives=true
+  ./gradlew :app:assembleArm64FullDebug -PtargetAbi=arm64
   ```
 - **Fast Source Checks:**
   ```bash

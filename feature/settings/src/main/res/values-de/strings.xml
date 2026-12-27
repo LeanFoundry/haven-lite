@@ -457,7 +457,7 @@ Jeder bereits in haven-lite gespeicherte private Schlüssel muss erneut importie
 
     <!-- Offline user guide (#833) -->
     <string name="settings_user_guide_title">Benutzerhandbuch</string>
-    <string name="settings_user_guide_subtitle">Offline-Referenz für SSH, Desktops, lokales Linux, Dateien, USB und Sicherheit</string>
+    <string name="settings_user_guide_subtitle">Offline-Referenz für SSH, Desktops, Dateien, USB und Sicherheit</string>
     <string name="settings_user_guide_home">Alle Themen</string>
     <string name="settings_user_guide_search_hint">Handbuch durchsuchen…</string>
     <string name="settings_user_guide_search_cd">Handbuch durchsuchen</string>

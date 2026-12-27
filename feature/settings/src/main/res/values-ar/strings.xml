@@ -457,7 +457,7 @@
 
     <!-- Offline user guide (#833) -->
     <string name="settings_user_guide_title">دليل المستخدم</string>
-    <string name="settings_user_guide_subtitle">مرجع دون اتصال لـ SSH وسطح المكتب ولينكس المحلي والملفات وUSB والأمان</string>
+    <string name="settings_user_guide_subtitle">مرجع دون اتصال لـ SSH وسطح المكتب والملفات وUSB والأمان</string>
     <string name="settings_user_guide_home">كل المواضيع</string>
     <string name="settings_user_guide_search_hint">ابحث في دليل المستخدم…</string>
     <string name="settings_user_guide_search_cd">البحث في الدليل</string>

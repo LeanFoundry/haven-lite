@@ -5,6 +5,18 @@ the corresponding GitHub Release; a release can't ship without its section
 (enforced by `scripts/check-changelog.sh` in CI). The GitHub "Full Changelog"
 compare link is appended automatically — don't add it here.
 
+## Unreleased
+
+haven-lite, a personal fork of Haven trimmed to remote access. Application id `io.github.leanfoundry.havenlite`, so it installs beside Haven.
+
+- Remove AI chat, the MCP server and agent features, and all mail support.
+- Remove VPN tunnels and the TLS (stunnel) connection type.
+- Remove the local Linux system, local desktops, FFmpeg, OCR and barcode scanning.
+- Remove RDP camera sharing, the camera permission and the built-in authenticator.
+- Keep only the Google Drive, SFTP and local rclone backends.
+- Keep RDP, VNC, SPICE, GLKVM, SSH/Mosh/ET, port forwarding, SFTP/SMB files and Reticulum.
+- Backups from Haven import; sections for removed features are skipped.
+
 ## v6.0.41
 
 - Add share intake (`ACTION_SEND` / `SEND_MULTIPLE`, any MIME type): sharing a file from any app into Haven copies it into the public Downloads folder (the same directory the Files tab's `Downloads` volume lists, so it appears immediately) and opens the Files tab there with a snackbar naming what was saved; name collisions become `name (1).ext` instead of overwriting, and on devices where Haven lacks "All files access" the copy goes through `MediaStore.Downloads` with `IS_PENDING` held for the duration of the write, so scoped storage is covered and no partial file is ever visible to other apps (#959, thanks pixel4696).

@@ -5,10 +5,8 @@ title: Automation (Tasker / Automate / MacroDroid)
 
 # Automation (Tasker / Automate / MacroDroid)
 
-Drive Haven from your phone's automation apps. Haven ships a native Tasker /
-Locale / Automate / MacroDroid plugin action (`Run command on a Haven server`)
-and exposes the same capability over its local [MCP HTTP/HTTPS endpoint](../mcp-tools.md)
-for scripts and hosts that prefer HTTP requests.
+Drive haven-lite from your phone's automation apps. haven-lite ships a native
+Tasker / Locale / Automate / MacroDroid plugin action.
 
 ## Run command on a Haven server (plugin action)
 
@@ -58,20 +56,16 @@ One tap, then you watch the output live.
 
 ### Action authentication
 
-When you save an action in Haven's configuration screen, Haven mints an HMAC-SHA256 capability token bound to the target profile and execution mode inside the Locale `EXTRA_BUNDLE` (while leaving `sh.haven.tasker.COMMAND` free for host `%variable` substitution). `TaskerFireReceiver` rejects unauthenticated or flat-extra `FIRE_SETTING` broadcasts so other apps on the phone cannot run commands on your SSH servers without going through Haven's configuration UI. For scripted or CLI callers, use the paired local MCP endpoint below.
+When you save an action in Haven's configuration screen, Haven mints an HMAC-SHA256 capability token bound to the target profile and execution mode inside the Locale `EXTRA_BUNDLE` (while leaving `sh.haven.tasker.COMMAND` free for host `%variable` substitution). `TaskerFireReceiver` rejects unauthenticated or flat-extra `FIRE_SETTING` broadcasts so other apps on the phone cannot run commands on your SSH servers without going through Haven's configuration UI.
 
 ### How it runs
 
-The command runs over SSH through Haven's headless exec path: it reuses a live
+The command runs over SSH through the app's headless exec path: it reuses a live
 session for the profile if one is connected, otherwise it connects headlessly.
 Headless connect needs a stored password or an unencrypted key — FIDO2/encrypted
-keys, and port-knock / SPA / tunnel-routed profiles, must be connected
+keys, and port-knock / SPA profiles, must be connected
 interactively in Haven at least once first, after which the reuse path serves
 them. No extra setup beyond having the SSH connection saved.
-
-## HTTP / HTTPS MCP endpoint
-
-The same `run_command` capability is available over Haven's local agent endpoint (`http://127.0.0.1:8730/mcp`, plus optional `https://127.0.0.1:8750/mcp` with exportable `.crt` root CA or custom `.p12` server bundle under `Settings -> AI agent (MCP)`). Pair once via an on-device approval prompt to mint a bearer token, then call `run_command` from Tasker, Automate, MacroDroid, or `curl`. See [Agent transport (MCP)](../mcp-tools.md).
 
 ---
 

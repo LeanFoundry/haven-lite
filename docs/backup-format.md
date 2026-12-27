@@ -3,10 +3,10 @@ layout: default
 title: Backup file format
 ---
 
-# Haven backup file format
+# haven-lite backup file format
 
-Haven exports its connection list, SSH keys, known hosts, port-forward
-rules, tunnel configs and a small block of settings as a single
+haven-lite exports its connection list, SSH keys, known hosts, port-forward
+rules, workspaces and a small block of settings as a single
 encrypted file. The default extension is `.enc`. This page documents
 the wire format and ships a small Python recipe so you can decrypt one
 manually when the in-app importer can't (for example: corrupted
@@ -59,28 +59,20 @@ subset present, all optional except `version`):
   "identities":        [ ... ],
   "stepCaConfigs":     [ ... ],
   "keys":              [ { "id": ..., "privateKeyBytes": "<base64>", ... }, ... ],
-  "totp":              [ { "id": ..., "secret": "<base32>", ... }, ... ],
   "ageIdentities":     [ { "id": ..., "recipient": "age1...", "secret": "AGE-SECRET-KEY-1..." }, ... ],
   "knownHosts":        [ ... ],
   "knownTlsCerts":     [ ... ],
   "portForwards":      [ ... ],
-  "tunnels":           [ { "configText": "<base64>", ... }, ... ],
   "workspaces":        [ { "id": ..., "items": [ ... ] }, ... ],
   "syncProfiles":      [ ... ],
-  "mailRules":         [ ... ],
-  "chatConversations": [ { "id": ..., "messages": [ ... ] }, ... ],
   "settings":          { ... }
 }
 ```
 
-`totp` carries the authenticator secrets and appeared in v5.87.x. It
-is absent from every earlier backup, and the importer treats it as
-optional rather than failing — restoring an older file is the common
-case. The secrets are base32, decrypted: the file has its own
-AES-256-GCM layer, and the at-rest encryption is keyed to a device
-keystore the restoring device does not have. Anyone who can read this
-file can generate your codes, which is already true of the SSH private
-keys beside them.
+Backups from upstream Haven import too. Sections and connection profiles of
+features that haven-lite does not have are skipped, and a profile that used a VPN
+tunnel is imported without it and connects directly. The restore result reports
+the counts.
 
 `version: 1` files are still readable — the v2 fields default if
 absent. Future versions are rejected with a non-zero exit on the
@@ -156,8 +148,7 @@ jq '.connections | length' mybackup.json
 
 A successful run leaves you with a JSON document you can grep with
 `jq` or paste into another tool. SSH key material is base64-encoded
-under `keys[*].privateKeyBytes`; tunnel config text (WireGuard etc.)
-is base64-encoded under `tunnels[*].configText`.
+under `keys[*].privateKeyBytes`.
 
 ## Common failure modes
 

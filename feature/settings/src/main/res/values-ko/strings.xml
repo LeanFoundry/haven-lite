@@ -457,7 +457,7 @@ haven-lite에 이미 저장된 모든 개인 키는 다시 가져오거나 생�
 
     <!-- Offline user guide (#833) -->
     <string name="settings_user_guide_title">사용 설명서</string>
-    <string name="settings_user_guide_subtitle">SSH, 데스크톱, 로컬 Linux, 파일, USB 및 보안에 대한 오프라인 안내서</string>
+    <string name="settings_user_guide_subtitle">SSH, 데스크톱, 파일, USB 및 보안에 대한 오프라인 안내서</string>
     <string name="settings_user_guide_home">전체 주제</string>
     <string name="settings_user_guide_search_hint">사용 설명서 검색…</string>
     <string name="settings_user_guide_search_cd">설명서 검색</string>

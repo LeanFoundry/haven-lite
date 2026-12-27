@@ -495,7 +495,7 @@ Every private key already stored in haven-lite will need to be imported or gener
 
     <!-- Offline user guide (#833) -->
     <string name="settings_user_guide_title">User guide</string>
-    <string name="settings_user_guide_subtitle">Offline reference for SSH, desktops, local Linux, files, USB, and security</string>
+    <string name="settings_user_guide_subtitle">Offline reference for SSH, desktops, files, USB, and security</string>
     <string name="settings_user_guide_home">All topics</string>
     <string name="settings_user_guide_search_hint">Search user guide…</string>
     <string name="settings_user_guide_search_cd">Search guide</string>

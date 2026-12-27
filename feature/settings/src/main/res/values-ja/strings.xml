@@ -457,7 +457,7 @@ haven-lite にすでに保存されているすべての秘密鍶は、再びイ
 
     <!-- Offline user guide (#833) -->
     <string name="settings_user_guide_title">ユーザーガイド</string>
-    <string name="settings_user_guide_subtitle">SSH・デスクトップ・ローカル Linux・ファイル・USB・セキュリティのオフライン解説</string>
+    <string name="settings_user_guide_subtitle">SSH・デスクトップ・ファイル・USB・セキュリティのオフライン解説</string>
     <string name="settings_user_guide_home">すべてのトピック</string>
     <string name="settings_user_guide_search_hint">ガイド内を検索…</string>
     <string name="settings_user_guide_search_cd">ガイドを検索</string>
