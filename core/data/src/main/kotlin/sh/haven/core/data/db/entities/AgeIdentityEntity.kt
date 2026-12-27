@@ -9,7 +9,7 @@ import java.util.UUID
  * `age1…` string (not secret — used to encrypt to this key); [secret] is
  * the `AGE-SECRET-KEY-1…` private key, stored encrypted at rest
  * (`ENC:`+Base64 via `CredentialEncryption`, the same envelope as profile
- * passwords and TOTP secrets). The encrypt/decrypt boundary is
+ * passwords). The encrypt/decrypt boundary is
  * `AgeIdentityRepository`.
  */
 @Entity(tableName = "age_identities")

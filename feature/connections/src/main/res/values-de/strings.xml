@@ -578,5 +578,4 @@
     <string name="connections_auth_delete_title">Gesperrte Verbindung löschen</string>
     <string name="connections_auth_subtitle">Authentifizieren, um %1$s zu ändern</string>
     <string name="connections_delete_locked_hint">Löschen (gesperrt)</string>
-    <string name="connections_error_tls_removed">TLS-Verbindungen werden nicht mehr unterstützt.</string>
 </resources>

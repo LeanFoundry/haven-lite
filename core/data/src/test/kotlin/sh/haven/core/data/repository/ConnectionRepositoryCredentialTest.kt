@@ -14,7 +14,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import sh.haven.core.data.db.ConnectionDao
-import sh.haven.core.data.db.TunnelConfigDao
 import sh.haven.core.data.db.entities.ConnectionProfile
 import sh.haven.core.security.CredentialEncryption
 
@@ -23,21 +22,17 @@ class ConnectionRepositoryCredentialTest {
 
     private lateinit var context: Context
     private lateinit var connectionDao: ConnectionDao
-    private lateinit var tunnelConfigDao: TunnelConfigDao
-    private lateinit var chatRepository: ChatRepository
 
     @Before
     fun setUp() {
         context = ApplicationProvider.getApplicationContext()
         connectionDao = mockk(relaxed = true)
-        tunnelConfigDao = mockk(relaxed = true)
-        chatRepository = mockk(relaxed = true)
         coEvery { connectionDao.getAll() } returns emptyList()
     }
 
     @Test
     fun `save encrypts and getById decrypts all 13 credential fields including spicePassword`() = runTest {
-        val repo = ConnectionRepository(connectionDao, tunnelConfigDao, chatRepository, context, initScope = null)
+        val repo = ConnectionRepository(connectionDao, context, initScope = null)
         var profile = ConnectionProfile(id = "p-cred", label = "Spice VM", host = "10.0.0.2", username = "root")
         for (field in ConnectionProfile.CREDENTIAL_FIELDS) {
             profile = field.write(profile, "plain-${field.name}")
@@ -65,7 +60,7 @@ class ConnectionRepositoryCredentialTest {
 
     @Test
     fun `migrateLegacyPlaintextCredentials upgrades plaintext spicePassword without corrupting encrypted fields`() = runTest {
-        val repo = ConnectionRepository(connectionDao, tunnelConfigDao, chatRepository, context, initScope = null)
+        val repo = ConnectionRepository(connectionDao, context, initScope = null)
         val alreadyEncryptedSsh = CredentialEncryption.encrypt(context, "ssh-secret")
         val legacyRow = ConnectionProfile(
             id = "p-legacy",
@@ -92,7 +87,7 @@ class ConnectionRepositoryCredentialTest {
 
     @Test
     fun `save refuses to persist ephemeral profiles`() = runTest {
-        val repo = ConnectionRepository(connectionDao, tunnelConfigDao, chatRepository, context, initScope = null)
+        val repo = ConnectionRepository(connectionDao, context, initScope = null)
         val ephemeral = ConnectionProfile(
             id = "ephem-1",
             label = "Quick",

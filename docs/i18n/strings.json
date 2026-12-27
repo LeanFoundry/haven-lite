@@ -862,26 +862,6 @@
      }
     },
     {
-     "name": "workspace_card_kind_wayland",
-     "en": "Wayland",
-     "comment": "Workspace profiles",
-     "args": [],
-     "t": {
-      "ar": "Wayland",
-      "bn": "Wayland",
-      "de": "Wayland",
-      "es": "Wayland",
-      "fr": "Wayland",
-      "hi": "Wayland",
-      "ja": "Wayland",
-      "ko": "Wayland",
-      "pt": "Wayland",
-      "ru": "Wayland",
-      "sr": "Wayland",
-      "zh": "Wayland"
-     }
-    },
-    {
      "name": "workspace_card_kind_count",
      "en": "%1$s × %2$d",
      "comment": "Workspace profiles",
@@ -15152,26 +15132,6 @@
       "ru": "Удалить (заблокировано)",
       "sr": "Обриши (закључано)",
       "zh": "删除（已锁定）"
-     }
-    },
-    {
-     "name": "connections_error_tls_removed",
-     "en": "TLS connections are no longer supported.",
-     "comment": "Bulk SSH host import (#933)",
-     "args": [],
-     "t": {
-      "ar": "لم تعد اتصالات TLS مدعومة.",
-      "bn": "TLS সংযোগ আর সমর্থিত নয়।",
-      "de": "TLS-Verbindungen werden nicht mehr unterstützt.",
-      "es": "Las conexiones TLS ya no son compatibles.",
-      "fr": "Les connexions TLS ne sont plus prises en charge.",
-      "hi": "TLS कनेक्शन अब समर्थित नहीं हैं।",
-      "ja": "TLS 接続はサポートされなくなりました。",
-      "ko": "TLS 연결은 더 이상 지원되지 않습니다.",
-      "pt": "As conexões TLS não são mais compatíveis.",
-      "ru": "Подключения TLS больше не поддерживаются.",
-      "sr": "TLS везе више нису подржане.",
-      "zh": "不再支持 TLS 连接。"
      }
     }
    ]

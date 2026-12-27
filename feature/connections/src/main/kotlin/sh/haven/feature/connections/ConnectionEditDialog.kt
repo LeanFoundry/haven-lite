@@ -184,7 +184,6 @@ fun ConnectionEditDialog(
     // Transport dropdown maps to: connectionType + useMosh + useEternalTerminal
     val initialTransport = when {
         seed?.isLocal == true -> "LOCAL"
-        seed?.isGuest == true -> "GUEST"
         seed?.isBtSerial == true -> "BTSERIAL"
         seed?.isBleSerial == true -> "BLESERIAL"
         seed?.isUsbSerial == true -> "USBSERIAL"
@@ -194,7 +193,6 @@ fun ConnectionEditDialog(
         seed?.isGlkvm == true -> "GLKVM"
         seed?.isSmb == true -> "SMB"
         seed?.isRclone == true -> "RCLONE"
-        seed?.isTls == true -> "TLS"
         seed?.isTelnet == true -> "TELNET"
         seed?.isEternalTerminal == true -> "ET"
         seed?.isMosh == true -> "MOSH"
@@ -205,7 +203,6 @@ fun ConnectionEditDialog(
     // Derived connectionType for field visibility
     val connectionType = when (selectedTransport) {
         "LOCAL" -> "LOCAL"
-        "GUEST" -> "GUEST"
         "BTSERIAL" -> "BTSERIAL"
         "BLESERIAL" -> "BLESERIAL"
         "USBSERIAL" -> "USBSERIAL"
@@ -216,7 +213,6 @@ fun ConnectionEditDialog(
         "GLKVM" -> "GLKVM"
         "SMB" -> "SMB"
         "RCLONE" -> "RCLONE"
-        "TLS" -> "TLS"
         "TELNET" -> "TELNET"
         else -> "SSH"
     }
@@ -3461,11 +3457,10 @@ fun ConnectionEditDialog(
                 portKnockSequence,
                 portKnockDelayMs.toIntOrNull() ?: KnockSequence.DEFAULT_DELAY_MS,
             ).isSuccess
-            val proxyOk = connectionType in setOf("LOCAL", "GUEST", "BTSERIAL", "BLESERIAL", "USBSERIAL", "RCLONE", "RETICULUM", "TELNET") ||
+            val proxyOk = connectionType in setOf("LOCAL", "BTSERIAL", "BLESERIAL", "USBSERIAL", "RCLONE", "RETICULUM", "TELNET") ||
                 proxyComplete(proxyType, proxyHost)
             val canSave = knockOk && proxyOk && when (connectionType) {
                 "LOCAL" -> true // No host/auth needed
-                "GUEST" -> true // Legacy row: only label, colour and group are editable
                 "BTSERIAL" -> btDevice.isNotBlank() // a paired device must be picked
                 "BLESERIAL" -> bleDevice.isNotBlank() // a scanned device must be picked
                 "USBSERIAL" -> usbDevice.isNotBlank() && (usbBaud.toIntOrNull() ?: 0) > 0
@@ -3479,7 +3474,6 @@ fun ConnectionEditDialog(
                 // other provider must have its remote written via Configure first (#295).
                 "RCLONE" -> rcloneProvider.isNotBlank() &&
                     (rcloneProvider in sh.haven.core.rclone.RCLONE_OAUTH_PROVIDERS || rcloneConfigured)
-                "TLS" -> false // Removed type: an old row opens but cannot be re-saved
                 "TELNET" -> host.isNotBlank() && (port.toIntOrNull() ?: 0) in 1..65535
                 else -> destinationHash.length == 32 && (localSideband || rnsHost.isNotBlank())
             }
@@ -3512,21 +3506,6 @@ fun ConnectionEditDialog(
                                 localColorPrompt = useAndroidShell && localColorPrompt,
                                 localCustomPs1 = if (useAndroidShell) localCustomPs1.ifBlank { null } else null,
                                 localShellCommand = if (useAndroidShell) localShellCommand.trim().ifBlank { null } else null,
-                                colorTag = colorTag,
-                                groupId = groupId,
-                                identityId = identityId,
-                            )
-                        } else if (connectionType == "GUEST") {
-                            (existing ?: ConnectionProfile(
-                                label = label,
-                                host = "localhost",
-                                username = "",
-                            )).copy(
-                                label = label.ifBlank { "Linux Guest" },
-                                host = "localhost",
-                                port = 0,
-                                username = "",
-                                connectionType = "GUEST",
                                 colorTag = colorTag,
                                 groupId = groupId,
                                 identityId = identityId,
@@ -4414,10 +4393,6 @@ private fun AuthMethodsEditor(
                         }
                     }
                 }
-                // ProtonSrp is still parsed from stored profiles but is not part
-                // of the SSH auth chain this editor manages; leave its slot empty.
-                ConnectionProfile.AuthMethodSpec.ProtonSrp ->
-                    Spacer(Modifier.weight(1f))
             }
             IconButton(onClick = { swap(index, index - 1) }, enabled = index > 0) {
                 Icon(Icons.Default.KeyboardArrowUp, contentDescription = stringResource(R.string.connections_auth_move_up))

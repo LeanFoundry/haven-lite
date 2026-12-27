@@ -332,9 +332,6 @@ class WorkspaceLauncher @Inject constructor(
 
     private suspend fun dispatchNonTerminal(item: WorkspaceItem): DispatchOutcome {
         val command = when (item.kind) {
-            // Saved by a build that had the local Wayland desktop.
-            WorkspaceItem.Kind.WAYLAND ->
-                return DispatchOutcome(false, "Wayland desktop is no longer available")
             WorkspaceItem.Kind.FILE_BROWSER -> {
                 val profile = item.connectionProfileId?.let { connectionRepository.getById(it) }
                     ?: return DispatchOutcome(false, "profile missing")
@@ -498,9 +495,8 @@ class WorkspaceLauncher @Inject constructor(
 
         private fun kindPriority(kind: WorkspaceItem.Kind): Int = when (kind) {
             WorkspaceItem.Kind.TERMINAL -> 0
-            WorkspaceItem.Kind.WAYLAND -> 1
-            WorkspaceItem.Kind.FILE_BROWSER -> 2
-            WorkspaceItem.Kind.DESKTOP -> 3
+            WorkspaceItem.Kind.FILE_BROWSER -> 1
+            WorkspaceItem.Kind.DESKTOP -> 2
         }
     }
 }

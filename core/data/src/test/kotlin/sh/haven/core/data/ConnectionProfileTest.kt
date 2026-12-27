@@ -202,18 +202,6 @@ class ConnectionProfileTest {
         assert(!email.isDesktop) { "Expected isDesktop == false for EMAIL" }
     }
 
-    @Test
-    fun `EMAIL field defaults`() {
-        val p = ConnectionProfile(label = "t", host = "h", username = "u")
-        assertNull(p.emailProvider)
-        assertEquals(993, p.emailPort)
-        assertEquals(465, p.emailSmtpPort)
-        assertEquals(true, p.emailTls)
-        assertEquals("", p.emailAuthMethods)
-        assertNull(p.emailPassword)
-        assertNull(p.emailMailboxPassword)
-    }
-
     // --- OPENAI connection type ---
 
     @Test
@@ -226,40 +214,6 @@ class ConnectionProfileTest {
         assert(openai.isTerminal) { "Unknown types fall through to the terminal/SSH branch" }
         assert(!openai.isSsh) { "OPENAI must not be auto-connected as SSH" }
         assert(!openai.isDesktop) { "Expected isDesktop == false for OPENAI" }
-    }
-
-    @Test
-    fun `OPENAI field defaults`() {
-        val p = ConnectionProfile(label = "t", host = "h", username = "u")
-        assertNull(p.openaiPathPrefix)
-        assertNull(p.openaiApiKey)
-        assertNull(p.aiProtocol)
-    }
-
-    @Test
-    fun `aiProtocol is stored as the raw string`() {
-        val p = ConnectionProfile(label = "t", host = "h", username = "u", aiProtocol = "ANTHROPIC")
-        assertEquals("ANTHROPIC", p.aiProtocol)
-        // No entity-level normalisation — null/blank stays as written.
-        assertNull(ConnectionProfile(label = "t", host = "h", username = "u").aiProtocol)
-    }
-
-    @Test
-    fun `AuthMethodSpec round-trips PROTON_SRP`() {
-        assertEquals("PROTON_SRP", ConnectionProfile.AuthMethodSpec.ProtonSrp.serialize())
-        assertEquals(
-            listOf(
-                ConnectionProfile.AuthMethodSpec.ProtonSrp,
-                ConnectionProfile.AuthMethodSpec.KeyboardInteractive,
-            ),
-            ConnectionProfile.AuthMethodSpec.parseList("PROTON_SRP\nTOTP:sec1"),
-        )
-    }
-
-    @Test
-    fun `totpConfirmBeforeSend defaults to false`() {
-        val p = ConnectionProfile(label = "t", host = "h", username = "u")
-        assertEquals(false, p.totpConfirmBeforeSend)
     }
 
     @Test
@@ -317,7 +271,7 @@ class ConnectionProfileTest {
             reflectedSecretFields,
             registered,
         )
-        assertEquals(13, ConnectionProfile.CREDENTIAL_FIELDS.size)
+        assertEquals(10, ConnectionProfile.CREDENTIAL_FIELDS.size)
 
         // Verify each descriptor reads and writes its target column without mutating neighbors.
         val base = ConnectionProfile(label = "t", host = "h", username = "u")

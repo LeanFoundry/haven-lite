@@ -570,5 +570,4 @@
     <string name="connections_auth_delete_title">잠긴 연결 삭제</string>
     <string name="connections_auth_subtitle">%1$s 항목을 변경하려면 인증하세요</string>
     <string name="connections_delete_locked_hint">삭제 (잠김)</string>
-    <string name="connections_error_tls_removed">TLS 연결은 더 이상 지원되지 않습니다.</string>
 </resources>

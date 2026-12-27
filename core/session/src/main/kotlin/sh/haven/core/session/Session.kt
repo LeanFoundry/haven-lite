@@ -36,7 +36,6 @@ enum class SessionStatus { CONNECTING, CONNECTED, RECONNECTING, DISCONNECTED, ER
 // RCLONE names a transport that contributes no sessions — rclone remotes are
 // storage handles that are disconnected with everything else but never listed
 // (#363) — and exists so its registry entry can identify itself honestly rather
-// than borrowing another transport's name. TLS is a background client-mode
-// stunnel tunnel (#937); TELNET is a raw-socket terminal whose PTY lives on the
-// server, so no local PTY is forked (#964).
-enum class Transport { SSH, MOSH, ET, RETICULUM, LOCAL, RDP, SMB, BTSERIAL, BLESERIAL, USBSERIAL, RCLONE, TLS, TELNET }
+// than borrowing another transport's name. TELNET is a raw-socket terminal whose
+// PTY lives on the server, so no local PTY is forked (#964).
+enum class Transport { SSH, MOSH, ET, RETICULUM, LOCAL, RDP, SMB, BTSERIAL, BLESERIAL, USBSERIAL, RCLONE, TELNET }

@@ -9,7 +9,7 @@ import java.util.UUID
 /**
  * One launchable element of a [WorkspaceProfile]. The [kind] dictates
  * how the launcher dispatches it; [connectionProfileId] is required for
- * every kind except [Kind.WAYLAND] and is `SET_NULL`-ed when its
+ * every kind and is `SET_NULL`-ed when its
  * profile is deleted (the launcher reports such items as failed rather
  * than silently dropping them, so the workspace stays whole).
  */
@@ -52,7 +52,7 @@ data class WorkspaceItem(
     val sortOrder: Int = 0,
 ) {
     /**
-     * The four launchable surfaces a workspace can compose. The
+     * The three launchable surfaces a workspace can compose. The
      * underlying transport (SSH vs. Mosh vs. ET, SFTP vs. SMB vs.
      * Rclone, VNC vs. RDP) derives from the referenced
      * [ConnectionProfile.connectionType], so adding a new transport in
@@ -62,6 +62,5 @@ data class WorkspaceItem(
         TERMINAL,
         FILE_BROWSER,
         DESKTOP,
-        WAYLAND,
     }
 }

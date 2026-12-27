@@ -241,9 +241,6 @@ class ConnectionsViewModelSessionTest {
             connectionLogRepository = connectionLogRepository,
             portKnocker = mockk(relaxed = true),
             spaSender = spaSender,
-            tunnelConfigRepository = mockk(relaxed = true) {
-                every { observeAll() } returns flowOf(emptyList())
-            },
             certRenewalGate = certRenewalGate,
             desktopSessionRegistry = desktopSessionRegistry,
             agentUiCommandBus = mockk(relaxed = true) {
@@ -1656,7 +1653,6 @@ class ConnectionsViewModelSessionTest {
             connectionType = "LOCAL",
             groupId = "grp-1",
             localShellMode = "PROOT",
-            prootDistroId = "debian-trixie",
         )
         val openAiProfile = ConnectionProfile(
             id = "openai-1",
@@ -1765,33 +1761,6 @@ class ConnectionsViewModelSessionTest {
         io.mockk.verify(exactly = 0) {
             localSessionManager.registerSession(any(), any(), any(), any(), any(), any(), any(), any())
         }
-    }
-
-    @Test
-    fun `connecting a saved Linux guest row only shows a message`() = runTest {
-        val profile = ConnectionProfile(
-            id = "guest1", label = "Linux Guest", host = "localhost", username = "", connectionType = "GUEST",
-        )
-
-        viewModel.connect(profile, "")
-        testDispatcher.scheduler.advanceUntilIdle()
-
-        assertEquals("Linux guest connections are no longer available", viewModel.error.value)
-        org.junit.Assert.assertNull(viewModel.passwordFallback.value)
-        org.junit.Assert.assertNull(viewModel.navigateToTerminal.value)
-    }
-
-    @Test
-    fun `connecting a saved USB drive row only shows a message`() = runTest {
-        val profile = ConnectionProfile(
-            id = "usb1", label = "USB: stick", host = "127.0.0.1", username = "root", usbDriveSerial = "1234",
-        )
-
-        viewModel.connect(profile, "pw")
-        testDispatcher.scheduler.advanceUntilIdle()
-
-        assertEquals("USB drive connections are no longer available", viewModel.error.value)
-        verify(exactly = 0) { sshSessionManager.registerSession(any(), any(), any()) }
     }
 
     @Test
@@ -2209,58 +2178,4 @@ class ConnectionsViewModelSessionTest {
         coVerify(exactly = 1) { preferencesRepository.clearProtectedItem(key) }
     }
 
-    @Test
-    fun `a saved TLS row says it is no longer supported when opened`() = runTest {
-        val tlsProfile = ConnectionProfile(
-            id = "p-tls-gw",
-            label = "My TLS Tunnel",
-            host = "stunnel.example.com",
-            port = 443,
-            username = "",
-            connectionType = "TLS",
-            tunnelConfigId = "t-stunnel-99",
-        )
-        every {
-            appContext.getString(sh.haven.feature.connections.R.string.connections_error_tls_removed)
-        } returns "TLS removed"
-
-        viewModel.connect(tlsProfile, "")
-        testDispatcher.scheduler.advanceUntilIdle()
-
-        assertEquals("TLS removed", viewModel.error.value)
-        verify(exactly = 0) { sshSessionManager.registerSession(any(), any(), any()) }
-    }
-
-    @Test
-    fun `a profile that used a tunnel connects directly`() = runTest {
-        val profile = ConnectionProfile(
-            id = "p-wg", label = "box", host = "box.example.invalid", username = "u",
-            connectionType = "SSH", authMethods = "PASSWORD", sshPassword = "pw",
-            remoteCommand = "true", tunnelConfigId = "wg-1",
-        )
-        coEvery { repository.getById("p-wg") } returns profile
-        val providerSlot = slot<suspend () -> sh.haven.core.ssh.HavenProxy?>()
-        every { sshSessionManager.registerSession("p-wg", any(), any()) } returns "wg-sess"
-        every { sshSessionManager.setReconnectProxyProvider("wg-sess", capture(providerSlot)) } returns Unit
-        every { sshSessionManager.isClientShared(any()) } returns true
-        every { sshSessionManager.getSession(any()) } returns null
-        every { sshSessionManager.getConnectionConfigForProfile(any()) } returns null
-        coEvery { sshSessionManager.openShellAndAwaitReady(any(), any(), any()) } returns
-            sh.haven.core.ssh.ShellOutcome.Ready("wg-sess")
-        val client = mockk<sh.haven.core.ssh.SshConnection>(relaxed = true)
-        coEvery { client.connect(any(), any(), any(), any(), any(), any(), any()) } returns null
-        viewModel.clientFactory = { _ -> client }
-
-        viewModel.connectSsh(profile, password = "pw", keyOnly = false)
-        val deadline = System.currentTimeMillis() + 10_000
-        while (!providerSlot.isCaptured && System.currentTimeMillis() < deadline) {
-            testDispatcher.scheduler.advanceUntilIdle()
-            Thread.sleep(20)
-        }
-
-        coVerify(exactly = 1) {
-            client.connect(any(), any(), proxy = null, any(), any(), any(), any())
-        }
-        assertNull("reconnect dials directly too", providerSlot.captured.invoke())
-    }
 }

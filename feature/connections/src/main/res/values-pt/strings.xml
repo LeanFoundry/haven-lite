@@ -578,5 +578,4 @@
     <string name="connections_auth_delete_title">Excluir conexão bloqueada</string>
     <string name="connections_auth_subtitle">Autentique-se para modificar %1$s</string>
     <string name="connections_delete_locked_hint">Excluir (bloqueado)</string>
-    <string name="connections_error_tls_removed">As conexões TLS não são mais compatíveis.</string>
 </resources>

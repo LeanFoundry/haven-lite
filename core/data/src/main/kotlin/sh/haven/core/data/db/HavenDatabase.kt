@@ -6,27 +6,16 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import sh.haven.core.data.db.entities.AgeIdentityEntity
 import sh.haven.core.data.db.entities.SshIdentity
-import sh.haven.core.data.db.entities.AgentAuditEvent
 import sh.haven.core.data.db.entities.ConnectionGroup
 import sh.haven.core.data.db.entities.ConnectionLog
-import sh.haven.core.data.db.entities.ChatConversation
-import sh.haven.core.data.db.entities.ChatMessage
 import sh.haven.core.data.db.entities.ConnectionProfile
 import sh.haven.core.data.db.entities.KnownHost
 import sh.haven.core.data.db.entities.KnownTlsCert
-import sh.haven.core.data.db.entities.MailRule
-import sh.haven.core.data.db.entities.MailRuleFiring
-import sh.haven.core.data.db.entities.MailRulePendingAction
-import sh.haven.core.data.db.entities.MailWatermark
 import sh.haven.core.data.db.entities.PasteQueueEntry
 import sh.haven.core.data.db.entities.PortForwardRule
-import sh.haven.core.data.db.entities.ProotInstallLog
 import sh.haven.core.data.db.entities.SshKey
-import sh.haven.core.data.db.entities.StandingPolicy
 import sh.haven.core.data.db.entities.StepCaConfig
 import sh.haven.core.data.db.entities.SyncProfile
-import sh.haven.core.data.db.entities.TotpSecret
-import sh.haven.core.data.db.entities.TunnelConfig
 import sh.haven.core.data.db.entities.WorkspaceItem
 import sh.haven.core.data.db.entities.WorkspaceProfile
 
@@ -39,26 +28,15 @@ import sh.haven.core.data.db.entities.WorkspaceProfile
         ConnectionLog::class,
         SshKey::class,
         PortForwardRule::class,
-        AgentAuditEvent::class,
-        TunnelConfig::class,
         PasteQueueEntry::class,
         WorkspaceProfile::class,
         WorkspaceItem::class,
         StepCaConfig::class,
         SyncProfile::class,
-        ProotInstallLog::class,
-        TotpSecret::class,
-        MailRule::class,
-        MailWatermark::class,
-        MailRuleFiring::class,
-        MailRulePendingAction::class,
-        StandingPolicy::class,
         AgeIdentityEntity::class,
         SshIdentity::class,
-        ChatConversation::class,
-        ChatMessage::class,
     ],
-    version = 99,
+    version = 100,
     exportSchema = true,
 )
 abstract class HavenDatabase : RoomDatabase() {
@@ -69,23 +47,12 @@ abstract class HavenDatabase : RoomDatabase() {
     abstract fun connectionLogDao(): ConnectionLogDao
     abstract fun sshKeyDao(): SshKeyDao
     abstract fun portForwardRuleDao(): PortForwardRuleDao
-    abstract fun agentAuditEventDao(): AgentAuditEventDao
-    abstract fun tunnelConfigDao(): TunnelConfigDao
     abstract fun pasteQueueDao(): PasteQueueDao
     abstract fun workspaceDao(): WorkspaceDao
     abstract fun stepCaConfigDao(): StepCaConfigDao
     abstract fun syncProfileDao(): SyncProfileDao
-    abstract fun prootInstallLogDao(): ProotInstallLogDao
-    abstract fun totpSecretDao(): TotpSecretDao
-    abstract fun mailRuleDao(): MailRuleDao
-    abstract fun mailWatermarkDao(): MailWatermarkDao
-    abstract fun mailRuleFiringDao(): MailRuleFiringDao
-    abstract fun mailRulePendingActionDao(): MailRulePendingActionDao
-    abstract fun standingPolicyDao(): StandingPolicyDao
     abstract fun ageIdentityDao(): AgeIdentityDao
     abstract fun sshIdentityDao(): SshIdentityDao
-    abstract fun chatConversationDao(): ChatConversationDao
-    abstract fun chatMessageDao(): ChatMessageDao
 
     companion object {
         val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -1489,6 +1456,193 @@ abstract class HavenDatabase : RoomDatabase() {
         val MIGRATION_98_99 = object : Migration(98, 99) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 addColumnIfMissing(db, "connection_profiles", "spiceCompression", "TEXT NOT NULL DEFAULT 'AUTO'")
+            }
+        }
+
+        /**
+         * Drops the tables, columns and rows that only served removed features
+         * (mail, AI chat and agents, VPN tunnels, the local Linux system, USB
+         * drive VMs, TLS, Wayland, the authenticator, RDP camera sharing).
+         * Foreign keys are off while migrating, so dependent rows are handled
+         * here rather than by cascade. SQLite 3.18 has no DROP COLUMN, so
+         * `connection_profiles` is recreated.
+         */
+        val MIGRATION_99_100 = object : Migration(99, 100) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                listOf(
+                    "agent_audit_events", "tunnel_configs", "proot_install_log",
+                    "totp_secrets", "mail_rules", "mail_watermarks", "mail_rule_firings",
+                    "mail_rule_pending_actions", "standing_policies", "chat_messages",
+                    "chat_conversations",
+                ).forEach { db.execSQL("DROP TABLE IF EXISTS `$it`") }
+
+                val gone = """
+                    SELECT id FROM connection_profiles
+                    WHERE connectionType IN ('OPENAI', 'TLS', 'GUEST', 'EMAIL') OR usbDriveSerial IS NOT NULL
+                """.trimIndent()
+                db.execSQL("DELETE FROM port_forward_rules WHERE profileId IN ($gone)")
+                db.execSQL("DELETE FROM connection_logs WHERE profileId IN ($gone)")
+                db.execSQL(
+                    "DELETE FROM paste_queue_entries WHERE sourceProfileId IN ($gone) OR destProfileId IN ($gone)",
+                )
+                db.execSQL("DELETE FROM workspace_item WHERE kind = 'WAYLAND'")
+                listOf(
+                    "jumpProfileId", "vncSshProfileId", "rdpSshProfileId",
+                    "smbSshProfileId", "spiceSshProfileId", "glkvmSshProfileId",
+                ).forEach { db.execSQL("UPDATE connection_profiles SET $it = NULL WHERE $it IN ($gone)") }
+                db.execSQL("UPDATE workspace_item SET connectionProfileId = NULL WHERE connectionProfileId IN ($gone)")
+                db.execSQL("DELETE FROM connection_profiles WHERE id IN ($gone)")
+                db.execSQL(
+                    "UPDATE connection_profiles SET localShellMode = 'ANDROID_SHELL' " +
+                        "WHERE connectionType = 'LOCAL' AND (localShellMode IS NULL OR localShellMode = 'PROOT')",
+                )
+
+                db.execSQL("""
+                    CREATE TABLE `connection_profiles_new` (
+                        `id` TEXT NOT NULL,
+                        `label` TEXT NOT NULL,
+                        `host` TEXT NOT NULL,
+                        `port` INTEGER NOT NULL,
+                        `username` TEXT NOT NULL,
+                        `sshPassword` TEXT,
+                        `authType` TEXT NOT NULL,
+                        `keyId` TEXT,
+                        `authMethods` TEXT NOT NULL DEFAULT '',
+                        `ignoreSavedKeys` INTEGER NOT NULL DEFAULT 0,
+                        `colorTag` INTEGER NOT NULL,
+                        `lastConnected` INTEGER,
+                        `sortOrder` INTEGER NOT NULL,
+                        `connectionType` TEXT NOT NULL,
+                        `safTreeUri` TEXT,
+                        `destinationHash` TEXT,
+                        `reticulumHost` TEXT NOT NULL,
+                        `reticulumPort` INTEGER NOT NULL,
+                        `jumpProfileId` TEXT,
+                        `sshOptions` TEXT,
+                        `vncPort` INTEGER,
+                        `vncUsername` TEXT,
+                        `vncPassword` TEXT,
+                        `vncSshForward` INTEGER NOT NULL,
+                        `vncSshProfileId` TEXT,
+                        `vncColorDepth` TEXT NOT NULL,
+                        `sessionManager` TEXT,
+                        `useMosh` INTEGER NOT NULL,
+                        `useEternalTerminal` INTEGER NOT NULL,
+                        `etPort` INTEGER NOT NULL,
+                        `rdpPort` INTEGER NOT NULL,
+                        `rdpUsername` TEXT,
+                        `rdpDomain` TEXT,
+                        `rdpPassword` TEXT,
+                        `rdpSshForward` INTEGER NOT NULL,
+                        `rdpSshProfileId` TEXT,
+                        `rdpUseNla` INTEGER NOT NULL,
+                        `rdpUseKerberos` INTEGER NOT NULL DEFAULT 0,
+                        `rdpKdcUrl` TEXT DEFAULT NULL,
+                        `rdpColorDepth` INTEGER NOT NULL,
+                        `rdpClipboard` INTEGER NOT NULL,
+                        `rdpAudioMode` TEXT NOT NULL,
+                        `rdpSharedFolderUri` TEXT,
+                        `rdpLocation` INTEGER NOT NULL,
+                        `rdpMicrophone` INTEGER NOT NULL,
+                        `spicePort` INTEGER,
+                        `spicePassword` TEXT,
+                        `spiceSshForward` INTEGER NOT NULL,
+                        `spiceSshProfileId` TEXT,
+                        `spiceCompression` TEXT NOT NULL DEFAULT 'AUTO',
+                        `keyboardLayout` TEXT,
+                        `glkvmPort` INTEGER,
+                        `glkvmPassword` TEXT,
+                        `glkvmTargetLayout` TEXT,
+                        `glkvmSshForward` INTEGER NOT NULL,
+                        `glkvmSshProfileId` TEXT,
+                        `smbPort` INTEGER NOT NULL,
+                        `smbShare` TEXT,
+                        `smbDomain` TEXT,
+                        `smbPassword` TEXT,
+                        `smbSshForward` INTEGER NOT NULL,
+                        `smbSshProfileId` TEXT,
+                        `proxyType` TEXT,
+                        `proxyHost` TEXT,
+                        `proxyPort` INTEGER NOT NULL,
+                        `proxyUser` TEXT,
+                        `proxyPassword` TEXT,
+                        `groupId` TEXT,
+                        `identityId` TEXT,
+                        `lastSessionName` TEXT,
+                        `disableAltScreen` INTEGER NOT NULL,
+                        `rcloneRemoteName` TEXT,
+                        `rcloneProvider` TEXT,
+                        `useAndroidShell` INTEGER NOT NULL,
+                        `localShellMode` TEXT,
+                        `localShellRoot` INTEGER NOT NULL DEFAULT 0,
+                        `localWorkingDir` TEXT,
+                        `localColorPrompt` INTEGER NOT NULL DEFAULT 0,
+                        `localCustomPs1` TEXT,
+                        `localShellCommand` TEXT,
+                        `moshServerCommand` TEXT,
+                        `forwardAgent` INTEGER NOT NULL,
+                        `addressFamily` TEXT NOT NULL,
+                        `bindAddress` TEXT,
+                        `reticulumNetworkName` TEXT,
+                        `reticulumPassphrase` TEXT,
+                        `postLoginCommand` TEXT,
+                        `sessionCommandOverride` TEXT,
+                        `postLoginBeforeSessionManager` INTEGER NOT NULL,
+                        `remoteCommand` TEXT,
+                        `requestPty` INTEGER NOT NULL DEFAULT 1,
+                        `usbForwardVidPid` TEXT,
+                        `fileTransport` TEXT NOT NULL,
+                        `terminalColorScheme` TEXT,
+                        `terminalBackgroundOpacity` REAL,
+                        `autoReconnect` INTEGER NOT NULL,
+                        `reconnectMaxAttempts` INTEGER NOT NULL,
+                        `reconnectOnNetworkChange` INTEGER NOT NULL,
+                        `tunnelOnly` INTEGER NOT NULL,
+                        `portKnockSequence` TEXT,
+                        `portKnockDelayMs` INTEGER NOT NULL,
+                        `spaKey` TEXT,
+                        `spaKeyBase64` INTEGER NOT NULL,
+                        `spaHmacKey` TEXT,
+                        `spaHmacKeyBase64` INTEGER NOT NULL,
+                        `spaAccessSpec` TEXT,
+                        `spaAllowMode` TEXT NOT NULL,
+                        `spaExplicitIp` TEXT,
+                        `spaPort` INTEGER NOT NULL,
+                        PRIMARY KEY(`id`)
+                    )
+                """.trimIndent())
+                val columns = """
+                        id, label, host, port, username, sshPassword, authType, keyId,
+                        authMethods, ignoreSavedKeys, colorTag, lastConnected, sortOrder,
+                        connectionType, safTreeUri, destinationHash, reticulumHost,
+                        reticulumPort, jumpProfileId, sshOptions, vncPort, vncUsername,
+                        vncPassword, vncSshForward, vncSshProfileId, vncColorDepth,
+                        sessionManager, useMosh, useEternalTerminal, etPort, rdpPort,
+                        rdpUsername, rdpDomain, rdpPassword, rdpSshForward, rdpSshProfileId,
+                        rdpUseNla, rdpUseKerberos, rdpKdcUrl, rdpColorDepth, rdpClipboard,
+                        rdpAudioMode, rdpSharedFolderUri, rdpLocation, rdpMicrophone,
+                        spicePort, spicePassword, spiceSshForward, spiceSshProfileId,
+                        spiceCompression, keyboardLayout, glkvmPort, glkvmPassword,
+                        glkvmTargetLayout, glkvmSshForward, glkvmSshProfileId, smbPort,
+                        smbShare, smbDomain, smbPassword, smbSshForward, smbSshProfileId,
+                        proxyType, proxyHost, proxyPort, proxyUser, proxyPassword, groupId,
+                        identityId, lastSessionName, disableAltScreen, rcloneRemoteName,
+                        rcloneProvider, useAndroidShell, localShellMode, localShellRoot,
+                        localWorkingDir, localColorPrompt, localCustomPs1, localShellCommand,
+                        moshServerCommand, forwardAgent, addressFamily, bindAddress,
+                        reticulumNetworkName, reticulumPassphrase, postLoginCommand,
+                        sessionCommandOverride, postLoginBeforeSessionManager, remoteCommand,
+                        requestPty, usbForwardVidPid, fileTransport, terminalColorScheme,
+                        terminalBackgroundOpacity, autoReconnect, reconnectMaxAttempts,
+                        reconnectOnNetworkChange, tunnelOnly, portKnockSequence,
+                        portKnockDelayMs, spaKey, spaKeyBase64, spaHmacKey, spaHmacKeyBase64,
+                        spaAccessSpec, spaAllowMode, spaExplicitIp, spaPort
+                """.trimIndent()
+                db.execSQL(
+                    "INSERT INTO connection_profiles_new ($columns) SELECT $columns FROM connection_profiles",
+                )
+                db.execSQL("DROP TABLE connection_profiles")
+                db.execSQL("ALTER TABLE connection_profiles_new RENAME TO connection_profiles")
             }
         }
 

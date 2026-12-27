@@ -48,7 +48,6 @@
     <string name="workspace_card_kind_terminal">टर्मिनल</string>
     <string name="workspace_card_kind_file_browser">फ़ाइलें</string>
     <string name="workspace_card_kind_desktop">डेस्कटॉप</string>
-    <string name="workspace_card_kind_wayland">Wayland</string>
     <string name="workspace_card_kind_count">%1$s × %2$d</string>
     <string name="workspace_card_no_items">खाली</string>
     <string name="workspace_long_press_delete">हटाएं</string>

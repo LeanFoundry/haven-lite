@@ -28,13 +28,6 @@ data class ConnectionProfile @Ignore constructor(
     @ColumnInfo(defaultValue = "")
     val authMethods: String = "",
     /**
-     * When true, a TOTP auth element shows the keyboard-interactive dialog
-     * with the generated code pre-filled for one-tap confirm/edit instead
-     * of auto-submitting it (#178). Default false = auto-submit.
-     */
-    @ColumnInfo(defaultValue = "0")
-    val totpConfirmBeforeSend: Boolean = false,
-    /**
      * When true, this connection authenticates with password (and
      * keyboard-interactive) only — saved SSH keys in the keystore are never
      * offered to the server, even when no password is stored. Lets a profile
@@ -152,11 +145,6 @@ data class ConnectionProfile @Ignore constructor(
      */
     val rdpLocation: Boolean = false,
     /**
-     * #890: negotiate `RDCamera_Device_Enumerator` (`MS-RDPECAM`) and expose
-     * device cameras to this RDP host. Off by default.
-     */
-    val rdpCamera: Boolean = false,
-    /**
      * #890: negotiate `AUDIO_INPUT` (`MS-RDPEAI`) and redirect device microphone
      * audio to this RDP host. Off by default.
      */
@@ -222,73 +210,6 @@ data class ConnectionProfile @Ignore constructor(
     val rcloneRemoteName: String? = null,
     /** rclone provider type ("drive" or "sftp"). */
     val rcloneProvider: String? = null,
-    /**
-     * Embedded email (#EMAIL). Selects engine + auth chain: "proton" (Go
-     * mailbridge, SRP + native PGP) for v1, or "imap"/"gmail"/"outlook" (JVM
-     * Jakarta Mail, stage 2). Only meaningful when [connectionType] == "EMAIL".
-     */
-    val emailProvider: String? = null,
-    /** IMAP/host server for non-Proton providers (Proton ignores this). */
-    val emailServer: String? = null,
-    /**
-     * SMTP submission host for non-Proton providers. Null = reuse [emailServer]
-     * (self-hosted where IMAP and SMTP share a host). Real providers split them —
-     * e.g. Gmail is imap.gmail.com / smtp.gmail.com — so a send must target this.
-     */
-    val emailSmtpServer: String? = null,
-    /** IMAP port (non-Proton). Default 993 (implicit TLS). */
-    val emailPort: Int = 993,
-    /** SMTP submission port (non-Proton). Default 465 (implicit TLS). */
-    val emailSmtpPort: Int = 465,
-    /** Use implicit TLS for IMAP/SMTP (non-Proton). Default true. */
-    val emailTls: Boolean = true,
-    /** Account username / email address. */
-    val emailUsername: String? = null,
-    /** Login password (Proton SRP password / IMAP password). Encrypted at rest. */
-    val emailPassword: String? = null,
-    /**
-     * Proton mailbox (second) password for two-password-mode accounts — unlocks
-     * the PGP keyrings, distinct from [emailPassword]. Encrypted at rest.
-     * Null/empty for single-password Proton and all non-Proton accounts.
-     */
-    val emailMailboxPassword: String? = null,
-    /**
-     * Ordered email auth methods (mirrors [authMethods]); tokens include
-     * `PROTON_SRP`, `PASSWORD`, `TOTP[:<secretId>]`, and (stage 2b)
-     * `XOAUTH2:<tokenId>`. Empty = derive from [emailProvider].
-     */
-    @ColumnInfo(defaultValue = "")
-    val emailAuthMethods: String = "",
-    /**
-     * OPENAI (`connectionType == "OPENAI"`): optional path prefix prepended
-     * before the versioned paths, e.g. `/api` for a server that serves
-     * `<prefix>/v1/models` rather than bare `/v1/models`. Null/empty = no
-     * prefix. The base URL itself reuses the [host]/[port] columns.
-     */
-    val openaiPathPrefix: String? = null,
-    /**
-     * OPENAI: API key sent as the `Authorization: Bearer` header. Null/empty
-     * for keyless local servers (e.g. llama-server). Encrypted at rest.
-     */
-    val openaiApiKey: String? = null,
-    /**
-     * OPENAI: which wire protocol the endpoint speaks. Null/empty = OPENAI
-     * (OpenAI-compatible `/v1/chat/completions`). Other values: OLLAMA
-     * (Ollama's native /api), ANTHROPIC (Messages API), GEMINI
-     * (generativelanguage).
-     */
-    val aiProtocol: String? = null,
-    /**
-     * OPENAI: which carrier a routed endpoint's HTTP rides. "SSH" = local
-     * forward through the carrier's live SSH session, "RETICULUM" = mesh
-     * bridge to the endpoint host:port. Null = direct dial (the common
-     * case). One (type, carrier) pair, so a profile can never store two
-     * carriers — the mutual exclusion the Route-through picker and the
-     * desktop flag+id pairs get from the editor.
-     */
-    val aiRouteType: String? = null,
-    /** Carrier profile id for [aiRouteType]; null when unrouted. */
-    val aiRouteProfileId: String? = null,
     /** Use native Android shell instead of PRoot for local connections. */
     val useAndroidShell: Boolean = false,
     /**
@@ -327,8 +248,6 @@ data class ConnectionProfile @Ignore constructor(
      * `"/system/bin/sh"`.
      */
     val localShellCommand: String? = null,
-    /** Unused: held the local Linux distro. The column stays for the schema. */
-    val prootDistroId: String? = null,
     /** Custom mosh-server command (overrides the default `mosh-server new -s -c 256 -l LANG=en_US.UTF-8`). */
     val moshServerCommand: String? = null,
     /** Enable SSH agent forwarding (OpenSSH `ForwardAgent`) — exposes non-encrypted stored SSH keys to the remote session. */
@@ -402,12 +321,6 @@ data class ConnectionProfile @Ignore constructor(
      */
     val fileTransport: String = "AUTO",
     /**
-     * Optional id of a [TunnelConfig] to route this profile's connection
-     * through (per-app WireGuard / Tailscale — see #102). Null means
-     * "connect directly via the system network".
-     */
-    val tunnelConfigId: String? = null,
-    /**
      * Per-profile terminal colour-scheme override (#144). Null = inherit
      * the user's global preference. Non-null = the name of one of the
      * `UserPreferencesRepository.TerminalColorScheme` enum entries
@@ -458,13 +371,6 @@ data class ConnectionProfile @Ignore constructor(
      */
     val tunnelOnly: Boolean = false,
     /**
-     * Whether the MCP agent may operate on this connection. When false, agent tools
-     * that target this profile are refused, and the per-row MCP indicator shows a
-     * disabled state. Default true (current behaviour). Toggled from the Connections
-     * row's MCP icon.
-     */
-    val mcpEnabled: Boolean = true,
-    /**
      * Optional port-knock sequence sent before the real socket open.
      * Format: whitespace- or comma-separated `port[/proto]` tokens, e.g.
      * `"7000 8000 9000"` (all TCP) or `"7000/tcp 8000/udp 9000/tcp"`.
@@ -503,8 +409,6 @@ data class ConnectionProfile @Ignore constructor(
     val spaExplicitIp: String? = null,
     /** Destination UDP port for the SPA packet (fwknopd default 62201). */
     val spaPort: Int = 62201,
-    /** Serial of a saved USB-drive VM connection, which can no longer be opened. */
-    val usbDriveSerial: String? = null,
     /**
      * Runtime-only marker (#751): this profile was dialed as a one-off
      * "connect without saving" — it was never written to the database and
@@ -512,13 +416,13 @@ data class ConnectionProfile @Ignore constructor(
      * lastSessionName). Kept on the [@Ignore]-annotated primary constructor
      * so Kotlin's generated [copy] preserves it across credential encryption,
      * identity substitution, and host rediscovery, while Room uses the
-     * 116-column secondary constructor below with zero schema change.
+     * 109-column secondary constructor below with zero schema change.
      */
     @field:Ignore
     @get:Ignore
     var ephemeral: Boolean = false,
 ) {
-    /** Room persistence constructor matching the 118 database columns (leaves [ephemeral] false). */
+    /** Room persistence constructor matching the 109 database columns (leaves [ephemeral] false). */
     constructor(
         id: String,
         label: String,
@@ -529,7 +433,6 @@ data class ConnectionProfile @Ignore constructor(
         authType: AuthType,
         keyId: String?,
         authMethods: String,
-        totpConfirmBeforeSend: Boolean,
         ignoreSavedKeys: Boolean,
         colorTag: Int,
         lastConnected: Long?,
@@ -565,7 +468,6 @@ data class ConnectionProfile @Ignore constructor(
         rdpAudioMode: String,
         rdpSharedFolderUri: String?,
         rdpLocation: Boolean,
-        rdpCamera: Boolean,
         rdpMicrophone: Boolean,
         spicePort: Int?,
         spicePassword: String?,
@@ -595,21 +497,6 @@ data class ConnectionProfile @Ignore constructor(
         disableAltScreen: Boolean,
         rcloneRemoteName: String?,
         rcloneProvider: String?,
-        emailProvider: String?,
-        emailServer: String?,
-        emailSmtpServer: String?,
-        emailPort: Int,
-        emailSmtpPort: Int,
-        emailTls: Boolean,
-        emailUsername: String?,
-        emailPassword: String?,
-        emailMailboxPassword: String?,
-        emailAuthMethods: String,
-        openaiPathPrefix: String?,
-        openaiApiKey: String?,
-        aiProtocol: String?,
-        aiRouteType: String?,
-        aiRouteProfileId: String?,
         useAndroidShell: Boolean,
         localShellMode: String?,
         localShellRoot: Boolean,
@@ -617,7 +504,6 @@ data class ConnectionProfile @Ignore constructor(
         localColorPrompt: Boolean,
         localCustomPs1: String?,
         localShellCommand: String?,
-        prootDistroId: String?,
         moshServerCommand: String?,
         forwardAgent: Boolean,
         addressFamily: String,
@@ -631,14 +517,12 @@ data class ConnectionProfile @Ignore constructor(
         requestPty: Boolean,
         usbForwardVidPid: String?,
         fileTransport: String,
-        tunnelConfigId: String?,
         terminalColorScheme: String?,
         terminalBackgroundOpacity: Float?,
         autoReconnect: Boolean,
         reconnectMaxAttempts: Int,
         reconnectOnNetworkChange: Boolean,
         tunnelOnly: Boolean,
-        mcpEnabled: Boolean,
         portKnockSequence: String?,
         portKnockDelayMs: Int,
         spaKey: String?,
@@ -649,7 +533,6 @@ data class ConnectionProfile @Ignore constructor(
         spaAllowMode: String,
         spaExplicitIp: String?,
         spaPort: Int,
-        usbDriveSerial: String?,
     ) : this(
         id = id,
         label = label,
@@ -660,7 +543,6 @@ data class ConnectionProfile @Ignore constructor(
         authType = authType,
         keyId = keyId,
         authMethods = authMethods,
-        totpConfirmBeforeSend = totpConfirmBeforeSend,
         ignoreSavedKeys = ignoreSavedKeys,
         colorTag = colorTag,
         lastConnected = lastConnected,
@@ -696,7 +578,6 @@ data class ConnectionProfile @Ignore constructor(
         rdpAudioMode = rdpAudioMode,
         rdpSharedFolderUri = rdpSharedFolderUri,
         rdpLocation = rdpLocation,
-        rdpCamera = rdpCamera,
         rdpMicrophone = rdpMicrophone,
         spicePort = spicePort,
         spicePassword = spicePassword,
@@ -726,21 +607,6 @@ data class ConnectionProfile @Ignore constructor(
         disableAltScreen = disableAltScreen,
         rcloneRemoteName = rcloneRemoteName,
         rcloneProvider = rcloneProvider,
-        emailProvider = emailProvider,
-        emailServer = emailServer,
-        emailSmtpServer = emailSmtpServer,
-        emailPort = emailPort,
-        emailSmtpPort = emailSmtpPort,
-        emailTls = emailTls,
-        emailUsername = emailUsername,
-        emailPassword = emailPassword,
-        emailMailboxPassword = emailMailboxPassword,
-        emailAuthMethods = emailAuthMethods,
-        openaiPathPrefix = openaiPathPrefix,
-        openaiApiKey = openaiApiKey,
-        aiProtocol = aiProtocol,
-        aiRouteType = aiRouteType,
-        aiRouteProfileId = aiRouteProfileId,
         useAndroidShell = useAndroidShell,
         localShellMode = localShellMode,
         localShellRoot = localShellRoot,
@@ -748,7 +614,6 @@ data class ConnectionProfile @Ignore constructor(
         localColorPrompt = localColorPrompt,
         localCustomPs1 = localCustomPs1,
         localShellCommand = localShellCommand,
-        prootDistroId = prootDistroId,
         moshServerCommand = moshServerCommand,
         forwardAgent = forwardAgent,
         addressFamily = addressFamily,
@@ -762,14 +627,12 @@ data class ConnectionProfile @Ignore constructor(
         requestPty = requestPty,
         usbForwardVidPid = usbForwardVidPid,
         fileTransport = fileTransport,
-        tunnelConfigId = tunnelConfigId,
         terminalColorScheme = terminalColorScheme,
         terminalBackgroundOpacity = terminalBackgroundOpacity,
         autoReconnect = autoReconnect,
         reconnectMaxAttempts = reconnectMaxAttempts,
         reconnectOnNetworkChange = reconnectOnNetworkChange,
         tunnelOnly = tunnelOnly,
-        mcpEnabled = mcpEnabled,
         portKnockSequence = portKnockSequence,
         portKnockDelayMs = portKnockDelayMs,
         spaKey = spaKey,
@@ -780,7 +643,6 @@ data class ConnectionProfile @Ignore constructor(
         spaAllowMode = spaAllowMode,
         spaExplicitIp = spaExplicitIp,
         spaPort = spaPort,
-        usbDriveSerial = usbDriveSerial,
         ephemeral = false,
     )
 
@@ -809,9 +671,6 @@ data class ConnectionProfile @Ignore constructor(
             CredentialField("spaKey", "SPA key", { it.spaKey }, { p, v -> p.copy(spaKey = v) }),
             CredentialField("spaHmacKey", "SPA HMAC key", { it.spaHmacKey }, { p, v -> p.copy(spaHmacKey = v) }),
             CredentialField("reticulumPassphrase", "Reticulum passphrase", { it.reticulumPassphrase }, { p, v -> p.copy(reticulumPassphrase = v) }),
-            CredentialField("emailPassword", "email password", { it.emailPassword }, { p, v -> p.copy(emailPassword = v) }),
-            CredentialField("emailMailboxPassword", "Proton mailbox password", { it.emailMailboxPassword }, { p, v -> p.copy(emailMailboxPassword = v) }),
-            CredentialField("openaiApiKey", "OpenAI API key", { it.openaiApiKey }, { p, v -> p.copy(openaiApiKey = v) }),
         )
     }
     enum class AuthType {
@@ -869,15 +728,6 @@ data class ConnectionProfile @Ignore constructor(
             override fun serialize() = "KEYBOARD_INTERACTIVE"
         }
 
-        /**
-         * ProtonMail SRP login of the removed mail feature, still parsed so a
-         * stored auth list decodes. It contributes no entry to a
-         * resolved JSch auth list. (#EMAIL)
-         */
-        data object ProtonSrp : AuthMethodSpec {
-            override fun serialize() = "PROTON_SRP"
-        }
-
         companion object {
             fun parseList(text: String?): List<AuthMethodSpec> =
                 text?.lineSequence()
@@ -900,7 +750,6 @@ data class ConnectionProfile @Ignore constructor(
                 // The removed authenticator's TOTP element: the code is now
                 // typed into the keyboard-interactive prompt.
                 token == "TOTP" || token.startsWith("TOTP:") -> KeyboardInteractive
-                token == "PROTON_SRP" -> ProtonSrp
                 else -> null
             }
         }
@@ -960,20 +809,10 @@ data class ConnectionProfile @Ignore constructor(
     val isAndroidShell: Boolean get() = isLocal && resolvedLocalShellMode == LocalShellMode.ANDROID_SHELL
     val isShizukuShell: Boolean get() = isLocal && resolvedLocalShellMode == LocalShellMode.SHIZUKU
 
-    // Saved local Linux guest row. It can no longer be opened.
-    val isGuest: Boolean get() = connectionType == "GUEST"
-
     val isRclone: Boolean get() = connectionType == "RCLONE"
 
     /** SAF-backed "local folder" file location (#415) — browses a persisted [safTreeUri] tree. */
     val isSaf: Boolean get() = connectionType == "SAF"
-
-    /**
-     * First-class client-mode `stunnel` TLS tunnel connection (#937) backed by an
-     * embedded [TunnelConfig] (`type == STUNNEL`, linked via [tunnelConfigId]) and
-     * multi-rule `-L` / `-D` port forwards in [PortForwardRule].
-     */
-    val isTls: Boolean get() = connectionType == "TLS"
 
     /**
      * Plaintext telnet terminal connection (#964). Host/port live in [host] and

@@ -150,14 +150,13 @@ private fun DraftItemRow(
         val item = draft.item
         // "<host> tmux haven" for a terminal on a multiplexer; "<host> haven"
         // or just "<host>" for a plain shell; "<kind> <host>" for the other
-        // kinds; the kind label alone for Wayland. Manager labels (tmux/…) and
+        // kinds. Manager labels (tmux/…) and
         // hostnames are data / proper nouns, so no new translatable strings.
         val detail = when (item.kind) {
             WorkspaceItem.Kind.TERMINAL ->
                 listOfNotNull(draft.host, draft.sessionType, item.sessionName)
                     .joinToString(" ")
                     .ifBlank { stringResource(item.kind.labelRes()) }
-            WorkspaceItem.Kind.WAYLAND -> stringResource(item.kind.labelRes())
             else -> listOfNotNull(stringResource(item.kind.labelRes()), draft.host)
                 .joinToString(" ")
         }

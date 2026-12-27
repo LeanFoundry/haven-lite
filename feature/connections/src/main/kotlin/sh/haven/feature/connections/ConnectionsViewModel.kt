@@ -234,7 +234,6 @@ class ConnectionsViewModel @Inject constructor(
     private val connectionLogRepository: ConnectionLogRepository,
     private val portKnocker: PortKnocker,
     private val spaSender: sh.haven.core.spa.SpaSender,
-    private val tunnelConfigRepository: sh.haven.core.data.repository.TunnelConfigRepository,
     private val certRenewalGate: CertRenewalGate,
     private val agentUiCommandBus: sh.haven.core.data.agent.AgentUiCommandBus,
     private val desktopSessionRegistry: sh.haven.core.data.desktop.DesktopSessionRegistry,
@@ -2215,7 +2214,6 @@ class ConnectionsViewModel @Inject constructor(
 
     private fun canAutoConnect(profile: ConnectionProfile, keys: List<SshKey>): Boolean = when {
         profile.isLocal -> true
-        profile.isGuest -> true
         profile.isReticulum -> true
         profile.isRclone -> !profile.rcloneRemoteName.isNullOrBlank()
         // Connect only on explicit tap: a BT link is slow/blocking and needs the
@@ -2345,7 +2343,6 @@ class ConnectionsViewModel @Inject constructor(
             desktopSessionRegistry.closeHandle(id)?.invoke()
             updateServiceNotification()
             repository.delete(id)
-            tunnelConfigRepository.deleteByOwner(id)
             preferencesRepository.clearCollapsedParentProfile(id)
             preferencesRepository.clearProtectedItem(key)
             // Symmetric cleanup (#839): drop the underlying rclone.conf section
@@ -2673,12 +2670,6 @@ class ConnectionsViewModel @Inject constructor(
         connectInner(profile, password, keyOnly, rememberPassword, usernameOverride, sessionName, startupCommand)
     }
 
-    private fun unavailableProfileMessage(profile: ConnectionProfile): String? = when {
-        profile.isGuest -> "Linux guest connections are no longer available"
-        profile.usbDriveSerial != null -> "USB drive connections are no longer available"
-        else -> null
-    }
-
     private fun connectInner(
         profile: ConnectionProfile,
         password: String,
@@ -2690,11 +2681,6 @@ class ConnectionsViewModel @Inject constructor(
     ) {
         if (profile.isLocal) {
             connectLocal(profile)
-            return
-        }
-        // Saved rows that needed the removed on-device Linux VM.
-        unavailableProfileMessage(profile)?.let {
-            _error.value = it
             return
         }
         if (profile.isSaf) {
@@ -2742,10 +2728,6 @@ class ConnectionsViewModel @Inject constructor(
         }
         if (profile.isReticulum) {
             connectReticulum(profile)
-            return
-        }
-        if (profile.isTls) {
-            _error.value = appContext.getString(R.string.connections_error_tls_removed)
             return
         }
         // Before the SSH fallback below: telnet has no username and no host key,
@@ -5503,9 +5485,6 @@ class ConnectionsViewModel @Inject constructor(
                     else resolveAnySavedKeysPool()
                 ConnectionProfile.AuthMethodSpec.AnyHardwareKey -> resolveAnyHardwareKeys()
                 ConnectionProfile.AuthMethodSpec.KeyboardInteractive -> null
-                // ProtonSrp is a stored mail-only method, never part of a
-                // JSch/SSH auth chain.
-                ConnectionProfile.AuthMethodSpec.ProtonSrp -> null
             }
         }.toMutableList()
         // #892: when a multi-factor profile includes KeyboardInteractive
@@ -6457,7 +6436,6 @@ class ConnectionsViewModel @Inject constructor(
      * Does not set _connectingProfileId or emit _navigateToTerminal.
      */
     private suspend fun connectSilent(profile: ConnectionProfile) {
-        unavailableProfileMessage(profile)?.let { throw UnsupportedOperationException(it) }
         when {
             profile.isLocal -> connectLocalSilent(profile)
             profile.isRclone -> connectRcloneSilent(profile)

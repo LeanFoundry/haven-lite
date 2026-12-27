@@ -43,11 +43,4 @@ interface ConnectionDao {
 
     @Query("UPDATE connection_profiles SET host = :host WHERE id = :id")
     suspend fun updateHost(id: String, host: String)
-
-    @Query("UPDATE connection_profiles SET mcpEnabled = :enabled WHERE id = :id")
-    suspend fun updateMcpEnabled(id: String, enabled: Boolean)
-
-    /** Cheap mcpEnabled lookup (no password decryption) for the MCP dispatch hot path. */
-    @Query("SELECT mcpEnabled FROM connection_profiles WHERE id = :id")
-    suspend fun isMcpEnabled(id: String): Boolean?
 }

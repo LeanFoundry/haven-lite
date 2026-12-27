@@ -9,7 +9,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import sh.haven.core.data.db.ConnectionDao
-import sh.haven.core.data.db.TunnelConfigDao
 import sh.haven.core.data.db.entities.ConnectionProfile
 import sh.haven.core.security.CredentialEncryption
 import javax.inject.Inject
@@ -18,20 +17,14 @@ import javax.inject.Singleton
 @Singleton
 class ConnectionRepository internal constructor(
     private val connectionDao: ConnectionDao,
-    private val tunnelConfigDao: TunnelConfigDao,
-    private val chatRepository: ChatRepository,
     private val context: Context,
     initScope: CoroutineScope? = null,
 ) {
     @Inject constructor(
         connectionDao: ConnectionDao,
-        tunnelConfigDao: TunnelConfigDao,
-        chatRepository: ChatRepository,
         @ApplicationContext context: Context,
     ) : this(
         connectionDao = connectionDao,
-        tunnelConfigDao = tunnelConfigDao,
-        chatRepository = chatRepository,
         context = context,
         initScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
     )
@@ -78,9 +71,6 @@ class ConnectionRepository internal constructor(
     }
 
     suspend fun delete(id: String) {
-        tunnelConfigDao.deleteByOwner(id)
-        // Saved chats must not dangle with a dead profileId.
-        chatRepository.deleteByProfileId(id)
         connectionDao.deleteById(id)
     }
 

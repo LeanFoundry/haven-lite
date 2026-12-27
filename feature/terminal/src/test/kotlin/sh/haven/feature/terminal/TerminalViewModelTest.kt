@@ -1267,7 +1267,6 @@ class TerminalViewModelTest {
                 port = 0,
                 connectionType = "LOCAL",
                 localShellMode = "PROOT",
-                prootDistroId = "alpine-3.21",
             )
             coEvery { connectionRepository.getById("p-local-shell") } returns savedProotShell
             every {

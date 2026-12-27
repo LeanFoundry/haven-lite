@@ -184,7 +184,4 @@ private fun Transport.toWorkspaceKind(): WorkspaceItem.Kind? = when (this) {
     Transport.SMB -> WorkspaceItem.Kind.FILE_BROWSER
     Transport.RDP -> WorkspaceItem.Kind.DESKTOP
     Transport.RCLONE -> null
-    // TLS is a background stunnel forwarder —
-    // no terminal, no file tree; not captured into workspaces.
-    Transport.TLS -> null
 }

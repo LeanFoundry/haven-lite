@@ -1767,9 +1767,6 @@ private fun onTapProfile(
 ) {
     if (profile.isLocal) {
         viewModel.connect(profile, "")
-    } else if (profile.isTls) {
-        // Removed type: connect() reports that it is no longer supported.
-        viewModel.connect(profile, "")
     } else if (profile.isTelnet) {
         // Before the CONNECTED arms below: a connected telnet profile would
         // otherwise land on ensureShellForProfile and fork a local shell over
@@ -2106,8 +2103,6 @@ private fun ConnectionTreeItem(
                         Text("$providerLabel \u2022 ${profile.rcloneRemoteName ?: ""}")
                     } else if (profile.isTelnet) {
                         Text("Telnet \u2022 ${profile.host}:${profile.port}")
-                    } else if (profile.isTls) {
-                        Text("TLS \u2022 ${profile.host}:${profile.port}")
                     } else {
                         val via = when {
                             jumpHostLabel != null && indent == 0 -> " " + stringResource(R.string.connections_list_via, jumpHostLabel)

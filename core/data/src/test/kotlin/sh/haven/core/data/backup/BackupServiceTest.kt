@@ -35,8 +35,6 @@ import sh.haven.core.data.db.entities.ConnectionProfile
 import sh.haven.core.data.db.entities.KnownHost
 import sh.haven.core.data.db.entities.PortForwardRule
 import sh.haven.core.data.db.entities.SshKey
-import sh.haven.core.data.db.entities.TunnelConfig
-import sh.haven.core.data.repository.TunnelConfigRepository
 import java.io.File
 import java.security.SecureRandom
 import javax.crypto.Cipher
@@ -58,10 +56,7 @@ class BackupServiceTest {
     private lateinit var sshKeyRepository: sh.haven.core.data.repository.SshKeyRepository
     private lateinit var knownHostDao: KnownHostDao
     private lateinit var portForwardRuleDao: PortForwardRuleDao
-    private lateinit var tunnelConfigRepository: TunnelConfigRepository
     private lateinit var sshIdentityRepository: sh.haven.core.data.repository.SshIdentityRepository
-    private lateinit var totpSecretRepository: sh.haven.core.data.repository.TotpSecretRepository
-    private lateinit var chatRepository: sh.haven.core.data.repository.ChatRepository
     private lateinit var ageIdentityRepository: sh.haven.core.data.repository.AgeIdentityRepository
     private lateinit var workspaceRepository: sh.haven.core.data.repository.WorkspaceRepository
     private lateinit var syncProfileRepository: sh.haven.core.data.repository.SyncProfileRepository
@@ -79,19 +74,14 @@ class BackupServiceTest {
         sshKeyRepository = mockk(relaxed = true)
         knownHostDao = mockk(relaxed = true)
         portForwardRuleDao = mockk(relaxed = true)
-        tunnelConfigRepository = mockk(relaxed = true)
         sshIdentityRepository = mockk(relaxed = true)
-        totpSecretRepository = mockk(relaxed = true)
-        chatRepository = mockk(relaxed = true)
         ageIdentityRepository = mockk(relaxed = true)
         workspaceRepository = mockk(relaxed = true)
         syncProfileRepository = mockk(relaxed = true)
         stepCaConfigRepository = mockk(relaxed = true)
         knownTlsCertDao = mockk(relaxed = true)
         // Default: empty collections unless overridden by a test.
-        coEvery { tunnelConfigRepository.getAllDecrypted() } returns emptyList()
         coEvery { sshIdentityRepository.getAllDecrypted() } returns emptyList()
-        coEvery { chatRepository.getAllConversations() } returns emptyList()
         coEvery { ageIdentityRepository.getAllDecrypted() } returns emptyList()
         coEvery { workspaceRepository.getAllWithItems() } returns emptyList()
         coEvery { syncProfileRepository.getAll() } returns emptyList()
@@ -109,11 +99,8 @@ class BackupServiceTest {
             sshKeyRepository,
             knownHostDao,
             portForwardRuleDao,
-            tunnelConfigRepository,
             sshIdentityRepository,
-            totpSecretRepository,
             dataStore,
-            chatRepository,
             ageIdentityRepository,
             workspaceRepository,
             syncProfileRepository,
@@ -304,10 +291,6 @@ class BackupServiceTest {
             keyboardLayout = "es-ES",
             glkvmSshForward = true,
             glkvmSshProfileId = "ssh-tunnel-1",
-            emailProvider = "imap",
-            emailServer = "imap.gmail.com",
-            aiRouteType = "SSH",
-            aiRouteProfileId = "ssh-tunnel-1",
         )
 
         coEvery { connectionRepository.getAll() } returns listOf(profile)
@@ -352,10 +335,6 @@ class BackupServiceTest {
         assertEquals("es-ES", imported.keyboardLayout)
         assertEquals(true, imported.glkvmSshForward)
         assertEquals("ssh-tunnel-1", imported.glkvmSshProfileId)
-        assertEquals("imap", imported.emailProvider)
-        assertEquals("imap.gmail.com", imported.emailServer)
-        assertEquals("SSH", imported.aiRouteType)
-        assertEquals("ssh-tunnel-1", imported.aiRouteProfileId)
     }
 
     @Test
@@ -676,40 +655,7 @@ class BackupServiceTest {
         coVerify(exactly = 1) { portForwardRuleDao.upsert(any()) }
     }
 
-    // -- v2 additions: tunnels + the 13 previously-dropped connection fields --
-
-    @Test
-    fun `tunnel config fields survive export-import roundtrip`() = runTest {
-        val tunnel = TunnelConfig(
-            id = "tun-1",
-            label = "Home WG",
-            type = "WIREGUARD",
-            configText = "[Interface]\nPrivateKey = abc\n[Peer]\nEndpoint = 1.2.3.4:51820\n".toByteArray(),
-            createdAt = 1700000000000L,
-        )
-
-        coEvery { connectionRepository.getAll() } returns emptyList()
-        coEvery { sshKeyDao.getAll() } returns emptyList()
-        coEvery { sshKeyRepository.getAllDecrypted() } returns emptyList()
-        coEvery { knownHostDao.getAll() } returns emptyList()
-        coEvery { portForwardRuleDao.getAll() } returns emptyList()
-        coEvery { tunnelConfigRepository.getAllDecrypted() } returns listOf(tunnel)
-
-        val encrypted = service.export("pw")
-
-        val captured = slot<TunnelConfig>()
-        coEvery { tunnelConfigRepository.save(capture(captured)) } returns Unit
-
-        val result = service.import(encrypted, "pw")
-        assertTrue("Import errors: ${result.errors}", result.errors.isEmpty())
-
-        val imported = captured.captured
-        assertEquals("tun-1", imported.id)
-        assertEquals("Home WG", imported.label)
-        assertEquals("WIREGUARD", imported.type)
-        assertArrayEquals(tunnel.configText, imported.configText)
-        assertEquals(1700000000000L, imported.createdAt)
-    }
+    // -- v2 additions: the 13 previously-dropped connection fields --
 
     @Test
     fun `connection profile v2 fields survive export-import roundtrip`() = runTest {
@@ -733,7 +679,6 @@ class BackupServiceTest {
             remoteCommand = "tmux new -A -s work",
             requestPty = false,
             fileTransport = "SFTP",
-            tunnelConfigId = "tun-1",
         )
 
         coEvery { connectionRepository.getAll() } returns listOf(profile)
@@ -767,13 +712,12 @@ class BackupServiceTest {
         assertEquals("tmux new -A -s work", imported.remoteCommand)
         assertEquals(false, imported.requestPty)
         assertEquals("SFTP", imported.fileTransport)
-        assertEquals("tun-1", imported.tunnelConfigId)
     }
 
     @Test
-    fun `v1 backup without tunnels imports cleanly`() = runTest {
-        // Build a v1 JSON envelope with no tunnels key at all — the format
-        // before v5.24.9. Import must succeed, no errors, no tunnel saves.
+    fun `v1 backup imports cleanly`() = runTest {
+        // Build a v1 JSON envelope, the format before v5.24.9. Import must
+        // succeed without errors.
         val json = JSONObject().apply {
             put("version", 1)
             put("created", System.currentTimeMillis())
@@ -787,7 +731,6 @@ class BackupServiceTest {
 
         val result = service.import(encrypted, "pw")
         assertTrue("Import errors: ${result.errors}", result.errors.isEmpty())
-        coVerify(exactly = 0) { tunnelConfigRepository.save(any()) }
     }
 
     /**
@@ -824,8 +767,6 @@ class BackupServiceTest {
         val skr = mockk<sh.haven.core.data.repository.SshKeyRepository>(relaxed = true)
         val khd = mockk<KnownHostDao>(relaxed = true)
         val pfd = mockk<PortForwardRuleDao>(relaxed = true)
-        val tcr = mockk<TunnelConfigRepository>(relaxed = true)
-        coEvery { tcr.getAllDecrypted() } returns emptyList()
         val sir = mockk<sh.haven.core.data.repository.SshIdentityRepository>(relaxed = true)
         coEvery { sir.getAllDecrypted() } returns emptyList()
         val air = mockk<sh.haven.core.data.repository.AgeIdentityRepository>(relaxed = true)
@@ -838,14 +779,13 @@ class BackupServiceTest {
         }
         return BackupServicePair(
             service = BackupService(
-                cd, cr, cgd, skd, skr, khd, pfd, tcr, sir, mockk(relaxed = true), ds, mockk(relaxed = true),
+                cd, cr, cgd, skd, skr, khd, pfd, sir, ds,
                 air, wr, spr, scar, ktcd,
             ),
             connectionRepository = cr,
             sshKeyRepository = skr,
             knownHostDao = khd,
             portForwardRuleDao = pfd,
-            tunnelConfigRepository = tcr,
             ageIdentityRepository = air,
             workspaceRepository = wr,
             syncProfileRepository = spr,
@@ -860,7 +800,6 @@ class BackupServiceTest {
         val sshKeyRepository: sh.haven.core.data.repository.SshKeyRepository,
         val knownHostDao: KnownHostDao,
         val portForwardRuleDao: PortForwardRuleDao,
-        val tunnelConfigRepository: TunnelConfigRepository,
         val ageIdentityRepository: sh.haven.core.data.repository.AgeIdentityRepository,
         val workspaceRepository: sh.haven.core.data.repository.WorkspaceRepository,
         val syncProfileRepository: sh.haven.core.data.repository.SyncProfileRepository,
@@ -884,10 +823,6 @@ class BackupServiceTest {
             KnownHost(hostname = "a.com", port = 22, keyType = "ssh-rsa",
                 publicKeyBase64 = "AAA", fingerprint = "SHA256:y"),
         )
-        val tunnels = listOf(
-            TunnelConfig(id = "tun-1", label = "WG", type = "WIREGUARD",
-                configText = "[Interface]\n".toByteArray(), createdAt = 1700000000000L),
-        )
 
         // -- Device A (the exporting one): the test fixture's `service`. --
         coEvery { connectionRepository.getAll() } returns connections
@@ -895,7 +830,6 @@ class BackupServiceTest {
         coEvery { sshKeyRepository.getAllDecrypted() } returns keys
         coEvery { knownHostDao.getAll() } returns hosts
         coEvery { portForwardRuleDao.getAll() } returns emptyList()
-        coEvery { tunnelConfigRepository.getAllDecrypted() } returns tunnels
         val encrypted = service.export("user-password-123")
 
         // -- Device B (a fresh install): brand-new mocks, brand-new DataStore. --
@@ -903,7 +837,6 @@ class BackupServiceTest {
         val savedProfiles = mutableListOf<ConnectionProfile>()
         val savedKeys = mutableListOf<SshKey>()
         val savedHosts = mutableListOf<KnownHost>()
-        val savedTunnels = mutableListOf<TunnelConfig>()
         coEvery { b.connectionRepository.save(any()) } answers {
             savedProfiles += firstArg<ConnectionProfile>()
             Unit
@@ -916,17 +849,13 @@ class BackupServiceTest {
             savedHosts += firstArg<KnownHost>()
             Unit
         }
-        coEvery { b.tunnelConfigRepository.save(any()) } answers {
-            savedTunnels += firstArg<TunnelConfig>()
-            Unit
-        }
 
         val result = b.service.import(encrypted, "user-password-123")
         assertTrue("Import errors: ${result.errors}", result.errors.isEmpty())
 
-        // 2 profiles + 1 key + 1 host + 1 tunnel = 5 (settings don't count
+        // 2 profiles + 1 key + 1 host = 4 (settings don't count
         // toward the total — they're a single block, not per-row).
-        assertEquals(5, result.count)
+        assertEquals(4, result.count)
         assertEquals(2, savedProfiles.size)
         assertEquals(setOf("c1", "c2"), savedProfiles.map { it.id }.toSet())
         assertEquals(1, savedKeys.size)
@@ -934,8 +863,6 @@ class BackupServiceTest {
         assertArrayEquals(byteArrayOf(1, 2, 3), savedKeys.first().privateKeyBytes)
         assertEquals(1, savedHosts.size)
         assertEquals("a.com", savedHosts.first().hostname)
-        assertEquals(1, savedTunnels.size)
-        assertEquals("tun-1", savedTunnels.first().id)
     }
 
     @Test
@@ -1036,102 +963,17 @@ class BackupServiceTest {
 
     // -- Authenticator (TOTP) secrets (#510 migration gap) --
 
-    /**
-     * Backups silently omitted authenticator entries until v5.87.x. They are
-     * the one thing here that cannot be re-derived from anything else: losing
-     * them means going back to every service and re-enrolling by QR.
-     */
     @Test
-    fun `totp secrets survive an export import roundtrip`() = runTest {
+    fun `the removed AI chat's server list is never carried over`() = runTest {
         coEvery { connectionRepository.getAll() } returns emptyList()
         coEvery { sshKeyDao.getAll() } returns emptyList()
         coEvery { sshKeyRepository.getAllDecrypted() } returns emptyList()
         coEvery { knownHostDao.getAll() } returns emptyList()
         coEvery { portForwardRuleDao.getAll() } returns emptyList()
-        coEvery { totpSecretRepository.getAll() } returns listOf(
-            sh.haven.core.data.db.entities.TotpSecret(
-                id = "totp-1",
-                label = "Router",
-                secret = "JBSWY3DPEHPK3PXP",
-                issuer = "OpenWrt",
-                accountName = "root",
-                algorithm = "SHA256",
-                digits = 8,
-                periodSeconds = 60,
-                createdAt = 1700000000000L,
-            ),
-        )
-
-        val saved = slot<sh.haven.core.data.db.entities.TotpSecret>()
-        coEvery { totpSecretRepository.save(capture(saved)) } returns Unit
-
-        val encrypted = service.export("testPassword123")
-        service.import(encrypted, "testPassword123")
-
-        // Every field, not just the secret: a wrong algorithm, digit count or
-        // period produces codes that look plausible and never work.
-        assertEquals("totp-1", saved.captured.id)
-        assertEquals("Router", saved.captured.label)
-        assertEquals("JBSWY3DPEHPK3PXP", saved.captured.secret)
-        assertEquals("OpenWrt", saved.captured.issuer)
-        assertEquals("root", saved.captured.accountName)
-        assertEquals("SHA256", saved.captured.algorithm)
-        assertEquals(8, saved.captured.digits)
-        assertEquals(60, saved.captured.periodSeconds)
-        assertEquals(1700000000000L, saved.captured.createdAt)
-    }
-
-    /** A backup written before v5.87.x has no `totp` key; that is not an error. */
-    @Test
-    fun `a backup without a totp section imports cleanly`() = runTest {
-        coEvery { connectionRepository.getAll() } returns emptyList()
-        coEvery { sshKeyDao.getAll() } returns emptyList()
-        coEvery { sshKeyRepository.getAllDecrypted() } returns emptyList()
-        coEvery { knownHostDao.getAll() } returns emptyList()
-        coEvery { portForwardRuleDao.getAll() } returns emptyList()
-        coEvery { totpSecretRepository.getAll() } returns emptyList()
-
-        val encrypted = service.export("pw")
-        val result = service.import(encrypted, "pw")
-
-        assertTrue("no errors expected, got ${result.errors}", result.errors.isEmpty())
-    }
-
-    @Test
-    fun `saved chat conversations and messages survive export-import roundtrip (#807)`() = runTest {
-        coEvery { connectionRepository.getAll() } returns emptyList()
-        coEvery { sshKeyDao.getAll() } returns emptyList()
-        coEvery { sshKeyRepository.getAllDecrypted() } returns emptyList()
-        coEvery { knownHostDao.getAll() } returns emptyList()
-        coEvery { portForwardRuleDao.getAll() } returns emptyList()
-        coEvery { totpSecretRepository.getAll() } returns emptyList()
-        val conv = sh.haven.core.data.db.entities.ChatConversation(
-            id = "conv-1",
-            profileId = "prof-1",
-            title = "OpenRouter test",
-            createdAt = 1700000000000L,
-            savedAt = 1700000001000L,
-            updatedAt = 1700000002000L,
-        )
-        val msg = sh.haven.core.data.db.entities.ChatMessage(
-            id = "msg-1",
-            conversationId = "conv-1",
-            role = "assistant",
-            content = "Hello from deepseek:free",
-            model = "deepseek/deepseek-chat:free",
-            attachments = null,
-            createdAt = 1700000002000L,
-        )
-        coEvery { chatRepository.getAllConversations() } returns listOf(conv)
-        coEvery { chatRepository.getMessages("conv-1") } returns listOf(msg)
-
-        val savedConv = slot<sh.haven.core.data.db.entities.ChatConversation>()
-        val savedMsg = slot<sh.haven.core.data.db.entities.ChatMessage>()
-        coEvery { chatRepository.saveConversation(capture(savedConv)) } returns Unit
-        coEvery { chatRepository.saveMessage(capture(savedMsg)) } returns Unit
+        val key = androidx.datastore.preferences.core.stringPreferencesKey("chat_mcp_servers")
         dataStore.updateData { prefs ->
             prefs.toMutablePreferences().apply {
-                this[androidx.datastore.preferences.core.stringPreferencesKey("chat_mcp_servers")] =
+                this[key] =
                     """[{"id":"mcp-1","name":"KiCad","url":"https://kicad.lan/mcp","bearerToken":"ENC:tok-77","enabled":true}]"""
             }
         }
@@ -1141,17 +983,7 @@ class BackupServiceTest {
         val result = service.import(encrypted, "pw123")
 
         assertTrue(result.errors.isEmpty())
-        assertEquals("conv-1", savedConv.captured.id)
-        assertEquals("prof-1", savedConv.captured.profileId)
-        assertEquals("OpenRouter test", savedConv.captured.title)
-        assertEquals("msg-1", savedMsg.captured.id)
-        assertEquals("conv-1", savedMsg.captured.conversationId)
-        assertEquals("assistant", savedMsg.captured.role)
-        assertEquals("Hello from deepseek:free", savedMsg.captured.content)
-        assertEquals("deepseek/deepseek-chat:free", savedMsg.captured.model)
-        // The removed AI chat's server list is Keystore-wrapped: never carried over.
-        val restored = dataStore.data.first()
-        assertEquals(null, restored[androidx.datastore.preferences.core.stringPreferencesKey("chat_mcp_servers")])
+        assertEquals(null, dataStore.data.first()[key])
     }
 
     @Test
@@ -1166,7 +998,6 @@ class BackupServiceTest {
             authType = ConnectionProfile.AuthType.KEY,
             keyId = "key-99",
             authMethods = "KEY:key-99\nPASSWORD",
-            totpConfirmBeforeSend = true,
             ignoreSavedKeys = true,
             colorTag = 4,
             lastConnected = 1711111111111L,
@@ -1202,7 +1033,6 @@ class BackupServiceTest {
             rdpAudioMode = "PLAY_ON_SERVER",
             rdpSharedFolderUri = "content://com.android.externalstorage.documents/tree/primary%3AShared",
             rdpLocation = true,
-            rdpCamera = true,
             rdpMicrophone = true,
             spicePort = 5930,
             spicePassword = "spice-secret",
@@ -1232,21 +1062,6 @@ class BackupServiceTest {
             disableAltScreen = true,
             rcloneRemoteName = "b2-crypt",
             rcloneProvider = "b2",
-            emailProvider = "proton",
-            emailServer = "127.0.0.1",
-            emailSmtpServer = "127.0.0.2",
-            emailPort = 1143,
-            emailSmtpPort = 1025,
-            emailTls = false,
-            emailUsername = "user@proton.me",
-            emailPassword = "email-secret",
-            emailMailboxPassword = "mailbox-secret",
-            emailAuthMethods = "PROTON_SRP",
-            openaiPathPrefix = "/api",
-            openaiApiKey = "sk-test-secret",
-            aiProtocol = "ANTHROPIC",
-            aiRouteType = "SSH",
-            aiRouteProfileId = "ssh-ai-99",
             useAndroidShell = true,
             localShellMode = "SHIZUKU",
             localShellRoot = true,
@@ -1254,7 +1069,6 @@ class BackupServiceTest {
             localColorPrompt = true,
             localCustomPs1 = "\\u@\\h:\\w\\$ ",
             localShellCommand = "/data/adb/ksu/bin/zsh",
-            prootDistroId = "debian-trixie",
             moshServerCommand = "/usr/local/bin/mosh-server new -s",
             forwardAgent = true,
             addressFamily = "IPV6_ONLY",
@@ -1268,14 +1082,12 @@ class BackupServiceTest {
             requestPty = false,
             usbForwardVidPid = "1050:0407",
             fileTransport = "SCP",
-            tunnelConfigId = "tun-99",
             terminalColorScheme = "NORD",
             terminalBackgroundOpacity = 0.75f,
             autoReconnect = false,
             reconnectMaxAttempts = 12,
             reconnectOnNetworkChange = false,
             tunnelOnly = true,
-            mcpEnabled = false,
             portKnockSequence = "7000/tcp 8000/udp",
             portKnockDelayMs = 250,
             spaKey = "spa-aes-secret",
@@ -1286,7 +1098,6 @@ class BackupServiceTest {
             spaAllowMode = "EXPLICIT",
             spaExplicitIp = "203.0.113.10",
             spaPort = 62202,
-            usbDriveSerial = "SN-USB-9999",
         )
 
         // Guard against future columns: every persisted field on nonDefault must differ
@@ -1295,7 +1106,7 @@ class BackupServiceTest {
         val defaults = ConnectionProfile(id = "default-id", label = "Default", host = "default.host", username = "default-user")
         val persistedFields = ConnectionProfile::class.java.declaredFields
             .filter { !java.lang.reflect.Modifier.isStatic(it.modifiers) && !it.isSynthetic && it.name != "ephemeral" }
-        assertEquals(130, persistedFields.size)
+        assertEquals(109, persistedFields.size)
         for (field in persistedFields) {
             field.isAccessible = true
             org.junit.Assert.assertNotEquals(
@@ -1342,7 +1153,6 @@ class BackupServiceTest {
         assertEquals("PLAY_ON_DEVICE", captured.captured.rdpAudioMode)
         assertEquals(null, captured.captured.rdpSharedFolderUri)
         assertEquals(false, captured.captured.rdpLocation)
-        assertEquals(false, captured.captured.rdpCamera)
         assertEquals(false, captured.captured.rdpMicrophone)
     }
 
@@ -1415,7 +1225,7 @@ class BackupServiceTest {
     }
 
     @Test
-    fun `newly covered entities and SshKey plus TunnelConfig columns survive cross-device roundtrip`() = runTest {
+    fun `newly covered entities and SshKey columns survive cross-device roundtrip`() = runTest {
         val age = sh.haven.core.data.db.entities.AgeIdentityEntity(
             id = "age-1",
             label = "Vault Key",
@@ -1443,8 +1253,8 @@ class BackupServiceTest {
             sh.haven.core.data.db.entities.WorkspaceItem(
                 id = "wsi-2",
                 workspaceId = "ws-1",
-                kind = sh.haven.core.data.db.entities.WorkspaceItem.Kind.WAYLAND,
-                connectionProfileId = null,
+                kind = sh.haven.core.data.db.entities.WorkspaceItem.Kind.DESKTOP,
+                connectionProfileId = "c2",
                 path = null,
                 sessionName = null,
                 sortOrder = 1,
@@ -1502,14 +1312,6 @@ class BackupServiceTest {
             enabledForAuth = false,
             passphraseEncrypted = "ENC:device-a-wrapped",
         )
-        val ownedTunnel = TunnelConfig(
-            id = "tun-owned",
-            label = "Inline CF",
-            type = "CLOUDFLARE_ACCESS",
-            configText = """{"hostname":"ssh.example.com"}""".toByteArray(),
-            createdAt = 1700000120000L,
-            ownerProfileId = "c1",
-        )
 
         coEvery { connectionRepository.getAll() } returns emptyList()
         coEvery { sshKeyDao.getAll() } returns listOf(sshKey)
@@ -1517,7 +1319,6 @@ class BackupServiceTest {
         coEvery { sshKeyRepository.getStoredPassphrase("k-cert") } returns "key-passphrase-plain"
         coEvery { knownHostDao.getAll() } returns emptyList()
         coEvery { portForwardRuleDao.getAll() } returns emptyList()
-        coEvery { tunnelConfigRepository.getAllDecrypted() } returns listOf(ownedTunnel)
         coEvery { ageIdentityRepository.getAllDecrypted() } returns listOf(age)
         coEvery { workspaceRepository.getAllWithItems() } returns listOf(
             sh.haven.core.data.repository.WorkspaceWithItems(wsProfile, wsItems),
@@ -1536,7 +1337,6 @@ class BackupServiceTest {
         val savedCa = slot<sh.haven.core.data.db.entities.StepCaConfig>()
         val savedTls = slot<sh.haven.core.data.db.entities.KnownTlsCert>()
         val savedKey = slot<SshKey>()
-        val savedTunnel = slot<TunnelConfig>()
 
         coEvery { b.ageIdentityRepository.savePlaintext(capture(savedAge)) } returns Unit
         coEvery { b.workspaceRepository.restoreFromBackup(capture(savedWsProfile), capture(savedWsItems)) } returns Unit
@@ -1544,7 +1344,6 @@ class BackupServiceTest {
         coEvery { b.stepCaConfigRepository.save(capture(savedCa)) } returns Unit
         coEvery { b.knownTlsCertDao.upsert(capture(savedTls)) } returns Unit
         coEvery { b.sshKeyRepository.save(capture(savedKey)) } returns Unit
-        coEvery { b.tunnelConfigRepository.save(capture(savedTunnel)) } returns Unit
 
         val result = b.service.import(encrypted, "cross-device-pw")
         assertTrue("Import errors: ${result.errors}", result.errors.isEmpty())
@@ -1560,6 +1359,127 @@ class BackupServiceTest {
         assertEquals(tlsCert.copy(id = 0), savedTls.captured)
         assertEquals(sshKey.copy(passphraseEncrypted = null), savedKey.captured)
         coVerify(exactly = 1) { b.sshKeyRepository.setStoredPassphrase("k-cert", "key-passphrase-plain") }
-        assertEquals("c1", savedTunnel.captured.ownerProfileId)
+    }
+
+    // -- Backups written by upstream Haven, which still had the removed features --
+
+    private fun upstreamBackup(body: String): ByteArray =
+        encryptForTest("""{"version":2,"created":1700000000000,$body}""".toByteArray(), "upstream-pw")
+
+    private fun upstreamProfile(id: String, type: String, extra: String = ""): String =
+        """{"id":"$id","label":"$id","host":"h","port":22,"username":"u","connectionType":"$type"$extra}"""
+
+    @Test
+    fun `upstream backup with removed features imports the rest and reports the skipped profiles`() = runTest {
+        val profiles = listOf(
+            upstreamProfile("ssh", "SSH", ""","jumpProfileId":"tls","vncSshProfileId":"ssh" """),
+            upstreamProfile("ai", "OPENAI"),
+            upstreamProfile("tls", "TLS"),
+            upstreamProfile("guest", "GUEST"),
+            upstreamProfile("mail", "EMAIL"),
+            upstreamProfile("usb", "LOCAL", ""","usbDriveSerial":"SER1" """),
+            upstreamProfile("proot", "LOCAL", ""","localShellMode":"PROOT" """),
+        ).joinToString(",")
+        val data = upstreamBackup(
+            """
+            "connections":[$profiles],
+            "tunnels":[{"id":"t","label":"wg","type":"WIREGUARD","configText":"eA==","createdAt":1}],
+            "totp":[{"id":"o","label":"gh","secret":"JBSWY3DPEHPK3PXP"}],
+            "chatConversations":[{"id":"c","profileId":"ai","title":"x","messages":[]}],
+            "portForwards":[
+              {"id":"f1","profileId":"ssh","type":"LOCAL","bindAddress":"127.0.0.1","bindPort":1,"targetHost":"a","targetPort":2,"enabled":true},
+              {"id":"f2","profileId":"tls","type":"LOCAL","bindAddress":"127.0.0.1","bindPort":3,"targetHost":"b","targetPort":4,"enabled":true}
+            ],
+            "workspaces":[{"id":"w","name":"ws","items":[
+              {"id":"i1","kind":"TERMINAL","connectionProfileId":"ssh"},
+              {"id":"i2","kind":"WAYLAND"},
+              {"id":"i3","kind":"TERMINAL","connectionProfileId":"guest"}
+            ]}],
+            "settings":{"mail_font_scale":1.5,"mcp_agent_endpoint_enabled":true,"last_proot_de":"xfce","terminal_font_size":14}
+            """,
+        )
+        val profilesSaved = mutableListOf<ConnectionProfile>()
+        coEvery { connectionRepository.save(capture(profilesSaved)) } returns Unit
+        val forwardsSaved = mutableListOf<PortForwardRule>()
+        coEvery { portForwardRuleDao.upsert(capture(forwardsSaved)) } returns Unit
+        val items = slot<List<sh.haven.core.data.db.entities.WorkspaceItem>>()
+        coEvery { workspaceRepository.restoreFromBackup(any(), capture(items)) } returns Unit
+
+        val result = service.import(data, "upstream-pw")
+
+        assertTrue("Import errors: ${result.errors}", result.errors.isEmpty())
+        assertEquals(listOf("ssh", "proot"), profilesSaved.map { it.id })
+        assertEquals(null, profilesSaved[0].jumpProfileId)
+        assertEquals("ssh", profilesSaved[0].vncSshProfileId)
+        assertEquals("ANDROID_SHELL", profilesSaved[1].localShellMode)
+        assertEquals(listOf("f1"), forwardsSaved.map { it.id })
+        assertEquals(listOf("i1", "i3"), items.captured.map { it.id })
+        assertEquals(listOf("ssh", null), items.captured.map { it.connectionProfileId })
+        assertEquals(5, result.skippedProfiles)
+        assertEquals(0, result.vpnProfiles)
+        val prefs = dataStore.data.first().asMap().keys.map { it.name }.toSet()
+        assertEquals(setOf("terminal_font_size", "last_imported_backup_created_at"), prefs)
+        // 2 profiles, 1 forward, 1 workspace, 1 setting.
+        assertEquals(5, result.count)
+    }
+
+    @Test
+    fun `upstream profile that used a VPN tunnel is imported and counted`() = runTest {
+        val data = upstreamBackup(
+            """"connections":[${upstreamProfile("vpn", "SSH", ""","tunnelConfigId":"t1" """)}]""",
+        )
+        val saved = slot<ConnectionProfile>()
+        coEvery { connectionRepository.save(capture(saved)) } returns Unit
+
+        val result = service.import(data, "upstream-pw")
+
+        assertTrue("Import errors: ${result.errors}", result.errors.isEmpty())
+        assertEquals("vpn", saved.captured.id)
+        assertEquals(1, result.vpnProfiles)
+        assertEquals(0, result.skippedProfiles)
+    }
+
+    @Test
+    fun `upstream profile with TOTP auth is imported with keyboard-interactive`() = runTest {
+        val data = upstreamBackup(
+            """"connections":[${upstreamProfile("otp", "SSH", ""","authMethods":"KEY\nTOTP:abc","totpConfirmBeforeSend":true """)}],
+               "totp":[{"id":"abc","label":"gh","secret":"JBSWY3DPEHPK3PXP"}]""",
+        )
+        val saved = slot<ConnectionProfile>()
+        coEvery { connectionRepository.save(capture(saved)) } returns Unit
+
+        val result = service.import(data, "upstream-pw")
+
+        assertTrue("Import errors: ${result.errors}", result.errors.isEmpty())
+        assertEquals(
+            listOf(
+                ConnectionProfile.AuthMethodSpec.Key(null),
+                ConnectionProfile.AuthMethodSpec.KeyboardInteractive,
+            ),
+            saved.captured.authMethodSpecs,
+        )
+        assertEquals(1, result.count)
+    }
+
+    @Test
+    fun `export carries no sections or profile fields of removed features`() = runTest {
+        coEvery { connectionRepository.getAll() } returns listOf(
+            ConnectionProfile(id = "c1", label = "A", host = "h", username = "u"),
+        )
+
+        val json = org.json.JSONObject(
+            String(decryptRaw(service.export("pw"), "pw", "HAVEN_BACKUP_V2", 600_000), Charsets.UTF_8),
+        )
+
+        listOf("tunnels", "totp", "chatConversations").forEach { assertTrue(it, !json.has(it)) }
+        val profile = json.getJSONArray("connections").getJSONObject(0)
+        val removed = profile.keys().asSequence().filter { key ->
+            key.startsWith("email") || key.startsWith("openai") || key.startsWith("ai") ||
+                key in setOf(
+                    "tunnelConfigId", "prootDistroId", "mcpEnabled", "usbDriveSerial",
+                    "rdpCamera", "totpConfirmBeforeSend",
+                )
+        }.toList()
+        assertEquals(emptyList<String>(), removed)
     }
 }

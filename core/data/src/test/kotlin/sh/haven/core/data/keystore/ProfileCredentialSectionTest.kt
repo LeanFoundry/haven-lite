@@ -265,9 +265,6 @@ class ProfileCredentialSectionTest {
             spaKey = encSample,
             spaHmacKey = encSample,
             reticulumPassphrase = encSample,
-            emailPassword = encSample,
-            emailMailboxPassword = encSample,
-            openaiApiKey = encSample,
         )
         val (section, dao) = newSection(listOf(p))
         val ids = section.enumerate().map { it.id }.toSet()
@@ -282,9 +279,6 @@ class ProfileCredentialSectionTest {
             "p-all/spaKey",
             "p-all/spaHmacKey",
             "p-all/reticulumPassphrase",
-            "p-all/emailPassword",
-            "p-all/emailMailboxPassword",
-            "p-all/openaiApiKey",
         )
         assertEquals(expected, ids)
 

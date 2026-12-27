@@ -48,7 +48,6 @@
     <string name="workspace_card_kind_terminal">الطرفية</string>
     <string name="workspace_card_kind_file_browser">الملفات</string>
     <string name="workspace_card_kind_desktop">سطح المكتب</string>
-    <string name="workspace_card_kind_wayland">Wayland</string>
     <string name="workspace_card_kind_count">%1$s × %2$d</string>
     <string name="workspace_card_no_items">فارغ</string>
     <string name="workspace_long_press_delete">حذف</string>

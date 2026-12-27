@@ -36,6 +36,17 @@ import sh.haven.core.data.update.UpdateChecker
 import sh.haven.core.security.BiometricAuthenticator
 import javax.inject.Inject
 
+/** The toast shown after a backup is restored. */
+internal fun restoreMessage(result: BackupService.BackupResult): String =
+    "Restored ${result.count} items" +
+        (if (result.errors.isNotEmpty()) " (${result.errors.size} errors)" else "") +
+        (if (result.skippedProfiles > 0) {
+            ". Skipped profiles of removed features: ${result.skippedProfiles}"
+        } else "") +
+        (if (result.vpnProfiles > 0) {
+            ". Used a VPN tunnel, now connects directly: ${result.vpnProfiles}"
+        } else "")
+
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     @ApplicationContext private val appContext: Context,
@@ -353,8 +364,7 @@ class SettingsViewModel @Inject constructor(
                         ?: throw IllegalStateException("Could not open input stream")
                     backupService.import(data, password)
                 }
-                val msg = "Restored ${result.count} items" +
-                    if (result.errors.isNotEmpty()) " (${result.errors.size} errors)" else ""
+                val msg = restoreMessage(result)
                 _backupStatus.value = BackupStatus.Success(msg)
             } catch (e: javax.crypto.AEADBadTagException) {
                 _backupStatus.value = BackupStatus.Error("Wrong password")
@@ -466,8 +476,7 @@ class SettingsViewModel @Inject constructor(
                 val result = withContext(Dispatchers.IO) {
                     backupSyncManager.pull(profileId, backupSyncPath.value, password)
                 }
-                val msg = "Restored ${result.count} items" +
-                    if (result.errors.isNotEmpty()) " (${result.errors.size} errors)" else ""
+                val msg = restoreMessage(result)
                 _backupStatus.value = BackupStatus.Success(msg)
             } catch (e: javax.crypto.AEADBadTagException) {
                 _backupStatus.value = BackupStatus.Error("Wrong password")

@@ -578,5 +578,4 @@
     <string name="connections_auth_delete_title">লক করা সংযোগ মুছুন</string>
     <string name="connections_auth_subtitle">%1$s পরিবর্তন করতে প্রমাণীকরণ করুন</string>
     <string name="connections_delete_locked_hint">মুছুন (লক করা)</string>
-    <string name="connections_error_tls_removed">TLS সংযোগ আর সমর্থিত নয়।</string>
 </resources>

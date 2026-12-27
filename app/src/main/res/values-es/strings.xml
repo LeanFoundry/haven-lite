@@ -48,7 +48,6 @@
     <string name="workspace_card_kind_terminal">Terminal</string>
     <string name="workspace_card_kind_file_browser">Archivos</string>
     <string name="workspace_card_kind_desktop">Escritorio</string>
-    <string name="workspace_card_kind_wayland">Wayland</string>
     <string name="workspace_card_kind_count">%1$s × %2$d</string>
     <string name="workspace_card_no_items">vacío</string>
     <string name="workspace_long_press_delete">Eliminar</string>

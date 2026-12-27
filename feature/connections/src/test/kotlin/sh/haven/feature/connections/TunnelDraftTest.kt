@@ -79,16 +79,6 @@ class TunnelDraftTest {
         label = "rdp", host = "10.0.0.5", username = "u",
     )
 
-    @Test fun routingSelectionKeepsAStoredTunnelId() {
-        // The tunnel_configs link is stored data for a later schema step; the
-        // editor no longer offers tunnels, so saving must leave it alone.
-        val saved = profile().copy(tunnelConfigId = "wg-home").withRoutingSelection(
-            proxyType = null, proxyHost = "", proxyPort = "1080",
-            proxyUser = "", proxyPassword = "",
-        )
-        assertEquals("wg-home", saved.tunnelConfigId)
-    }
-
     @Test fun routingSelectionPersistsAPickedProxy() {
         val saved = profile().withRoutingSelection(
             proxyType = "SOCKS5", proxyHost = "proxy.lan", proxyPort = "9050",

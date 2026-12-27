@@ -13,39 +13,25 @@ import sh.haven.core.data.db.KnownTlsCertDao
 import sh.haven.core.data.db.PortForwardRuleDao
 import sh.haven.core.data.db.SshKeyDao
 import sh.haven.core.data.db.entities.AgeIdentityEntity
-import sh.haven.core.data.db.entities.AgentAuditEvent
-import sh.haven.core.data.db.entities.ChatConversation
-import sh.haven.core.data.db.entities.ChatMessage
 import sh.haven.core.data.db.entities.ConnectionGroup
 import sh.haven.core.data.db.entities.ConnectionLog
 import sh.haven.core.data.db.entities.ConnectionProfile
 import sh.haven.core.data.db.entities.KnownHost
 import sh.haven.core.data.db.entities.KnownTlsCert
-import sh.haven.core.data.db.entities.MailRule
-import sh.haven.core.data.db.entities.MailRuleFiring
-import sh.haven.core.data.db.entities.MailRulePendingAction
-import sh.haven.core.data.db.entities.MailWatermark
 import sh.haven.core.data.db.entities.PasteQueueEntry
 import sh.haven.core.data.db.entities.PortForwardRule
-import sh.haven.core.data.db.entities.ProotInstallLog
 import sh.haven.core.data.db.entities.SshIdentity
 import sh.haven.core.data.db.entities.SshKey
-import sh.haven.core.data.db.entities.StandingPolicy
 import sh.haven.core.data.db.entities.StepCaConfig
 import sh.haven.core.data.db.entities.SyncProfile
-import sh.haven.core.data.db.entities.TotpSecret
-import sh.haven.core.data.db.entities.TunnelConfig
 import sh.haven.core.data.db.entities.WorkspaceItem
 import sh.haven.core.data.db.entities.WorkspaceProfile
 import sh.haven.core.data.repository.AgeIdentityRepository
-import sh.haven.core.data.repository.ChatRepository
 import sh.haven.core.data.repository.ConnectionRepository
 import sh.haven.core.data.repository.SshIdentityRepository
 import sh.haven.core.data.repository.SshKeyRepository
 import sh.haven.core.data.repository.StepCaConfigRepository
 import sh.haven.core.data.repository.SyncProfileRepository
-import sh.haven.core.data.repository.TotpSecretRepository
-import sh.haven.core.data.repository.TunnelConfigRepository
 import sh.haven.core.data.repository.WorkspaceRepository
 import java.security.SecureRandom
 import javax.crypto.Cipher
@@ -57,9 +43,8 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Encrypted backup / restore for connection profiles, keys, authenticator
- * (TOTP) secrets, known hosts, port-forwards, tunnel configs, and a small
- * block of settings.
+ * Encrypted backup / restore for connection profiles, keys, known hosts,
+ * port-forwards, and a small block of settings.
  *
  * The wire format and a manual-decrypt Python recipe live in
  * `docs/backup-format.md`. Touch that file when changing [encrypt],
@@ -74,18 +59,22 @@ class BackupService @Inject constructor(
     private val sshKeyRepository: SshKeyRepository,
     private val knownHostDao: KnownHostDao,
     private val portForwardRuleDao: PortForwardRuleDao,
-    private val tunnelConfigRepository: TunnelConfigRepository,
     private val sshIdentityRepository: SshIdentityRepository,
-    private val totpSecretRepository: TotpSecretRepository,
     private val dataStore: DataStore<Preferences>,
-    private val chatRepository: ChatRepository,
     private val ageIdentityRepository: AgeIdentityRepository,
     private val workspaceRepository: WorkspaceRepository,
     private val syncProfileRepository: SyncProfileRepository,
     private val stepCaConfigRepository: StepCaConfigRepository,
     private val knownTlsCertDao: KnownTlsCertDao,
 ) {
-    data class BackupResult(val count: Int, val errors: List<String> = emptyList())
+    data class BackupResult(
+        val count: Int,
+        val errors: List<String> = emptyList(),
+        /** Profiles of removed features that were left out. */
+        val skippedProfiles: Int = 0,
+        /** Imported profiles that used a VPN tunnel and now connect directly. */
+        val vpnProfiles: Int = 0,
+    )
 
     suspend fun export(password: String): ByteArray {
         val json = JSONObject()
@@ -138,7 +127,6 @@ class BackupService @Inject constructor(
                 put("rdpAudioMode", p.rdpAudioMode)
                 put("rdpSharedFolderUri", p.rdpSharedFolderUri ?: JSONObject.NULL)
                 put("rdpLocation", p.rdpLocation)
-                put("rdpCamera", p.rdpCamera)
                 put("rdpMicrophone", p.rdpMicrophone)
                 put("smbPort", p.smbPort)
                 put("smbShare", p.smbShare ?: JSONObject.NULL)
@@ -175,7 +163,6 @@ class BackupService @Inject constructor(
                 put("remoteCommand", p.remoteCommand ?: JSONObject.NULL)
                 put("requestPty", p.requestPty)
                 put("fileTransport", p.fileTransport)
-                put("tunnelConfigId", p.tunnelConfigId ?: JSONObject.NULL)
                 put("terminalColorScheme", p.terminalColorScheme ?: JSONObject.NULL)
                 put("terminalBackgroundOpacity", p.terminalBackgroundOpacity?.toDouble() ?: JSONObject.NULL)
                 put("portKnockSequence", p.portKnockSequence ?: JSONObject.NULL)
@@ -190,7 +177,6 @@ class BackupService @Inject constructor(
                 put("spaPort", p.spaPort)
                 put("identityId", p.identityId ?: JSONObject.NULL)
                 put("authMethods", p.authMethods)
-                put("totpConfirmBeforeSend", p.totpConfirmBeforeSend)
                 put("ignoreSavedKeys", p.ignoreSavedKeys)
                 put("spicePort", p.spicePort ?: JSONObject.NULL)
                 put("spicePassword", p.spicePassword ?: JSONObject.NULL)
@@ -203,24 +189,8 @@ class BackupService @Inject constructor(
                 put("glkvmTargetLayout", p.glkvmTargetLayout ?: JSONObject.NULL)
                 put("glkvmSshForward", p.glkvmSshForward)
                 put("glkvmSshProfileId", p.glkvmSshProfileId ?: JSONObject.NULL)
-                put("emailProvider", p.emailProvider ?: JSONObject.NULL)
-                put("emailServer", p.emailServer ?: JSONObject.NULL)
-                put("emailSmtpServer", p.emailSmtpServer ?: JSONObject.NULL)
-                put("emailPort", p.emailPort)
-                put("emailSmtpPort", p.emailSmtpPort)
-                put("emailTls", p.emailTls)
-                put("emailUsername", p.emailUsername ?: JSONObject.NULL)
-                put("emailPassword", p.emailPassword ?: JSONObject.NULL)
-                put("emailMailboxPassword", p.emailMailboxPassword ?: JSONObject.NULL)
-                put("emailAuthMethods", p.emailAuthMethods)
-                put("openaiPathPrefix", p.openaiPathPrefix ?: JSONObject.NULL)
-                put("openaiApiKey", p.openaiApiKey ?: JSONObject.NULL)
-                put("aiProtocol", p.aiProtocol ?: JSONObject.NULL)
-                put("aiRouteType", p.aiRouteType ?: JSONObject.NULL)
-                put("aiRouteProfileId", p.aiRouteProfileId ?: JSONObject.NULL)
                 put("sessionCommandOverride", p.sessionCommandOverride ?: JSONObject.NULL)
                 put("safTreeUri", p.safTreeUri ?: JSONObject.NULL)
-                put("prootDistroId", p.prootDistroId ?: JSONObject.NULL)
                 put("addressFamily", p.addressFamily)
                 put("bindAddress", p.bindAddress ?: JSONObject.NULL)
                 put("usbForwardVidPid", p.usbForwardVidPid ?: JSONObject.NULL)
@@ -228,26 +198,9 @@ class BackupService @Inject constructor(
                 put("reconnectMaxAttempts", p.reconnectMaxAttempts)
                 put("reconnectOnNetworkChange", p.reconnectOnNetworkChange)
                 put("tunnelOnly", p.tunnelOnly)
-                put("mcpEnabled", p.mcpEnabled)
-                put("usbDriveSerial", p.usbDriveSerial ?: JSONObject.NULL)
             })
         }
         json.put("connections", connections)
-
-        // Tunnel configs (WireGuard / Tailscale / Cloudflare / NetBird / AnyConnect / OpenVPN).
-        // Decrypted here — the backup file has its own AES-GCM layer around the whole payload.
-        val tunnels = JSONArray()
-        tunnelConfigRepository.getAllDecrypted().forEach { t ->
-            tunnels.put(JSONObject().apply {
-                put("id", t.id)
-                put("label", t.label)
-                put("type", t.type)
-                put("configText", Base64.encodeToString(t.configText, Base64.NO_WRAP))
-                put("createdAt", t.createdAt)
-                put("ownerProfileId", t.ownerProfileId ?: JSONObject.NULL)
-            })
-        }
-        json.put("tunnels", tunnels)
 
         // Connection groups
         val groups = JSONArray()
@@ -331,23 +284,6 @@ class BackupService @Inject constructor(
             })
         }
         json.put("keys", keys)
-
-        // Authenticator (TOTP) secrets.
-        val totp = JSONArray()
-        totpSecretRepository.getAll().forEach { t ->
-            totp.put(JSONObject().apply {
-                put("id", t.id)
-                put("label", t.label)
-                put("secret", t.secret)
-                put("issuer", t.issuer ?: JSONObject.NULL)
-                put("accountName", t.accountName ?: JSONObject.NULL)
-                put("algorithm", t.algorithm)
-                put("digits", t.digits)
-                put("periodSeconds", t.periodSeconds)
-                put("createdAt", t.createdAt)
-            })
-        }
-        json.put("totp", totp)
 
         // age X25519 file-encryption identities (decrypted secret — re-encrypted on import).
         val ageIdentities = JSONArray()
@@ -450,38 +386,11 @@ class BackupService @Inject constructor(
         }
         json.put("syncProfiles", syncProfiles)
 
-        // Saved AI chat conversations and their messages (#807)
-        val chatConversations = JSONArray()
-        chatRepository.getAllConversations().forEach { conv ->
-            val messagesJson = JSONArray()
-            chatRepository.getMessages(conv.id).forEach { msg ->
-                messagesJson.put(JSONObject().apply {
-                    put("id", msg.id)
-                    put("conversationId", msg.conversationId)
-                    put("role", msg.role)
-                    put("content", msg.content)
-                    put("model", msg.model ?: JSONObject.NULL)
-                    put("attachments", msg.attachments ?: JSONObject.NULL)
-                    put("createdAt", msg.createdAt)
-                })
-            }
-            chatConversations.put(JSONObject().apply {
-                put("id", conv.id)
-                put("profileId", conv.profileId)
-                put("title", conv.title)
-                put("createdAt", conv.createdAt)
-                put("savedAt", conv.savedAt)
-                put("updatedAt", conv.updatedAt)
-                put("messages", messagesJson)
-            })
-        }
-        json.put("chatConversations", chatConversations)
-
         // Settings (DataStore preferences)
         val settings = JSONObject()
         val prefs = dataStore.data.first()
         prefs.asMap().forEach { (key, value) ->
-            if (key.name in DEVICE_BOUND_PREF_KEYS) return@forEach
+            if (key.name in DEVICE_BOUND_PREF_KEYS || key.name in REMOVED_PREF_KEYS) return@forEach
             when (value) {
                 is String -> settings.put(key.name, value)
                 is Int -> settings.put(key.name, value)
@@ -624,34 +533,6 @@ class BackupService @Inject constructor(
             }
         }
 
-        // Authenticator (TOTP) secrets. Absent from backups written before
-        // v5.87.x, so optJSONArray and skip rather than fail — restoring an
-        // older backup is the common case, not an error.
-        val totp = json.optJSONArray("totp")
-        if (totp != null) {
-            for (i in 0 until totp.length()) {
-                try {
-                    val t = totp.getJSONObject(i)
-                    totpSecretRepository.save(
-                        TotpSecret(
-                            id = t.getString("id"),
-                            label = t.getString("label"),
-                            secret = t.getString("secret"),
-                            issuer = t.optString("issuer").takeIf { it.isNotEmpty() },
-                            accountName = t.optString("accountName").takeIf { it.isNotEmpty() },
-                            algorithm = t.optString("algorithm", "SHA1"),
-                            digits = t.optInt("digits", 6),
-                            periodSeconds = t.optInt("periodSeconds", 30),
-                            createdAt = t.optLong("createdAt", System.currentTimeMillis()),
-                        ),
-                    )
-                    count++
-                } catch (e: Exception) {
-                    errors.add("TOTP ${i}: ${e.message}")
-                }
-            }
-        }
-
         // age X25519 file-encryption identities
         val ageIdentities = json.optJSONArray("ageIdentities")
         if (ageIdentities != null) {
@@ -674,38 +555,31 @@ class BackupService @Inject constructor(
             }
         }
 
-        // Tunnel configs (v2+). Import before connections so each
-        // ConnectionProfile.tunnelConfigId has a target row to reference.
-        // v1 backups simply won't have this key — optJSONArray returns null
-        // and we skip.
-        val tunnels = json.optJSONArray("tunnels")
-        if (tunnels != null) {
-            for (i in 0 until tunnels.length()) {
-                try {
-                    val t = tunnels.getJSONObject(i)
-                    tunnelConfigRepository.save(
-                        TunnelConfig(
-                            id = t.getString("id"),
-                            label = t.getString("label"),
-                            type = t.getString("type"),
-                            configText = Base64.decode(t.getString("configText"), Base64.NO_WRAP),
-                            createdAt = t.optLong("createdAt", System.currentTimeMillis()),
-                            ownerProfileId = t.optStringOrNull("ownerProfileId"),
-                        ),
-                    )
-                    count++
-                } catch (e: Exception) {
-                    errors.add("Tunnel ${i}: ${e.message}")
+        // Connections
+        val connections = json.optJSONArray("connections")
+        // Profiles of removed features are left out, and references to them
+        // are cleared so no row points at a profile that does not exist.
+        val skippedIds = buildSet {
+            for (i in 0 until (connections?.length() ?: 0)) {
+                val c = connections?.optJSONObject(i) ?: continue
+                if (c.optString("connectionType") in REMOVED_CONNECTION_TYPES ||
+                    c.optStringOrNull("usbDriveSerial") != null
+                ) {
+                    add(c.optString("id"))
                 }
             }
         }
-
-        // Connections
-        val connections = json.optJSONArray("connections")
+        var skippedProfiles = 0
+        var vpnProfiles = 0
+        fun JSONObject.optProfileRef(key: String) = optStringOrNull(key)?.takeUnless { it in skippedIds }
         if (connections != null) {
             for (i in 0 until connections.length()) {
                 try {
                     val c = connections.getJSONObject(i)
+                    if (c.optString("id") in skippedIds) {
+                        skippedProfiles++
+                        continue
+                    }
                     connectionRepository.save(
                         ConnectionProfile(
                             id = c.getString("id"),
@@ -726,14 +600,14 @@ class BackupService @Inject constructor(
                             destinationHash = c.optStringOrNull("destinationHash"),
                             reticulumHost = c.optString("reticulumHost", "127.0.0.1"),
                             reticulumPort = c.optInt("reticulumPort", 37428),
-                            jumpProfileId = c.optStringOrNull("jumpProfileId"),
+                            jumpProfileId = c.optProfileRef("jumpProfileId"),
                             sshOptions = c.optStringOrNull("sshOptions"),
                             moshServerCommand = c.optStringOrNull("moshServerCommand"),
                             vncPort = c.optIntOrNull("vncPort"),
                             vncUsername = c.optStringOrNull("vncUsername"),
                             vncPassword = c.optStringOrNull("vncPassword"),
                             vncSshForward = c.optBoolean("vncSshForward", true),
-                            vncSshProfileId = c.optStringOrNull("vncSshProfileId"),
+                            vncSshProfileId = c.optProfileRef("vncSshProfileId"),
                             vncColorDepth = c.optString("vncColorDepth", "BPP_24_TRUE"),
                             sessionManager = c.optStringOrNull("sessionManager"),
                             useMosh = c.optBoolean("useMosh", false),
@@ -744,7 +618,7 @@ class BackupService @Inject constructor(
                             rdpDomain = c.optStringOrNull("rdpDomain"),
                             rdpPassword = c.optStringOrNull("rdpPassword"),
                             rdpSshForward = c.optBoolean("rdpSshForward", false),
-                            rdpSshProfileId = c.optStringOrNull("rdpSshProfileId"),
+                            rdpSshProfileId = c.optProfileRef("rdpSshProfileId"),
                             rdpUseNla = c.optBoolean("rdpUseNla", true),
                             rdpUseKerberos = c.optBoolean("rdpUseKerberos", false),
                             rdpKdcUrl = c.optStringOrNull("rdpKdcUrl"),
@@ -755,14 +629,13 @@ class BackupService @Inject constructor(
                             ).name,
                             rdpSharedFolderUri = c.optStringOrNull("rdpSharedFolderUri"),
                             rdpLocation = c.optBoolean("rdpLocation", false),
-                            rdpCamera = c.optBoolean("rdpCamera", false),
                             rdpMicrophone = c.optBoolean("rdpMicrophone", false),
                             smbPort = c.optInt("smbPort", 445),
                             smbShare = c.optStringOrNull("smbShare"),
                             smbDomain = c.optStringOrNull("smbDomain"),
                             smbPassword = c.optStringOrNull("smbPassword"),
                             smbSshForward = c.optBoolean("smbSshForward", false),
-                            smbSshProfileId = c.optStringOrNull("smbSshProfileId"),
+                            smbSshProfileId = c.optProfileRef("smbSshProfileId"),
                             proxyType = c.optStringOrNull("proxyType"),
                             proxyHost = c.optStringOrNull("proxyHost"),
                             proxyPort = c.optInt("proxyPort", 1080),
@@ -778,15 +651,14 @@ class BackupService @Inject constructor(
                             rcloneRemoteName = c.optStringOrNull("rcloneRemoteName"),
                             rcloneProvider = c.optStringOrNull("rcloneProvider"),
                             useAndroidShell = c.optBoolean("useAndroidShell", false),
-                            localShellMode = c.optStringOrNull("localShellMode")?.takeIf { raw ->
-                                ConnectionProfile.LocalShellMode.entries.any { it.name == raw }
-                            },
+                            localShellMode = c.optStringOrNull("localShellMode")
+                                ?.let { if (it == "PROOT") "ANDROID_SHELL" else it }
+                                ?.takeIf { raw -> ConnectionProfile.LocalShellMode.entries.any { it.name == raw } },
                             localShellRoot = c.optBoolean("localShellRoot", false),
                             localWorkingDir = c.optStringOrNull("localWorkingDir")?.trim()?.ifEmpty { null },
                             localColorPrompt = c.optBoolean("localColorPrompt", false),
                             localCustomPs1 = c.optStringOrNull("localCustomPs1")?.ifEmpty { null },
                             localShellCommand = c.optStringOrNull("localShellCommand")?.trim()?.ifEmpty { null },
-                            prootDistroId = c.optStringOrNull("prootDistroId"),
                             forwardAgent = c.optBoolean("forwardAgent", false),
                             addressFamily = c.optString("addressFamily", "AUTO"),
                             bindAddress = c.optStringOrNull("bindAddress"),
@@ -798,7 +670,6 @@ class BackupService @Inject constructor(
                             requestPty = c.optBoolean("requestPty", true),
                             usbForwardVidPid = c.optStringOrNull("usbForwardVidPid"),
                             fileTransport = c.optString("fileTransport", "AUTO"),
-                            tunnelConfigId = c.optStringOrNull("tunnelConfigId"),
                             terminalColorScheme = c.optStringOrNull("terminalColorScheme"),
                             terminalBackgroundOpacity =
                                 if (c.has("terminalBackgroundOpacity") && !c.isNull("terminalBackgroundOpacity")) {
@@ -810,7 +681,6 @@ class BackupService @Inject constructor(
                             reconnectMaxAttempts = c.optInt("reconnectMaxAttempts", 5),
                             reconnectOnNetworkChange = c.optBoolean("reconnectOnNetworkChange", true),
                             tunnelOnly = c.optBoolean("tunnelOnly", false),
-                            mcpEnabled = c.optBoolean("mcpEnabled", true),
                             portKnockSequence = c.optStringOrNull("portKnockSequence"),
                             portKnockDelayMs = c.optInt("portKnockDelayMs", 100),
                             spaKey = c.optStringOrNull("spaKey"),
@@ -823,39 +693,23 @@ class BackupService @Inject constructor(
                             spaPort = c.optInt("spaPort", 62201),
                             identityId = c.optStringOrNull("identityId"),
                             authMethods = c.optString("authMethods", ""),
-                            totpConfirmBeforeSend = c.optBoolean("totpConfirmBeforeSend", false),
                             ignoreSavedKeys = c.optBoolean("ignoreSavedKeys", false),
                             spicePort = c.optIntOrNull("spicePort"),
                             spicePassword = c.optStringOrNull("spicePassword"),
                             spiceSshForward = c.optBoolean("spiceSshForward", false),
-                            spiceSshProfileId = c.optStringOrNull("spiceSshProfileId"),
+                            spiceSshProfileId = c.optProfileRef("spiceSshProfileId"),
                             spiceCompression = c.optString("spiceCompression", "AUTO").ifBlank { "AUTO" },
                             keyboardLayout = c.optStringOrNull("keyboardLayout"),
                             glkvmPort = c.optIntOrNull("glkvmPort"),
                             glkvmPassword = c.optStringOrNull("glkvmPassword"),
                             glkvmTargetLayout = c.optStringOrNull("glkvmTargetLayout"),
                             glkvmSshForward = c.optBoolean("glkvmSshForward", false),
-                            glkvmSshProfileId = c.optStringOrNull("glkvmSshProfileId"),
-                            emailProvider = c.optStringOrNull("emailProvider"),
-                            emailServer = c.optStringOrNull("emailServer"),
-                            emailSmtpServer = c.optStringOrNull("emailSmtpServer"),
-                            emailPort = c.optInt("emailPort", 993),
-                            emailSmtpPort = c.optInt("emailSmtpPort", 465),
-                            emailTls = c.optBoolean("emailTls", true),
-                            emailUsername = c.optStringOrNull("emailUsername"),
-                            emailPassword = c.optStringOrNull("emailPassword"),
-                            emailMailboxPassword = c.optStringOrNull("emailMailboxPassword"),
-                            emailAuthMethods = c.optString("emailAuthMethods", ""),
-                            openaiPathPrefix = c.optStringOrNull("openaiPathPrefix"),
-                            openaiApiKey = c.optStringOrNull("openaiApiKey"),
-                            aiProtocol = c.optStringOrNull("aiProtocol"),
-                            aiRouteType = c.optStringOrNull("aiRouteType"),
-                            aiRouteProfileId = c.optStringOrNull("aiRouteProfileId"),
+                            glkvmSshProfileId = c.optProfileRef("glkvmSshProfileId"),
                             sessionCommandOverride = c.optStringOrNull("sessionCommandOverride"),
-                            usbDriveSerial = c.optStringOrNull("usbDriveSerial"),
                         ),
                     )
                     count++
+                    if (c.optStringOrNull("tunnelConfigId") != null) vpnProfiles++
                 } catch (e: Exception) {
                     errors.add("Connection ${i}: ${e.message}")
                 }
@@ -915,6 +769,7 @@ class BackupService @Inject constructor(
             for (i in 0 until forwards.length()) {
                 try {
                     val r = forwards.getJSONObject(i)
+                    if (r.optString("profileId") in skippedIds) continue
                     portForwardRuleDao.upsert(
                         PortForwardRule(
                             id = r.getString("id"),
@@ -953,12 +808,14 @@ class BackupService @Inject constructor(
                         if (itemsJson != null) {
                             for (j in 0 until itemsJson.length()) {
                                 val item = itemsJson.getJSONObject(j)
+                                // Items of the removed local Wayland desktop.
+                                if (item.optString("kind") == "WAYLAND") continue
                                 add(
                                     WorkspaceItem(
                                         id = item.getString("id"),
                                         workspaceId = item.optString("workspaceId", wsId),
                                         kind = WorkspaceItem.Kind.valueOf(item.getString("kind")),
-                                        connectionProfileId = item.optStringOrNull("connectionProfileId"),
+                                        connectionProfileId = item.optProfileRef("connectionProfileId"),
                                         path = item.optStringOrNull("path"),
                                         sessionName = item.optStringOrNull("sessionName"),
                                         sortOrder = item.optInt("sortOrder", j),
@@ -1004,47 +861,6 @@ class BackupService @Inject constructor(
             }
         }
 
-        // Saved AI chat conversations and messages (#807)
-        val chatConversations = json.optJSONArray("chatConversations")
-        if (chatConversations != null) {
-            for (i in 0 until chatConversations.length()) {
-                try {
-                    val conv = chatConversations.getJSONObject(i)
-                    val convId = conv.getString("id")
-                    chatRepository.saveConversation(
-                        ChatConversation(
-                            id = convId,
-                            profileId = conv.getString("profileId"),
-                            title = conv.getString("title"),
-                            createdAt = conv.optLong("createdAt", System.currentTimeMillis()),
-                            savedAt = conv.optLong("savedAt", System.currentTimeMillis()),
-                            updatedAt = conv.optLong("updatedAt", System.currentTimeMillis()),
-                        ),
-                    )
-                    count++
-                    val messages = conv.optJSONArray("messages")
-                    if (messages != null) {
-                        for (j in 0 until messages.length()) {
-                            val m = messages.getJSONObject(j)
-                            chatRepository.saveMessage(
-                                ChatMessage(
-                                    id = m.getString("id"),
-                                    conversationId = m.optString("conversationId", convId),
-                                    role = m.getString("role"),
-                                    content = m.getString("content"),
-                                    model = m.optStringOrNull("model"),
-                                    attachments = m.optStringOrNull("attachments"),
-                                    createdAt = m.optLong("createdAt", System.currentTimeMillis()),
-                                ),
-                            )
-                        }
-                    }
-                } catch (e: Exception) {
-                    errors.add("ChatConversation ${i}: ${e.message}")
-                }
-            }
-        }
-
         // Settings
         val importedCreatedAt = json.optLong("created", 0L).takeIf { it > 0L }
         val settings = json.optJSONObject("settings")
@@ -1057,7 +873,7 @@ class BackupService @Inject constructor(
                     )] = importedCreatedAt
                 }
                 settings?.keys()?.forEach { key ->
-                    if (key in DEVICE_BOUND_PREF_KEYS) return@forEach
+                    if (key in DEVICE_BOUND_PREF_KEYS || key in REMOVED_PREF_KEYS) return@forEach
                     val value = settings.get(key)
                     when {
                         // Whole-valued floats (1.0f, 2.0f) serialize via Android's
@@ -1103,7 +919,7 @@ class BackupService @Inject constructor(
             }
         }
 
-        return BackupResult(count, errors)
+        return BackupResult(count, errors, skippedProfiles, vpnProfiles)
     }
 
     /**
@@ -1169,7 +985,7 @@ class BackupService @Inject constructor(
     }
 
     companion object {
-        // v2 (2026-04-21): add tunnels section (WireGuard / Tailscale) and the
+        // v2 (2026-04-21): added the tunnels section (since removed) and the
         // 13 ConnectionProfile fields the v1 schema silently dropped. Files
         // keep the original HAVEN_BACKUP_V1 magic header because the envelope
         // format (AES-GCM wrapper) is unchanged — the version bump only
@@ -1216,37 +1032,46 @@ class BackupService @Inject constructor(
             KnownTlsCert::class.java,
             SshKey::class.java,
             PortForwardRule::class.java,
-            TunnelConfig::class.java,
             WorkspaceProfile::class.java,
             WorkspaceItem::class.java,
             StepCaConfig::class.java,
             SyncProfile::class.java,
-            TotpSecret::class.java,
             AgeIdentityEntity::class.java,
             SshIdentity::class.java,
-            ChatConversation::class.java,
-            ChatMessage::class.java,
+        )
+
+        /**
+         * Profile types of removed features; [import] leaves such profiles out,
+         * as it does USB drive VM profiles.
+         */
+        private val REMOVED_CONNECTION_TYPES = setOf("OPENAI", "TLS", "GUEST", "EMAIL")
+
+        /** Settings of removed features; neither exported nor imported. */
+        private val REMOVED_PREF_KEYS: Set<String> = setOf(
+            "mail_font_scale", "proot_idle_timeout_minutes", "app_window_defs",
+            "app_window_default_resolution", "app_window_default_scale",
+            "custom_desktop_command", "primary_desktop_backend", "last_uml_kind",
+            "last_proot_de", "mail_automation_enabled", "mail_delete_to_bin",
+            "usb_guest_exposure_enabled", "gps_guest_exposure_enabled",
+            "notify_guest_exposure_enabled", "tailscale_discovery_enabled",
+            "wayland_shell_command", "show_linux_vm_card", "show_desktops_card",
+            "gpu_use_venus", "audio_bridge_enabled", "mcp_agent_endpoint_enabled",
+            "last_viewed_agent_audit_timestamp", "require_agent_consent_for_writes",
+            "agent_allow_file_read", "agent_allow_queue_self_message", "mcp_allowed_clients",
+            "mcp_client_token_hashes", "mcp_bypass_consent_clients",
+            "mcp_tunnel_endpoint_profile_id", "mcp_adb_exposed_port", "mcp_wireguard_enabled",
+            "mcp_lan_bind_enabled", "mcp_https_enabled", "mcp_https_cert_generation",
+            "trust_loopback_mcp_clients", "mcp_wireguard_tunnel_config_id",
+            "mcp_allow_new_pairings", "mcp_tunnel_allowed_peers", "mcp_tunnel_tls_mode",
         )
 
         /**
          * Room tables intentionally excluded from portable backups:
-         * - Runtime/audit logs and transfer queues ([ConnectionLog], [AgentAuditEvent],
-         *   [PasteQueueEntry], [ProotInstallLog], [MailWatermark], [MailRuleFiring],
-         *   [MailRulePendingAction]).
-         * - [MailRule]: the mail feature is removed; the unused table is not carried over.
-         * - [StandingPolicy]: the agent consent grants it held are removed; the unused
-         *   table is not carried over.
+         * runtime logs and transfer queues ([ConnectionLog], [PasteQueueEntry]).
          */
         internal val TRANSIENT_OR_DEVICE_SCOPED_ENTITIES: Set<Class<*>> = setOf(
             ConnectionLog::class.java,
-            AgentAuditEvent::class.java,
             PasteQueueEntry::class.java,
-            ProotInstallLog::class.java,
-            MailRule::class.java,
-            MailWatermark::class.java,
-            MailRuleFiring::class.java,
-            MailRulePendingAction::class.java,
-            StandingPolicy::class.java,
         )
     }
 }

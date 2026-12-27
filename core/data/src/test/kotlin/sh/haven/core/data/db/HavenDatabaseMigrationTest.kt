@@ -1,5 +1,9 @@
 package sh.haven.core.data.db
 
+import android.content.ContentValues
+import android.database.Cursor
+import android.database.sqlite.SQLiteDatabase
+import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.room.Room
 import androidx.room.testing.MigrationTestHelper
 import androidx.test.core.app.ApplicationProvider
@@ -73,6 +77,7 @@ class HavenDatabaseMigrationTest {
                 HavenDatabase.MIGRATION_96_97,
                 HavenDatabase.MIGRATION_97_98,
                 HavenDatabase.MIGRATION_98_99,
+                HavenDatabase.MIGRATION_99_100,
             )
             .build()
 
@@ -116,6 +121,7 @@ class HavenDatabaseMigrationTest {
                 HavenDatabase.MIGRATION_96_97,
                 HavenDatabase.MIGRATION_97_98,
                 HavenDatabase.MIGRATION_98_99,
+                HavenDatabase.MIGRATION_99_100,
             )
             .build()
 
@@ -174,6 +180,7 @@ class HavenDatabaseMigrationTest {
                 HavenDatabase.MIGRATION_96_97,
                 HavenDatabase.MIGRATION_97_98,
                 HavenDatabase.MIGRATION_98_99,
+                HavenDatabase.MIGRATION_99_100,
             )
             .build()
 
@@ -268,6 +275,7 @@ class HavenDatabaseMigrationTest {
                 HavenDatabase.MIGRATION_96_97,
                 HavenDatabase.MIGRATION_97_98,
                 HavenDatabase.MIGRATION_98_99,
+                HavenDatabase.MIGRATION_99_100,
             )
             .build()
 
@@ -292,7 +300,7 @@ class HavenDatabaseMigrationTest {
                         "localShellMode", "localShellRoot", "localWorkingDir",
                         "localColorPrompt", "localCustomPs1", "localShellCommand",
                         "rdpClipboard", "rdpAudioMode", "rdpSharedFolderUri",
-                        "rdpLocation", "rdpCamera", "rdpMicrophone",
+                        "rdpLocation", "rdpMicrophone",
                         "rdpUseKerberos", "rdpKdcUrl",
                     ),
                 ),
@@ -323,6 +331,7 @@ class HavenDatabaseMigrationTest {
                 HavenDatabase.MIGRATION_96_97,
                 HavenDatabase.MIGRATION_97_98,
                 HavenDatabase.MIGRATION_98_99,
+                HavenDatabase.MIGRATION_99_100,
             )
             .build()
 
@@ -341,7 +350,6 @@ class HavenDatabaseMigrationTest {
                     rdpAudioMode = "PLAY_ON_SERVER",
                     rdpSharedFolderUri = "content://com.android.externalstorage.documents/tree/primary%3ADownload",
                     rdpLocation = true,
-                    rdpCamera = true,
                     rdpMicrophone = true,
                 )
                 dao.upsert(customRdp)
@@ -356,7 +364,6 @@ class HavenDatabaseMigrationTest {
                     loaded?.rdpSharedFolderUri,
                 )
                 assertEquals(true, loaded?.rdpLocation)
-                assertEquals(true, loaded?.rdpCamera)
                 assertEquals(true, loaded?.rdpMicrophone)
 
                 val defaultRdp = sh.haven.core.data.db.entities.ConnectionProfile(
@@ -376,7 +383,6 @@ class HavenDatabaseMigrationTest {
                 )
                 assertEquals(null, loadedDefault?.rdpSharedFolderUri)
                 assertEquals(false, loadedDefault?.rdpLocation)
-                assertEquals(false, loadedDefault?.rdpCamera)
                 assertEquals(false, loadedDefault?.rdpMicrophone)
                 assertEquals(false, loadedDefault?.rdpUseKerberos)
                 assertNull(loadedDefault?.rdpKdcUrl)
@@ -444,6 +450,188 @@ class HavenDatabaseMigrationTest {
         }
     }
 
+    @Test
+    fun `migration 99 to 100 drops removed features and keeps everything else`() {
+        val dbName = "migration-test-99.db"
+        val kept = mutableMapOf<String, List<Map<String, Any?>>>()
+        helper.createDatabase(dbName, 99).apply {
+            seed("connection_groups", "id" to "g1")
+            seed("ssh_keys", "id" to "k1")
+            seed("ssh_identities", "id" to "id1")
+            fun profile(id: String, type: String, vararg values: Pair<String, Any?>) = seed(
+                "connection_profiles",
+                "id" to id, "connectionType" to type, "groupId" to "g1", "keyId" to "k1",
+                "usbDriveSerial" to null, "jumpProfileId" to null, "vncSshProfileId" to null,
+                "rdpSshProfileId" to null, "smbSshProfileId" to null, "spiceSshProfileId" to null,
+                "glkvmSshProfileId" to null, *values,
+            )
+            profile("jump", "SSH")
+            profile(
+                "ssh", "SSH", "jumpProfileId" to "jump", "proxyType" to "SOCKS5",
+                "proxyHost" to "proxy.example", "proxyPort" to 1081,
+            )
+            profile("vnc", "VNC", "vncSshProfileId" to "ssh")
+            profile("rdp", "RDP", "rdpSshProfileId" to "ssh")
+            profile("smb", "SMB", "smbSshProfileId" to "ssh")
+            profile("spice", "SPICE", "spiceSshProfileId" to "ssh")
+            profile("glkvm", "GLKVM", "glkvmSshProfileId" to "ssh")
+            profile("rclone", "RCLONE")
+            profile("proot", "LOCAL", "localShellMode" to "PROOT")
+            profile("local-null", "LOCAL", "localShellMode" to null)
+            profile("shizuku", "LOCAL", "localShellMode" to "SHIZUKU")
+            // Refers to rows that go away.
+            profile(
+                "dangling", "SSH", "jumpProfileId" to "tls", "vncSshProfileId" to "guest",
+                "rdpSshProfileId" to "ai", "smbSshProfileId" to "mail", "spiceSshProfileId" to "usb",
+                "glkvmSshProfileId" to "tls",
+            )
+            profile("ai", "OPENAI")
+            profile("tls", "TLS")
+            profile("guest", "GUEST")
+            profile("mail", "EMAIL")
+            profile("usb", "LOCAL", "usbDriveSerial" to "SER1")
+            listOf("ssh", "tls").forEach {
+                seed("port_forward_rules", "id" to "fwd-$it", "profileId" to it)
+                seed("connection_logs", "profileId" to it)
+            }
+            seed("workspace_profile", "id" to "w1")
+            fun item(id: String, kind: String, profileId: String?) = seed(
+                "workspace_item",
+                "id" to id, "workspaceId" to "w1", "kind" to kind, "connectionProfileId" to profileId,
+            )
+            item("i-ssh", "TERMINAL", "ssh")
+            item("i-wayland", "WAYLAND", null)
+            item("i-guest", "TERMINAL", "guest")
+            listOf(
+                "known_hosts", "known_tls_certs", "paste_queue_entries", "step_ca_configs",
+                "sync_profiles", "age_identities",
+            ).forEach { seed(it) }
+            seed("paste_queue_entries", "sourceProfileId" to "guest")
+            seed("paste_queue_entries", "destProfileId" to "tls")
+            KEPT_TABLES.forEach { kept[it] = rows(it) }
+            close()
+        }
+
+        val db = Room.databaseBuilder(
+            ApplicationProvider.getApplicationContext(),
+            HavenDatabase::class.java,
+            dbName,
+        )
+            .addMigrations(HavenDatabase.MIGRATION_99_100)
+            .build()
+
+        try {
+            val migrated = db.openHelper.writableDatabase
+            assertEquals(100, migrated.version)
+            val tables = migrated.query("SELECT name FROM sqlite_master WHERE type = 'table'").use { c ->
+                buildSet { while (c.moveToNext()) add(c.getString(0)) }
+            }
+            assertEquals(emptySet<String>(), tables.intersect(DROPPED_TABLES))
+
+            val gone = setOf("ai", "tls", "guest", "mail", "usb")
+            val nulled = mapOf(
+                "dangling" to listOf(
+                    "jumpProfileId", "vncSshProfileId", "rdpSshProfileId",
+                    "smbSshProfileId", "spiceSshProfileId", "glkvmSshProfileId",
+                ),
+            )
+            val expected = kept.getValue("connection_profiles")
+                .filter { it["id"] !in gone }
+                .map { row ->
+                    var out = row - DROPPED_COLUMNS
+                    nulled[row["id"]]?.forEach { out = out + (it to null) }
+                    if (row["id"] == "proot" || row["id"] == "local-null") {
+                        out = out + ("localShellMode" to "ANDROID_SHELL")
+                    }
+                    out
+                }
+            assertEquals(expected.byId(), migrated.rows("connection_profiles").byId())
+
+            assertEquals(
+                kept.getValue("port_forward_rules").filter { it["id"] == "fwd-ssh" },
+                migrated.rows("port_forward_rules"),
+            )
+            assertEquals(
+                kept.getValue("connection_logs").filter { it["profileId"] == "ssh" },
+                migrated.rows("connection_logs"),
+            )
+            assertEquals(
+                kept.getValue("workspace_item")
+                    .filter { it["id"] != "i-wayland" }
+                    .map { if (it["id"] == "i-guest") it + ("connectionProfileId" to null) else it }
+                    .byId(),
+                migrated.rows("workspace_item").byId(),
+            )
+            assertEquals(
+                kept.getValue("paste_queue_entries")
+                    .filter { it["sourceProfileId"] !in gone + "guest" && it["destProfileId"] !in gone },
+                migrated.rows("paste_queue_entries"),
+            )
+            val checked = setOf(
+                "connection_profiles", "port_forward_rules", "connection_logs", "workspace_item",
+                "paste_queue_entries",
+            )
+            (KEPT_TABLES - checked)
+                .forEach { assertEquals(it, kept.getValue(it), migrated.rows(it)) }
+            assertTrue(migrated.isDatabaseIntegrityOk)
+            migrated.query("PRAGMA foreign_key_check").use { assertEquals(0, it.count) }
+        } finally {
+            db.close()
+        }
+    }
+
+    /** Inserts a row with a distinct non-default value in every column not named in [values]. */
+    private fun SupportSQLiteDatabase.seed(table: String, vararg values: Pair<String, Any?>) {
+        val given = values.toMap()
+        val row = ContentValues()
+        query("PRAGMA table_info($table)").use { c ->
+            var n = 0
+            while (c.moveToNext()) {
+                n++
+                val name = c.getString(1)
+                val type = c.getString(2)
+                val rowId = type == "INTEGER" && c.getInt(5) > 0
+                val value = if (name in given) {
+                    given[name]
+                } else {
+                    when (type) {
+                        "INTEGER" -> if (rowId) null else 1000 + n
+                        "REAL" -> 0.5
+                        "BLOB" -> byteArrayOf(n.toByte())
+                        else -> "$table-$name"
+                    }
+                }
+                when (value) {
+                    null -> row.putNull(name)
+                    is Int -> row.put(name, value)
+                    is Double -> row.put(name, value)
+                    is ByteArray -> row.put(name, value)
+                    else -> row.put(name, value.toString())
+                }
+            }
+        }
+        insert(table, SQLiteDatabase.CONFLICT_ABORT, row)
+    }
+
+    private fun SupportSQLiteDatabase.rows(table: String): List<Map<String, Any?>> =
+        query("SELECT * FROM $table").use { c ->
+            buildList {
+                while (c.moveToNext()) {
+                    add(
+                        (0 until c.columnCount).associate { i ->
+                            c.getColumnName(i) to when (c.getType(i)) {
+                                Cursor.FIELD_TYPE_NULL -> null
+                                Cursor.FIELD_TYPE_BLOB -> c.getBlob(i).toList()
+                                else -> c.getString(i)
+                            }
+                        },
+                    )
+                }
+            }
+        }
+
+    private fun List<Map<String, Any?>>.byId() = associateBy { it["id"] }
+
     private fun hardwareKey(id: String, alias: String) = sh.haven.core.data.db.entities.SshKey(
         id = id,
         label = id,
@@ -454,4 +642,25 @@ class HavenDatabaseMigrationTest {
         fingerprintSha256 = "SHA256:$id",
         hardwareAlias = alias,
     )
+
+    private companion object {
+        val KEPT_TABLES = setOf(
+            "connection_profiles", "connection_groups", "ssh_keys", "ssh_identities",
+            "port_forward_rules", "connection_logs", "workspace_profile", "workspace_item",
+            "known_hosts", "known_tls_certs", "paste_queue_entries", "step_ca_configs",
+            "sync_profiles", "age_identities",
+        )
+        val DROPPED_TABLES = setOf(
+            "agent_audit_events", "tunnel_configs", "proot_install_log", "totp_secrets",
+            "mail_rules", "mail_watermarks", "mail_rule_firings", "mail_rule_pending_actions",
+            "standing_policies", "chat_conversations", "chat_messages",
+        )
+        val DROPPED_COLUMNS = setOf(
+            "totpConfirmBeforeSend", "rdpCamera", "tunnelConfigId", "usbDriveSerial",
+            "prootDistroId", "mcpEnabled", "emailProvider", "emailServer", "emailSmtpServer",
+            "emailPort", "emailSmtpPort", "emailTls", "emailUsername", "emailPassword",
+            "emailMailboxPassword", "emailAuthMethods", "openaiPathPrefix", "openaiApiKey",
+            "aiProtocol", "aiRouteType", "aiRouteProfileId",
+        )
+    }
 }
