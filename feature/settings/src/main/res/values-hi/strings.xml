@@ -95,8 +95,6 @@
 
     <!-- About section -->
     <string name="settings_about_title">haven-lite के बारे में</string>
-    <string name="settings_support_title">Haven का समर्थन करें</string>
-    <string name="settings_support_subtitle">डेवलपर को कॉफ़ी पिलाएँ</string>
     <string name="settings_version_unknown">अज्ञात</string>
 
     <!-- Lock timeout dialog -->
@@ -187,7 +185,6 @@
     <string name="settings_json_editor_builtin_ids">बिल्ट-इन ID: keyboard, esc, tab, shift, ctrl, alt, arrow_left, arrow_up, arrow_down, arrow_right, home, end, pgup, pgdn, sym_pipe, sym_tilde, sym_slash, sym_dash, sym_underscore, sym_equals, sym_plus, sym_backslash, sym_squote, sym_dquote, sym_semicolon, sym_colon, sym_bang, sym_question, sym_at, sym_hash, sym_dollar, sym_percent, sym_caret, sym_amp, sym_star, sym_lparen, sym_rparen, sym_lbracket, sym_rbracket, sym_lbrace, sym_rbrace, sym_lt, sym_gt, sym_backtick</string>
 
     <!-- Common strings -->
-    <string name="common_support">सहायता</string>
     <string name="common_github">GitHub</string>
     <string name="common_simple">सरल</string>
     <string name="settings_language_title">भाषा</string>
@@ -461,7 +458,6 @@ haven-lite में पहले से संग्रहीत प्रत�
     <string name="settings_update_changelog_dialog_title">%1$s में नया क्या है</string>
     <string name="settings_update_changelog_empty">इस बिल्ड के साथ कोई रिलीज़ नोट शामिल नहीं था।</string>
     <string name="settings_update_open_github_release">रिलीज़ पेज खोलें</string>
-    <string name="settings_update_fdroid_subtitle">F-Droid से इंस्टॉल किया गया — F-Droid पर haven-lite खोलने के लिए टैप करें</string>
     <string name="settings_about_rolling_release">सुधार तैयार होते ही haven-lite रोलिंग रिलीज़ जारी करता है; अपडेट करने से पहले रिलीज़ नोट्स देख लें।</string>
     <string name="settings_update_download_install">डाउनलोड और इंस्टॉल करें</string>
     <string name="settings_update_downloading_pct">डाउनलोड और सत्यापन हो रहा है… %1$d%%</string>

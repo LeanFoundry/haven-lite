@@ -44,7 +44,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.material.icons.filled.DesktopWindows
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.History
@@ -1233,9 +1232,8 @@ fun SettingsScreen(
             onClick = { showUserGuideDialog = true },
         )
         // #578 / #874. Only a copy signed with the GitHub-release key can
-        // install a GitHub release over itself. F-Droid copies link directly to
-        // Haven's F-Droid listing, and self-built copies state why no release
-        // download is offered.
+        // install a GitHub release over itself. Self-built copies state why no
+        // release download is offered.
         when (viewModel.updateChannel) {
             UpdateChecker.Channel.GITHUB_RELEASE -> {
                 SettingsToggleItem(
@@ -1276,16 +1274,6 @@ fun SettingsScreen(
                     },
                 )
             }
-            UpdateChecker.Channel.FDROID -> {
-                SettingsItem(
-                    icon = Icons.Filled.SystemUpdate,
-                    title = stringResource(R.string.settings_update_check_title),
-                    subtitle = stringResource(R.string.settings_update_fdroid_subtitle),
-                    onClick = {
-                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(FDROID_URL)))
-                    },
-                )
-            }
             UpdateChecker.Channel.OTHER -> {
                 SettingsItem(
                     icon = Icons.Filled.SystemUpdate,
@@ -1295,14 +1283,6 @@ fun SettingsScreen(
                 )
             }
         }
-        SettingsItem(
-            icon = Icons.Filled.Favorite,
-            title = stringResource(R.string.settings_support_title),
-            subtitle = stringResource(R.string.settings_support_subtitle),
-            onClick = {
-                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(KOFI_URL)))
-            },
-        )
 
         }
     } // scrollable Column
@@ -1324,9 +1304,6 @@ fun SettingsScreen(
             },
             onOpenGitHub = {
                 context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_URL)))
-            },
-            onOpenKofi = {
-                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(KOFI_URL)))
             },
         )
     }
@@ -2385,8 +2362,6 @@ private fun BackupPasswordDialog(
 }
 
 private const val GITHUB_URL = "https://github.com/LeanFoundry/haven-lite"
-private const val FDROID_URL = "https://f-droid.org/en/packages/sh.haven.app/"
-private const val KOFI_URL = "https://ko-fi.com/glassontin"
 
 @Composable
 private fun UpdateChangelogDialog(
@@ -2505,7 +2480,6 @@ private fun AboutDialog(
     onDismiss: () -> Unit,
     onOpenUserGuide: () -> Unit,
     onOpenGitHub: () -> Unit,
-    onOpenKofi: () -> Unit,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -2547,7 +2521,8 @@ private fun AboutDialog(
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 val libraries = listOf(
-                    "rclone" to "Cloud storage engine (60+ providers) — MIT",
+                    "Haven" to "The app haven-lite is forked from, by GlassHaven (github.com/GlassHaven/Haven) — AGPL-3.0",
+                    "rclone" to "Cloud storage engine (Google Drive, SFTP) — MIT",
                     "IronRDP" to "RDP protocol (Rust/UniFFI) — MIT/Apache-2.0",
                     "JSch" to "SSH/SFTP protocol — BSD",
                     "smbj" to "SMB/CIFS protocol — Apache-2.0",
@@ -2573,9 +2548,6 @@ private fun AboutDialog(
             Row {
                 TextButton(onClick = onOpenUserGuide) {
                     Text(stringResource(R.string.settings_user_guide_title))
-                }
-                TextButton(onClick = onOpenKofi) {
-                    Text(stringResource(R.string.common_support))
                 }
                 TextButton(onClick = onOpenGitHub) {
                     Text(stringResource(R.string.common_github))

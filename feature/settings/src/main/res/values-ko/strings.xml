@@ -103,8 +103,6 @@
 
     <!-- About section -->
     <string name="settings_about_title">haven-lite 정보</string>
-    <string name="settings_support_title">Haven 지원</string>
-    <string name="settings_support_subtitle">개발자에게 커피 후원</string>
     <string name="settings_version_unknown">알 수 없음</string>
 
     <!-- Lock timeout dialog -->
@@ -195,7 +193,6 @@
     <string name="settings_json_editor_builtin_ids">내장 ID: keyboard, esc, tab, shift, ctrl, alt, arrow_left, arrow_up, arrow_down, arrow_right, home, end, pgup, pgdn, insert, delete, sym_pipe, sym_tilde, sym_slash, sym_dash, sym_underscore, sym_equals, sym_plus, sym_backslash, sym_squote, sym_dquote, sym_semicolon, sym_colon, sym_bang, sym_question, sym_at, sym_hash, sym_dollar, sym_percent, sym_caret, sym_amp, sym_star, sym_lparen, sym_rparen, sym_lbracket, sym_rbracket, sym_lbrace, sym_rbrace, sym_lt, sym_gt, sym_backtick</string>
 
     <!-- Common strings -->
-    <string name="common_support">지원</string>
     <string name="common_github">GitHub</string>
     <string name="common_simple">간단</string>
     <string name="settings_section_security_privacy">보안 및 개인정보</string>
@@ -461,7 +458,6 @@ haven-lite에 이미 저장된 모든 개인 키는 다시 가져오거나 생�
     <string name="settings_update_changelog_dialog_title">%1$s의 새로운 기능</string>
     <string name="settings_update_changelog_empty">이 빌드에는 릴리스 노트가 포함되지 않았습니다.</string>
     <string name="settings_update_open_github_release">릴리스 페이지 열기</string>
-    <string name="settings_update_fdroid_subtitle">F-Droid에서 설치됨 — 탭하여 F-Droid에서 haven-lite 열기</string>
     <string name="settings_about_rolling_release">haven-lite는 수정 사항이 반영되는 대로 롤링 릴리스를 배포합니다. 업데이트 전에 릴리스 노트를 확인하세요.</string>
     <string name="settings_update_download_install">다운로드 및 설치</string>
     <string name="settings_update_downloading_pct">다운로드 및 검증 중… %1$d%%</string>

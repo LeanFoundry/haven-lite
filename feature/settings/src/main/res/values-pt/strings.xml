@@ -95,8 +95,6 @@
 
     <!-- About section -->
     <string name="settings_about_title">Sobre o haven-lite</string>
-    <string name="settings_support_title">Apoiar o Haven</string>
-    <string name="settings_support_subtitle">Pague um café para o desenvolvedor</string>
     <string name="settings_version_unknown">desconhecido</string>
 
     <!-- Lock timeout dialog -->
@@ -187,7 +185,6 @@
     <string name="settings_json_editor_builtin_ids">IDs integrados: keyboard, esc, tab, shift, ctrl, alt, arrow_left, arrow_up, arrow_down, arrow_right, home, end, pgup, pgdn, sym_pipe, sym_tilde, sym_slash, sym_dash, sym_underscore, sym_equals, sym_plus, sym_backslash, sym_squote, sym_dquote, sym_semicolon, sym_colon, sym_bang, sym_question, sym_at, sym_hash, sym_dollar, sym_percent, sym_caret, sym_amp, sym_star, sym_lparen, sym_rparen, sym_lbracket, sym_rbracket, sym_lbrace, sym_rbrace, sym_lt, sym_gt, sym_backtick</string>
 
     <!-- Common strings -->
-    <string name="common_support">Suporte</string>
     <string name="common_github">GitHub</string>
     <string name="common_simple">Simples</string>
     <string name="settings_language_title">Idioma</string>
@@ -461,7 +458,6 @@ Cada chave privada já armazenada no haven-lite precisará ser importada ou gera
     <string name="settings_update_changelog_dialog_title">Novidades na %1$s</string>
     <string name="settings_update_changelog_empty">Nenhuma nota de lançamento foi incluída nesta compilação.</string>
     <string name="settings_update_open_github_release">Abrir página da versão</string>
-    <string name="settings_update_fdroid_subtitle">Instalado pelo F-Droid — toque para abrir o haven-lite no F-Droid</string>
     <string name="settings_about_rolling_release">O haven-lite publica versões contínuas à medida que as correções ficam prontas; consulte as notas de lançamento antes de atualizar.</string>
     <string name="settings_update_download_install">Transferir e instalar</string>
     <string name="settings_update_downloading_pct">A transferir e verificar… %1$d%%</string>
