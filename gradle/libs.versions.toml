@@ -41,7 +41,7 @@ orgjson = "20260814"
 # for the USB-serial terminal connection type. JitPack, like jsch.
 usbSerial = "3.11.0"
 # Pure-Java XZ decoder, BSD-licensed. Used by 7z extraction. Tiny (~110KB).
-xz = "1.12"
+xz = "1.13"
 
 [libraries]
 # Compose BOM
