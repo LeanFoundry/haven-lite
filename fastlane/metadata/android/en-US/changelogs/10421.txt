@@ -1,5 +1,0 @@
-- Unwrap multi-row and TUI-clipped URLs via brief off-screen alt-screen rescale on tap/copy.
-- Rotate .prev on remote backup push and block auto-sync from clobbering newer backups.
-- Frame-pace local PTY output with backpressure to stop cat/jq ANRs, and span soft-wrapped rows on selection (#928, thanks DragonXen).
-- Forward local HTTPS MCP over SSH onto a dedicated TUNNELED TLS binder (#926, thanks arslandevpk).
-- Replace Address family buttons with a compact dropdown (#927, thanks Az-1-2).

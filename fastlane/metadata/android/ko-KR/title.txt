@@ -1,1 +1,1 @@
-Haven SSH 클라이언트
+haven-lite

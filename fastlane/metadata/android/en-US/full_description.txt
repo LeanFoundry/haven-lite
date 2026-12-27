@@ -1,60 +1,15 @@
-Haven is an open-source SSH, VNC, RDP, and SFTP client for Android with a native Wayland desktop and cloud storage.
+haven-lite is an Android remote access app: terminals, remote desktops and files. It is a personal fork of Haven by GlassHaven, trimmed to remote access.
 
-Terminal:
-- Full VT100/xterm emulator with Unicode, multiple tabs, and 6 color schemes
-- Session persistence via tmux, zellij, screen, or byobu
-- Mouse mode for TUI apps (vim, htop, mc)
-- Configurable keyboard toolbar with Esc, Ctrl, Alt, arrows, function keys, and custom macros
-- Text selection with word expansion, copy, and clickable URL detection
-- Voice input and autocomplete mode
-- Mosh and Eternal Terminal for roaming and persistent connections
+Features
+• Terminal: SSH, Mosh and Eternal Terminal, USB / Bluetooth / BLE serial consoles, tmux session restore, configurable keyboard toolbar.
+• Desktops: RDP with key capture and device redirection, VNC, SPICE, GLKVM / PiKVM.
+• Files: SFTP/SCP, SMB and Google Drive, copy and move between them, editor, preview, archives, folder sync, DLNA.
+• Connections: port forwarding (-L/-R/-D), jump hosts, SOCKS/HTTP proxies, port knocking and SPA, SSH keys and FIDO2.
+• Reticulum: shell, file transfer and forwarding over a mesh network.
+• USB forwarding: hand a phone-attached USB device to a remote host over USB/IP or usbredir.
+• Security: screen lock, host key verification, encrypted backup, no telemetry.
 
-Native Wayland Desktop:
-- GPU-accelerated labwc compositor running directly on your device
-- Waybar panel, fuzzel app launcher, thunar file manager, mousepad editor
-- Starter Pack addon with Firefox, calculator, image viewer
-- XWayland for X11 app compatibility
-- Multi-desktop management — run multiple desktops simultaneously
-- No root required (PRoot with Alpine Linux)
+Compared with Haven, haven-lite has no AI or agent features, email, VPN tunnels, local Linux system, media conversion, text or code scanning, camera sharing or built-in authenticator. Cloud storage is limited to Google Drive and SFTP.
 
-VNC Remote Desktop:
-- VNC viewer with pinch-to-zoom, pan, and fullscreen mode
-- SSH tunnel support for encrypted connections
-- Touch-to-click with drag gesture support
-
-RDP Remote Desktop:
-- Connect to Windows Remote Desktop, xrdp, and GNOME Remote Desktop
-- Pinch-to-zoom, keyboard with scancode mapping
-- SSH tunnel with auto-connect through saved profiles
-
-Cloud Storage:
-- 60+ providers via rclone — Google Drive, Dropbox, OneDrive, S3, and more
-- OAuth authentication with browser flow
-- Folder sync with filters, bandwidth limits, and dry-run preview
-- Media streaming to VLC via local HTTP server
-- DLNA server for smart TVs and Chromecast
-
-File Transfer:
-- SFTP browser with upload, download, rename, delete, and folder transfer
-- SMB/Windows file share browsing with optional SSH tunnel
-- Cross-filesystem copy between any backends
-
-On-device Linux:
-- PRoot userland: Alpine, Debian, Arch, or Void side-by-side, each with its native package manager
-- Linux Guest (UML): a whole Linux kernel booted as an app process on any arm64 device — real /proc, real block devices, its own network stack, for when syscall emulation isn't enough
-- USB card rescue: a failing SD card's raw device reaches a Linux guest in seconds, ready for ddrescue
-
-Networking:
-- SSH with auto-reconnect, port forwarding, and ProxyJump multi-hop
-- Tailscale peer auto-discovery
-- Reticulum mesh network support via rnsh
-- Network discovery for SSH hosts on local network
-
-Security:
-- SSH key generation (Ed25519, RSA, ECDSA) with encrypted storage
-- FIDO2 hardware key support (ed25519-sk, ecdsa-sk) via NFC or USB
-- Biometric app lock with configurable timeout
-- Connection audit log
-- No ads, no tracking, no data collection
-
-Haven is free and open source (AGPLv3).
+Open source under AGPL-3.0. Built on Haven by GlassHaven and its contributors.
+https://github.com/LeanFoundry/haven-lite

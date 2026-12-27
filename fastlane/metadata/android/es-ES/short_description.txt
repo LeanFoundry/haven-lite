@@ -1,1 +1,1 @@
-Terminal SSH, escritorio Wayland, VNC/RDP, nube y SFTP para Android
+SSH, Mosh, RDP, VNC, SPICE, SFTP y SMB en una app. Sin anuncios ni telemetría.

@@ -1,1 +1,1 @@
-طرفية SSH وسطح مكتب Wayland وVNC/RDP وتخزين سحابي وSFTP لأندرويد
+SSH وMosh وRDP وVNC وSPICE وSFTP وSMB في تطبيق واحد. بلا إعلانات أو تتبّع.

@@ -1,50 +1,15 @@
-Haven ist ein Open-Source-Client für SSH, VNC, RDP und SFTP für Android mit nativem Wayland-Desktop und Cloud-Speicher.
+haven-lite ist eine Android-App für den Fernzugriff: Terminals, entfernte Desktops und Dateien. Sie ist ein persönlicher Fork von Haven (GlassHaven), auf den Fernzugriff reduziert.
 
-Terminal:
-- VT100/xterm-Emulator mit Unicode, mehreren Tabs und 6 Farbschemata
-- Sitzungspersistenz über tmux, zellij, screen oder byobu
-- Mausmodus für TUI-Apps (vim, htop, mc)
-- Konfigurierbare Tastatur-Toolbar mit Esc, Ctrl, Alt, Pfeiltasten, Funktionstasten und benutzerdefinierten Makros
-- Textauswahl mit Worterweiterung, Kopieren und klickbarer URL-Erkennung
-- Spracheingabe und Autovervollständigung
-- Mosh und Eternal Terminal für mobile und dauerhafte Verbindungen
+Funktionen
+• Terminal: SSH, Mosh und Eternal Terminal, serielle Konsolen über USB / Bluetooth / BLE, Wiederherstellung von tmux-Sitzungen, anpassbare Tastaturleiste.
+• Desktops: RDP mit Tastenerfassung und Geräteumleitung, VNC, SPICE, GLKVM / PiKVM.
+• Dateien: SFTP/SCP, SMB und Google Drive, Kopieren und Verschieben dazwischen, Editor, Vorschau, Archive, Ordnersynchronisation, DLNA.
+• Verbindungen: Portweiterleitung (-L/-R/-D), Sprunghosts, SOCKS/HTTP-Proxys, Port-Knocking und SPA, SSH-Schlüssel und FIDO2.
+• Reticulum: Shell, Dateiübertragung und Weiterleitung über ein Mesh-Netzwerk.
+• USB-Weiterleitung: ein am Telefon angeschlossenes USB-Gerät per USB/IP oder usbredir an einen entfernten Rechner übergeben.
+• Sicherheit: Bildschirmsperre, Prüfung der Host-Schlüssel, verschlüsselte Sicherung, keine Telemetrie.
 
-Nativer Wayland-Desktop:
-- GPU-beschleunigter labwc-Compositor direkt auf Ihrem Gerät
-- Waybar-Panel, fuzzel-App-Launcher, thunar-Dateimanager, mousepad-Editor
-- Starter-Paket mit Firefox, Taschenrechner, Bildbetrachter
-- XWayland für X11-App-Kompatibilität
-- Multi-Desktop-Verwaltung — mehrere Desktops gleichzeitig
-- Kein Root erforderlich (PRoot mit Alpine Linux)
+Anders als Haven hat haven-lite keine KI- oder Agentenfunktionen, keine E-Mail, keine VPN-Tunnel, kein lokales Linux, keine Medienkonvertierung, keine Text- oder Code-Erkennung, keine Kamerafreigabe und keinen eingebauten Authenticator. Cloud-Speicher ist auf Google Drive und SFTP beschränkt.
 
-VNC-Remote-Desktop:
-- VNC-Viewer mit Pinch-to-Zoom, Schwenken und Vollbildmodus
-- SSH-Tunnel für verschlüsselte Verbindungen
-
-RDP-Remote-Desktop:
-- Verbindung zu Windows Remote Desktop, xrdp und GNOME Remote Desktop
-- Pinch-to-Zoom, Tastatur mit Scancode-Mapping
-
-Cloud-Speicher:
-- Über 60 Anbieter via rclone — Google Drive, Dropbox, OneDrive, S3 und mehr
-- OAuth-Authentifizierung über den Browser
-- Ordnersynchronisierung mit Filtern und Bandbreitenbegrenzung
-- Medienstreaming zu VLC über lokalen HTTP-Server
-- DLNA-Server für Smart-TVs und Chromecast
-
-Dateiübertragung:
-- SFTP-Browser mit Upload, Download, Umbenennen, Löschen und Ordnerübertragung
-- SMB/Windows-Freigaben mit optionalem SSH-Tunnel
-
-Netzwerk:
-- SSH mit automatischer Wiederverbindung, Portweiterleitung und ProxyJump-Multi-Hop
-- Automatische Tailscale-Peer-Erkennung
-- Reticulum-Mesh-Netzwerk über rnsh
-
-Sicherheit:
-- SSH-Schlüsselgenerierung (Ed25519, RSA, ECDSA) mit verschlüsselter Speicherung
-- FIDO2-Hardwareschlüssel (ed25519-sk, ecdsa-sk) über NFC oder USB
-- Biometrische App-Sperre mit konfigurierbarem Timeout
-- Keine Werbung, kein Tracking, keine Datenerfassung
-
-Haven ist kostenlos und quelloffen (GPLv3).
+Open Source unter AGPL-3.0. Basiert auf Haven von GlassHaven und dessen Mitwirkenden.
+https://github.com/LeanFoundry/haven-lite

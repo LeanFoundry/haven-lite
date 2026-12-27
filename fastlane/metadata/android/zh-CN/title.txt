@@ -1,1 +1,1 @@
-Haven SSH客户端
+haven-lite

@@ -1,1 +1,1 @@
-SSH टर्मिनल, Wayland डेस्कटॉप, VNC/RDP, क्लाउड और SFTP Android के लिए
+SSH, Mosh, RDP, VNC, SPICE, SFTP, SMB एक ऐप में। न विज्ञापन, न टेलीमेट्री।

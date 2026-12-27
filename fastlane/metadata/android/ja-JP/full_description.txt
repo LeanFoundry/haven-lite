@@ -1,50 +1,15 @@
-Havenは、Android向けのオープンソースSSH、VNC、RDP、SFTPクライアントです。ネイティブWaylandデスクトップとクラウドストレージを搭載しています。
+haven-lite は Android 向けのリモートアクセスアプリです。ターミナル、リモートデスクトップ、ファイルを扱えます。GlassHaven の Haven を個人的にフォークし、リモートアクセスに絞ったものです。
 
-ターミナル:
-- Unicode、複数タブ、6つのカラースキームに対応したVT100/xtermエミュレータ
-- tmux、zellij、screen、byobuによるセッション保持
-- TUIアプリ（vim、htop、mc）用マウスモード
-- Esc、Ctrl、Alt、矢印キー、ファンクションキー、カスタムマクロ対応のキーボードツールバー
-- 単語拡張、コピー、URL検出付きテキスト選択
-- 音声入力とオートコンプリート
-- Mosh、Eternal Terminalによるモバイル・持続接続
+機能
+• ターミナル: SSH、Mosh、Eternal Terminal、USB / Bluetooth / BLE シリアルコンソール、tmux セッションの復元、設定可能なキーボードツールバー。
+• デスクトップ: キーキャプチャとデバイスリダイレクトに対応した RDP、VNC、SPICE、GLKVM / PiKVM。
+• ファイル: SFTP/SCP、SMB、Google ドライブ、相互のコピーと移動、エディタ、プレビュー、アーカイブ、フォルダ同期、DLNA。
+• 接続: ポート転送（-L/-R/-D）、踏み台ホスト、SOCKS/HTTP プロキシ、ポートノッキングと SPA、SSH 鍵と FIDO2。
+• Reticulum: メッシュネットワーク上のシェル、ファイル転送、ポート転送。
+• USB 転送: スマートフォンに接続した USB 機器を USB/IP または usbredir でリモートホストに渡します。
+• セキュリティ: 画面ロック、ホスト鍵の検証、暗号化バックアップ、テレメトリなし。
 
-ネイティブWaylandデスクトップ:
-- デバイス上で直接動作するGPUアクセラレーション対応labwcコンポジタ
-- waybarパネル、fuzzelランチャー、thunarファイルマネージャ、mousepadエディタ
-- Firefox、電卓、画像ビューア付きスターターパック
-- X11アプリ互換のXWayland
-- マルチデスクトップ管理 — 複数のデスクトップを同時実行
-- root不要（Alpine Linux搭載PRoot）
+Haven と異なり、haven-lite には AI やエージェント機能、メール、VPN トンネル、ローカル Linux、メディア変換、文字やコードの読み取り、カメラ共有、内蔵認証システムがありません。クラウドストレージは Google ドライブと SFTP のみです。
 
-VNCリモートデスクトップ:
-- ピンチズーム、スクロール、フルスクリーン対応VNCビューア
-- 暗号化接続用SSHトンネル
-
-RDPリモートデスクトップ:
-- Windows Remote Desktop、xrdp、GNOME Remote Desktopに接続
-- ピンチズーム、スキャンコードマッピング対応キーボード
-
-クラウドストレージ:
-- rclone経由で60以上のプロバイダ — Google Drive、Dropbox、OneDrive、S3など
-- ブラウザ経由のOAuth認証
-- フィルタと帯域制限付きフォルダ同期
-- ローカルHTTPサーバー経由でVLCへメディアストリーミング
-- スマートTV・Chromecast向けDLNAサーバー
-
-ファイル転送:
-- アップロード、ダウンロード、リネーム、削除、フォルダ転送対応SFTPブラウザ
-- SSHトンネル対応SMB/Windowsファイル共有
-
-ネットワーク:
-- 自動再接続、ポートフォワーディング、ProxyJumpマルチホップ対応SSH
-- Tailscaleピア自動検出
-- rnsh経由のReticulumメッシュネットワーク
-
-セキュリティ:
-- SSH鍵生成（Ed25519、RSA、ECDSA）と暗号化ストレージ
-- NFC/USB経由のFIDO2ハードウェアキー（ed25519-sk、ecdsa-sk）
-- タイムアウト設定可能な生体認証ロック
-- 広告なし、トラッキングなし、データ収集なし
-
-Havenは無料でオープンソース（GPLv3）です。
+AGPL-3.0 のオープンソースです。GlassHaven とコントリビューターによる Haven を基にしています。
+https://github.com/LeanFoundry/haven-lite

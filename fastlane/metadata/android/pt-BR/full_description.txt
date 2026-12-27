@@ -1,50 +1,15 @@
-Haven é um cliente de código aberto para SSH, VNC, RDP e SFTP para Android com desktop Wayland nativo e armazenamento em nuvem.
+haven-lite é um aplicativo Android de acesso remoto: terminais, desktops remotos e arquivos. É um fork pessoal do Haven, da GlassHaven, reduzido ao acesso remoto.
 
-Terminal:
-- Emulador VT100/xterm com Unicode, múltiplas abas e 6 esquemas de cores
-- Persistência de sessão via tmux, zellij, screen ou byobu
-- Modo mouse para apps TUI (vim, htop, mc)
-- Barra de ferramentas configurável com Esc, Ctrl, Alt, setas, teclas de função e macros
-- Seleção de texto com expansão de palavras, cópia e detecção de URLs
-- Entrada de voz e preenchimento automático
-- Mosh e Eternal Terminal para conexões móveis e persistentes
+Recursos
+• Terminal: SSH, Mosh e Eternal Terminal, consoles seriais USB / Bluetooth / BLE, restauração de sessões tmux, barra de teclado configurável.
+• Desktops: RDP com captura de teclas e redirecionamento de dispositivos, VNC, SPICE, GLKVM / PiKVM.
+• Arquivos: SFTP/SCP, SMB e Google Drive, copiar e mover entre eles, editor, pré-visualização, arquivos compactados, sincronização de pastas, DLNA.
+• Conexões: encaminhamento de portas (-L/-R/-D), hosts de salto, proxies SOCKS/HTTP, port knocking e SPA, chaves SSH e FIDO2.
+• Reticulum: shell, transferência de arquivos e encaminhamento por uma rede mesh.
+• Encaminhamento USB: entregue um dispositivo USB ligado ao telefone a um host remoto via USB/IP ou usbredir.
+• Segurança: bloqueio de tela, verificação de chaves de host, backup criptografado, sem telemetria.
 
-Desktop Wayland nativo:
-- Compositor labwc acelerado por GPU diretamente no seu dispositivo
-- Painel waybar, lançador fuzzel, gerenciador de arquivos thunar, editor mousepad
-- Pacote inicial com Firefox, calculadora, visualizador de imagens
-- XWayland para compatibilidade com apps X11
-- Gerenciamento multi-desktop — execute vários desktops simultaneamente
-- Sem root (PRoot com Alpine Linux)
+Diferente do Haven, o haven-lite não tem recursos de IA ou de agentes, e-mail, túneis VPN, sistema Linux local, conversão de mídia, leitura de texto ou códigos, compartilhamento de câmera nem autenticador embutido. O armazenamento em nuvem se limita a Google Drive e SFTP.
 
-Desktop remoto VNC:
-- Visualizador VNC com pinça para zoom, rolagem e tela cheia
-- Túnel SSH para conexões criptografadas
-
-Desktop remoto RDP:
-- Conexão com Windows Remote Desktop, xrdp e GNOME Remote Desktop
-- Pinça para zoom, teclado com mapeamento de scancodes
-
-Armazenamento em nuvem:
-- Mais de 60 provedores via rclone — Google Drive, Dropbox, OneDrive, S3 e mais
-- Autenticação OAuth pelo navegador
-- Sincronização de pastas com filtros e limites de largura de banda
-- Streaming de mídia para VLC via servidor HTTP local
-- Servidor DLNA para smart TVs e Chromecast
-
-Transferência de arquivos:
-- Navegador SFTP com upload, download, renomear, excluir e transferência de pastas
-- Compartilhamentos SMB/Windows com túnel SSH opcional
-
-Rede:
-- SSH com reconexão automática, encaminhamento de portas e ProxyJump multi-hop
-- Descoberta automática de peers Tailscale
-- Rede mesh Reticulum via rnsh
-
-Segurança:
-- Geração de chaves SSH (Ed25519, RSA, ECDSA) com armazenamento criptografado
-- Chaves hardware FIDO2 (ed25519-sk, ecdsa-sk) via NFC ou USB
-- Bloqueio biométrico com tempo configurável
-- Sem anúncios, sem rastreamento, sem coleta de dados
-
-Haven é gratuito e de código aberto (GPLv3).
+Código aberto sob AGPL-3.0. Baseado no Haven, da GlassHaven e seus colaboradores.
+https://github.com/LeanFoundry/haven-lite

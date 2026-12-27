@@ -1,1 +1,1 @@
-SSH终端、Wayland桌面、VNC/RDP、云存储和SFTP Android客户端
+SSH、Mosh、RDP、VNC、SPICE、SFTP、SMB 合一。无广告，无遥测。

@@ -1,1 +1,0 @@
-• fakeroot / makepkg work in proot distros: SysV IPC (queues, semaphores, shm) now emulated via --sysvipc on all launch paths (#375).

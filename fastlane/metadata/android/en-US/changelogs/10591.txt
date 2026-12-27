@@ -1,1 +1,0 @@
-Share a file from any app into Haven and it is copied into Downloads and opened in the Files tab; name collisions become "name (1).ext" instead of overwriting (#959)

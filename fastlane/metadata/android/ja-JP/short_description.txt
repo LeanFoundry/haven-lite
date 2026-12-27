@@ -1,1 +1,1 @@
-SSHターミナル、Waylandデスクトップ、VNC/RDP、クラウドストレージ、SFTP
+SSH、Mosh、RDP、VNC、SPICE、SFTP、SMB を 1 つに。広告もテレメトリもなし。
