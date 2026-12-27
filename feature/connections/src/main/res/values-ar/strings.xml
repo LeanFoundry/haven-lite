@@ -434,6 +434,7 @@
     <string name="rclone_import_encrypted">هذا الملف هو تهيئة rclone مشفّرة بكلمة مرور. نفّذ \"rclone config show\" على الحاسوب والصق المخرجات المفكوكة التشفير بدلًا منه.</string>
     <string name="rclone_import_already_added">أُضيف بالفعل</string>
     <string name="rclone_import_no_type">بدون نوع</string>
+    <string name="rclone_import_unsupported">غير مدعوم</string>
     <string name="rclone_import_select_count">استيراد %1$d من السجلات البعيدة</string>
     <string name="rclone_import_done">تم استيراد %1$d، وتخطي %2$d، وفشل %3$d.</string>
     <string name="rclone_import_menu">استيراد تهيئة rclone…</string>

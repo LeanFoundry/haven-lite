@@ -434,6 +434,7 @@
     <string name="rclone_import_encrypted">Diese Datei ist eine passwortverschlüsselte rclone-Konfiguration. Führe auf dem Desktop-Rechner \"rclone config show\" aus und füge stattdessen die entschlüsselte Ausgabe ein.</string>
     <string name="rclone_import_already_added">bereits hinzugefügt</string>
     <string name="rclone_import_no_type">kein Typ</string>
+    <string name="rclone_import_unsupported">nicht unterstützt</string>
     <string name="rclone_import_select_count">%1$d Remote(s) importieren</string>
     <string name="rclone_import_done">%1$d importiert, %2$d übersprungen, %3$d fehlgeschlagen.</string>
     <string name="rclone_import_menu">rclone-Konfiguration importieren…</string>

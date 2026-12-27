@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import sh.haven.core.rclone.ParsedRemote
+import sh.haven.core.rclone.RCLONE_PROVIDERS
 
 /**
  * Imports remotes from a Linux `rclone.conf` so the user doesn't reconfigure
@@ -215,7 +216,7 @@ private fun SelectRemotes(
     // unchecked by default while keeping their checkboxes enabled for overwrite (#839).
     val checked = remember(loaded) {
         mutableStateMapOf<String, Boolean>().apply {
-            loaded.remotes.forEach { put(it.name, it.type.isNotBlank() && it.name !in loaded.existing) }
+            loaded.remotes.forEach { put(it.name, it.type in RCLONE_PROVIDERS && it.name !in loaded.existing) }
         }
     }
     Column {
@@ -223,8 +224,10 @@ private fun SelectRemotes(
             val already = remote.name in loaded.existing
             val orphaned = remote.name in loaded.orphaned
             val noType = remote.type.isBlank()
+            val supported = remote.type in RCLONE_PROVIDERS
             val sub = when {
                 noType -> stringResource(R.string.rclone_import_no_type)
+                !supported -> "${remote.type} · ${stringResource(R.string.rclone_import_unsupported)}"
                 already -> "${remote.type} · ${stringResource(R.string.rclone_import_already_added_overwrite)}"
                 orphaned -> "${remote.type} · ${stringResource(R.string.rclone_import_orphaned_repair)}"
                 else -> remote.type
@@ -232,8 +235,8 @@ private fun SelectRemotes(
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Checkbox(
                     checked = checked[remote.name] == true,
-                    onCheckedChange = if (noType) null else { v -> checked[remote.name] = v },
-                    enabled = !noType,
+                    onCheckedChange = if (!supported) null else { v -> checked[remote.name] = v },
+                    enabled = supported,
                 )
                 Column(Modifier.padding(start = 4.dp)) {
                     Text(remote.name, style = MaterialTheme.typography.bodyMedium)

@@ -426,6 +426,7 @@
     <string name="rclone_import_encrypted">이 파일은 비밀번호로 암호화된 rclone 구성입니다. 데스크톱에서 “rclone config show”를 실행한 뒤 복호화된 출력을 붙여넣으세요.</string>
     <string name="rclone_import_already_added">이미 추가됨</string>
     <string name="rclone_import_no_type">유형 없음</string>
+    <string name="rclone_import_unsupported">지원되지 않음</string>
     <string name="rclone_import_select_count">원격 %1$d개 가져오기</string>
     <string name="rclone_import_done">가져옴 %1$d개, 건너뜀 %2$d개, 실패 %3$d개.</string>
     <string name="rclone_import_menu">rclone 구성 가져오기…</string>

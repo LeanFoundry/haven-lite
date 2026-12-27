@@ -397,6 +397,7 @@
     <string name="rclone_import_encrypted">That file is a password-encrypted rclone config. Run \"rclone config show\" on the desktop and paste the decrypted output instead.</string>
     <string name="rclone_import_already_added">already added</string>
     <string name="rclone_import_no_type">no type</string>
+    <string name="rclone_import_unsupported">not supported</string>
     <string name="rclone_import_select_count">Import %1$d remote(s)</string>
     <string name="rclone_import_done">Imported %1$d, skipped %2$d, failed %3$d.</string>
     <string name="rclone_import_menu">Import rclone config…</string>

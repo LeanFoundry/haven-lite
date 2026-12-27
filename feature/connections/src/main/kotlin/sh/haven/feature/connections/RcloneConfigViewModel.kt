@@ -13,6 +13,7 @@ import sh.haven.core.data.db.entities.ConnectionProfile
 import sh.haven.core.data.repository.ConnectionRepository
 import sh.haven.core.rclone.ParsedRemote
 import sh.haven.core.rclone.ProviderOption
+import sh.haven.core.rclone.RCLONE_PROVIDERS
 import sh.haven.core.rclone.RcloneClient
 import sh.haven.core.rclone.RcloneConfigParseResult
 import sh.haven.core.rclone.RcloneConfigParser
@@ -23,8 +24,7 @@ import javax.inject.Inject
  * Drives credential entry for NON-OAuth rclone providers (#181). OAuth
  * providers (see [sh.haven.core.rclone.RCLONE_OAUTH_PROVIDERS]) obtain their
  * token via the browser flow on connect and need no fields here; everything
- * else (Filen, s3, b2, mega, sftp, webdav, ftp) declares required config
- * options that this view-model surfaces and then writes via `config/create`.
+ * else (SFTP) declares required config options that this view-model surfaces and then writes via `config/create`.
  *
  * Kept separate from the heavyweight ConnectionsViewModel so the editor can
  * `hiltViewModel()` it cheaply (mirrors how the Cloudflare fields use
@@ -230,6 +230,10 @@ class RcloneConfigViewModel @Inject constructor(
 
                 for (remote in selected) {
                     if (remote.type.isBlank()) { skipped += remote.name; continue }
+                    if (remote.type !in RCLONE_PROVIDERS) {
+                        failed[remote.name] = "'${remote.type}' storage is not supported"
+                        continue
+                    }
                     val hadConfig = remote.name in existingRemotes
                     val priorConfig = if (hadConfig) {
                         runCatching { rcloneClient.getRemoteConfig(remote.name) }.getOrNull()

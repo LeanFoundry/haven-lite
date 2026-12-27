@@ -434,6 +434,7 @@
     <string name="rclone_import_encrypted">このファイルはパスワードで暗号化された rclone 設定です。デスクトップで「rclone config show」を実行し、復号された出力を貼り付けてください。</string>
     <string name="rclone_import_already_added">追加済み</string>
     <string name="rclone_import_no_type">タイプなし</string>
+    <string name="rclone_import_unsupported">未対応</string>
     <string name="rclone_import_select_count">%1$d 件のリモートをインポート</string>
     <string name="rclone_import_done">インポート %1$d 件、スキップ %2$d 件、失敗 %3$d 件。</string>
     <string name="rclone_import_menu">rclone 設定をインポート…</string>

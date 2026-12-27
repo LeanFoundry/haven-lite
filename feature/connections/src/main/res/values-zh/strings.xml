@@ -432,6 +432,7 @@
     <string name="rclone_import_encrypted">该文件是使用密码加密的 rclone 配置。请在桌面端运行 “rclone config show”，然后粘贴解密后的输出。</string>
     <string name="rclone_import_already_added">已添加</string>
     <string name="rclone_import_no_type">无类型</string>
+    <string name="rclone_import_unsupported">不支持</string>
     <string name="rclone_import_select_count">导入 %1$d 个远程</string>
     <string name="rclone_import_done">已导入 %1$d 个，跳过 %2$d 个，失败 %3$d 个。</string>
     <string name="rclone_import_menu">导入 rclone 配置…</string>

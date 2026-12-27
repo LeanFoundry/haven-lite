@@ -21,7 +21,10 @@ import (
 	"github.com/rclone/rclone/vfs/vfscommon"
 
 	// Import rclone backends and operations so their RC methods get registered.
-	_ "github.com/rclone/rclone/backend/all"
+	// Only these backends: see TestOnlySupportedBackendsAreLinked.
+	_ "github.com/rclone/rclone/backend/drive"
+	_ "github.com/rclone/rclone/backend/local"
+	_ "github.com/rclone/rclone/backend/sftp"
 	_ "github.com/rclone/rclone/cmd/serve/dlna"
 	_ "github.com/rclone/rclone/fs/operations"
 	_ "github.com/rclone/rclone/fs/sync"

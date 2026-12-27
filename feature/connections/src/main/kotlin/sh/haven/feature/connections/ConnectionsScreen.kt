@@ -154,6 +154,7 @@ import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import sh.haven.core.data.db.entities.ConnectionGroup
 import sh.haven.core.data.db.entities.ConnectionProfile
+import sh.haven.core.rclone.RCLONE_PROVIDERS
 import sh.haven.core.ssh.SshSessionManager
 
 /** Profile group colors — matches TAB_GROUP_COLORS in TerminalScreen. */
@@ -2182,20 +2183,9 @@ private fun ConnectionTreeItem(
                     } else if (profile.isReticulum) {
                         Text("RNS: ${profile.destinationHash?.take(12) ?: ""}... via ${profile.reticulumHost}:${profile.reticulumPort}")
                     } else if (profile.isRclone) {
-                        val providerLabel = when (profile.rcloneProvider) {
-                            "drive" -> "Google Drive"
-                            "dropbox" -> "Dropbox"
-                            "onedrive" -> "OneDrive"
-                            "s3" -> "Amazon S3"
-                            "b2" -> "Backblaze B2"
-                            "sftp" -> "SFTP (rclone)"
-                            "webdav" -> "WebDAV"
-                            "ftp" -> "FTP"
-                            "mega" -> "MEGA"
-                            "pcloud" -> "pCloud"
-                            "box" -> "Box"
-                            else -> profile.rcloneProvider ?: stringResource(R.string.connections_rclone_provider_cloud)
-                        }
+                        val providerLabel = RCLONE_PROVIDERS[profile.rcloneProvider]
+                            ?: profile.rcloneProvider
+                            ?: stringResource(R.string.connections_rclone_provider_cloud)
                         Text("$providerLabel \u2022 ${profile.rcloneRemoteName ?: ""}")
                     } else if (profile.isTelnet) {
                         Text("Telnet \u2022 ${profile.host}:${profile.port}")
@@ -2392,7 +2382,7 @@ private fun ConnectionTreeItem(
                 )
             }
             if (profile.isRclone) {
-                // For OAuth rclone providers (gdrive, dropbox, onedrive…)
+                // For OAuth rclone providers (Google Drive)
                 // tokens go stale and the rclone backend silently fails
                 // to refresh, leaving Haven unable to connect. This
                 // forces a fresh OAuth flow without the user needing

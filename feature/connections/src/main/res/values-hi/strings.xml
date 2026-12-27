@@ -434,6 +434,7 @@
     <string name="rclone_import_encrypted">वह फ़ाइल पासवर्ड-एन्क्रिप्टेड rclone कॉन्फ़िग है। डेस्कटॉप पर \"rclone config show\" चलाएँ और उसकी डिक्रिप्टेड आउटपुट पेस्ट करें।</string>
     <string name="rclone_import_already_added">पहले से जोड़ा गया</string>
     <string name="rclone_import_no_type">कोई प्रकार नहीं</string>
+    <string name="rclone_import_unsupported">समर्थित नहीं</string>
     <string name="rclone_import_select_count">%1$d रिमोट आयात करें</string>
     <string name="rclone_import_done">%1$d आयात हुए, %2$d छोड़े गए, %3$d विफल।</string>
     <string name="rclone_import_menu">rclone कॉन्फ़िग आयात करें…</string>

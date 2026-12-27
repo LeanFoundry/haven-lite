@@ -116,8 +116,8 @@ class RcloneConfigViewModelTest {
 
         viewModel.importRemotes(
             listOf(
-                ParsedRemote("orphan", "s3", mapOf("provider" to "AWS")),
-                ParsedRemote("active", "s3", mapOf("provider" to "Cloudflare")),
+                ParsedRemote("orphan", "sftp", mapOf("host" to "a")),
+                ParsedRemote("active", "sftp", mapOf("host" to "b")),
             ),
         )
 
@@ -139,13 +139,34 @@ class RcloneConfigViewModelTest {
 
         val orphanSaved = savedProfiles.first { it.rcloneRemoteName == "orphan" }
         assertEquals("RCLONE", orphanSaved.connectionType)
-        assertEquals("s3", orphanSaved.rcloneProvider)
+        assertEquals("sftp", orphanSaved.rcloneProvider)
 
         val activeSaved = savedProfiles.first { it.rcloneRemoteName == "active" }
         assertEquals("keep-id", activeSaved.id)
         assertEquals("Custom Label", activeSaved.label)
         assertEquals(3, activeSaved.colorTag)
-        assertEquals("s3", activeSaved.rcloneProvider)
+        assertEquals("sftp", activeSaved.rcloneProvider)
+    }
+
+    @Test
+    fun `importRemotes refuses storage types the app does not carry`() = runTest {
+        coEvery { connectionRepository.getAll() } returns emptyList()
+        every { rcloneClient.listRemotes() } returns listOf("bucket")
+
+        viewModel.importRemotes(listOf(ParsedRemote("bucket", "s3", mapOf("provider" to "AWS"))))
+
+        val deadline = System.currentTimeMillis() + 3_000
+        while (viewModel.importState.value !is RcloneConfigViewModel.ImportState.Done &&
+            System.currentTimeMillis() < deadline
+        ) {
+            Thread.sleep(10)
+        }
+
+        val done = viewModel.importState.value as RcloneConfigViewModel.ImportState.Done
+        assertTrue(done.created.isEmpty())
+        assertEquals("'s3' storage is not supported", done.failed["bucket"])
+        verify(exactly = 0) { rcloneClient.deleteRemote(any()) }
+        coVerify(exactly = 0) { connectionRepository.save(any()) }
     }
 
     @Test

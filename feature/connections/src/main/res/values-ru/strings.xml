@@ -434,6 +434,7 @@
     <string name="rclone_import_encrypted">Этот файл — конфигурация rclone, зашифрованная паролем. Выполните \"rclone config show\" на компьютере и вставьте расшифрованный вывод.</string>
     <string name="rclone_import_already_added">уже добавлен</string>
     <string name="rclone_import_no_type">без типа</string>
+    <string name="rclone_import_unsupported">не поддерживается</string>
     <string name="rclone_import_select_count">Импортировать хранилища (%1$d)</string>
     <string name="rclone_import_done">Импортировано: %1$d, пропущено: %2$d, с ошибкой: %3$d.</string>
     <string name="rclone_import_menu">Импорт конфигурации rclone…</string>

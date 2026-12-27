@@ -1,17 +1,25 @@
 package sh.haven.core.rclone
 
 /**
+ * The storage providers the app offers, by rclone name. The native library
+ * links only these backends (see rclone-android/go/rcbridge.go).
+ */
+val RCLONE_PROVIDERS: Map<String, String> = linkedMapOf(
+    "drive" to "Google Drive",
+    "sftp" to "SFTP",
+)
+
+/**
  * rclone providers Haven configures via the OAuth browser flow — the token is
  * obtained interactively, with no credentials typed up front. Every other
  * provider is treated as a CREDENTIALS provider: its required options are
- * collected in the connection editor and written via `config/create` (#181,
- * e.g. Filen needs email/password/api_key; also unblocks s3/b2/mega/sftp/…).
+ * collected in the connection editor and written via `config/create` (#181).
  */
-val RCLONE_OAUTH_PROVIDERS: Set<String> = setOf("drive", "dropbox", "onedrive", "box", "pcloud")
+val RCLONE_OAUTH_PROVIDERS: Set<String> = setOf("drive")
 
-/** Metadata about an rclone storage provider (e.g. Google Drive, S3). */
+/** Metadata about an rclone storage provider (e.g. Google Drive, SFTP). */
 data class ProviderInfo(
-    /** Internal name, e.g. "drive", "s3", "dropbox". */
+    /** Internal name, e.g. "drive", "sftp". */
     val name: String,
     /** Human-readable description. */
     val description: String,

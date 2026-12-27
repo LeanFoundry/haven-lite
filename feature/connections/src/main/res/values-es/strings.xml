@@ -434,6 +434,7 @@
     <string name="rclone_import_encrypted">Ese archivo es una configuración de rclone cifrada con contraseña. Ejecuta \"rclone config show\" en el ordenador y pega la salida descifrada en su lugar.</string>
     <string name="rclone_import_already_added">ya añadido</string>
     <string name="rclone_import_no_type">sin tipo</string>
+    <string name="rclone_import_unsupported">no compatible</string>
     <string name="rclone_import_select_count">Importar %1$d remoto(s)</string>
     <string name="rclone_import_done">%1$d importados, %2$d omitidos, %3$d fallidos.</string>
     <string name="rclone_import_menu">Importar configuración de rclone…</string>

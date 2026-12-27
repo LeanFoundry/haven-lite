@@ -94,6 +94,7 @@ import sh.haven.core.data.NativeFeatures
 import sh.haven.core.data.db.entities.ConnectionProfile
 import sh.haven.core.data.preferences.UserPreferencesRepository
 import sh.haven.core.rclone.RCLONE_OAUTH_PROVIDERS
+import sh.haven.core.rclone.RCLONE_PROVIDERS
 import sh.haven.core.knock.KnockSequence
 import sh.haven.core.spa.SpaConfig
 import sh.haven.core.ssh.LegacyHostKeyFallback
@@ -1492,27 +1493,13 @@ fun ConnectionEditDialog(
                         }
                         Spacer(Modifier.height(4.dp))
                     }
-                    val providerOptions = listOf(
-                        "drive" to "Google Drive",
-                        "dropbox" to "Dropbox",
-                        "onedrive" to "Microsoft OneDrive",
-                        "s3" to "Amazon S3 / Compatible",
-                        "b2" to "Backblaze B2",
-                        "sftp" to "SFTP (remote)",
-                        "webdav" to "WebDAV",
-                        "ftp" to "FTP",
-                        "mega" to "MEGA",
-                        "pcloud" to "pCloud",
-                        "box" to "Box",
-                        "filen" to "Filen",
-                    )
                     var providerExpanded by remember { mutableStateOf(false) }
                     ExposedDropdownMenuBox(
                         expanded = providerExpanded,
                         onExpandedChange = { providerExpanded = it },
                     ) {
                         OutlinedTextField(
-                            value = providerOptions.firstOrNull { it.first == rcloneProvider }?.second
+                            value = RCLONE_PROVIDERS[rcloneProvider]
                                 ?: rcloneProvider.ifEmpty { stringResource(R.string.connections_dropdown_select_provider) },
                             onValueChange = {},
                             readOnly = true,
@@ -1526,7 +1513,7 @@ fun ConnectionEditDialog(
                             expanded = providerExpanded,
                             onDismissRequest = { providerExpanded = false },
                         ) {
-                            providerOptions.forEach { (value, displayLabel) ->
+                            RCLONE_PROVIDERS.forEach { (value, displayLabel) ->
                                 DropdownMenuItem(
                                     text = { Text(displayLabel) },
                                     onClick = {
@@ -1547,7 +1534,7 @@ fun ConnectionEditDialog(
                     }
                     Spacer(Modifier.height(4.dp))
                     if (rcloneProvider.isBlank() || rcloneProvider in RCLONE_OAUTH_PROVIDERS) {
-                        // OAuth providers (Drive/Dropbox/…) authenticate via the
+                        // OAuth providers (Google Drive) authenticate via the
                         // browser flow on first connect — no fields to fill here.
                         Text(
                             stringResource(R.string.connections_helper_rclone_signin),
@@ -1555,7 +1542,7 @@ fun ConnectionEditDialog(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     } else {
-                        // Non-OAuth providers (Filen, s3, b2, mega, sftp, …):
+                        // Non-OAuth providers (SFTP):
                         // collect the rclone-declared required fields and write
                         // the remote via config/create (#181).
                         val rcloneCfgVm: RcloneConfigViewModel = hiltViewModel()
@@ -4213,19 +4200,7 @@ fun ConnectionEditDialog(
                                 username = "",
                             )).copy(
                                 label = label.ifBlank {
-                                    val providerLabel = when (rcloneProvider) {
-                                        "drive" -> "Google Drive"
-                                        "dropbox" -> "Dropbox"
-                                        "onedrive" -> "OneDrive"
-                                        "s3" -> "Amazon S3"
-                                        "b2" -> "Backblaze B2"
-                                        "mega" -> "MEGA"
-                                        "pcloud" -> "pCloud"
-                                        "box" -> "Box"
-                                        "filen" -> "Filen"
-                                        else -> rcloneProvider
-                                    }
-                                    providerLabel
+                                    RCLONE_PROVIDERS[rcloneProvider] ?: rcloneProvider
                                 },
                                 host = "",
                                 port = 0,

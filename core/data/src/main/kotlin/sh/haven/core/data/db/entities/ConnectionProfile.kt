@@ -220,7 +220,7 @@ data class ConnectionProfile @Ignore constructor(
     val disableAltScreen: Boolean = false,
     /** rclone remote name (e.g. "gdrive"). */
     val rcloneRemoteName: String? = null,
-    /** rclone provider type (e.g. "drive", "s3", "dropbox"). */
+    /** rclone provider type ("drive" or "sftp"). */
     val rcloneProvider: String? = null,
     /**
      * Embedded email (#EMAIL). Selects engine + auth chain: "proton" (Go
