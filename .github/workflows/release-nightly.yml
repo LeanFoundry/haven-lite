@@ -71,7 +71,11 @@ jobs:
       abi: ${{ matrix.abi }}
       variant: ${{ matrix.variant }}
       ref: ${{ needs.plan.outputs.tag }}
-    secrets: inherit
+    secrets:
+      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
 
   append:
     needs: [plan, build]
@@ -98,7 +102,6 @@ jobs:
         with:
           subject-path: |
             release/**/*.apk
-            release/**/*.aab
       - name: Append assets + regenerate SHA256SUMS
         env:
           GH_TOKEN: ${{ github.token }}
@@ -106,7 +109,7 @@ jobs:
         run: |
           set -euo pipefail
           # Upload the new rare-ABI assets to the existing release.
-          find release -type f \( -name '*.apk' -o -name '*.aab' \) -print0 \
+          find release -type f -name '*.apk' -print0 \
             | xargs -0 gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber
           # Merge the existing manifest with the new hashes: keep arm64 lines,
           # replace any prior armv7/x64 lines with the freshly built ones.
@@ -114,7 +117,7 @@ jobs:
           python3 - <<'PY'
           import hashlib, os, glob
           new = {}
-          for f in glob.glob("release/**/*.apk", recursive=True) + glob.glob("release/**/*.aab", recursive=True):
+          for f in glob.glob("release/**/*.apk", recursive=True):
               h = hashlib.sha256(open(f, "rb").read()).hexdigest()
               new[os.path.basename(f)] = h
           kept = []

@@ -95,8 +95,8 @@ jobs:
   # arm64 builds immediately on tag — the dominant ABI (~80% of downloads).
   # armv7/x64 are filled nightly by release-nightly.yml for the latest tag,
   # so the common-case publish is not hostage to rare-ABI flakes and fewer
-  # parallel jobs run per release. The per-ABI build (full APK+AAB, terminal
-  # APK, storage APK, with the daemon-restart memory pattern) lives in
+  # parallel jobs run per release. The per-ABI build (full, terminal
+  # and storage APKs, with the daemon-restart memory pattern) lives in
   # build-release-abi.yml, shared with the nightly workflow.
   build:
     needs: [verify-ci, test]
@@ -112,7 +112,11 @@ jobs:
     with:
       abi: ${{ matrix.abi }}
       variant: ${{ matrix.variant }}
-    secrets: inherit
+    secrets:
+      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
 
   # Aggregate both ABIs onto a single GitHub release. Splitting this from
   # build lets the per-ABI jobs run in parallel while the release step
@@ -163,19 +167,18 @@ jobs:
         with:
           subject-path: |
             release/**/*.apk
-            release/**/*.aab
       # Publish a flat checksum manifest alongside the assets (asset names are
       # basenames once on the release, so the manifest uses basenames too).
       - name: Generate SHA256SUMS
         run: |
           : > SHA256SUMS
-          find release -type f \( -name '*.apk' -o -name '*.aab' \) | sort | while read -r f; do
+          find release -type f -name '*.apk' | sort | while read -r f; do
             printf '%s  %s\n' "$(sha256sum "$f" | cut -d' ' -f1)" "$(basename "$f")" >> SHA256SUMS
           done
           cat SHA256SUMS
       # The notes for this tag must already exist in CHANGELOG.md (CI lint
       # enforces it at version-bump time). Extract that section as the release
-      # body; generate_release_notes still appends the "Full Changelog" link.
+      # body.
       - name: Extract release notes from CHANGELOG.md
         run: ./scripts/check-changelog.sh extract "${GITHUB_REF_NAME}" > RELEASE_NOTES.md
       # #514: someone asked what the "terminal" APKs are, which means the release
@@ -215,8 +218,6 @@ jobs:
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60  # v3.0.5
         with:
           body_path: RELEASE_NOTES.md
-          generate_release_notes: true
           files: |
             release/**/*.apk
-            release/**/*.aab
             SHA256SUMS

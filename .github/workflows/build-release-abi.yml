@@ -1,6 +1,6 @@
 name: Build release ABI
 
-# Reusable per-ABI release build (full APK+AAB, terminal APK, storage APK).
+# Reusable per-ABI release build (full, terminal and storage APKs).
 # Called by release.yml (arm64, on tag) and release-nightly.yml (armv7/x64,
 # nightly for the latest tag). Extracted so the complex sequential-flavour
 # build with its daemon-restart memory pattern lives in exactly one place.
@@ -17,6 +17,15 @@ on:
         required: false
         type: string
         default: ''
+    secrets:
+      KEYSTORE_BASE64:
+        required: true
+      KEYSTORE_PASSWORD:
+        required: true
+      KEY_ALIAS:
+        required: true
+      KEY_PASSWORD:
+        required: true
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
@@ -42,14 +51,14 @@ jobs:
         run: printf '%s' "$KEYSTORE_BASE64" | base64 -d > haven-release.jks
       # The three flavours run as SEQUENTIAL Gradle invocations, not one.
       # With both in a single invocation, the terminal flavour's R8 ran
-      # concurrently with the full flavour's bundling/signing, and that
+      # concurrently with the full flavour's packaging/signing, and that
       # overlap is where both armv7 host-OOM deaths sat (MEMSAMPLE showed
-      # 15.2G used of ~16G, 625M available at the kill). One R8/bundle
+      # 15.2G used of ~16G, 625M available at the kill). One R8
       # peak at a time keeps the host inside its memory.
       # The MEMSAMPLE loop prints host memory every 30s alongside the Gradle
       # output, so an evicted runner leaves the ground truth in the log up to
       # the moment of death.
-      - name: Build signed APK + AAB (${{ inputs.abi }})
+      - name: Build signed APKs (${{ inputs.abi }})
         run: |
           ( while true; do
               echo "MEMSAMPLE $(date -u +%H:%M:%S) $(free -m | awk '/^Mem:/{print "used="$3"M avail="$7"M"}')"
@@ -67,24 +76,10 @@ jobs:
             -Pkotlin.compiler.execution.strategy=in-process
           rc=$?
           if [ "$rc" = "0" ]; then
-            # Restart the daemons before the bundle. A Gradle daemon never
-            # returns grown heap to the OS, so after assemble the host sat at
-            # ~15.5G used and the full flavour's packageBundle ran on top of
-            # it. A fresh daemon starts small and the bundle work is
-            # up-to-date-checked against assemble's outputs, so minify does
-            # not re-run. The Kotlin daemon outlives --stop on its own idle
-            # timer, so it is killed explicitly.
-            ./gradlew --stop
-            pkill -f KotlinCompileDaemon || true
-            sleep 5
-            ./gradlew :app:bundle${{ inputs.variant }}FullRelease \
-              -Dorg.gradle.jvmargs="-Xmx8192m -Dfile.encoding=UTF-8" \
-              -PtargetAbi=${{ inputs.abi }} -PnoLintVital
-            rc=$?
-          fi
-          if [ "$rc" = "0" ]; then
-            # Same daemon restart between the flavours: a fresh daemon starts
-            # small and the terminal flavour compiles mostly from cache.
+            # Restart the daemons between the flavours: a Gradle daemon never
+            # returns grown heap to the OS, and a fresh one starts small. The
+            # terminal flavour compiles mostly from cache. The Kotlin daemon
+            # outlives --stop on its own idle timer, so it is killed explicitly.
             ./gradlew --stop
             pkill -f KotlinCompileDaemon || true
             sleep 5
@@ -110,6 +105,17 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+      # Every APK must carry the certificate README.md publishes; without the
+      # signing secrets Gradle would still produce an APK users can't update to.
+      - name: Assert the APKs are signed with the release certificate
+        run: |
+          want=$(grep -oE '([0-9A-F]{2}:){31}[0-9A-F]{2}' README.md | tr -d ':' | tr 'A-F' 'a-f')
+          apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          for apk in app/build/outputs/apk/${{ inputs.abi }}*/release/*.apk; do
+            got=$("$apksigner" verify --print-certs "$apk" | sed -n 's/.*certificate SHA-256 digest: //p')
+            echo "$(basename "$apk") certificate SHA-256 digest: $got"
+            [ "$got" = "$want" ]
+          done
       # R8 reflective-class survival check — ABI-agnostic (inspects the R8
       # mapping), so run it once on arm64.
       - name: Assert reflectively-loaded classes survived R8
@@ -128,6 +134,5 @@ jobs:
             app/build/outputs/apk/${{ inputs.abi }}Full/release/haven-*-release.apk
             app/build/outputs/apk/${{ inputs.abi }}Terminal/release/haven-*-terminal-release.apk
             app/build/outputs/apk/${{ inputs.abi }}Storage/release/haven-*-storage-release.apk
-            app/build/outputs/bundle/${{ inputs.abi }}FullRelease/*.aab
           if-no-files-found: error
           retention-days: 7
