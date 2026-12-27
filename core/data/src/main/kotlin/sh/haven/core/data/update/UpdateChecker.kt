@@ -41,8 +41,8 @@ private const val GITHUB_RELEASE_SIGNER_SHA256 =
 private const val FDROID_SIGNER_SHA256 =
     "ea05a89431961b8ac53c36725452673c2be1c2d7b6e48771617b974e6092b332"
 
-private const val LATEST_RELEASE_API =
-    "https://api.github.com/repos/GlassHaven/Haven/releases/latest"
+internal const val LATEST_RELEASE_API =
+    "https://api.github.com/repos/LeanFoundry/haven-lite/releases/latest"
 
 /** Enough for the release JSON; a redirected or hostile reply cannot fill memory. */
 private const val MAX_RESPONSE_BYTES = 512 * 1024
@@ -55,8 +55,7 @@ private const val READ_TIMEOUT_MS = 15_000
 private const val APK_READ_TIMEOUT_MS = 60_000
 
 private val TRUSTED_ASSET_PREFIXES = listOf(
-    "https://github.com/GlassHaven/Haven/releases/download/",
-    "https://github.com/GlassOnTin/Haven/releases/download/",
+    "https://github.com/LeanFoundry/haven-lite/releases/download/",
 )
 
 /**
@@ -205,7 +204,7 @@ class UpdateChecker @Inject constructor(
                 .also { _latestResult.value = it }
         }
 
-        parseReleaseJson(body, installed, abiTag = abiTag, flavour = flavour).also { result ->
+        releaseResult(body, installed, abiTag = abiTag, flavour = flavour).also { result ->
             when (result) {
                 is Result.Available -> Log.i(TAG, "update available: $installed -> ${result.version}")
                 is Result.UpToDate -> Log.i(TAG, "up to date at $installed")
@@ -238,7 +237,9 @@ class UpdateChecker @Inject constructor(
         }
 
         onProgress(null)
-        val sumsManifest = runCatching { fetchSmallText(sumsUrl) }.getOrElse { e ->
+        val sumsManifest = runCatching {
+            fetchSmallText(sumsUrl) ?: throw IllegalStateException("GitHub returned HTTP 404")
+        }.getOrElse { e ->
             Log.w(TAG, "SHA256SUMS fetch failed", e)
             return@withContext DownloadResult.Failed(e.message ?: "Failed to download SHA256SUMS")
         }
@@ -310,7 +311,7 @@ class UpdateChecker @Inject constructor(
         return available
     }
 
-    private fun fetchLatestRelease(): String = fetchSmallText(
+    private fun fetchLatestRelease(): String? = fetchSmallText(
         url = LATEST_RELEASE_API,
         accept = "application/vnd.github+json",
         apiVersion = "2022-11-28",
@@ -320,7 +321,7 @@ class UpdateChecker @Inject constructor(
         url: String,
         accept: String? = null,
         apiVersion: String? = null,
-    ): String {
+    ): String? {
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             requestMethod = "GET"
             connectTimeout = CONNECT_TIMEOUT_MS
@@ -332,24 +333,7 @@ class UpdateChecker @Inject constructor(
             setRequestProperty("User-Agent", "Haven/${installedVersion()}")
         }
         try {
-            val code = conn.responseCode
-            if (code != HttpURLConnection.HTTP_OK) {
-                // 403 here is nearly always the unauthenticated rate limit.
-                throw IllegalStateException("GitHub returned HTTP $code")
-            }
-            if (!conn.url.protocol.equals("https", ignoreCase = true)) {
-                throw IllegalStateException("Refusing non-HTTPS redirect")
-            }
-            return conn.inputStream.use { input ->
-                val buf = ByteArray(MAX_RESPONSE_BYTES)
-                var read = 0
-                while (read < buf.size) {
-                    val n = input.read(buf, read, buf.size - read)
-                    if (n < 0) break
-                    read += n
-                }
-                String(buf, 0, read, Charsets.UTF_8)
-            }
+            return readReply(conn)
         } finally {
             conn.disconnect()
         }
@@ -448,11 +432,47 @@ class UpdateChecker @Inject constructor(
             return null
         }
 
+        /**
+         * Body of [conn]'s reply, or null on HTTP 404 — what GitHub answers for
+         * `releases/latest` while nothing is published. Other failures throw.
+         */
+        fun readReply(conn: HttpURLConnection): String? {
+            val code = conn.responseCode
+            if (code == HttpURLConnection.HTTP_NOT_FOUND) return null
+            if (code != HttpURLConnection.HTTP_OK) {
+                // 403 here is nearly always the unauthenticated rate limit.
+                throw IllegalStateException("GitHub returned HTTP $code")
+            }
+            if (!conn.url.protocol.equals("https", ignoreCase = true)) {
+                throw IllegalStateException("Refusing non-HTTPS redirect")
+            }
+            return conn.inputStream.use { input ->
+                val buf = ByteArray(MAX_RESPONSE_BYTES)
+                var read = 0
+                while (read < buf.size) {
+                    val n = input.read(buf, read, buf.size - read)
+                    if (n < 0) break
+                    read += n
+                }
+                String(buf, 0, read, Charsets.UTF_8)
+            }
+        }
+
+        /** A missing release ([body] null) means there is no update to offer. */
+        fun releaseResult(
+            body: String?,
+            installed: String,
+            abiTag: String? = null,
+            flavour: Flavour = Flavour.FULL,
+        ): Result =
+            if (body == null) Result.UpToDate(installed)
+            else parseReleaseJson(body, installed, abiTag, flavour)
+
         fun expectedApkAssetName(version: String, abiTag: String, flavour: Flavour): String =
             when (flavour) {
-                Flavour.FULL -> "haven-$version-$abiTag-release.apk"
-                Flavour.STORAGE -> "haven-$version-$abiTag-storage-release.apk"
-                Flavour.TERMINAL -> "haven-$version-$abiTag-terminal-release.apk"
+                Flavour.FULL -> "haven-lite-$version-$abiTag-release.apk"
+                Flavour.STORAGE -> "haven-lite-$version-$abiTag-storage-release.apk"
+                Flavour.TERMINAL -> "haven-lite-$version-$abiTag-terminal-release.apk"
             }
 
         fun isTrustedReleaseAssetUrl(url: String): Boolean =
@@ -562,7 +582,7 @@ class UpdateChecker @Inject constructor(
                 return Result.Failed("Release carried no tag")
             }
             val url = json.optString("html_url").ifBlank {
-                "https://github.com/GlassHaven/Haven/releases/tag/$tag"
+                "https://github.com/LeanFoundry/haven-lite/releases/tag/$tag"
             }
             val notes = if (json.isNull("body")) "" else json.optString("body").trim()
             val latest = normaliseVersion(tag)

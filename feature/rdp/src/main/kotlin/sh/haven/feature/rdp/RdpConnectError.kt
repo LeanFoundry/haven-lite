@@ -36,7 +36,7 @@ private fun describeTlsFailure(msg: String): String {
         }
         else -> "TLS negotiation failed.\n\nDetail: $msg"
     }
-    return classified + "\n\nIf this persists please file an issue at https://github.com/GlassHaven/Haven/issues with the message above."
+    return classified + "\n\nIf this persists please file an issue at https://github.com/LeanFoundry/haven-lite/issues with the message above."
 }
 
 /** Map RDP/network exceptions to user-friendly messages. */

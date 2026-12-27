@@ -49,7 +49,7 @@ class UpdateReleaseParseTest {
         val body = """
             {
               "tag_name": "v5.94.77",
-              "html_url": "https://github.com/GlassHaven/Haven/releases/tag/v5.94.77",
+              "html_url": "https://github.com/LeanFoundry/haven-lite/releases/tag/v5.94.77",
               "body": "### Fixes\n- Show changelog in Settings -> About (#874)\n"
             }
         """.trimIndent()
@@ -58,7 +58,7 @@ class UpdateReleaseParseTest {
         assertTrue("expected Available, got $result", result is UpdateChecker.Result.Available)
         val available = result as UpdateChecker.Result.Available
         assertEquals("5.94.77", available.version)
-        assertEquals("https://github.com/GlassHaven/Haven/releases/tag/v5.94.77", available.releaseUrl)
+        assertEquals("https://github.com/LeanFoundry/haven-lite/releases/tag/v5.94.77", available.releaseUrl)
         assertEquals("### Fixes\n- Show changelog in Settings -> About (#874)", available.releaseNotes)
     }
 
@@ -75,7 +75,7 @@ class UpdateReleaseParseTest {
         assertTrue("expected Available, got $result", result is UpdateChecker.Result.Available)
         val available = result as UpdateChecker.Result.Available
         assertEquals("5.94.77", available.version)
-        assertEquals("https://github.com/GlassHaven/Haven/releases/tag/v5.94.77", available.releaseUrl)
+        assertEquals("https://github.com/LeanFoundry/haven-lite/releases/tag/v5.94.77", available.releaseUrl)
         assertEquals("", available.releaseNotes)
     }
 
@@ -122,15 +122,15 @@ class UpdateReleaseParseTest {
         assertEquals(null, UpdateChecker.resolveAbiTag(listOf("riscv64")))
 
         assertEquals(
-            "haven-5.94.77-arm64-release.apk",
+            "haven-lite-5.94.77-arm64-release.apk",
             UpdateChecker.expectedApkAssetName("5.94.77", "arm64", UpdateChecker.Flavour.FULL),
         )
         assertEquals(
-            "haven-5.94.77-arm64-storage-release.apk",
+            "haven-lite-5.94.77-arm64-storage-release.apk",
             UpdateChecker.expectedApkAssetName("5.94.77", "arm64", UpdateChecker.Flavour.STORAGE),
         )
         assertEquals(
-            "haven-5.94.77-x64-terminal-release.apk",
+            "haven-lite-5.94.77-x64-terminal-release.apk",
             UpdateChecker.expectedApkAssetName("5.94.77", "x64", UpdateChecker.Flavour.TERMINAL),
         )
     }
@@ -140,20 +140,20 @@ class UpdateReleaseParseTest {
         val body = """
             {
               "tag_name": "v5.94.77",
-              "html_url": "https://github.com/GlassHaven/Haven/releases/tag/v5.94.77",
+              "html_url": "https://github.com/LeanFoundry/haven-lite/releases/tag/v5.94.77",
               "body": "Notes",
               "assets": [
                 {
-                  "name": "haven-5.94.77-arm64-release.apk",
-                  "browser_download_url": "https://github.com/GlassHaven/Haven/releases/download/v5.94.77/haven-5.94.77-arm64-release.apk"
+                  "name": "haven-lite-5.94.77-arm64-release.apk",
+                  "browser_download_url": "https://github.com/LeanFoundry/haven-lite/releases/download/v5.94.77/haven-lite-5.94.77-arm64-release.apk"
                 },
                 {
-                  "name": "haven-5.94.77-arm64-storage-release.apk",
-                  "browser_download_url": "https://github.com/GlassHaven/Haven/releases/download/v5.94.77/haven-5.94.77-arm64-storage-release.apk"
+                  "name": "haven-lite-5.94.77-arm64-storage-release.apk",
+                  "browser_download_url": "https://github.com/LeanFoundry/haven-lite/releases/download/v5.94.77/haven-lite-5.94.77-arm64-storage-release.apk"
                 },
                 {
                   "name": "SHA256SUMS",
-                  "browser_download_url": "https://github.com/GlassHaven/Haven/releases/download/v5.94.77/SHA256SUMS"
+                  "browser_download_url": "https://github.com/LeanFoundry/haven-lite/releases/download/v5.94.77/SHA256SUMS"
                 }
               ]
             }
@@ -165,13 +165,13 @@ class UpdateReleaseParseTest {
             abiTag = "arm64",
             flavour = UpdateChecker.Flavour.STORAGE,
         ) as UpdateChecker.Result.Available
-        assertEquals("haven-5.94.77-arm64-storage-release.apk", storage.apkAssetName)
+        assertEquals("haven-lite-5.94.77-arm64-storage-release.apk", storage.apkAssetName)
         assertEquals(
-            "https://github.com/GlassHaven/Haven/releases/download/v5.94.77/haven-5.94.77-arm64-storage-release.apk",
+            "https://github.com/LeanFoundry/haven-lite/releases/download/v5.94.77/haven-lite-5.94.77-arm64-storage-release.apk",
             storage.apkDownloadUrl,
         )
         assertEquals(
-            "https://github.com/GlassHaven/Haven/releases/download/v5.94.77/SHA256SUMS",
+            "https://github.com/LeanFoundry/haven-lite/releases/download/v5.94.77/SHA256SUMS",
             storage.sha256SumsUrl,
         )
 
@@ -186,8 +186,8 @@ class UpdateReleaseParseTest {
 
         // Untrusted third-party download host is ignored
         val untrustedBody = body.replace(
-            "https://github.com/GlassHaven/Haven/releases/download/v5.94.77/haven-5.94.77-arm64-release.apk",
-            "https://evil.example/haven-5.94.77-arm64-release.apk",
+            "https://github.com/LeanFoundry/haven-lite/releases/download/v5.94.77/haven-lite-5.94.77-arm64-release.apk",
+            "https://evil.example/haven-lite-5.94.77-arm64-release.apk",
         )
         val untrusted = UpdateChecker.parseReleaseJson(
             body = untrustedBody,
@@ -203,15 +203,15 @@ class UpdateReleaseParseTest {
         val digestA = "a".repeat(64)
         val digestB = "B".repeat(64)
         val sums = """
-            $digestA  haven-5.94.77-arm64-release.apk
-            $digestB *haven-5.94.77-arm64-terminal-release.apk
-            not_a_hex  haven-5.94.77-arm64-storage-release.apk
+            $digestA  haven-lite-5.94.77-arm64-release.apk
+            $digestB *haven-lite-5.94.77-arm64-terminal-release.apk
+            not_a_hex  haven-lite-5.94.77-arm64-storage-release.apk
         """.trimIndent()
 
-        assertEquals(digestA, UpdateChecker.parseSha256Sums(sums, "haven-5.94.77-arm64-release.apk"))
-        assertEquals(digestB.lowercase(), UpdateChecker.parseSha256Sums(sums, "haven-5.94.77-arm64-terminal-release.apk"))
-        assertEquals(null, UpdateChecker.parseSha256Sums(sums, "haven-5.94.77-arm64-storage-release.apk"))
-        assertEquals(null, UpdateChecker.parseSha256Sums(sums, "haven-5.94.77-x64-release.apk"))
+        assertEquals(digestA, UpdateChecker.parseSha256Sums(sums, "haven-lite-5.94.77-arm64-release.apk"))
+        assertEquals(digestB.lowercase(), UpdateChecker.parseSha256Sums(sums, "haven-lite-5.94.77-arm64-terminal-release.apk"))
+        assertEquals(null, UpdateChecker.parseSha256Sums(sums, "haven-lite-5.94.77-arm64-storage-release.apk"))
+        assertEquals(null, UpdateChecker.parseSha256Sums(sums, "haven-lite-5.94.77-x64-release.apk"))
     }
 
     @Test
@@ -226,7 +226,7 @@ class UpdateReleaseParseTest {
             // 1. Happy path: exact length + matching SHA-256 + matching release signer
             val ok = UpdateChecker.stageAndVerifyApk(
                 updatesDir = dir,
-                assetName = "haven-5.94.77-arm64-release.apk",
+                assetName = "haven-lite-5.94.77-arm64-release.apk",
                 expectedSha256 = expectedSha,
                 expectedLength = payload.size.toLong(),
                 input = payload.inputStream(),
@@ -240,40 +240,40 @@ class UpdateReleaseParseTest {
             // 2. Truncated stream (advertised length > actual bytes) -> Failed and .part deleted
             val truncated = UpdateChecker.stageAndVerifyApk(
                 updatesDir = dir,
-                assetName = "haven-5.94.78-arm64-release.apk",
+                assetName = "haven-lite-5.94.78-arm64-release.apk",
                 expectedSha256 = expectedSha,
                 expectedLength = payload.size.toLong() + 10L,
                 input = payload.inputStream(),
                 signerDigestsOf = { listOf(githubDigest) },
             )
             assertTrue("expected Failed on truncated stream, got $truncated", truncated is UpdateChecker.DownloadResult.Failed)
-            assertEquals(false, java.io.File(dir, "haven-5.94.78-arm64-release.apk").exists())
-            assertEquals(false, java.io.File(dir, "haven-5.94.78-arm64-release.apk.part").exists())
+            assertEquals(false, java.io.File(dir, "haven-lite-5.94.78-arm64-release.apk").exists())
+            assertEquals(false, java.io.File(dir, "haven-lite-5.94.78-arm64-release.apk.part").exists())
 
             // 3. SHA-256 mismatch -> Failed and .part deleted
             val wrongSha = UpdateChecker.stageAndVerifyApk(
                 updatesDir = dir,
-                assetName = "haven-5.94.78-arm64-release.apk",
+                assetName = "haven-lite-5.94.78-arm64-release.apk",
                 expectedSha256 = "f".repeat(64),
                 expectedLength = payload.size.toLong(),
                 input = payload.inputStream(),
                 signerDigestsOf = { listOf(githubDigest) },
             )
             assertTrue("expected Failed on wrong SHA-256, got $wrongSha", wrongSha is UpdateChecker.DownloadResult.Failed)
-            assertEquals(false, java.io.File(dir, "haven-5.94.78-arm64-release.apk.part").exists())
+            assertEquals(false, java.io.File(dir, "haven-lite-5.94.78-arm64-release.apk.part").exists())
 
             // 4. Wrong APK signer (e.g. debug or tampered cert) -> Failed and .part deleted
             val wrongSigner = UpdateChecker.stageAndVerifyApk(
                 updatesDir = dir,
-                assetName = "haven-5.94.78-arm64-release.apk",
+                assetName = "haven-lite-5.94.78-arm64-release.apk",
                 expectedSha256 = expectedSha,
                 expectedLength = payload.size.toLong(),
                 input = payload.inputStream(),
                 signerDigestsOf = { listOf(debugDigest) },
             )
             assertTrue("expected Failed on wrong signer, got $wrongSigner", wrongSigner is UpdateChecker.DownloadResult.Failed)
-            assertEquals(false, java.io.File(dir, "haven-5.94.78-arm64-release.apk").exists())
-            assertEquals(false, java.io.File(dir, "haven-5.94.78-arm64-release.apk.part").exists())
+            assertEquals(false, java.io.File(dir, "haven-lite-5.94.78-arm64-release.apk").exists())
+            assertEquals(false, java.io.File(dir, "haven-lite-5.94.78-arm64-release.apk.part").exists())
         } finally {
             dir.deleteRecursively()
         }

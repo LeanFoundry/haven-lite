@@ -2384,7 +2384,7 @@ private fun BackupPasswordDialog(
     )
 }
 
-private const val GITHUB_URL = "https://github.com/GlassHaven/Haven"
+private const val GITHUB_URL = "https://github.com/LeanFoundry/haven-lite"
 private const val FDROID_URL = "https://f-droid.org/en/packages/sh.haven.app/"
 private const val KOFI_URL = "https://ko-fi.com/glassontin"
 

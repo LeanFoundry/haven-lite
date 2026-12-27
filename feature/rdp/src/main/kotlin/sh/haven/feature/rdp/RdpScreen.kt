@@ -2135,7 +2135,7 @@ internal fun rdpErrorHint(error: String): RdpErrorHint? = when {
         titleRes = R.string.rdp_hint_legacy_rdp_title,
         bodyRes = R.string.rdp_hint_legacy_rdp_body,
         linkLabelRes = R.string.rdp_hint_legacy_rdp_link,
-        linkUrl = "https://github.com/GlassHaven/Haven/issues/106#issuecomment-4319030771",
+        linkUrl = "https://github.com/LeanFoundry/haven-lite/issues",
     )
     "AlertReceived(InternalError)" in error -> RdpErrorHint(
         titleRes = R.string.rdp_hint_nla_internal_error_title,
@@ -2149,7 +2149,7 @@ internal fun rdpErrorHint(error: String): RdpErrorHint? = when {
         titleRes = R.string.rdp_hint_pubkey_hash_title,
         bodyRes = R.string.rdp_hint_pubkey_hash_body,
         linkLabelRes = R.string.rdp_hint_pubkey_hash_link,
-        linkUrl = "https://github.com/GlassHaven/Haven/issues/109",
+        linkUrl = "https://github.com/LeanFoundry/haven-lite/issues",
     )
     "TimeSkew" in error -> RdpErrorHint(
         titleRes = R.string.rdp_hint_time_skew_title,
@@ -2172,7 +2172,7 @@ internal fun rdpErrorHint(error: String): RdpErrorHint? = when {
         titleRes = R.string.rdp_hint_mixed_username_title,
         bodyRes = R.string.rdp_hint_mixed_username_body,
         linkLabelRes = R.string.rdp_hint_mixed_username_link,
-        linkUrl = "https://github.com/GlassHaven/Haven/issues/461",
+        linkUrl = "https://github.com/LeanFoundry/haven-lite/issues",
     )
     else -> null
 }
