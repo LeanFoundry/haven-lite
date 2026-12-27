@@ -107,9 +107,7 @@ exist yet**. Approve it one of two ways:
     -F "environment_ids[]=$ENV" -f state=approved -f comment="release v<x.y.z>"
   ```
 
-The same `signing` Environment also gates `extract-secrets.yml`, so exporting the
-keystore bundle needs the identical reviewer approval. Manage the reviewer list
-under *Settings → Environments → signing*.
+Manage the reviewer list under *Settings → Environments → signing*.
 
 ## 4. Verify published release assets & signatures
 
@@ -254,10 +252,9 @@ The release keystore is decoded from `KEYSTORE_BASE64` in CI (and stored outside
 - `KEY_PASSWORD`
 - `KEY_ALIAS`
 
-The signing identity is **reviewer-gated** in CI (#211): the `publish` job and
-the `extract-secrets.yml` bundle export both run under the protected `signing`
-GitHub Environment, so neither ships/exports without an approval from a required
-reviewer. See "Approve the publish (the sign-off)" under step 3.
+The signing identity is **reviewer-gated** in CI (#211): the `publish` job runs
+under the protected `signing` GitHub Environment, so it doesn't ship without an
+approval from a required reviewer. See "Approve the publish (the sign-off)" under step 3.
 
 Local release builds require these as environment variables:
 

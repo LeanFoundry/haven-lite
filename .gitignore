@@ -13,7 +13,13 @@ local.properties
 *.apk
 *.aab
 *.jks
+*.jks.base64
 *.keystore
+*.p12
+*.pfx
+keystore.properties
+key.properties
+/local/
 /releases
 build-mosh/
 com/jcraft/jsch/
