@@ -167,8 +167,6 @@
     <string name="keys_export_certificate">प्रमाणपत्र निर्यात करें</string>
     <string name="keys_totp_section_header">प्रमाणक (TOTP) · %1$d</string>
     <string name="keys_totp_delete_desc">Authenticator हटाएँ</string>
-    <string name="keys_totp_scan_qr">Authenticator QR स्कैन करें (TOTP)</string>
-    <string name="keys_totp_scan_qr_hint">otpauth:// QR code वाली छवि चुनें</string>
     <string name="keys_totp_paste">Clipboard से authenticator जोड़ें (TOTP)</string>
     <string name="keys_totp_paste_hint">otpauth:// URI या base32 secret पेस्ट करें</string>
     <!-- RenameKeyDialog (#231) -->

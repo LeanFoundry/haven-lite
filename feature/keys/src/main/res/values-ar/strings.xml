@@ -167,8 +167,6 @@
     <string name="keys_export_certificate">تصدير الشهادة</string>
     <string name="keys_totp_section_header">المصادق (TOTP) · %1$d</string>
     <string name="keys_totp_delete_desc">حذف المصادق</string>
-    <string name="keys_totp_scan_qr">مسح رمز QR للمصادق (TOTP)</string>
-    <string name="keys_totp_scan_qr_hint">اختر صورة تحتوي على رمز QR بصيغة otpauth://</string>
     <string name="keys_totp_paste">إضافة مصادق من الحافظة (TOTP)</string>
     <string name="keys_totp_paste_hint">الصق رابط otpauth:// أو سر base32</string>
     <!-- RenameKeyDialog (#231) -->

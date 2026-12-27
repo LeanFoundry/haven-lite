@@ -236,7 +236,6 @@ dependencies {
     implementation(project(":core:stepca"))
     implementation(project(":core:knock"))
     implementation(project(":core:spa"))
-    implementation(project(":core:scan"))
 
     implementation(project(":feature:connections"))
     implementation(project(":feature:terminal"))

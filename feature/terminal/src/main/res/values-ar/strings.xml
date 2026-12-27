@@ -88,17 +88,6 @@
     <string name="terminal_attach_send_file_desc">رفع إلى الجهاز البعيد ولصق مساره</string>
     <string name="terminal_attach_take_photo">التقط صورة</string>
     <string name="terminal_attach_take_photo_desc">التقط صورة وأرسلها كأنها ملف</string>
-    <string name="terminal_attach_scan_camera">مسح الرمز (الكاميرا)</string>
-    <string name="terminal_attach_scan_camera_desc">التقط رمز QR أو الباركود والصق محتوياته</string>
-    <string name="terminal_attach_scan_gallery">مسح الرمز (الصور)</string>
-    <string name="terminal_attach_scan_gallery_desc">اختر صورة رمز QR أو الباركود والصق محتوياته</string>
-    <string name="terminal_attach_ocr_camera">التعرف على النص (الكاميرا)</string>
-    <string name="terminal_attach_ocr_camera_desc">التقط نصًا مطبوعًا والصق ما يُكتشف</string>
-    <string name="terminal_attach_ocr_gallery">التعرف على النص (الصور)</string>
-    <string name="terminal_attach_ocr_gallery_desc">اختر صورة نص مطبوع والصق ما يُكتشف</string>
-    <string name="terminal_scan_no_code">لم يُكتشف رمز في الصورة</string>
-    <string name="terminal_scan_no_text">لم يُكتشف نص في الصورة</string>
-    <string name="terminal_scan_failed">فشل المسح: %s</string>
     <string name="terminal_scan_no_camera">لا يوجد تطبيق كاميرا</string>
     <string name="terminal_selection_copy">نسخ</string>
     <string name="terminal_selection_paste">لصق</string>

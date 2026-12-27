@@ -129,8 +129,6 @@ class TerminalViewModelTest {
         sh.haven.core.data.message.UserMessageBus(),
         attachCoordinator,
         sshEmulatorOwner,
-        mockk(relaxed = true), // BarcodeDecoder
-        mockk(relaxed = true), // TextRecognizer
         sudoUnlocker,
     )
 

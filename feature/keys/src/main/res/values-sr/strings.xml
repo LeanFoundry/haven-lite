@@ -162,8 +162,6 @@
     <string name="keys_register_action">Региструј</string>
     <string name="keys_totp_section_header">Аутентификатор (TOTP) · %1$d</string>
     <string name="keys_totp_delete_desc">Обриши аутентификатор</string>
-    <string name="keys_totp_scan_qr">Скенирај QR аутентификатора (TOTP)</string>
-    <string name="keys_totp_scan_qr_hint">Изаберите слику са otpauth:// QR кодом</string>
     <string name="keys_totp_paste">Додај аутентификатор из оставе (TOTP)</string>
     <string name="keys_totp_paste_hint">Налепи otpauth:// URI или base32 тајну</string>
     <string name="keys_age_section_header">Идентитети шифровања (age) · %1$d</string>

@@ -187,7 +187,6 @@ Output: `app/build/outputs/apk/debug/haven-*-debug.apk`
 | [labwc](https://labwc.github.io) | Wayland compositor (native desktop) | GPL-2.0 |
 | [wlroots](https://gitlab.freedesktop.org/wlroots/wlroots) | Wayland compositor library | MIT |
 | [virglrenderer](https://gitlab.freedesktop.org/virgl/virglrenderer) | GPU virtualization (OpenGL passthrough to PRoot apps) | MIT |
-| [RapidOCR](https://github.com/RapidAI/RapidOCR) / [ONNX Runtime](https://onnxruntime.ai) | On-device OCR for desktop & document tools (PP-OCRv5 mobile) | Apache-2.0 / MIT |
 | [Jetpack Compose](https://developer.android.com/jetpack/compose) | UI toolkit | Apache-2.0 |
 
 ## Backing

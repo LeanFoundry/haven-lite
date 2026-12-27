@@ -88,17 +88,6 @@
     <string name="terminal_attach_send_file_desc">上传到远程并粘贴其路径</string>
     <string name="terminal_attach_take_photo">拍摄照片</string>
     <string name="terminal_attach_take_photo_desc">拍摄一张照片并像文件一样发送</string>
-    <string name="terminal_attach_scan_camera">扫描码（相机）</string>
-    <string name="terminal_attach_scan_camera_desc">拍摄 QR 码或条形码并粘贴其内容</string>
-    <string name="terminal_attach_scan_gallery">扫描码（相册）</string>
-    <string name="terminal_attach_scan_gallery_desc">从相册选取含 QR 码或条形码的图片并粘贴其内容</string>
-    <string name="terminal_attach_ocr_camera">识别文字（相机）</string>
-    <string name="terminal_attach_ocr_camera_desc">拍摄印刷文字并粘贴识别结果</string>
-    <string name="terminal_attach_ocr_gallery">识别文字（相册）</string>
-    <string name="terminal_attach_ocr_gallery_desc">从相册选取印刷文字图片并粘贴识别结果</string>
-    <string name="terminal_scan_no_code">图片中未检测到码</string>
-    <string name="terminal_scan_no_text">图片中未检测到文字</string>
-    <string name="terminal_scan_failed">扫描失败：%s</string>
     <string name="terminal_scan_no_camera">无可用相机应用</string>
     <string name="terminal_selection_copy">复制</string>
     <string name="terminal_selection_paste">粘贴</string>

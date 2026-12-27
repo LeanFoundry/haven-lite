@@ -148,16 +148,6 @@ runs:
         go install golang.org/x/mobile/cmd/gomobile@v0.0.0-20251021151156-188f512ec823
         go install golang.org/x/mobile/cmd/gobind@v0.0.0-20251021151156-188f512ec823
 
-    # fetchRapidOcrModels pulls ~15 MB from files.pythonhosted.org on a clean
-    # run. Restore the extracted ONNX models from cache so the task's checksum
-    # check short-circuits the download; keyed on the build script so a
-    # version/SHA bump refetches.
-    - name: Cache RapidOCR models
-      uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae  # v5.0.5
-      with:
-        path: core/scan/src/main/assets/rapidocr
-        key: rapidocr-${{ hashFiles('core/scan/build.gradle.kts') }}
-
     # Tool-version pins below match fdroiddata's sh.haven.app.yml recipe —
     # the F-Droid buildserver is the authoritative environment (failing
     # there blocks the public release), so our CI mirrors its versions

@@ -139,7 +139,6 @@ include(":core:rclone")
 include(":core:fido")
 include(":core:usb")
 include(":core:local")
-include(":core:scan")
 
 include(":feature:settings")
 include(":feature:editor")

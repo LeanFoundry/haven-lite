@@ -849,17 +849,9 @@ fun TerminalScreen(
     }
     val dictateUnavailableMessage = stringResource(R.string.terminal_dictate_unavailable)
 
-    // Paperclip → bottom sheet → camera / gallery → recognise → paste.
-    //
-    // The bottom sheet hosts the SAF "send file" entry alongside four
-    // image-recognition flows (QR / OCR × Camera / Gallery). Two launchers
-    // back the four entries: TakePicture writes into a FileProvider cache
-    // URI we control; PickVisualMedia returns whatever URI the picker hands
-    // back. A single `pendingScanMode` decides which recogniser the result
-    // is routed to so we don't need four separate launchers.
+    // Paperclip → bottom sheet → send a file or take a photo.
     var attachSheetVisible by remember { mutableStateOf(false) }
-    var pendingGalleryScanMode by remember { mutableStateOf<TerminalViewModel.ScanMode?>(null) }
-    val cameraCaptureGate = remember { CameraCaptureGate<TerminalViewModel.ScanMode>() }
+    val cameraCaptureGate = remember { CameraCaptureGate() }
 
     // Floating text-input dialog (ported from ConnectBot). Both pieces of
     // state are hoisted ABOVE the key(activeTab.sessionId) block below: the
@@ -875,68 +867,33 @@ fun TerminalScreen(
     var textInputDialogVisible by rememberSaveable { mutableStateOf(false) }
     var textInputDrafts by rememberSaveable { mutableStateOf(HashMap<String, String>()) }
 
-    val cameraScanLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+    val cameraPhotoLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.TakePicture()
     ) { success ->
-        val (uri, mode) = cameraCaptureGate.consumeCaptureResult()
+        val uri = cameraCaptureGate.consumeCaptureResult()
         if (success && uri != null) {
-            if (mode != null) {
-                viewModel.runScanFlow(uri, mode)
-            } else {
-                // Photo-attach (the sheet's TAKE_PHOTO): no recogniser — the
-                // capture rides the SEND_FILE path, upload happens on the
-                // Files tab and the shell-quoted path lands at the cursor.
-                val activeProfileId = viewModel.tabs.value
-                    .getOrNull(viewModel.activeTabIndex.value)?.profileId
-                val (fileName, fileSize) = viewModel.attachCoordinator.queryFileInfo(uri)
-                onNavigateToSftp()
-                viewModel.runAttachFlow(
-                    files = listOf(
-                        sh.haven.feature.sftp.attach.TerminalAttachCoordinator.AttachFile(uri, fileName, fileSize),
-                    ),
-                    initialProfileId = activeProfileId,
-                )
-            }
+            // The capture rides the SEND_FILE path, upload happens on the
+            // Files tab and the shell-quoted path lands at the cursor.
+            val activeProfileId = viewModel.tabs.value
+                .getOrNull(viewModel.activeTabIndex.value)?.profileId
+            val (fileName, fileSize) = viewModel.attachCoordinator.queryFileInfo(uri)
+            onNavigateToSftp()
+            viewModel.runAttachFlow(
+                files = listOf(
+                    sh.haven.feature.sftp.attach.TerminalAttachCoordinator.AttachFile(uri, fileName, fileSize),
+                ),
+                initialProfileId = activeProfileId,
+            )
         }
     }
 
-    val galleryScanLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
-        androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()
-    ) { uri ->
-        val mode = pendingGalleryScanMode
-        pendingGalleryScanMode = null
-        if (uri != null && mode != null) {
-            viewModel.runScanFlow(uri, mode)
-        }
-    }
-
-    // Inject recognised text at the cursor on the active tab, honouring
-    // bracket-paste so a runaway newline can't be mis-interpreted as Enter
-    // by the remote app. Drains the StateFlow via consumeScanInjection so
-    // a second result doesn't fire on recomposition.
     val noActiveTabMessage = stringResource(R.string.terminal_paste_no_active_tab)
-    val pendingScanInjection by viewModel.pendingScanInjection.collectAsState()
-    LaunchedEffect(pendingScanInjection) {
-        val text = pendingScanInjection ?: return@LaunchedEffect
-        val tab = viewModel.tabs.value.getOrNull(viewModel.activeTabIndex.value)
-        if (tab != null) {
-            val payload = if (tab.bracketPasteMode.value) {
-                "[200~$text[201~"
-            } else {
-                text
-            }
-            tab.sendInput(payload.toByteArray())
-        } else {
-            viewModel.showNewTabMessage(noActiveTabMessage)
-        }
-        viewModel.consumeScanInjection()
-    }
 
     // Inject the uploaded file's remote path at the cursor on the active
     // tab once the Attach → "Send a file" flow finishes, honouring
-    // bracket-paste the same way pendingScanInjection does above. Drains
-    // the StateFlow via consumeAttachInjection so a second attach doesn't
-    // fire on recomposition.
+    // bracket-paste so a runaway newline can't be mis-interpreted as Enter
+    // by the remote app. Drains the StateFlow via consumeAttachInjection so
+    // a second attach doesn't fire on recomposition.
     val pendingAttachInjection by viewModel.pendingAttachInjection.collectAsState()
     LaunchedEffect(pendingAttachInjection) {
         val text = pendingAttachInjection ?: return@LaunchedEffect
@@ -955,7 +912,7 @@ fun TerminalScreen(
     }
 
     // Read at composition time — stringResource is @Composable and so
-    // can't be invoked from inside the click-time launchCameraScan
+    // can't be invoked from inside the click-time launchCameraPhoto
     // callback below. Lint also bans context.getString from a Compose
     // tree (LocalContextGetResourceValueCall).
     val noCameraMessage = stringResource(R.string.terminal_scan_no_camera)
@@ -964,10 +921,9 @@ fun TerminalScreen(
     // lint-banned (LocalContextGetResourceValueCall).
     val linkOpenFailedMessage = stringResource(R.string.terminal_link_open_failed)
     val linkSchemeBlockedMessage = stringResource(R.string.terminal_link_scheme_blocked)
-    fun createCameraOutputUri(mode: TerminalViewModel.ScanMode?): Uri {
+    fun createCameraOutputUri(): Uri {
         val cacheRoot = java.io.File(context.cacheDir, "scan").apply { mkdirs() }
-        val prefix = if (mode != null) "scan" else "photo"
-        val file = java.io.File(cacheRoot, "${prefix}_${System.currentTimeMillis()}.jpg")
+        val file = java.io.File(cacheRoot, "photo_${System.currentTimeMillis()}.jpg")
         return androidx.core.content.FileProvider.getUriForFile(
             context,
             "${context.packageName}.fileprovider",
@@ -989,43 +945,22 @@ fun TerminalScreen(
         cameraCaptureGate.onPermissionResult(
             granted = granted,
             createOutputUri = ::createCameraOutputUri,
-            launchTakePicture = cameraScanLauncher::launch,
+            launchTakePicture = cameraPhotoLauncher::launch,
             onCameraUnavailable = ::showNoCameraToast,
         )
     }
 
-    fun requestCameraCapture(mode: TerminalViewModel.ScanMode?) {
+    fun launchCameraPhoto() {
         val hasCameraPermission = androidx.core.content.ContextCompat.checkSelfPermission(
             context,
             android.Manifest.permission.CAMERA,
         ) == android.content.pm.PackageManager.PERMISSION_GRANTED
         cameraCaptureGate.requestCapture(
-            mode = mode,
             hasCameraPermission = hasCameraPermission,
             createOutputUri = ::createCameraOutputUri,
-            launchTakePicture = cameraScanLauncher::launch,
+            launchTakePicture = cameraPhotoLauncher::launch,
             requestPermission = cameraPermissionLauncher::launch,
             onCameraUnavailable = ::showNoCameraToast,
-        )
-    }
-
-    fun launchCameraScan(mode: TerminalViewModel.ScanMode) {
-        requestCameraCapture(mode)
-    }
-
-    // TAKE_PHOTO entry: the same TakePicture launcher, but with
-    // pendingMode = null as the photo-attach marker — the result routes
-    // to runAttachFlow (see cameraScanLauncher) instead of a recogniser.
-    fun launchCameraPhoto() {
-        requestCameraCapture(null)
-    }
-
-    fun launchGalleryScan(mode: TerminalViewModel.ScanMode) {
-        pendingGalleryScanMode = mode
-        galleryScanLauncher.launch(
-            androidx.activity.result.PickVisualMediaRequest(
-                androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly,
-            ),
         )
     }
 
@@ -1039,14 +974,6 @@ fun TerminalScreen(
                         attachLauncher.launch(arrayOf("*/*"))
                     sh.haven.feature.terminal.attach.AttachOption.TAKE_PHOTO ->
                         launchCameraPhoto()
-                    sh.haven.feature.terminal.attach.AttachOption.SCAN_CAMERA ->
-                        launchCameraScan(TerminalViewModel.ScanMode.BARCODE)
-                    sh.haven.feature.terminal.attach.AttachOption.SCAN_GALLERY ->
-                        launchGalleryScan(TerminalViewModel.ScanMode.BARCODE)
-                    sh.haven.feature.terminal.attach.AttachOption.OCR_CAMERA ->
-                        launchCameraScan(TerminalViewModel.ScanMode.OCR)
-                    sh.haven.feature.terminal.attach.AttachOption.OCR_GALLERY ->
-                        launchGalleryScan(TerminalViewModel.ScanMode.OCR)
                 }
             },
         )
@@ -4027,26 +3954,22 @@ private fun WhereaboutsDialog(
  * when the calling package declares `<uses-permission android:name="android.permission.CAMERA" />`
  * in its manifest and does not hold the runtime `CAMERA` grant.
  */
-internal class CameraCaptureGate<M> {
+internal class CameraCaptureGate {
     var cameraOutputUri: Uri? = null
-        private set
-    var pendingMode: M? = null
         private set
     var awaitingPermission: Boolean = false
         private set
 
     fun requestCapture(
-        mode: M?,
         hasCameraPermission: Boolean,
-        createOutputUri: (M?) -> Uri,
+        createOutputUri: () -> Uri,
         launchTakePicture: (Uri) -> Unit,
         requestPermission: (String) -> Unit,
         onCameraUnavailable: () -> Unit,
     ) {
         if (hasCameraPermission) {
-            launchNow(mode, createOutputUri, launchTakePicture, onCameraUnavailable)
+            launchNow(createOutputUri, launchTakePicture, onCameraUnavailable)
         } else {
-            pendingMode = mode
             awaitingPermission = true
             requestPermission(android.Manifest.permission.CAMERA)
         }
@@ -4054,45 +3977,37 @@ internal class CameraCaptureGate<M> {
 
     fun onPermissionResult(
         granted: Boolean,
-        createOutputUri: (M?) -> Uri,
+        createOutputUri: () -> Uri,
         launchTakePicture: (Uri) -> Unit,
         onCameraUnavailable: () -> Unit,
     ) {
         val shouldLaunch = awaitingPermission
-        val mode = pendingMode
         awaitingPermission = false
-        pendingMode = null
         if (granted && shouldLaunch) {
-            launchNow(mode, createOutputUri, launchTakePicture, onCameraUnavailable)
+            launchNow(createOutputUri, launchTakePicture, onCameraUnavailable)
         }
     }
 
-    fun consumeCaptureResult(): Pair<Uri?, M?> {
+    fun consumeCaptureResult(): Uri? {
         val uri = cameraOutputUri
-        val mode = pendingMode
         cameraOutputUri = null
-        pendingMode = null
-        return uri to mode
+        return uri
     }
 
     private fun launchNow(
-        mode: M?,
-        createOutputUri: (M?) -> Uri,
+        createOutputUri: () -> Uri,
         launchTakePicture: (Uri) -> Unit,
         onCameraUnavailable: () -> Unit,
     ) {
-        val uri = createOutputUri(mode)
+        val uri = createOutputUri()
         cameraOutputUri = uri
-        pendingMode = mode
         try {
             launchTakePicture(uri)
         } catch (_: android.content.ActivityNotFoundException) {
             cameraOutputUri = null
-            pendingMode = null
             onCameraUnavailable()
         } catch (_: SecurityException) {
             cameraOutputUri = null
-            pendingMode = null
             onCameraUnavailable()
         }
     }

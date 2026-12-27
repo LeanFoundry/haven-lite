@@ -169,8 +169,6 @@
     <string name="keys_export_certificate">导出证书</string>
     <string name="keys_totp_section_header">身份验证器（TOTP）· %1$d</string>
     <string name="keys_totp_delete_desc">删除身份验证器</string>
-    <string name="keys_totp_scan_qr">扫描身份验证器 QR（TOTP）</string>
-    <string name="keys_totp_scan_qr_hint">选取含有 otpauth:// QR 码的图片</string>
     <string name="keys_totp_paste">从剪贴板添加身份验证器（TOTP）</string>
     <string name="keys_totp_paste_hint">粘贴 otpauth:// URI 或 base32 密钥</string>
     <!-- RenameKeyDialog (#231) -->

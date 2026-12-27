@@ -167,8 +167,6 @@
     <string name="keys_export_certificate">Zertifikat exportieren</string>
     <string name="keys_totp_section_header">Authenticator (TOTP) · %1$d</string>
     <string name="keys_totp_delete_desc">Authenticator löschen</string>
-    <string name="keys_totp_scan_qr">Authenticator-QR scannen (TOTP)</string>
-    <string name="keys_totp_scan_qr_hint">Bild mit einem otpauth://-QR-Code auswählen</string>
     <string name="keys_totp_paste">Authenticator aus Zwischenablage hinzufügen (TOTP)</string>
     <string name="keys_totp_paste_hint">otpauth://-URI oder Base32-Secret einfügen</string>
     <!-- RenameKeyDialog (#231) -->

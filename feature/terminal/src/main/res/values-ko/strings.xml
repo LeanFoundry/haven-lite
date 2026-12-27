@@ -89,17 +89,6 @@
     <string name="terminal_attach_send_file_desc">원격으로 업로드하고 경로를 붙여넣습니다</string>
     <string name="terminal_attach_take_photo">사진 촬영</string>
     <string name="terminal_attach_take_photo_desc">사진을 찍어 파일처럼 보냅니다</string>
-    <string name="terminal_attach_scan_camera">코드 스캔 (카메라)</string>
-    <string name="terminal_attach_scan_camera_desc">QR 코드나 바코드를 촬영하여 내용을 붙여넣습니다</string>
-    <string name="terminal_attach_scan_gallery">코드 스캔 (사진)</string>
-    <string name="terminal_attach_scan_gallery_desc">QR 코드나 바코드가 있는 사진을 선택하여 내용을 붙여넣습니다</string>
-    <string name="terminal_attach_ocr_camera">텍스트 인식 (카메라)</string>
-    <string name="terminal_attach_ocr_camera_desc">인쇄된 텍스트를 촬영하여 인식된 내용을 붙여넣습니다</string>
-    <string name="terminal_attach_ocr_gallery">텍스트 인식 (사진)</string>
-    <string name="terminal_attach_ocr_gallery_desc">인쇄된 텍스트가 있는 사진을 선택하여 인식된 내용을 붙여넣습니다</string>
-    <string name="terminal_scan_no_code">이미지에서 코드를 감지하지 못했습니다</string>
-    <string name="terminal_scan_no_text">이미지에서 텍스트를 감지하지 못했습니다</string>
-    <string name="terminal_scan_failed">스캔 실패: %s</string>
     <string name="terminal_scan_no_camera">사용 가능한 카메라 앱이 없습니다</string>
     <string name="terminal_selection_copy">복사</string>
     <string name="terminal_selection_paste">붙여넣기</string>

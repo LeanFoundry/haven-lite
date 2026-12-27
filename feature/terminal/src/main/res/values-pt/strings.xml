@@ -88,17 +88,6 @@
     <string name="terminal_attach_send_file_desc">Faz upload para o remoto e cola o caminho</string>
     <string name="terminal_attach_take_photo">Tirar foto</string>
     <string name="terminal_attach_take_photo_desc">Capture uma foto e envie-a como um arquivo</string>
-    <string name="terminal_attach_scan_camera">Escanear código (Câmera)</string>
-    <string name="terminal_attach_scan_camera_desc">Fotografe um QR ou código de barras e cole o conteúdo</string>
-    <string name="terminal_attach_scan_gallery">Escanear código (Fotos)</string>
-    <string name="terminal_attach_scan_gallery_desc">Escolha uma foto de QR ou código de barras e cole o conteúdo</string>
-    <string name="terminal_attach_ocr_camera">Reconhecer texto (Câmera)</string>
-    <string name="terminal_attach_ocr_camera_desc">Fotografe texto impresso e cole o que for detectado</string>
-    <string name="terminal_attach_ocr_gallery">Reconhecer texto (Fotos)</string>
-    <string name="terminal_attach_ocr_gallery_desc">Escolha uma foto de texto impresso e cole o que for detectado</string>
-    <string name="terminal_scan_no_code">Nenhum código detectado na imagem</string>
-    <string name="terminal_scan_no_text">Nenhum texto detectado na imagem</string>
-    <string name="terminal_scan_failed">Escaneamento falhou: %s</string>
     <string name="terminal_scan_no_camera">Nenhum app de câmera disponível</string>
     <string name="terminal_selection_copy">Copiar</string>
     <string name="terminal_selection_paste">Colar</string>

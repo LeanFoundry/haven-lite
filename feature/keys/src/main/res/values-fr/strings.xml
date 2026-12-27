@@ -167,8 +167,6 @@
     <string name="keys_export_certificate">Exporter le certificat</string>
     <string name="keys_totp_section_header">Authentificateur (TOTP) · %1$d</string>
     <string name="keys_totp_delete_desc">Supprimer l\'authentificateur</string>
-    <string name="keys_totp_scan_qr">Scanner le QR de l\'authentificateur (TOTP)</string>
-    <string name="keys_totp_scan_qr_hint">Choisissez une image contenant un QR code otpauth://</string>
     <string name="keys_totp_paste">Ajouter un authentificateur depuis le presse-papiers (TOTP)</string>
     <string name="keys_totp_paste_hint">Collez un URI otpauth:// ou un secret base32</string>
     <!-- RenameKeyDialog (#231) -->

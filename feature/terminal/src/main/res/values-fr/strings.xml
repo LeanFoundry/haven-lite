@@ -88,17 +88,6 @@
     <string name="terminal_attach_send_file_desc">Téléverser sur le serveur distant et coller son chemin</string>
     <string name="terminal_attach_take_photo">Prendre une photo</string>
     <string name="terminal_attach_take_photo_desc">Capturez une photo et envoyez-la comme un fichier</string>
-    <string name="terminal_attach_scan_camera">Scanner un code (Appareil photo)</string>
-    <string name="terminal_attach_scan_camera_desc">Photographier un QR ou code-barres et coller son contenu</string>
-    <string name="terminal_attach_scan_gallery">Scanner un code (Photos)</string>
-    <string name="terminal_attach_scan_gallery_desc">Choisir une photo d\'un QR ou code-barres et coller son contenu</string>
-    <string name="terminal_attach_ocr_camera">Reconnaître le texte (Appareil photo)</string>
-    <string name="terminal_attach_ocr_camera_desc">Photographier du texte imprimé et coller ce qui est détecté</string>
-    <string name="terminal_attach_ocr_gallery">Reconnaître le texte (Photos)</string>
-    <string name="terminal_attach_ocr_gallery_desc">Choisir une photo de texte imprimé et coller ce qui est détecté</string>
-    <string name="terminal_scan_no_code">Aucun code détecté dans l\'image</string>
-    <string name="terminal_scan_no_text">Aucun texte détecté dans l\'image</string>
-    <string name="terminal_scan_failed">Échec du scan : %s</string>
     <string name="terminal_scan_no_camera">Aucune application appareil photo disponible</string>
     <string name="terminal_selection_copy">Copier</string>
     <string name="terminal_selection_paste">Coller</string>

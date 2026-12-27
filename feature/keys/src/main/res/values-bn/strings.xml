@@ -167,8 +167,6 @@
     <string name="keys_export_certificate">সার্টিফিকেট এক্সপোর্ট</string>
     <string name="keys_totp_section_header">প্রমাণক (TOTP) · %1$d</string>
     <string name="keys_totp_delete_desc">Authenticator মুছুন</string>
-    <string name="keys_totp_scan_qr">Authenticator QR স্ক্যান করুন (TOTP)</string>
-    <string name="keys_totp_scan_qr_hint">otpauth:// QR কোড সহ একটি ছবি বেছে নিন</string>
     <string name="keys_totp_paste">ক্লিপবোর্ড থেকে authenticator যোগ করুন (TOTP)</string>
     <string name="keys_totp_paste_hint">একটি otpauth:// URI বা base32 সিক্রেট পেস্ট করুন</string>
     <!-- RenameKeyDialog (#231) -->

@@ -167,15 +167,6 @@
 -keep class org.joni.** { *; }
 -keep class org.jcodings.** { *; }
 
-# ONNX Runtime — libonnxruntime4j_jni.so dispatches back into Java by
-# class+field+method name (OnnxTensor, OrtSession, OrtEnvironment, etc.).
-# Keep the package tree and JNI-flagged native method declarations verbatim.
-# Used by core:scan for RapidOCR (terminal attach OCR).
--keep class ai.onnxruntime.** { *; }
--keepclasseswithmembernames class ai.onnxruntime.** {
-    native <methods>;
-}
-
 # Opt-in root filesystem worker (#799) — launched via `/system/bin/app_process`
 # by fully-qualified class name (`sh.haven.feature.sftp.root.RootFsDaemon`)
 # with `CLASSPATH=<apk>`. Without this keep, R8 renames the class/main method

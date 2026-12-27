@@ -32,7 +32,6 @@ import sh.haven.core.data.repository.SshKeyRepository
 import sh.haven.core.data.repository.StepCaConfigRepository
 import sh.haven.core.data.repository.TotpSecretRepository
 import sh.haven.core.fido.FidoAuthenticator
-import sh.haven.core.scan.BarcodeDecoder
 import sh.haven.core.security.BiometricAuthenticator
 import sh.haven.core.security.Keystore
 import sh.haven.core.stepca.StepCaSignFlow
@@ -64,7 +63,6 @@ class KeysViewModelRotationTest {
             totpSecretRepository = mockk<TotpSecretRepository>(relaxed = true),
             ageIdentityRepository = mockk<AgeIdentityRepository>(relaxed = true),
             sshIdentityRepository = sshIdentityRepository,
-            barcodeDecoder = mockk<BarcodeDecoder>(relaxed = true),
             preferencesRepository = preferences,
             biometricAuthenticator = mockk<BiometricAuthenticator>(relaxed = true),
             agentUiCommandBus = AgentUiCommandBus(),

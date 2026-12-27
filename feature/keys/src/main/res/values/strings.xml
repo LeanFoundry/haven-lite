@@ -193,8 +193,6 @@
     <!-- TOTP / Authenticator -->
     <string name="keys_totp_section_header">Authenticator (TOTP) · %1$d</string>
     <string name="keys_totp_delete_desc">Delete authenticator</string>
-    <string name="keys_totp_scan_qr">Scan authenticator QR (TOTP)</string>
-    <string name="keys_totp_scan_qr_hint">Pick an image with an otpauth:// QR code</string>
     <string name="keys_totp_paste">Add authenticator from clipboard (TOTP)</string>
     <string name="keys_totp_paste_hint">Paste an otpauth:// URI or base32 secret</string>
 
