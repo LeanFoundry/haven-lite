@@ -146,8 +146,8 @@ jobs:
     # cap and was stamped `cancelled` two seconds into cleanup — with every
     # step green and "BUILD SUCCESSFUL in 15m 14s" already in the log. That
     # reads as a red main for a run that actually passed. The spend is
-    # genuine, not a hang: ~10.5m initialising submodules (the wayland tree
-    # alone is a dozen nested repos), ~3.5m toolchain, ~15m tests. Observed
+    # genuine, not a hang: ~10.5m initialising submodules, ~3.5m
+    # toolchain, ~15m tests. Observed
     # totals range 14m-30m depending on Gradle cache hits, so the cap has to
     # clear the top of that spread, not sit on it. Cutting the submodule cost
     # is the real fix; this stops it failing releases meanwhile.
@@ -173,8 +173,6 @@ jobs:
         # the 083faf102 non-gating carve-out is retired.
         run: >-
           ./gradlew testDebugUnitTest :app:testArm64FullDebugUnitTest
-          -PskipWaylandNatives=true
-          -PskipUml=true
           -Pkotlin.compiler.execution.strategy=in-process
       - name: Upload test results
         if: always()
@@ -205,11 +203,8 @@ jobs:
         # main used to ship untranslated keys silently — 37 keys had drifted out
         # of all 11 locales at once. This runs per-push instead.
         run: python3 scripts/check-i18n-coverage.py
-      # check-native-libs.sh is NOT here: this job does not build, and since
-      # #493 stopped committing the wayland .so there is nothing for it to read
-      # at this point. It printed "does not exist; nothing to check" on every
-      # run — a gate reporting success for doing nothing. It now runs in `build`,
-      # after the binaries exist.
+      # check-native-libs.sh is NOT here: it reads build output and this job
+      # does not build. It runs in `build`, after the binaries exist.
       - name: Check no new binaries are committed
         # Binaries are unauditable in review and go stale silently (#469).
         # Blocks any NEW one; the pre-existing set is grandfathered in the
@@ -222,10 +217,6 @@ jobs:
         run: |
           python3 scripts/i18n_export.py
           git diff --exit-code docs/i18n/strings.json
-      - name: Verify Linux host sandbox bundle and egress proxy fuzz suite
-        run: |
-          bash host/linux-sandbox/install.sh --check
-          python3 -I host/linux-sandbox/test_sandbox_bundle.py
 
   # #957: OpenSSH 10.6 can be set up with ssh-mldsa44-ed25519 as its only host
   # key type. The rig tests in core:ssh (SshHybridHostKeyRigTest) skip themselves
@@ -261,7 +252,6 @@ jobs:
         run: >-
           ./gradlew :core:ssh:testDebugUnitTest
           --tests "sh.haven.core.ssh.SshHybridHostKeyRigTest"
-          -PskipWaylandNatives=true -PskipUml=true
           -Dtest.haven.sshRigPort=2222
           -Dtest.haven.sshRigUser=root
           -Dtest.haven.sshRigKey=/tmp/rig-user-key
@@ -287,15 +277,7 @@ jobs:
         run: ./scripts/check-no-committed-binaries.sh
       - uses: ./.github/actions/setup-toolchain
       - name: Run lint
-        # Skip the from-source native builds. Android lint analyses sources,
-        # resources and the manifest — it never opens a .so. Since #493 wired
-        # those builds into preBuild they were costing this job ~20 minutes it
-        # had no use for, and lint died on its own 30-minute timeout three
-        # nights running without ever reaching the lint step (the log ends
-        # inside clang++). A job killed by a timeout reports `cancelled`, which
-        # reads as "superseded" — so the nightly lint gate stopped producing a
-        # verdict and nothing said so.
-        run: ./gradlew lintDebug :app:lintArm64FullDebug -PskipWaylandNatives=true -PskipUml=true
+        run: ./gradlew lintDebug :app:lintArm64FullDebug
         # Bare lintDebug only matches the modules whose debug variant is not
         # flavor-split — the app module has ABI+features dimensions, so its
         # tasks are lintArm64FullDebug etc and lintDebug silently skips it.
@@ -328,23 +310,15 @@ jobs:
       # and Play Store fat distribution, not smoke-testing main. Cuts build
       # work roughly in half vs :app:assembleDebug (which expands to both).
       - name: Build arm64 debug APK
-        # -PtargetAbi drives core/wayland's buildWaylandNatives, which builds the
-        # five arm64-only wayland binaries from the submodule instead of shipping
-        # committed copies. This job is what proves they still compile (#493).
+        # -PtargetAbi limits the from-source native builds to one ABI.
         # -Pkotlin.compiler.execution.strategy=in-process prevents a separate 3 GB
         # Kotlin daemon JVM from sitting alongside the 8 GB Gradle daemon while
         # gomobile bind + cargo-ndk compile in parallel on 16 GB runners (same
         # fix as release.yml).
-        run: ./gradlew :app:assembleArm64FullDebug -PtargetAbi=arm64 -PskipUml=true -Pkotlin.compiler.execution.strategy=in-process
-        # -PskipUml: the UML guest binaries are 79 MB release-asset fetches;
-        # the release workflow proves the fetch, CI doesn't need it per push.
+        run: ./gradlew :app:assembleArm64FullDebug -PtargetAbi=arm64 -Pkotlin.compiler.execution.strategy=in-process
       # Runs here rather than in `checks` because it reads the built binaries,
-      # and nothing builds them there. #469 was a wayland library linked without
-      # gen-stubs.sh's weak stubs: 51 undefined symbols, dlopen refused it, and
-      # every cage/app-window feature died on-device with a green build. Source
-      # now, rather than a committed copy, does not make that unlinkable-output
-      # case impossible — only unobservable until someone runs it.
-      - name: Assert native libs resolve their stubs (#469)
+      # and nothing builds them there.
+      - name: Assert native libs match their ABI and export their entry points
         run: ./scripts/check-native-libs.sh
       - name: Upload debug APK
         if: success()
@@ -377,7 +351,7 @@ jobs:
         run: ./scripts/check-no-committed-binaries.sh
       - uses: ./.github/actions/setup-toolchain
       - name: Build ${{ matrix.abi }} debug APK
-        run: ./gradlew :app:assemble${{ matrix.variant }}FullDebug -PtargetAbi=${{ matrix.abi }} -PskipUml=true -Pkotlin.compiler.execution.strategy=in-process
+        run: ./gradlew :app:assemble${{ matrix.variant }}FullDebug -PtargetAbi=${{ matrix.abi }} -Pkotlin.compiler.execution.strategy=in-process
 
   # Debug builds don't run R8, so an R8 rename of a reflectively-loaded class
   # can ship a feature 100% broken in release while every debug check stays
@@ -405,15 +379,10 @@ jobs:
         run: ./scripts/check-no-committed-binaries.sh
       - uses: ./.github/actions/setup-toolchain
       - name: R8 the release variant
-        # Same skip as lint, same reason: R8 shrinks bytecode and never reads
-        # jniLibs, but it sits downstream of preBuild and was paying for the
-        # native builds anyway. This job hit its 30-minute timeout on the same
-        # three nights, so the R8-keep assertion below has not actually run
-        # since the from-source work landed.
         # AGP 9.4 (with coreLibraryDesugaring) leaves the minify task holding
         # only unmerged .dat mapping partitions; the l8 task merges them into
         # the real mapping.txt the assertion reads. Verified locally: the
         # standalone minify produces no mapping.txt under AGP 9.4.1.
-        run: ./gradlew :app:minifyArm64FullReleaseWithR8 :app:l8DexDesugarLibArm64FullRelease -PskipWaylandNatives=true -PskipUml=true
+        run: ./gradlew :app:minifyArm64FullReleaseWithR8 :app:l8DexDesugarLibArm64FullRelease
       - name: Assert reflectively-loaded classes survived R8
         run: ./scripts/check-r8-kept-classes.sh

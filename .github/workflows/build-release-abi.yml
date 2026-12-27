@@ -53,8 +53,6 @@ jobs:
             done ) &
           MEMSAMPLER=$!
           set +e
-          # No -PskipUml here: the full flavour ships the UML guest, so this
-          # job is where the pinned fetch (core/local/fetch-uml.sh) is proven.
           # -Pkotlin.compiler.execution.strategy=in-process removes the
           # separate Kotlin daemon JVM (~3.5G committed at idle): its compile
           # memory lives inside the 8G-capped Gradle daemon instead, which
@@ -87,19 +85,19 @@ jobs:
             pkill -f KotlinCompileDaemon || true
             sleep 5
             ./gradlew :app:assemble${{ inputs.variant }}TerminalRelease \
-              -PtargetAbi=${{ inputs.abi }} -PskipUml=true -PnoLintVital
+              -PtargetAbi=${{ inputs.abi }} -PnoLintVital
             rc=$?
           fi
           if [ "$rc" = "0" ]; then
             # Storage flavour (#848): terminal + rclone cloud storage. Keeps
             # the full libgojni.so (rclone present) but excludes the same
-            # desktop/media/UML payload as terminal. Compiles mostly from
+            # desktop payload as terminal. Compiles mostly from
             # cache; restart the daemon so its R8 peak starts small.
             ./gradlew --stop
             pkill -f KotlinCompileDaemon || true
             sleep 5
             ./gradlew :app:assemble${{ inputs.variant }}StorageRelease \
-              -PtargetAbi=${{ inputs.abi }} -PskipUml=true -PnoLintVital
+              -PtargetAbi=${{ inputs.abi }} -PnoLintVital
             rc=$?
           fi
           kill "$MEMSAMPLER" 2>/dev/null
@@ -114,9 +112,9 @@ jobs:
       - name: Assert reflectively-loaded classes survived R8
         if: inputs.abi == 'arm64'
         run: ./scripts/check-r8-kept-classes.sh
-      # A stale committed .so fails to dlopen on-device (#469). Inspects
-      # checked-in binaries only, so run it once.
-      - name: Assert committed native libs resolve their stubs (#469)
+      # A library built for the wrong ABI or without its entry point fails on
+      # the device only. Run once.
+      - name: Assert native libs match their ABI and export their entry points
         if: inputs.abi == 'arm64'
         run: ./scripts/check-native-libs.sh
       - name: Upload artifacts

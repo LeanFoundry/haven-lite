@@ -41,7 +41,7 @@ android {
 // prns/prns-host/abi/c is its own detached cargo workspace with a committed
 // Cargo.lock, so this builds exactly the pinned graph. The task lives HERE
 // rather than in the included JVM build so the prns submodule stays pristine
-// upstream trunk (same division as build-proot: Haven owns the build wiring,
+// upstream trunk (Haven owns the build wiring,
 // the submodule owns the source).
 val buildPrnsNative by tasks.registering(Exec::class) {
     val crateDir = File(rootProject.projectDir, "prns/prns-host/abi/c")
@@ -56,7 +56,7 @@ val buildPrnsNative by tasks.registering(Exec::class) {
     outputs.dir(jniDir)
 
     // -PtargetAbi=arm64|x64|armv7 (release.yml's per-ABI matrix) builds only that
-    // ABI, as core/wayland and core/local already do; without it every ABI
+    // ABI, as core/local already does; without it every ABI
     // builds. targetAbi is a task input, so switching it re-runs the task.
     val targetAbi = providers.gradleProperty("targetAbi").orNull
     val abis = when (targetAbi) {

@@ -31,7 +31,7 @@ dependencies {
     ksp(libs.hilt.compiler)
 
     // No protocol library: the client is a hand-rolled IAC filter over a raw
-    // java.net.Socket, the same shape :core:vnc and :core:tunnel use. A new
+    // java.net.Socket, the same shape :core:vnc uses. A new
     // third-party artifact would drag gradle/verification-metadata.xml along
     // for no gain — RFC 854's command space is nine bytes and a minimal client
     // answers four options.

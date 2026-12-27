@@ -1,98 +1,21 @@
 #!/bin/bash
 set -euo pipefail
 
-# The .so files under core/wayland/src/main/jniLibs are no longer committed —
-# #493 moved them to core/wayland's buildWaylandNatives task, which builds them
-# from the wayland-android submodule during preBuild, and .gitignore keeps them
-# out. This checks whatever is in that directory, which now means build output.
-#
-# #469 was the committed liblabwc_android.so three weeks behind its source,
-# leaving 51 symbols undefined, so ld.so refused to load it and every
-# cage/app-window feature died with
-#   dlopen failed: cannot locate symbol "wlr_output_is_drm"
-# The app itself was fine; only the binary was bad. Nothing failed until a user
-# hit the feature on a device.
-#
-# Building from source removes the *staleness* half of that and NOT the
-# unlinkable half: wlroots is built with -Dbackends=[] and no libinput, so these
-# symbols have no real implementation — gen-stubs.sh emits weak stubs for them
-# at link time. A fresh build that misses the stubs is just as undlopenable as a
-# stale copy was, and just as green at build time. If any of these is UND in a
-# shipped library it will not load, and there is no case where shipping one is
-# correct — which is what makes this checkable rather than a heuristic.
-#
-# Consequently this must run AFTER a build. It sat in CI's `checks` job, which
-# does not build, and reported "nothing to check" on every run once the
-# binaries stopped being committed. It now runs in ci.yml's `build` job and in
-# release.yml's build job, both after the Gradle build.
+# Checks the native libraries a build produced. Building from source does not
+# rule out unusable output, so this must run AFTER a build: it runs in ci.yml's
+# `build` job and in build-release-abi.yml, both after the Gradle build.
 #
 # readelf reads foreign-architecture ELFs fine, so this needs no NDK.
 
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-JNI_DIR="$REPO_ROOT/core/wayland/src/main/jniLibs"
-
-# Prefixes that must always be resolved in a shipped library. Mirrors the
-# pattern list in wayland-android/gen-stubs.sh.
-MUST_RESOLVE='^(wlr_|libinput_|xcb_ewmh_)'
 
 if ! command -v readelf > /dev/null 2>&1; then
     echo "check-native-libs: readelf not found; skipping" >&2
     exit 0
 fi
 
-if [ ! -d "$JNI_DIR" ]; then
-    # Deliberately not `exit 0`. This used to return success here, which also
-    # skipped the entirely independent rdp section below — so once the wayland
-    # binaries stopped being committed, BOTH halves of this gate silently
-    # stopped running while still reporting a pass. Fall through; whether
-    # having checked nothing is acceptable is decided at the end.
-    echo "check-native-libs: $JNI_DIR does not exist — no wayland libraries to check" >&2
-fi
-
-status=0
-checked=0
-
-while IFS= read -r so; do
-    checked=$((checked + 1))
-    # Dynamic symbol table: columns are
-    #   Num: Value Size Type Bind Vis Ndx Name
-    # An undefined symbol has Ndx == UND. Take the name and drop any @VERSION.
-    undefined=$(readelf --dyn-syms -W "$so" 2>/dev/null \
-        | awk '$7 == "UND" { sub(/@.*/, "", $8); if ($8 != "") print $8 }' \
-        | grep -E "$MUST_RESOLVE" \
-        | sort -u || true)
-
-    if [ -n "$undefined" ]; then
-        count=$(printf '%s\n' "$undefined" | wc -l | tr -d ' ')
-        echo "FAIL: ${so#"$REPO_ROOT"/} has $count unresolved symbol(s) that must be stubbed at link time:"
-        printf '%s\n' "$undefined" | sed 's/^/    /' | head -20
-        [ "$count" -gt 20 ] && echo "    … and $((count - 20)) more"
-        status=1
-    fi
-done < <(find "$JNI_DIR" -name '*.so' -type f 2>/dev/null | sort)
-
-if [ "$status" -ne 0 ]; then
-    cat >&2 <<'MSG'
-
-This library will fail to dlopen at runtime (#469). It was almost certainly
-linked before wayland-android/gen-stubs.sh ran, or copied from a stale build.
-
-To fix, rebuild from the submodule and copy the result in:
-    cd wayland-android && ABI=arm64-v8a ./build_liblabwc_android.sh
-    cp wayland-android/jniLibs/<abi>/*.so core/wayland/src/main/jniLibs/<abi>/
-
-Verify before committing:
-    ./scripts/check-native-libs.sh
-MSG
-    exit 1
-fi
-
-if [ "$checked" -gt 0 ]; then
-    echo "✓ $checked wayland native librar$([ "$checked" = 1 ] && echo y || echo ies) have no unresolved stub symbols."
-fi
-
 # ---------------------------------------------------------------------------
-# rdp-kotlin/jniLibs — committed too, but a different failure mode.
+# rdp-kotlin/jniLibs
 #
 # These are built from rdp-kotlin/rust by the buildRdpNative Gradle task. The
 # task only asked cargo-ndk for arm64-v8a and x86_64 for a long time while all
@@ -238,13 +161,12 @@ fi
 #
 # Both call sites now run after a Gradle build, so an empty tree means the build
 # did not produce what it was supposed to.
-if [ "$checked" -eq 0 ] && [ "$rdp_checked" -eq 0 ]; then
+if [ "$rdp_checked" -eq 0 ]; then
     cat >&2 <<MSG
 
 check-native-libs: FAILED — no native libraries were inspected at all.
 
-Nothing was found under either:
-    $JNI_DIR
+Nothing was found under:
     $RDP_DIR
 
 This checks BUILD OUTPUT, so it has to run after a build. By hand:

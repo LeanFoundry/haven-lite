@@ -77,7 +77,7 @@ val buildRcloneNative by tasks.registering(Exec::class) {
     outputs.dir(jniDir)
 
     // -PtargetAbi=arm64|x64|armv7 (release.yml's per-ABI matrix) builds only that
-    // ABI, as core/wayland and core/local already do; without it every ABI
+    // ABI, as core/local already does; without it every ABI
     // builds. targetAbi is a task input, so switching it re-runs the task.
     val targetAbi = providers.gradleProperty("targetAbi").orNull
     val goTargets = when (targetAbi) {

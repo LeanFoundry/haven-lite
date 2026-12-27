@@ -37,7 +37,7 @@ kotlin {
 // releases). Two constraints shape the declaration:
 //  - Scope the files to .kt — that is all the test reads. Whole-tree inputs
 //    overlap the native Exec tasks' outputs, which sit INSIDE these roots
-//    under src/ (see the jniLibs/assets excludes below); Gradle's validation
+//    under src/ (see the jniLibs exclude below); Gradle's validation
 //    then fails every build that schedules both sides with "Property has
 //    implicit dependency" — the whole-tree input version shipped in
 //    04798f3cb and broke CI exactly that way.
@@ -50,12 +50,10 @@ tasks.withType<Test>().configureEach {
         if (dir.exists()) rootProject.fileTree(dir) {
             include("**/*.kt")
             // Keep the walk out of the native Exec tasks' output dirs
-            // (core/local build.gradle.kts): Gradle's overlap validation
+            // (core/prns build.gradle.kts): Gradle's overlap validation
             // fires on the traversed location, not the matched files, so an
             // exclude-based walk is what keeps the build schedulable.
             exclude("**/src/main/jniLibs", "**/src/main/jniLibs/**",
-                    "**/src/main/assets/haven-usb", "**/src/main/assets/haven-usb/**",
-                    "**/src/main/assets/wayvnc-shim", "**/src/main/assets/wayvnc-shim/**",
                     "**/build", "**/build/**", "**/.gradle", "**/.gradle/**",
                     "**/.kotlin", "**/.kotlin/**")
         } else null

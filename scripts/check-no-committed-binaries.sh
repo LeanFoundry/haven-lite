@@ -171,9 +171,6 @@ if violations:
 Binaries must not be committed — they are unauditable in review and go stale
 silently (#469). Build them from source instead:
 
-    core/local/src/main/jniLibs/   build-proot/build.sh
-    core/wayland/src/main/jniLibs/ wayland-android/build_liblabwc_android.sh
-                                   wayland-android/build-native-helpers.sh
     rdp-kotlin/jniLibs/            cargo-ndk (rdp-kotlin:buildRdpNative)
     spice-kotlin/jniLibs/          cargo-ndk (spice-kotlin:buildSpiceNative)
     core/prns/src/main/jniLibs/    cargo-ndk (:core:prns:buildPrnsNative)

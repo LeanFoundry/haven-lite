@@ -71,12 +71,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           submodules: false
-      # Unit tests don't compile the Wayland native build, so we skip
-      # `wayland-android` entirely — its freedesktop submodule chain
-      # (cairo, mesa-drm, fontconfig, libinput) goes through
-      # gitlab.freedesktop.org which intermittently 5xxs and breaks
-      # this job for non-test reasons. The build job below still does
-      # the full recursive init.
+      # Unit tests need only these submodules; the build job below does the
+      # full recursive init.
       - uses: ./.github/actions/init-submodules-with-retry
         with:
           paths: |
@@ -95,8 +91,6 @@ jobs:
         # fixed upstream and the suite passes on a fixed sshlib pin.
         run: >-
           ./gradlew testDebugUnitTest :app:testArm64FullDebugUnitTest
-          -PskipWaylandNatives=true
-          -PskipUml=true
         env:
           GH_TOKEN: ${{ github.token }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
