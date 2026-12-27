@@ -18,11 +18,11 @@
     <string name="tunnel_wireguard_help">Pega una configuración estilo wg-quick o carga un archivo .conf. Solo se leen los campos [Interface] y [Peer]; las claves desconocidas (PostUp, Table, MTU) se ignoran. Los endpoints con nombre de host y los nombres DNS se resuelven al iniciar el túnel.</string>
     <string name="tunnel_load_from_file">Cargar desde archivo…</string>
     <string name="tunnel_wireguard_config">Configuración de WireGuard</string>
-    <string name="tunnel_tailscale_help">Genera una authkey en la consola de administración de Tailscale (Settings → Keys), o en tu CLI de Headscale (`headscale preauthkeys create`). Haven se une a tu tailnet en el primer uso y reutiliza el estado del nodo después, así que una clave de un solo uso vale. Las claves reutilizables permiten reconectar tras reinstalar.</string>
+    <string name="tunnel_tailscale_help">Genera una authkey en la consola de administración de Tailscale (Settings → Keys), o en tu CLI de Headscale (`headscale preauthkeys create`). haven-lite se une a tu tailnet en el primer uso y reutiliza el estado del nodo después, así que una clave de un solo uso vale. Las claves reutilizables permiten reconectar tras reinstalar.</string>
     <string name="tunnel_tailscale_authkey_label">Clave de autenticación (tskey-auth-…)</string>
     <string name="tunnel_tailscale_control_url_label">URL del plano de control (opcional)</string>
     <string name="tunnel_tailscale_control_url_help">Déjalo en blanco para el controlplane alojado de Tailscale. Indica una URL de Headscale para un servidor de coordinación autoalojado.</string>
-    <string name="tunnel_netbird_help">Genera una setup key en el panel de NetBird (Setup Keys → Añadir setup key). Haven se une a tu red en el primer uso y reutiliza el estado del nodo después, así que basta una clave de un solo uso. Las claves reutilizables permiten reconectar tras reinstalar.</string>
+    <string name="tunnel_netbird_help">Genera una setup key en el panel de NetBird (Setup Keys → Añadir setup key). haven-lite se une a tu red en el primer uso y reutiliza el estado del nodo después, así que basta una clave de un solo uso. Las claves reutilizables permiten reconectar tras reinstalar.</string>
     <string name="tunnel_netbird_setup_key_label">Clave de configuración (setup key)</string>
     <string name="tunnel_netbird_management_url_label">URL de gestión (opcional)</string>
     <string name="tunnel_netbird_management_url_help">Déjalo en blanco para la gestión alojada de NetBird. Indica la URL de tu servidor para un servicio de gestión autoalojado.</string>
@@ -40,7 +40,7 @@
     <string name="tunnel_openvpn_config_label">Perfil de OpenVPN (.ovpn)</string>
     <string name="tunnel_openvpn_username_label">Usuario (opcional)</string>
     <string name="tunnel_openvpn_password_label">Contraseña (opcional)</string>
-    <string name="cf_experimental_banner">Experimental — Haven implementa el mismo protocolo WebSocket de transporte que `cloudflared access ssh`. Probado con un pequeño conjunto de tenants; informa de incompatibilidades en GitHub #154.</string>
+    <string name="cf_experimental_banner">Experimental — haven-lite implementa el mismo protocolo WebSocket de transporte que `cloudflared access ssh`. Probado con un pequeño conjunto de tenants; informa de incompatibilidades en GitHub #154.</string>
     <string name="cf_intro_blurb">Enruta SSH a través de un nombre de host publicado de Cloudflare Tunnel — el equivalente en la app de `cloudflared access ssh --hostname &lt;host&gt;`. Las rutas de Tunnel públicas solo necesitan un nombre de host. Las rutas protegidas con Access requieren además un JWT — toca Iniciar sesión para capturar uno mediante el IdP de tu equipo.</string>
     <string name="cf_field_hostname">Nombre de host (p. ej. ssh.example.com)</string>
     <string name="cf_jwt_none">Sin JWT — solo funciona en rutas de Tunnel desprotegidas</string>
@@ -68,7 +68,7 @@
     <string name="tunnel_anyconnect_group_label">Grupo de autenticación (opcional)</string>
     <string name="tunnel_anyconnect_group_help">El grupo o perfil que elegir de la lista del servidor. Déjalo en blanco para usar el predeterminado.</string>
     <string name="tunnel_anyconnect_otp_label">Secreto OTP (opcional)</string>
-    <string name="tunnel_anyconnect_otp_help">Secreto Base32 o enlace otpauth:// de la configuración de tu autenticador. Haven responde él mismo a la petición del código, lo que permite que el túnel se reconecte solo.</string>
+    <string name="tunnel_anyconnect_otp_help">Secreto Base32 o enlace otpauth:// de la configuración de tu autenticador. haven-lite responde él mismo a la petición del código, lo que permite que el túnel se reconecte solo.</string>
     <string name="tunnel_anyconnect_secondary_label">Respuesta del segundo factor (opcional)</string>
     <string name="tunnel_anyconnect_secondary_help">Una respuesta fija a la segunda petición, p. ej. push para Duo. Solo se usa si no hay secreto OTP.</string>
     <string name="tunnel_anyconnect_cert_label">Certificado del servidor (opcional)</string>
@@ -76,7 +76,7 @@
     <string name="tunnel_status_connected">Conectado</string>
     <string name="tunnel_sign_out">Cerrar sesión</string>
     <string name="tunnel_anyconnect_password_help">Déjalo vacío para que se te pida al iniciar sesión.</string>
-    <string name="tunnel_anyconnect_prompt_help">Códigos enviados por SMS o correo: deja vacíos el secreto OTP y la respuesta del segundo factor, y Haven te pedirá el código al iniciar sesión.</string>
+    <string name="tunnel_anyconnect_prompt_help">Códigos enviados por SMS o correo: deja vacíos el secreto OTP y la respuesta del segundo factor, y haven-lite te pedirá el código al iniciar sesión.</string>
     <string name="tunnel_anyconnect_stay_connected_label">Mantener conectado</string>
     <string name="tunnel_anyconnect_stay_connected_help">Mantén la VPN activa tras cerrar tu última conexión, como la app de Cisco. Desactivado: se desconecta, y si vuelves a conectar pronto la sesión se reanuda sin un código nuevo.</string>
     <string name="tunnel_status_connecting">Conectando…</string>
@@ -104,7 +104,7 @@
     <string name="tunnel_underlay_network_cellular">Datos móviles</string>
     <string name="tunnel_underlay_network_ethernet">Ethernet</string>
     <string name="tunnel_underlay_on_network">en %1$s</string>
-    <string name="tunnel_stunnel_help">Conecta con un servidor stunnel mediante TLS 1.2/1.3 con SNI personalizado, validación por CA o fijación de certificado SHA-256 y reanudación de sesiones TLS. Expone un proxy local SOCKS5 / HTTP en 127.0.0.1 y enruta perfiles de Haven sin binario nativo ni VPN del sistema.</string>
+    <string name="tunnel_stunnel_help">Conecta con un servidor stunnel mediante TLS 1.2/1.3 con SNI personalizado, validación por CA o fijación de certificado SHA-256 y reanudación de sesiones TLS. Expone un proxy local SOCKS5 / HTTP en 127.0.0.1 y enruta perfiles de haven-lite sin binario nativo ni VPN del sistema.</string>
     <string name="tunnel_stunnel_server_label">Servidor (host:puerto)</string>
     <string name="tunnel_stunnel_server_help">Destino stunnel remoto, p. ej. proxy.example.com:443 o 203.0.113.10:8443.</string>
     <string name="tunnel_stunnel_sni_label">SNI personalizado (opcional)</string>
@@ -115,7 +115,7 @@
     <string name="tunnel_stunnel_upstream_socks5">Proxy SOCKS5 (protocol = socks / dante / microsocks)</string>
     <string name="tunnel_stunnel_upstream_http">Proxy HTTP (Squid / Tinyproxy / HTTP CONNECT)</string>
     <string name="tunnel_stunnel_upstream_raw">TCP puro (servicio fijo, p. ej. sshd)</string>
-    <string name="tunnel_stunnel_upstream_help">En los modos SOCKS5 y proxy HTTP, el puerto local 127.0.0.1 de Haven acepta tráfico SOCKS5 y proxy HTTP simultáneamente.</string>
+    <string name="tunnel_stunnel_upstream_help">En los modos SOCKS5 y proxy HTTP, el puerto local 127.0.0.1 de haven-lite acepta tráfico SOCKS5 y proxy HTTP simultáneamente.</string>
     <string name="tunnel_stunnel_local_port_label">Puerto local de escucha (opcional)</string>
     <string name="tunnel_stunnel_local_port_help">Puerto fijo en 127.0.0.1 (p. ej. 1080 u 8080). Déjalo vacío o en 0 para asignar uno automático.</string>
     <string name="tunnel_stunnel_trust_label">Verificación del certificado</string>

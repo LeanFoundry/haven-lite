@@ -73,19 +73,19 @@ class BackgroundDisconnectDetector @Inject constructor() {
         fun vendorBackgroundSettingHint(manufacturer: String): String? =
             when (manufacturer.lowercase()) {
                 "realme", "oppo", "oneplus" ->
-                    "Settings → Battery → App battery management → Haven → " +
-                        "allow background activity, and lock Haven in recent apps"
+                    "Settings → Battery → App battery management → haven-lite → " +
+                        "allow background activity, and lock haven-lite in recent apps"
                 "xiaomi", "redmi", "poco" ->
-                    "Settings → Apps → Haven → Battery saver → No restrictions, " +
+                    "Settings → Apps → haven-lite → Battery saver → No restrictions, " +
                         "and Autostart on"
                 "huawei", "honor" ->
-                    "Settings → Battery → App launch → Haven → Manage manually, " +
+                    "Settings → Battery → App launch → haven-lite → Manage manually, " +
                         "with all three switches on"
                 "vivo", "iqoo" ->
                     "Settings → Battery → High background power consumption → " +
-                        "allow Haven, and Autostart on"
+                        "allow haven-lite, and Autostart on"
                 "samsung" ->
-                    "Settings → Apps → Haven → Battery → Unrestricted"
+                    "Settings → Apps → haven-lite → Battery → Unrestricted"
                 else -> null
             }
     }

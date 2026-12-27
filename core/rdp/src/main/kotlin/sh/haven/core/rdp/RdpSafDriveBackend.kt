@@ -65,7 +65,7 @@ class RdpSafDriveBackend internal constructor(
 ) : DriveCallback, Closeable {
 
     val shareName: String
-        get() = ops.rootDisplayName.ifBlank { "Haven" }
+        get() = ops.rootDisplayName.ifBlank { "haven-lite" }
 
     /** Tree-relative POSIX path (`"/"` or `"/a/b"`) -> SAF document ID. */
     private val docIdCache = ConcurrentHashMap<String, String>().apply {
@@ -395,7 +395,7 @@ private class AndroidSafTreeOps(
 
     override val rootDisplayName: String by lazy {
         queryDoc(rootDocId)?.name?.takeIf { it.isNotBlank() }
-            ?: rootDocId.substringAfterLast(':').substringAfterLast('/').ifBlank { "Haven" }
+            ?: rootDocId.substringAfterLast(':').substringAfterLast('/').ifBlank { "haven-lite" }
     }
 
     private data class CachedPfd(

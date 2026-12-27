@@ -14,7 +14,7 @@ import java.util.Locale
  * service's failures (Android marking it crashed after a ROM kill) surface
  * long after the event. The file sits in the app's external files dir so a
  * release build can be read with
- * `adb pull /sdcard/Android/data/sh.haven.app/files/keyboard-grab.log`.
+ * `adb pull /sdcard/Android/data/io.github.leanfoundry.havenlite/files/keyboard-grab.log`.
  */
 object KeyboardGrabLog {
     private const val TAG = "KeyboardGrab"

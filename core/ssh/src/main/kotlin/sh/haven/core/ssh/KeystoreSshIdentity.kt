@@ -165,7 +165,7 @@ class KeystoreSshIdentity(
             )
             BiometricGate.Decision.UNAVAILABLE -> throw HardwareKeySignDeclinedException(
                 "Security-chip key \"$promptName\" needs authentication, and the prompt " +
-                    "could not be shown. Open Haven and try again.",
+                    "could not be shown. Open haven-lite and try again.",
             )
         }
 
@@ -194,7 +194,7 @@ class KeystoreSshIdentity(
         throw HardwareKeyInvalidatedException(
             "Security-chip key \"$promptName\" is no longer present in this device's " +
                 "security chip (it was deleted, or the key list was restored from a " +
-                "backup to another device). Delete the key in Haven and generate it again.",
+                "backup to another device). Delete the key in haven-lite and generate it again.",
         )
     } catch (e: InvalidKeyException) {
         // KeyStore.getKey / Signature.initSign refusing the key (corrupt,
@@ -249,7 +249,7 @@ class KeystoreSshIdentity(
 
     private fun invalidatedKeyMessage(): String =
         "Security-chip key \"$promptName\" was invalidated because a new biometric " +
-            "was enrolled on this device. Delete the key in Haven (Keys tab) and " +
+            "was enrolled on this device. Delete the key in haven-lite (Keys tab) and " +
             "generate it again, then update the server's authorized_keys."
 
     private fun signFailureMessage(): String =
@@ -258,7 +258,7 @@ class KeystoreSshIdentity(
 
     private fun unusableKeyMessage(): String =
         "Security-chip key \"$promptName\" can no longer be used — the device's " +
-            "security chip refused or failed to open it. Delete the key in Haven " +
+            "security chip refused or failed to open it. Delete the key in haven-lite " +
             "(Keys tab) and generate it again, then update the server's authorized_keys."
 }
 

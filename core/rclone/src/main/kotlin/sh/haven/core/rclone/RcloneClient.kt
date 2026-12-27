@@ -584,7 +584,7 @@ class RcloneClient @Inject constructor(
      * Requires the `cmd/serve/dlna` import in the Go bridge.
      * Returns the server ID for later stopping.
      */
-    fun startDlnaServer(remote: String, friendlyName: String = "Haven"): String {
+    fun startDlnaServer(remote: String, friendlyName: String = "haven-lite"): String {
         check(initialized) { "RcloneClient.initialize() must be called first" }
         val params = JSONObject()
         params.put("type", "dlna")

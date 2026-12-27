@@ -155,13 +155,13 @@ class HavenDocumentsProviderTest {
         assertNull(roots.firstOrNull { it.rootId == "local-distro-alpine-3.21" })
         val debianRoot = roots.firstOrNull { it.rootId == "local-distro-debian-12" }
         assertNotNull(debianRoot)
-        assertEquals("Haven (Debian 12)", debianRoot!!.title)
+        assertEquals("haven-lite (Debian 12)", debianRoot!!.title)
         assertEquals("Local (debian-12)", debianRoot.summary)
 
         // 4. Haven Home (filesDir) is also exposed
         val homeRoot = roots.firstOrNull { it.rootId == "local-home" }
         assertNotNull(homeRoot)
-        assertEquals("Haven Home", homeRoot!!.title)
+        assertEquals("haven-lite Home", homeRoot!!.title)
         assertEquals("Local", homeRoot.summary)
     }
 

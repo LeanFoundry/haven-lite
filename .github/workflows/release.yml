@@ -202,10 +202,10 @@ jobs:
 
           ### Which APK?
 
-          **`haven-<version>-<abi>-release.apk`** — the full app, and what F-Droid
+          **`haven-lite-<version>-<abi>-release.apk`** — the full app, and what F-Droid
           carries. If in doubt, take this one.
 
-          **`haven-<version>-<abi>-terminal-release.apk`** — the same app with the
+          **`haven-lite-<version>-<abi>-terminal-release.apk`** — the same app with the
           desktop, media and rclone cloud-storage parts left out, for people who
           only use Haven for SSH, terminals and SFTP files. The smallest build.
           It drops RDP and SPICE remote desktop, the native Wayland desktop,
@@ -213,7 +213,7 @@ jobs:
           (no Filen/Mega/Google Drive cloud storage). VNC is kept, so a Linux
           desktop running inside Haven's guest still works.
 
-          **`haven-<version>-<abi>-storage-release.apk`** — the terminal build plus
+          **`haven-lite-<version>-<abi>-storage-release.apk`** — the terminal build plus
           rclone cloud storage (Filen, Mega, Google Drive and the other rclone
           remotes), still without the desktop and media parts. For people who want
           remote storage in a small app without the full desktop payload.

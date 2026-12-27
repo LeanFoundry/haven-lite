@@ -49,7 +49,7 @@
     <string name="connections_fido_pin_help">यह SSH कुंजी verify-required के साथ पंजीकृत है। जारी रखने के लिए अपनी सुरक्षा कुंजी पर सेट किया गया PIN दर्ज करें।</string>
     <string name="connections_fido_pin_wrong">गलत PIN। कुंजी लॉक होने से पहले %1$d प्रयास शेष।</string>
     <string name="connections_fido_waiting_title">सुरक्षा कुंजी आवश्यक</string>
-    <string name="connections_fido_waiting_body">अपनी सुरक्षा कुंजी को USB से लगाएँ, या NFC के लिए डिवाइस के पीछे टैप करें। पहचान होते ही Haven अपने आप आगे बढ़ेगा।</string>
+    <string name="connections_fido_waiting_body">अपनी सुरक्षा कुंजी को USB से लगाएँ, या NFC के लिए डिवाइस के पीछे टैप करें। पहचान होते ही haven-lite अपने आप आगे बढ़ेगा।</string>
     <string name="connections_fido_touch_usb_title">अपनी सुरक्षा कुंजी को स्पर्श करें</string>
     <string name="connections_fido_touch_usb_body">SSH हस्ताक्षर को अधिकृत करने के लिए अभी अपनी सुरक्षा कुंजी का बटन दबाएँ। प्रतीक्षा दर्शाने के लिए कुंजी झपक सकती है।</string>
     <string name="connections_fido_touch_nfc_title">अपनी सुरक्षा कुंजी पकड़े रखें</string>
@@ -58,6 +58,6 @@
     <string name="connections_fido_key_label">कुंजी: %1$s</string>
     <string name="connections_fido_wrong_title">गलत सुरक्षा कुंजी</string>
     <string name="connections_fido_wrong_body">इस कुंजी में वह क्रेडेंशियल नहीं है जो सर्वर ने माँगा। अनुरोधित कुंजी प्रस्तुत करें और उसे टच करें।</string>
-    <string name="keyboard_grab_service_label">Haven की कैप्चर</string>
-    <string name="keyboard_grab_service_description">जब आप Haven सेशन में की कैप्चर चालू करते हैं, तब Meta और Alt+Tab जैसी सिस्टम की रिमोट डेस्कटॉप पर भेजता है। सेवा को की सिर्फ़ उसी दौरान मिलती हैं और यह स्क्रीन की सामग्री नहीं पढ़ती।</string>
+    <string name="keyboard_grab_service_label">haven-lite की कैप्चर</string>
+    <string name="keyboard_grab_service_description">जब आप haven-lite सेशन में की कैप्चर चालू करते हैं, तब Meta और Alt+Tab जैसी सिस्टम की रिमोट डेस्कटॉप पर भेजता है। सेवा को की सिर्फ़ उसी दौरान मिलती हैं और यह स्क्रीन की सामग्री नहीं पढ़ती।</string>
 </resources>

@@ -34,7 +34,7 @@
 
     <!-- Security section -->
     <string name="settings_biometric_title">Screen lock</string>
-    <string name="settings_biometric_subtitle">Require authentication to open Haven</string>
+    <string name="settings_biometric_subtitle">Require authentication to open haven-lite</string>
     <string name="settings_lock_timeout_title">Lock timeout</string>
     <string name="settings_prevent_screenshots_title">Prevent screenshots</string>
     <string name="settings_prevent_screenshots_subtitle">Block screen capture and task switcher preview</string>
@@ -49,7 +49,7 @@
 
     <!-- Logging section -->
     <string name="settings_exclude_recents_title">Hide from recent apps</string>
-    <string name="settings_exclude_recents_subtitle">Hide Haven\'s card in the recents screen; sessions keep running. Reopen from the app icon.</string>
+    <string name="settings_exclude_recents_subtitle">Hide haven-lite\'s card in the recents screen; sessions keep running. Reopen from the app icon.</string>
     <string name="settings_connection_logging_title">Connection logging</string>
     <string name="settings_connection_logging_subtitle">Record connection events (connect, disconnect, errors). Stored locally, protected by device encryption</string>
     <string name="settings_view_connection_log_title">View connection log</string>
@@ -90,7 +90,7 @@
     <string name="settings_tap_to_position_title">Tap to move cursor on supported prompts</string>
     <string name="settings_tap_to_position_subtitle">Tap inside a shell prompt to move the cursor to that column. Requires OSC 133 prompt markers (starship, fish 3.6+, recent bash/zsh shell-integration setups). No effect on shells that don\'t emit them</string>
     <string name="settings_bell_notification_title">Bell notification</string>
-    <string name="settings_bell_notification_subtitle">When a terminal program rings the bell while Haven is in the background, post a notification naming the tab. Nothing appears while you\'re looking at the terminal</string>
+    <string name="settings_bell_notification_subtitle">When a terminal program rings the bell while haven-lite is in the background, post a notification naming the tab. Nothing appears while you\'re looking at the terminal</string>
     <string name="settings_swipe_arrows_title">Swipe sends arrow keys</string>
     <string name="settings_swipe_arrows_subtitle">Horizontal swipes in the terminal send ← → (hold to repeat) instead of switching tabs. The toolbar\'s Swipe key toggles the same mode</string>
     <string name="settings_swipe_arrows_exit_hint">With the app tab bar hidden and a session open, swipes keep sending arrows until the toolbar\'s Swipe key is tapped. Add the Swipe key to the toolbar so it\'s always there</string>
@@ -131,9 +131,9 @@
     <string name="settings_wayland_shell_title">Wayland desktop shell</string>
     <string name="settings_proot_idle_title">Auto-stop idle Linux guest</string>
     <string name="settings_proot_idle_off">Off — the Linux guest keeps running until you stop it</string>
-    <string name="settings_proot_idle_on">Stops the guest %1$d min after you leave Haven (a running guest service keeps it up)</string>
+    <string name="settings_proot_idle_on">Stops the guest %1$d min after you leave haven-lite (a running guest service keeps it up)</string>
     <string name="settings_proot_idle_dialog_title">Auto-stop idle Linux guest</string>
-    <string name="settings_proot_idle_dialog_body">After Haven has been in the background this long, stop the Linux guest\'s terminals and desktops to free memory. A running guest service keeps it up. A long job in a backgrounded terminal would be stopped too — leave this off unless you want idle reclamation.</string>
+    <string name="settings_proot_idle_dialog_body">After haven-lite has been in the background this long, stop the Linux guest\'s terminals and desktops to free memory. A running guest service keeps it up. A long job in a backgrounded terminal would be stopped too — leave this off unless you want idle reclamation.</string>
     <string name="settings_proot_idle_off_label">Off</string>
     <string name="settings_shizuku_title">Shizuku integration</string>
     <string name="settings_shizuku_enabled">Enabled — auto battery exemption, Wayland socket sharing</string>
@@ -190,11 +190,11 @@
     <string name="settings_backup_working">Working…</string>
 
     <!-- About section -->
-    <string name="settings_about_title">About Haven</string>
+    <string name="settings_about_title">About haven-lite</string>
     <string name="settings_support_title">Support Haven</string>
     <string name="settings_support_subtitle">Buy the developer a coffee</string>
     <string name="settings_update_check_title">Check for updates</string>
-    <string name="settings_update_check_subtitle">Look for a newer release when Haven opens, at most once an hour. Off by default.</string>
+    <string name="settings_update_check_subtitle">Look for a newer release when haven-lite opens, at most once an hour. Off by default.</string>
     <string name="settings_update_check_now_title">Check now</string>
     <string name="settings_update_check_now_subtitle">Ask GitHub for the newest release</string>
     <string name="settings_update_checking">Checking\u2026</string>
@@ -202,7 +202,7 @@
     <string name="settings_update_check_available">Tap to open the release page</string>
     <string name="settings_update_check_up_to_date">Up to date at %1$s</string>
     <string name="settings_update_check_failed">Check failed: %1$s</string>
-    <string name="settings_update_check_other_channel">This copy was not installed from a GitHub release, so a release download cannot replace it. Update through wherever you installed Haven.</string>
+    <string name="settings_update_check_other_channel">This copy was not installed from a GitHub release, so a release download cannot replace it. Update through wherever you installed haven-lite.</string>
     <string name="settings_version_unknown">unknown</string>
 
     <!-- Wayland shell dialog -->
@@ -236,8 +236,8 @@
     <string name="settings_backup_restore_button">Restore</string>
 
     <!-- About dialog -->
-    <string name="settings_about_dialog_title">About Haven</string>
-    <string name="settings_about_app_name">Haven</string>
+    <string name="settings_about_dialog_title">About haven-lite</string>
+    <string name="settings_about_app_name">haven-lite</string>
     <string name="settings_about_description">Open source SSH, VNC, RDP &amp; cloud storage client for Android</string>
     <string name="settings_about_version">Version %1$s (build %2$d)</string>
     <string name="settings_about_android">Android %1$s (API %2$d)</string>
@@ -267,7 +267,7 @@
     <!-- Terminal background opacity -->
     <string name="settings_terminal_opacity_title">Background opacity</string>
     <string name="settings_terminal_opacity_value">%1$d%%</string>
-    <string name="settings_terminal_opacity_hint" formatted="false">Below 100% Haven becomes translucent and shows your device wallpaper behind every screen (terminal, lists, settings). A per-connection override applies only to that terminal.</string>
+    <string name="settings_terminal_opacity_hint" formatted="false">Below 100% haven-lite becomes translucent and shows your device wallpaper behind every screen (terminal, lists, settings). A per-connection override applies only to that terminal.</string>
 
     <!-- Scrollback rows dialog -->
     <string name="settings_scrollback_rows_dialog_title">Scrollback rows per tab</string>
@@ -335,7 +335,7 @@
     <string name="settings_show_terminal_tab_bar_title">Show terminal tab bar</string>
     <string name="settings_show_terminal_tab_bar_subtitle">Show session tabs above the terminal</string>
     <string name="settings_hide_nav_bar_in_terminal_title">Hide app tab bar in terminal</string>
-    <string name="settings_hide_nav_bar_in_terminal_subtitle">Hide Haven\'s bottom tab bar on the terminal screen. The Android status and navigation bars stay visible.</string>
+    <string name="settings_hide_nav_bar_in_terminal_subtitle">Hide haven-lite\'s bottom tab bar on the terminal screen. The Android status and navigation bars stay visible.</string>
     <string name="settings_shortcut_toolbar_title">Shortcut toolbar</string>
     <string name="settings_shortcut_toolbar_subtitle">Extra key rows below the terminal. Auto hides them while a physical keyboard is attached.</string>
     <string name="settings_shortcut_toolbar_show">Always show</string>
@@ -432,7 +432,7 @@
     <string name="settings_notify_guest_title">Guest notifications</string>
     <string name="settings_notify_guest_subtitle">Let Linux guest programs post Android notifications via haven-notify. Once on, any guest process can add notifications to the shade. Each attach still asks for consent.</string>
     <string name="settings_tailscale_discovery_title">Tailscale peer discovery</string>
-    <string name="settings_tailscale_discovery_subtitle">Look up hosts on your Tailscale network through its local API when scanning. Turn off to stop Haven from reading the peer list; Tailscale itself is unaffected.</string>
+    <string name="settings_tailscale_discovery_subtitle">Look up hosts on your Tailscale network through its local API when scanning. Turn off to stop haven-lite from reading the peer list; Tailscale itself is unaffected.</string>
     <string name="settings_audio_bridge_title">Proot audio (experimental)</string>
     <string name="settings_audio_bridge_subtitle">Play sound from Linux apps through the device speaker via an in-guest PulseAudio bridge. Output only. Streams continuously while on — turn off when not in use.</string>
 
@@ -464,9 +464,9 @@
     <string name="settings_reverse_tunnel_none">None (on-device only)</string>
     <string name="settings_reverse_tunnel_status_active">Near (SSH): riding %1$s — connected</string>
     <string name="settings_reverse_tunnel_status_inactive">Near (SSH): not connected — open %1$s to enable</string>
-    <string name="settings_mcp_wireguard_title">Expose on Haven tunnel</string>
+    <string name="settings_mcp_wireguard_title">Expose on haven-lite tunnel</string>
     <string name="settings_mcp_wireguard_subtitle_on">Enabled — reachable over the selected WireGuard, Tailscale, NetBird, Yggdrasil, OpenVPN, or AnyConnect tunnel</string>
-    <string name="settings_mcp_wireguard_subtitle_off">Disabled — turn on to serve MCP over a Haven userspace tunnel</string>
+    <string name="settings_mcp_wireguard_subtitle_off">Disabled — turn on to serve MCP over a haven-lite userspace tunnel</string>
     <string name="settings_mcp_wireguard_collision">Another VPN (%1$s) is using %2$s — the same address this endpoint binds, so it\'s shadowed and unreachable from peers. Stop that VPN, or point your MCP client at the loopback (127.0.0.1) endpoint instead.</string>
     <string name="settings_mcp_lan_title">Expose on Wi-Fi/LAN</string>
     <string name="settings_mcp_lan_subtitle_on">Enabled — also reachable at &lt;device-lan-ip&gt;:8730 on the local network</string>
@@ -476,11 +476,11 @@
     <string name="settings_mcp_https_subtitle_off">Disabled — turn on for on-device MCP clients that require https://127.0.0.1</string>
     <string name="settings_mcp_https_copy_url_title">Copy HTTPS agent endpoint URL</string>
     <string name="settings_mcp_https_export_ca_title">Export local HTTPS root CA (.crt)</string>
-    <string name="settings_mcp_https_export_ca_subtitle">Install in Android system settings so local HTTPS clients trust Haven (SHA-256 %1$s)</string>
+    <string name="settings_mcp_https_export_ca_subtitle">Install in Android system settings so local HTTPS clients trust haven-lite (SHA-256 %1$s)</string>
     <string name="settings_mcp_https_ca_exported_toast">Root CA certificate saved</string>
     <string name="settings_mcp_https_ca_export_failed_toast">Could not save root CA certificate</string>
     <string name="settings_mcp_https_import_p12_title">Custom HTTPS server certificate (.p12)</string>
-    <string name="settings_mcp_https_import_p12_subtitle_default">Using auto-generated Haven root CA — tap to import your own PKCS#12 bundle</string>
+    <string name="settings_mcp_https_import_p12_subtitle_default">Using auto-generated haven-lite root CA — tap to import your own PKCS#12 bundle</string>
     <string name="settings_mcp_https_import_p12_subtitle_custom">Using custom bundle (%1$s) — tap to revert to auto-generated root CA</string>
     <string name="settings_mcp_https_p12_password_label">PKCS#12 password (leave blank if none)</string>
     <string name="settings_mcp_https_p12_imported_toast">Custom HTTPS certificate imported</string>
@@ -536,8 +536,8 @@
 
     <!-- #509 #517: native crashes recovered from the system on the next launch -->
     <string name="settings_native_crash_title">App crashes</string>
-    <string name="settings_native_crash_subtitle">Haven closed unexpectedly. The report below identifies where — please attach it to a bug report.</string>
-    <string name="settings_native_crash_subtitle_no_trace">Haven closed unexpectedly. Android kept no detailed report for these, so only the time and the signal are known — please attach them to a bug report anyway, as the signal narrows it down.</string>
+    <string name="settings_native_crash_subtitle">haven-lite closed unexpectedly. The report below identifies where — please attach it to a bug report.</string>
+    <string name="settings_native_crash_subtitle_no_trace">haven-lite closed unexpectedly. Android kept no detailed report for these, so only the time and the signal are known — please attach them to a bug report anyway, as the signal narrows it down.</string>
     <string name="settings_native_crash_no_trace">No detailed report was kept for this crash.</string>
     <string name="settings_native_crash_copy">Copy report</string>
     <string name="settings_native_crash_copied">Crash report copied</string>
@@ -616,22 +616,22 @@
     <!-- #579: shown only when the Keystore has permanently lost the credential
          master key. Repair regenerates it; already-stored secrets are gone either way. -->
     <string name="settings_credential_keystore_broken_title">Credential storage unavailable</string>
-    <string name="settings_credential_keystore_broken_subtitle">This device\'s keystore lost Haven\'s credential key. Saved passwords cannot be read and new ones cannot be saved. Tap to repair.</string>
+    <string name="settings_credential_keystore_broken_subtitle">This device\'s keystore lost haven-lite\'s credential key. Saved passwords cannot be read and new ones cannot be saved. Tap to repair.</string>
     <string name="settings_credential_reset_title">Repair credential storage?</string>
     <string name="settings_credential_reset_body">This creates a new credential key so passwords can be saved again.
 
-Every password, passphrase and secret already stored in Haven will need to be entered again. They are already unreadable — the key that protected them is gone — so this recovers the app rather than losing anything further.</string>
+Every password, passphrase and secret already stored in haven-lite will need to be entered again. They are already unreadable — the key that protected them is gone — so this recovers the app rather than losing anything further.</string>
     <string name="settings_credential_reset_confirm">Repair</string>
     <string name="settings_credential_reset_cancel">Cancel</string>
     <!-- #655: shown only when the Keystore has permanently lost Haven's SSH-key
          master key (typically after switching install channels). The stored keys
          are already unreadable; repair clears the keyset so new ones can be made. -->
     <string name="settings_sshkey_keystore_broken_title">SSH key storage unavailable</string>
-    <string name="settings_sshkey_keystore_broken_subtitle">This device\'s keystore lost Haven\'s SSH key. Stored private keys cannot be read and new ones cannot be generated. Tap to repair.</string>
+    <string name="settings_sshkey_keystore_broken_subtitle">This device\'s keystore lost haven-lite\'s SSH key. Stored private keys cannot be read and new ones cannot be generated. Tap to repair.</string>
     <string name="settings_sshkey_reset_title">Repair SSH key storage?</string>
     <string name="settings_sshkey_reset_body">This creates a new key so SSH keys can be generated again.
 
-Every private key already stored in Haven will need to be imported or generated again. They are already unreadable — the key that protected them is gone, usually because the app was reinstalled from a different source — so this recovers the app rather than losing anything further.</string>
+Every private key already stored in haven-lite will need to be imported or generated again. They are already unreadable — the key that protected them is gone, usually because the app was reinstalled from a different source — so this recovers the app rather than losing anything further.</string>
     <string name="settings_sshkey_reset_confirm">Repair</string>
 
     <!-- Inline-image consent (#583) -->
@@ -670,12 +670,12 @@ Every private key already stored in Haven will need to be imported or generated 
     <string name="settings_update_changelog_dialog_title">What\'s new in %1$s</string>
     <string name="settings_update_changelog_empty">No release notes were included with this build.</string>
     <string name="settings_update_open_github_release">Open release page</string>
-    <string name="settings_update_fdroid_subtitle">Installed from F-Droid — tap to open Haven on F-Droid</string>
-    <string name="settings_about_rolling_release">Haven ships rolling releases as fixes land; check release notes before updating.</string>
+    <string name="settings_update_fdroid_subtitle">Installed from F-Droid — tap to open haven-lite on F-Droid</string>
+    <string name="settings_about_rolling_release">haven-lite ships rolling releases as fixes land; check release notes before updating.</string>
     <string name="settings_update_download_install">Download &amp; install</string>
     <string name="settings_update_downloading_pct">Downloading and verifying… %1$d%%</string>
     <string name="settings_update_downloading">Downloading and verifying…</string>
-    <string name="settings_update_installed_shizuku">Update installed via Shizuku. Restart Haven to finish.</string>
+    <string name="settings_update_installed_shizuku">Update installed via Shizuku. Restart haven-lite to finish.</string>
     <string name="settings_update_installer_opened">Verified APK handed to the system installer.</string>
     <string name="settings_update_install_failed">Update failed: %1$s</string>
     <string name="settings_mcp_tunnel_url_title">Copy tunnel MCP URL</string>
@@ -691,7 +691,7 @@ Every private key already stored in Haven will need to be imported or generated 
     <string name="settings_mcp_allow_pairings_on">Unlocked — new clients prompt for on-device approval (one at a time)</string>
     <string name="settings_mcp_allow_pairings_off">Locked — unauthenticated pairing requests are rejected; paired tokens keep working</string>
     <string name="settings_mutiny_pair_title">Pair Mutiny desktop</string>
-    <string name="settings_mutiny_pair_subtitle">Connect to a desktop Mutiny terminal over a Haven tunnel or SSH forward for shared sessions</string>
+    <string name="settings_mutiny_pair_subtitle">Connect to a desktop Mutiny terminal over a haven-lite tunnel or SSH forward for shared sessions</string>
     <string name="settings_mutiny_pairing_wait">Waiting for approval on Mutiny desktop…</string>
     <string name="settings_mutiny_revoke">Revoke Mutiny peer</string>
     <string name="settings_mutiny_field_label">Peer label</string>
@@ -711,7 +711,7 @@ Every private key already stored in Haven will need to be imported or generated 
     <string name="settings_desktop_scroll_inertia_title">Desktop scroll momentum</string>
     <string name="settings_desktop_scroll_inertia_subtitle">A two-finger flick keeps the remote scrolling and eases to a stop, like a laptop trackpad</string>
     <string name="settings_agent_sign_title">Ask before forwarded key use</string>
-    <string name="settings_agent_sign_explain">Each time a server asks a forwarded key (Forward agent) to sign, Haven asks you first and shows which connection asked. In the background a notification asks. If you do not answer within the wait time, the request is refused.</string>
+    <string name="settings_agent_sign_explain">Each time a server asks a forwarded key (Forward agent) to sign, haven-lite asks you first and shows which connection asked. In the background a notification asks. If you do not answer within the wait time, the request is refused.</string>
     <string name="settings_agent_sign_timeout_title">Wait time before refusing</string>
     <string name="settings_agent_sign_timeout_value">%1$d seconds</string>
     <string name="settings_agent_sign_off">Off (sign without asking)</string>

@@ -71,10 +71,10 @@
 
     <!-- Battery optimization dialog -->
     <string name="connections_battery_title">¿Mantener conexiones activas?</string>
-    <string name="connections_battery_message">Android puede cerrar conexiones SSH en segundo plano para ahorrar batería. Desactivar la optimización de batería para Haven evita esto.</string>
-    <string name="connections_battery_redropped_message">La exención de batería de Haven se ha desactivado — a menudo un efecto secundario de una actualización. Sin ella, Android puede volver a cerrar conexiones SSH en segundo plano. ¿Permitirla de nuevo?</string>
+    <string name="connections_battery_message">Android puede cerrar conexiones SSH en segundo plano para ahorrar batería. Desactivar la optimización de batería para haven-lite evita esto.</string>
+    <string name="connections_battery_redropped_message">La exención de batería de haven-lite se ha desactivado — a menudo un efecto secundario de una actualización. Sin ella, Android puede volver a cerrar conexiones SSH en segundo plano. ¿Permitirla de nuevo?</string>
     <string name="connections_battery_dont_ask_again">No volver a preguntar</string>
-    <string name="connections_process_killed_banner">Android cerró Haven a las %1$s (%2$s) — las sesiones en segundo plano se perdieron.</string>
+    <string name="connections_process_killed_banner">Android cerró haven-lite a las %1$s (%2$s) — las sesiones en segundo plano se perdieron.</string>
     <string name="process_exit_cause_debug_app">la opción de desarrollador “Seleccionar aplicación de depuración”</string>
     <string name="process_exit_cause_force_stop">detención forzada</string>
     <string name="process_exit_cause_memory">memoria baja</string>
@@ -246,7 +246,7 @@
     <string name="connections_vm_step_open_port_body">En los ajustes de la app Terminal, añade el puerto 8022 a la lista de puertos de escucha.</string>
     <string name="connections_vm_step_password_body">Ejecútalo en la app Terminal. Se te pedirá que establezcas una contraseña para el usuario droid.</string>
     <string name="connections_vm_step_password_hint">Luego conecta con: droid@localhost:8022</string>
-    <string name="connections_vm_step_vnc_body">Para acceder al escritorio remoto desde la pestaña Desktop de Haven.</string>
+    <string name="connections_vm_step_vnc_body">Para acceder al escritorio remoto desde la pestaña Desktop de haven-lite.</string>
     <string name="connections_vm_step_desktop_body">Xfce4 es ligero y funciona bien sobre VNC.</string>
     <string name="connections_vm_step_apps_body">Gestor de archivos, editor de texto, visor de imágenes, navegador, calculadora.</string>
 
@@ -356,8 +356,8 @@
     <string name="connections_section_embedded_vnc">VNC integrado</string>
     <string name="connections_section_reticulum">Reticulum</string>
     <string name="connections_section_routing">Enrutamiento</string>
-    <string name="connections_toggle_mcp_tunnel">Exponer el servidor MCP de Haven</string>
-    <string name="connections_helper_mcp_tunnel">Expone el MCP de Haven a todas las sesiones de esta conexión — acceden a http://127.0.0.1:8730/mcp y (por loopback) omiten el emparejamiento y el consentimiento. Se aplica al conectar. Para acceso permanente sin sesión abierta, defínela como Conexión MCP siempre activa en Ajustes → Endpoint del agente.</string>
+    <string name="connections_toggle_mcp_tunnel">Exponer el servidor MCP de haven-lite</string>
+    <string name="connections_helper_mcp_tunnel">Expone el MCP de haven-lite a todas las sesiones de esta conexión — acceden a http://127.0.0.1:8730/mcp y (por loopback) omiten el emparejamiento y el consentimiento. Se aplica al conectar. Para acceso permanente sin sesión abierta, defínela como Conexión MCP siempre activa en Ajustes → Endpoint del agente.</string>
     <string name="connections_section_reconnect">Reconexión</string>
     <string name="connections_local_shell_android_desc">Ejecuta el shell nativo de Android (/system/bin/sh). Acceso a comandos de Android, sistema de archivos y root (si está disponible).</string>
     <string name="connections_local_shell_proot_desc">Ejecuta un shell de Alpine Linux localmente mediante PRoot. Descarga un rootfs mínimo (~4 MB) en el primer uso. No requiere root ni conexión de red.</string>
@@ -389,7 +389,7 @@
     <string name="connections_helper_vnc_host_via_ssh">Dónde es accesible el servidor VNC desde el servidor SSH: normalmente 127.0.0.1 si son la misma máquina (wayvnc, etc. solo enlazan a loopback).</string>
     <string name="connections_helper_vnc_auth">Deja el usuario en blanco para VncAuth clásico (contraseña de 8 caracteres). Rellena el usuario para VeNCrypt (wayvnc, TigerVNC): admite contraseñas más largas y cifrado TLS. Para Compartir pantalla de macOS, introduce el nombre y la contraseña de tu cuenta de macOS para compartir tu propio escritorio.</string>
     <string name="connections_helper_rdp_host_via_ssh">Dónde es accesible el servidor RDP desde el servidor SSH: normalmente 127.0.0.1 si son la misma máquina.</string>
-    <string name="connections_helper_rdp_nla">Activado por defecto. Desactívalo si el servidor rechaza la NLA de Haven (algunas configuraciones de Windows Server 2025: el servidor debe tener \"Require NLA\" desactivado para conectar solo por SSL).</string>
+    <string name="connections_helper_rdp_nla">Activado por defecto. Desactívalo si el servidor rechaza la NLA de haven-lite (algunas configuraciones de Windows Server 2025: el servidor debe tener \"Require NLA\" desactivado para conectar solo por SSL).</string>
     <string name="connections_toggle_rdp_kerberos">Usar autenticación Kerberos</string>
     <string name="connections_helper_rdp_kerberos">Autenticar mediante Kerberos dentro de NLA (SPNEGO). Usa el nombre de host (FQDN) del servidor, no una dirección IP.</string>
     <string name="connections_field_rdp_kdc_optional">Servidor KDC (opcional)</string>
@@ -605,7 +605,7 @@
     <string name="connections_identity_help">Compartida por todas las conexiones Reticulum. Un servidor que te autoriza se guía por este hash.</string>
     <string name="connections_identity_import">Importar archivo de identidad…</string>
     <string name="connections_identity_imported">Identidad importada: %1$s</string>
-    <string name="connections_identity_imported_restart">Identidad importada: %1$s. Reinicia Haven para que las conexiones la usen.</string>
+    <string name="connections_identity_imported_restart">Identidad importada: %1$s. Reinicia haven-lite para que las conexiones la usen.</string>
     <string name="connections_identity_not_an_identity">Ese archivo no es una identidad de Reticulum. No se cambió nada.</string>
     <string name="connections_identity_install_failed">No se pudo instalar la identidad: %1$s. La anterior sigue en su lugar.</string>
     <string name="connections_identity_unreadable">No se pudo leer ese archivo.</string>

@@ -10,4 +10,4 @@
     android:description="@string/keyboard_grab_service_description"
     android:isAccessibilityTool="false"
     android:notificationTimeout="100"
-    android:packageNames="sh.haven.app" />
+    android:packageNames="io.github.leanfoundry.havenlite" />

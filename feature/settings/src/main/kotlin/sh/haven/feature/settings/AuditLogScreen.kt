@@ -189,7 +189,7 @@ fun AuditLogScreen(
                         onShare = { text ->
                             val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
                                 type = "text/plain"
-                                putExtra(android.content.Intent.EXTRA_SUBJECT, "Haven connection log: ${item.profileLabel}")
+                                putExtra(android.content.Intent.EXTRA_SUBJECT, "haven-lite connection log: ${item.profileLabel}")
                                 putExtra(android.content.Intent.EXTRA_TEXT, text)
                             }
                             context.startActivity(android.content.Intent.createChooser(intent, shareChooserTitle))
@@ -403,7 +403,7 @@ private fun NativeCrashCard(
                     val version = runCatching {
                         context.packageManager.getPackageInfo(context.packageName, 0).versionName
                     }.getOrNull() ?: "unknown"
-                    val header = "Haven $version — ${Build.MANUFACTURER} ${Build.MODEL}, " +
+                    val header = "haven-lite $version — ${Build.MANUFACTURER} ${Build.MODEL}, " +
                         "Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})"
                     onCopy(
                         header + "\n\n" + crashes.joinToString("\n\n") { c ->

@@ -49,7 +49,7 @@
     <string name="connections_fido_pin_help">Cette clé SSH a été enregistrée avec verify-required. Saisissez le code PIN configuré sur votre clé de sécurité pour continuer.</string>
     <string name="connections_fido_pin_wrong">Code PIN incorrect. Il reste %1$d tentatives avant le blocage de la clé.</string>
     <string name="connections_fido_waiting_title">Clé de sécurité requise</string>
-    <string name="connections_fido_waiting_body">Branchez votre clé de sécurité en USB, ou présentez-la à l’arrière de l’appareil pour le NFC. Haven poursuivra automatiquement dès qu’elle sera détectée.</string>
+    <string name="connections_fido_waiting_body">Branchez votre clé de sécurité en USB, ou présentez-la à l’arrière de l’appareil pour le NFC. haven-lite poursuivra automatiquement dès qu’elle sera détectée.</string>
     <string name="connections_fido_touch_usb_title">Touchez votre clé de sécurité</string>
     <string name="connections_fido_touch_usb_body">Appuyez maintenant sur le bouton de votre clé de sécurité pour autoriser la signature SSH. La clé peut clignoter pour indiquer qu’elle attend.</string>
     <string name="connections_fido_touch_nfc_title">Maintenez votre clé de sécurité</string>
@@ -58,6 +58,6 @@
     <string name="connections_fido_key_label">Clé : %1$s</string>
     <string name="connections_fido_wrong_title">Mauvaise clé de sécurité</string>
     <string name="connections_fido_wrong_body">Cette clé ne contient pas l\'identifiant demandé par le serveur. Présentez la clé demandée et touchez-la.</string>
-    <string name="keyboard_grab_service_label">Capture des touches Haven</string>
-    <string name="keyboard_grab_service_description">Envoie les touches système comme Meta et Alt+Tab au bureau distant lorsque vous activez la capture des touches dans une session Haven. Le service ne reçoit des touches que pendant ce temps et ne lit pas le contenu de l’écran.</string>
+    <string name="keyboard_grab_service_label">Capture des touches haven-lite</string>
+    <string name="keyboard_grab_service_description">Envoie les touches système comme Meta et Alt+Tab au bureau distant lorsque vous activez la capture des touches dans une session haven-lite. Le service ne reçoit des touches que pendant ce temps et ne lit pas le contenu de l’écran.</string>
 </resources>

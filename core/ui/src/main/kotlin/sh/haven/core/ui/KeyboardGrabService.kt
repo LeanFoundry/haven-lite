@@ -180,7 +180,7 @@ object KeyboardGrabFallback {
                     KeyboardGrabLog.log(
                         app,
                         "enabled in Settings but not running; toggle it off and on in " +
-                            "Settings > Accessibility, or let Haven do it: adb shell pm grant " +
+                            "Settings > Accessibility, or let haven-lite do it: adb shell pm grant " +
                             "${app.packageName} ${Manifest.permission.WRITE_SECURE_SETTINGS}",
                     )
                 }

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Haven</string>
+    <string name="app_name">haven-lite</string>
 
 
     <!-- Common strings shared across modules -->
@@ -39,7 +39,7 @@
 
     <!-- Battery optimization -->
     <string name="battery_title">Manter conexões ativas?</string>
-    <string name="battery_message">O Android pode encerrar conexões SSH em segundo plano para economizar bateria. Desativar a otimização de bateria para o Haven evita isso.</string>
+    <string name="battery_message">O Android pode encerrar conexões SSH em segundo plano para economizar bateria. Desativar a otimização de bateria para o haven-lite evita isso.</string>
 
     <!-- Workspace profiles -->
     <string name="workspace_section_title">Espaços de trabalho</string>
@@ -71,7 +71,7 @@
     <string name="agent_deny">Deny</string>
 
     <!-- i18n sweep #210 -->
-    <string name="app_biometric_locked_title">Haven está bloqueado</string>
+    <string name="app_biometric_locked_title">haven-lite está bloqueado</string>
     <string name="app_biometric_authenticate_prompt">Autentique-se para continuar</string>
     <string name="app_biometric_open_device_settings">Abrir configurações do dispositivo</string>
     <string name="app_desktop_app_windows_title">Janelas de aplicativo</string>
@@ -120,7 +120,7 @@
     <string name="app_desktop_custom_cmd_unset">Defina primeiro o comando de sessão</string>
     <string name="app_desktop_custom_cmd_edit">Editar comando de sessão</string>
     <string name="app_desktop_custom_cmd_title">Comando de sessão personalizado</string>
-    <string name="app_desktop_custom_cmd_description">Executa contra o servidor X do Haven dentro da distro ativa — o padrão do termux-x11, ex.: dbus-launch startxfce4. Instale antes os pacotes do desktop na distro. Desktops X11 usam renderização por software: desktops que exigem um compositor GL (GNOME Shell, KWin) não iniciarão.</string>
+    <string name="app_desktop_custom_cmd_description">Executa contra o servidor X do haven-lite dentro da distro ativa — o padrão do termux-x11, ex.: dbus-launch startxfce4. Instale antes os pacotes do desktop na distro. Desktops X11 usam renderização por software: desktops que exigem um compositor GL (GNOME Shell, KWin) não iniciarão.</string>
     <string name="app_desktop_custom_cmd_label">Comando de sessão</string>
     <string name="app_desktop_custom_cmd_save_start">Salvar e iniciar</string>
     <string name="app_desktop_de_with_size">%1$s (%2$s)</string>
@@ -143,7 +143,7 @@
     <string name="app_agent_action_requested">Ação do agente solicitada</string>
     <string name="app_agent_from_client">De: %1$s</string>
     <string name="app_agent_tool">Ferramenta: %1$s</string>
-    <string name="app_agent_bypass_label">Permitir todas as solicitações MCP de \'%1$s\' até o Haven reiniciar</string>
+    <string name="app_agent_bypass_label">Permitir todas as solicitações MCP de \'%1$s\' até o haven-lite reiniciar</string>
     <string name="app_agent_bypass_description">Inclui operações destrutivas (entrada no terminal, escrita/exclusão de arquivos, instalação de APK). Apagado ao fechar o app.</string>
     <string name="app_agent_auto_allow_window">Janela de permissão automática:</string>
     <string name="app_agent_minutes">%1$dm</string>
@@ -162,10 +162,10 @@
     <string name="app_present_preparing_audio">Preparando áudio…</string>
 
     <!-- i18n sweep #210 (follow-up batch) -->
-    <string name="app_biometric_blocked_no_activity_title">O Haven está bloqueado</string>
+    <string name="app_biometric_blocked_no_activity_title">O haven-lite está bloqueado</string>
     <string name="app_biometric_blocked_no_activity_body">Não é possível mostrar o aviso de autenticação neste contexto.</string>
     <string name="app_biometric_not_enrolled_title">Configure um bloqueio de tela</string>
-    <string name="app_biometric_not_enrolled_body">O bloqueio do app Haven está ativado, mas este dispositivo não tem bloqueio de tela nem biometria cadastrada. Configure um nas Configurações do dispositivo para desbloquear.</string>
+    <string name="app_biometric_not_enrolled_body">O bloqueio do app haven-lite está ativado, mas este dispositivo não tem bloqueio de tela nem biometria cadastrada. Configure um nas Configurações do dispositivo para desbloquear.</string>
     <string name="app_biometric_no_hardware_title">Autenticação indisponível</string>
     <string name="app_biometric_no_hardware_body">Este dispositivo não consegue autenticar (sem hardware biométrico nem credencial do dispositivo). Configure um PIN ou senha nas Configurações para desbloquear.</string>
     <string name="app_present_minimize">Minimizar</string>
@@ -183,7 +183,7 @@
     <string name="app_desktop_primary_running">Em execução</string>
     <string name="app_desktop_primary_chip_quick">Rápido · %1$s</string>
     <string name="app_desktop_primary_chip_full">Completo · %1$s</string>
-    <string name="app_desktop_manager_description">Execute um desktop Linux completo dentro do Haven. Escolha uma distro, instale um ambiente de área de trabalho (Xfce4, Openbox ou Sway) e toque em Iniciar — sem servidor ou conexão separados.</string>
+    <string name="app_desktop_manager_description">Execute um desktop Linux completo dentro do haven-lite. Escolha uma distro, instale um ambiente de área de trabalho (Xfce4, Openbox ou Sway) e toque em Iniciar — sem servidor ou conexão separados.</string>
 
     <!-- App windows / installed-app launcher (#250) -->
     <string name="app_desktop_app_window_pin_home_cd">Adicionar %1$s à tela inicial</string>
@@ -330,11 +330,11 @@
     <string name="app_desktop_open_terminal_cd">Abrir terminal em %1$s</string>
     <string name="app_present_fullscreen">Tela cheia</string>
     <string name="app_present_exit_fullscreen">Sair da tela cheia</string>
-    <string name="tasker_plugin_name">Executar um comando em um servidor Haven</string>
-    <string name="tasker_edit_title">Execute um comando de shell em uma conexão SSH do Haven salva.</string>
+    <string name="tasker_plugin_name">Executar um comando em um servidor haven-lite</string>
+    <string name="tasker_edit_title">Execute um comando de shell em uma conexão SSH do haven-lite salva.</string>
     <string name="tasker_loading">Carregando conexões…</string>
-    <string name="tasker_no_ssh_profiles">Nenhuma conexão SSH salva. Adicione uma no Haven primeiro.</string>
-    <string name="tasker_field_server">Servidor Haven</string>
+    <string name="tasker_no_ssh_profiles">Nenhuma conexão SSH salva. Adicione uma no haven-lite primeiro.</string>
+    <string name="tasker_field_server">Servidor haven-lite</string>
     <string name="tasker_field_command">Comando</string>
     <string name="tasker_field_command_help">É executado no shell de login. As variáveis do Tasker/MacroDroid são substituídas antes da execução.</string>
     <string name="tasker_toggle_overlay">Mostrar o comando num terminal ao vivo</string>
@@ -362,7 +362,7 @@
     <string name="backup_pull_toast_success">Backup restaurado</string>
     <string name="backup_pull_toast_failure">Falha ao obter backup: %1$s</string>
     <string name="backup_pull_started">Baixando o backup em segundo plano…</string>
-    <string name="backup_pull_no_password">Nenhuma senha salva. Abrindo o Haven…</string>
+    <string name="backup_pull_no_password">Nenhuma senha salva. Abrindo o haven-lite…</string>
     <plurals name="app_agent_more_pending">
         <item quantity="one">＋%1$d solicitação a mais aguardando atrás desta — você a verá depois</item>
         <item quantity="other">＋%1$d solicitações a mais aguardando atrás desta — você as verá depois</item>
@@ -380,7 +380,7 @@
         <item quantity="other">%1$d remotos</item>
     </plurals>
     <string name="update_notification_channel">Atualizações do aplicativo</string>
-    <string name="update_notification_title">Haven %1$s está disponível</string>
+    <string name="update_notification_title">haven-lite %1$s está disponível</string>
     <string name="update_notification_text">Toque para abrir a página da versão.</string>
     <string name="app_desktop_guest_user_title">Utilizador convidado</string>
     <string name="app_desktop_guest_user_description">Executar shells e ambientes gráficos X11 como um utilizador normal (uid 1000) com sudo sem palavra-passe em vez de root. Deixe em branco ou defina como root para o modo root.</string>
@@ -391,7 +391,7 @@
     <string name="app_desktop_routing_reset">Redefinir</string>
     <string name="app_desktop_routing_mode_follow_tunnel">Seguir túnel ativo</string>
     <string name="app_desktop_routing_mode_direct">Direto (sem proxy)</string>
-    <string name="app_desktop_routing_mode_haven_tunnel">Túnel do Haven</string>
+    <string name="app_desktop_routing_mode_haven_tunnel">Túnel do haven-lite</string>
     <string name="app_desktop_routing_mode_socks5">SOCKS5 personalizado</string>
     <string name="app_desktop_routing_mode_http">HTTP(S) personalizado</string>
     <string name="app_desktop_routing_tunnel_select">Selecionar túnel…</string>
@@ -400,7 +400,7 @@
     <string name="app_desktop_routing_no_proxy_label">Hosts ignorados (NO_PROXY)</string>
     <string name="app_desktop_routing_proxychains_title">Encapsular com proxychains4</string>
     <string name="app_desktop_routing_proxychains_description">Grava /etc/proxychains-haven.conf e executa shells/comandos sob proxychains4 quando instalado no convidado (apenas binários dinâmicos).</string>
-    <string name="app_desktop_routing_err_missing_tunnel">Escolha um túnel do Haven salvo.</string>
+    <string name="app_desktop_routing_err_missing_tunnel">Escolha um túnel do haven-lite salvo.</string>
     <string name="app_desktop_routing_err_missing_url">Insira um host:porta ou URL de proxy.</string>
     <string name="app_desktop_routing_err_scheme_socks5">O modo SOCKS5 espera host:porta, socks5:// ou socks5h://.</string>
     <string name="app_desktop_routing_err_scheme_http">O modo HTTP espera host:porta, http:// ou https://.</string>
@@ -426,7 +426,7 @@
     <string name="app_recipe_import_load_file">Carregar ficheiro .json</string>
     <string name="app_recipe_import_review">Rever scripts</string>
     <string name="app_recipe_import_confirm">Adicionar receitas</string>
-    <string name="widget_connections_title">Haven</string>
+    <string name="widget_connections_title">haven-lite</string>
     <string name="widget_connections_description">Inicie rapidamente ligações guardadas de SSH, ambiente gráfico e armazenamento.</string>
     <string name="widget_connections_empty">Sem ligações guardadas</string>
     <string name="widget_connections_filter_action">Filtrar</string>
@@ -448,7 +448,7 @@
     <string name="agent_sign_channel_desc">Pergunta antes que uma chave do agente SSH encaminhado assine. Recusado se não houver resposta dentro do tempo de espera definido nas Configurações.</string>
     <string name="agent_sign_notif_title">Uso de chave SSH: %1$s</string>
     <string name="agent_sign_notif_tap">A chave %1$s quer assinar. Permitir?</string>
-    <string name="agent_sign_notif_verify">A chave %1$s quer assinar. Toque para verificar no Haven.</string>
+    <string name="agent_sign_notif_verify">A chave %1$s quer assinar. Toque para verificar no haven-lite.</string>
     <string name="agent_sign_notif_timeout">Recusado automaticamente em %1$d s se você não responder.</string>
     <string name="agent_sign_notif_public_title">Pedido de uso de chave SSH</string>
     <string name="agent_sign_notif_public_text">Desbloqueie para responder.</string>

@@ -33,14 +33,14 @@
 
     <!-- Security section -->
     <string name="settings_biometric_title">Bildschirmsperre</string>
-    <string name="settings_biometric_subtitle">Authentifizierung zum Öffnen von Haven verlangen</string>
+    <string name="settings_biometric_subtitle">Authentifizierung zum Öffnen von haven-lite verlangen</string>
     <string name="settings_lock_timeout_title">Sperrzeitüberschreitung</string>
     <string name="settings_prevent_screenshots_title">Screenshots verhindern</string>
     <string name="settings_prevent_screenshots_subtitle">Bildschirmaufnahme und Task-Switcher-Vorschau blockieren</string>
 
     <!-- Logging section -->
     <string name="settings_exclude_recents_title">Aus letzten Apps ausblenden</string>
-    <string name="settings_exclude_recents_subtitle">Blendet Havens Karte in der Übersicht aus; Sitzungen laufen weiter. Über das App-Symbol wieder öffnen.</string>
+    <string name="settings_exclude_recents_subtitle">Blendet haven-lites Karte in der Übersicht aus; Sitzungen laufen weiter. Über das App-Symbol wieder öffnen.</string>
     <string name="settings_connection_logging_title">Verbindungsprotokoll</string>
     <string name="settings_connection_logging_subtitle">Verbindungsereignisse aufzeichnen (Verbinden, Trennen, Fehler). Lokal gespeichert, durch Geräteverschlüsselung geschützt</string>
     <string name="settings_view_connection_log_title">Verbindungsprotokoll anzeigen</string>
@@ -87,9 +87,9 @@
     <string name="settings_wayland_shell_title">Wayland-Desktop-Shell</string>
     <string name="settings_proot_idle_title">Inaktiven Linux-Gast automatisch stoppen</string>
     <string name="settings_proot_idle_off">Aus — der Linux-Gast läuft, bis du ihn stoppst</string>
-    <string name="settings_proot_idle_on">Stoppt den Gast %1$d Min. nachdem du Haven verlässt (ein laufender Gast-Dienst hält ihn aktiv)</string>
+    <string name="settings_proot_idle_on">Stoppt den Gast %1$d Min. nachdem du haven-lite verlässt (ein laufender Gast-Dienst hält ihn aktiv)</string>
     <string name="settings_proot_idle_dialog_title">Inaktiven Linux-Gast automatisch stoppen</string>
-    <string name="settings_proot_idle_dialog_body">Wenn Haven so lange im Hintergrund war, werden Terminals und Desktops des Linux-Gasts gestoppt, um Speicher freizugeben. Ein laufender Gast-Dienst hält ihn aktiv. Ein langer Auftrag in einem Hintergrund-Terminal würde ebenfalls gestoppt — lass dies aus, außer du willst Ressourcen bei Inaktivität freigeben.</string>
+    <string name="settings_proot_idle_dialog_body">Wenn haven-lite so lange im Hintergrund war, werden Terminals und Desktops des Linux-Gasts gestoppt, um Speicher freizugeben. Ein laufender Gast-Dienst hält ihn aktiv. Ein langer Auftrag in einem Hintergrund-Terminal würde ebenfalls gestoppt — lass dies aus, außer du willst Ressourcen bei Inaktivität freigeben.</string>
     <string name="settings_proot_idle_off_label">Aus</string>
     <string name="settings_shizuku_title">Shizuku-Integration</string>
     <string name="settings_shizuku_enabled">Aktiviert — automatische Akkuausnahme, Wayland-Socket-Freigabe</string>
@@ -120,7 +120,7 @@
     <string name="settings_backup_working">Wird verarbeitet…</string>
 
     <!-- About section -->
-    <string name="settings_about_title">Über Haven</string>
+    <string name="settings_about_title">Über haven-lite</string>
     <string name="settings_support_title">Haven unterstützen</string>
     <string name="settings_support_subtitle">Dem Entwickler einen Kaffee spendieren</string>
     <string name="settings_version_unknown">unbekannt</string>
@@ -156,8 +156,8 @@
     <string name="settings_backup_restore_button">Wiederherstellen</string>
 
     <!-- About dialog -->
-    <string name="settings_about_dialog_title">Über Haven</string>
-    <string name="settings_about_app_name">Haven</string>
+    <string name="settings_about_dialog_title">Über haven-lite</string>
+    <string name="settings_about_app_name">haven-lite</string>
     <string name="settings_about_description">Open-Source SSH-, VNC-, RDP- &amp; Cloud-Speicher-Client für Android</string>
     <string name="settings_about_version">Version %1$s (Build %2$d)</string>
     <string name="settings_about_android">Android %1$s (API %2$d)</string>
@@ -356,9 +356,9 @@
     <string name="settings_reverse_tunnel_subtitle_set">Getunnelt zu \"%1$s\" — überlebt WLAN-Wechsel &amp; App-Neustarts</string>
     <string name="settings_reverse_tunnel_subtitle_unset">Nicht gesetzt — Endpunkt nur auf dem Gerät erreichbar</string>
     <string name="settings_reverse_tunnel_none">Keiner (nur auf dem Gerät)</string>
-    <string name="settings_mcp_wireguard_title">Über Haven-Tunnel freigeben</string>
+    <string name="settings_mcp_wireguard_title">Über haven-lite-Tunnel freigeben</string>
     <string name="settings_mcp_wireguard_subtitle_on">Aktiviert — über den gewählten WireGuard-, Tailscale-, NetBird-, Yggdrasil-, OpenVPN- oder AnyConnect-Tunnel erreichbar</string>
-    <string name="settings_mcp_wireguard_subtitle_off">Deaktiviert — einschalten, um MCP über einen Haven-Tunnel bereitzustellen</string>
+    <string name="settings_mcp_wireguard_subtitle_off">Deaktiviert — einschalten, um MCP über einen haven-lite-Tunnel bereitzustellen</string>
     <string name="settings_mcp_lan_title">Über WLAN/LAN bereitstellen</string>
     <string name="settings_mcp_lan_subtitle_on">Aktiviert — auch erreichbar unter &lt;device-lan-ip&gt;:8730 im lokalen Netzwerk</string>
     <string name="settings_mcp_lan_subtitle_off">Deaktiviert — einschalten für direkten Zugriff von einem Gerät im selben WLAN/LAN</string>
@@ -477,10 +477,10 @@
     <string name="settings_terminal_locale_label">LANG</string>
     <string name="settings_terminal_opacity_title">Hintergrund-Deckkraft</string>
     <string name="settings_terminal_opacity_value">%1$d%%</string>
-    <string name="settings_terminal_opacity_hint" formatted="false">Unter 100% wird Haven durchscheinend und zeigt dein Hintergrundbild hinter jedem Bildschirm (Terminal, Listen, Einstellungen). Eine Überschreibung pro Verbindung gilt nur für dieses Terminal.</string>
+    <string name="settings_terminal_opacity_hint" formatted="false">Unter 100% wird haven-lite durchscheinend und zeigt dein Hintergrundbild hinter jedem Bildschirm (Terminal, Listen, Einstellungen). Eine Überschreibung pro Verbindung gilt nur für dieses Terminal.</string>
     <string name="settings_section_mcp">KI-Agent (MCP)</string>
     <string name="settings_tailscale_discovery_title">Tailscale-Peer-Erkennung</string>
-    <string name="settings_tailscale_discovery_subtitle">Hosts im Tailscale-Netzwerk über die lokale API beim Scannen ermitteln. Deaktivieren, damit Haven die Peer-Liste nicht mehr liest; Tailscale selbst bleibt unberührt.</string>
+    <string name="settings_tailscale_discovery_subtitle">Hosts im Tailscale-Netzwerk über die lokale API beim Scannen ermitteln. Deaktivieren, damit haven-lite die Peer-Liste nicht mehr liest; Tailscale selbst bleibt unberührt.</string>
     <string name="settings_audio_bridge_title">Proot-Audio (experimentell)</string>
     <string name="settings_audio_bridge_subtitle">Gibt Ton aus Linux-Apps über den Gerätelautsprecher aus, per PulseAudio-Brücke im Gast. Nur Ausgabe. Streamt dauerhaft, solange aktiviert — bei Nichtgebrauch ausschalten.</string>
     <string name="settings_reverse_tunnel_status_active">Near (SSH): läuft über %1$s — verbunden</string>
@@ -508,8 +508,8 @@
     <string name="settings_rdp_desktop_size_width">Breite</string>
     <string name="settings_rdp_desktop_size_height">Höhe</string>
     <string name="settings_native_crash_title">App-Abstürze</string>
-    <string name="settings_native_crash_subtitle">Haven wurde unerwartet beendet. Der Bericht unten zeigt, wo — bitte hänge ihn an einen Fehlerbericht an.</string>
-    <string name="settings_native_crash_subtitle_no_trace">Haven wurde unerwartet beendet. Android hat dafür keinen ausführlichen Bericht gespeichert, bekannt sind nur Zeitpunkt und Signal — hänge sie trotzdem an einen Fehlerbericht an, das Signal grenzt die Ursache ein.</string>
+    <string name="settings_native_crash_subtitle">haven-lite wurde unerwartet beendet. Der Bericht unten zeigt, wo — bitte hänge ihn an einen Fehlerbericht an.</string>
+    <string name="settings_native_crash_subtitle_no_trace">haven-lite wurde unerwartet beendet. Android hat dafür keinen ausführlichen Bericht gespeichert, bekannt sind nur Zeitpunkt und Signal — hänge sie trotzdem an einen Fehlerbericht an, das Signal grenzt die Ursache ein.</string>
     <string name="settings_native_crash_no_trace">Für diesen Absturz wurde kein ausführlicher Bericht gespeichert.</string>
     <string name="settings_native_crash_copy">Bericht kopieren</string>
     <string name="settings_native_crash_copied">Absturzbericht kopiert</string>
@@ -519,20 +519,20 @@
         <item quantity="other">%1$d Minuten</item>
     </plurals>
     <string name="settings_hide_nav_bar_in_terminal_title">App-Tableiste im Terminal ausblenden</string>
-    <string name="settings_hide_nav_bar_in_terminal_subtitle">Blendet Havens untere Tableiste auf dem Terminal-Bildschirm aus. Status- und Navigationsleiste von Android bleiben sichtbar.</string>
+    <string name="settings_hide_nav_bar_in_terminal_subtitle">Blendet haven-lites untere Tableiste auf dem Terminal-Bildschirm aus. Status- und Navigationsleiste von Android bleiben sichtbar.</string>
     <string name="settings_shortcut_toolbar_title">Shortcut-Toolbar</string>
     <string name="settings_shortcut_toolbar_subtitle">Zusätzliche Tastenreihen unter dem Terminal. Auto blendet sie aus, solange eine physische Tastatur angeschlossen ist.</string>
     <string name="settings_shortcut_toolbar_show">Immer anzeigen</string>
     <string name="settings_shortcut_toolbar_auto">Auto</string>
     <string name="settings_shortcut_toolbar_hide">Immer ausblenden</string>
     <string name="settings_credential_keystore_broken_title">Anmeldedaten-Speicher nicht verfügbar</string>
-    <string name="settings_credential_keystore_broken_subtitle">Der Schlüsselspeicher dieses Geräts hat Havens Anmeldeschlüssel verloren. Gespeicherte Passwörter können nicht gelesen und neue nicht gespeichert werden. Zum Reparieren tippen.</string>
+    <string name="settings_credential_keystore_broken_subtitle">Der Schlüsselspeicher dieses Geräts hat haven-lites Anmeldeschlüssel verloren. Gespeicherte Passwörter können nicht gelesen und neue nicht gespeichert werden. Zum Reparieren tippen.</string>
     <string name="settings_credential_reset_title">Anmeldedaten-Speicher reparieren?</string>
-    <string name="settings_credential_reset_body">Dies erzeugt einen neuen Anmeldeschlüssel, damit Passwörter wieder gespeichert werden können.\n\nJedes bereits in Haven gespeicherte Passwort, jede Passphrase und jedes Geheimnis muss erneut eingegeben werden. Sie sind bereits unlesbar — der Schlüssel, der sie schützte, ist weg — dies stellt also die App wieder her, statt weiteres zu verlieren.</string>
+    <string name="settings_credential_reset_body">Dies erzeugt einen neuen Anmeldeschlüssel, damit Passwörter wieder gespeichert werden können.\n\nJedes bereits in haven-lite gespeicherte Passwort, jede Passphrase und jedes Geheimnis muss erneut eingegeben werden. Sie sind bereits unlesbar — der Schlüssel, der sie schützte, ist weg — dies stellt also die App wieder her, statt weiteres zu verlieren.</string>
     <string name="settings_credential_reset_confirm">Reparieren</string>
     <string name="settings_credential_reset_cancel">Abbrechen</string>
     <string name="settings_update_check_title">Nach Updates suchen</string>
-    <string name="settings_update_check_subtitle">Beim Start von Haven nach einer neueren Version suchen, höchstens einmal pro Stunde. Standardmäßig aus.</string>
+    <string name="settings_update_check_subtitle">Beim Start von haven-lite nach einer neueren Version suchen, höchstens einmal pro Stunde. Standardmäßig aus.</string>
     <string name="settings_update_check_now_title">Jetzt prüfen</string>
     <string name="settings_update_check_now_subtitle">GitHub nach der neuesten Version fragen</string>
     <string name="settings_update_checking">Wird geprüft…</string>
@@ -540,13 +540,13 @@
     <string name="settings_update_check_available">Zum Öffnen der Release-Seite tippen</string>
     <string name="settings_update_check_up_to_date">Aktuell auf %1$s</string>
     <string name="settings_update_check_failed">Prüfung fehlgeschlagen: %1$s</string>
-    <string name="settings_update_check_other_channel">Diese Kopie wurde nicht aus einem GitHub-Release installiert, daher kann ein Release-Download sie nicht ersetzen. Aktualisiere dort, wo du Haven installiert hast.</string>
+    <string name="settings_update_check_other_channel">Diese Kopie wurde nicht aus einem GitHub-Release installiert, daher kann ein Release-Download sie nicht ersetzen. Aktualisiere dort, wo du haven-lite installiert hast.</string>
     <string name="settings_sshkey_keystore_broken_title">SSH-Key-Speicher nicht verfügbar</string>
-    <string name="settings_sshkey_keystore_broken_subtitle">Der Schlüsselbund dieses Geräts hat Havens SSH-Schlüssel verloren. Gespeicherte private Schlüssel können nicht gelesen und keine neuen erzeugt werden. Zum Reparieren tippen.</string>
+    <string name="settings_sshkey_keystore_broken_subtitle">Der Schlüsselbund dieses Geräts hat haven-lites SSH-Schlüssel verloren. Gespeicherte private Schlüssel können nicht gelesen und keine neuen erzeugt werden. Zum Reparieren tippen.</string>
     <string name="settings_sshkey_reset_title">SSH-Key-Speicher reparieren?</string>
     <string name="settings_sshkey_reset_body">Dies erzeugt einen neuen Schlüssel, damit SSH-Schlüssel wieder erzeugt werden können.
 
-Jeder bereits in Haven gespeicherte private Schlüssel muss erneut importiert oder erzeugt werden. Sie sind bereits unlesbar — der Schlüssel, der sie schützte, ist weg, meist weil die App aus einer anderen Quelle neu installiert wurde — dies stellt also die App wieder her, statt weiteres zu verlieren.</string>
+Jeder bereits in haven-lite gespeicherte private Schlüssel muss erneut importiert oder erzeugt werden. Sie sind bereits unlesbar — der Schlüssel, der sie schützte, ist weg, meist weil die App aus einer anderen Quelle neu installiert wurde — dies stellt also die App wieder her, statt weiteres zu verlieren.</string>
     <string name="settings_sshkey_reset_confirm">Reparieren</string>
 
     <!-- Inline-image consent (#583) -->
@@ -566,7 +566,7 @@ Jeder bereits in Haven gespeicherte private Schlüssel muss erneut importiert od
     <string name="settings_ambiwidth_mode_auto_wide">Auto + Breit</string>
     <string name="settings_ambiwidth_mode_auto_wide_desc">Aktive Schrift vermessen; Fallback auf 2 Spalten (CJK)</string>
     <string name="settings_bell_notification_title">Glocken-Benachrichtigung</string>
-    <string name="settings_bell_notification_subtitle">Wenn ein Terminalprogramm klingelt, während Haven im Hintergrund ist, wird eine Benachrichtigung mit dem Tab-Namen gesendet. Während du das Terminal siehst, erscheint nichts.</string>
+    <string name="settings_bell_notification_subtitle">Wenn ein Terminalprogramm klingelt, während haven-lite im Hintergrund ist, wird eine Benachrichtigung mit dem Tab-Namen gesendet. Während du das Terminal siehst, erscheint nichts.</string>
     <string name="settings_mcp_tools_category_off_count">%1$d aus</string>
     <string name="settings_mcp_tools_cat_terminal">Terminal</string>
     <string name="settings_mcp_tools_cat_connections">Verbindungen</string>
@@ -611,11 +611,11 @@ Jeder bereits in Haven gespeicherte private Schlüssel muss erneut importiert od
     <string name="settings_mcp_https_subtitle_off">Deaktiviert — einschalten für lokale MCP-Clients, die https://127.0.0.1 verlangen</string>
     <string name="settings_mcp_https_copy_url_title">HTTPS-Agent-Endpunkt-URL kopieren</string>
     <string name="settings_mcp_https_export_ca_title">Lokale HTTPS-Stamm-CA exportieren (.crt)</string>
-    <string name="settings_mcp_https_export_ca_subtitle">In den Android-Systemeinstellungen installieren, damit lokale HTTPS-Clients Haven vertrauen (SHA-256 %1$s)</string>
+    <string name="settings_mcp_https_export_ca_subtitle">In den Android-Systemeinstellungen installieren, damit lokale HTTPS-Clients haven-lite vertrauen (SHA-256 %1$s)</string>
     <string name="settings_mcp_https_ca_exported_toast">Stamm-CA-Zertifikat gespeichert</string>
     <string name="settings_mcp_https_ca_export_failed_toast">Stamm-CA-Zertifikat konnte nicht gespeichert werden</string>
     <string name="settings_mcp_https_import_p12_title">Eigenes HTTPS-Serverzertifikat (.p12)</string>
-    <string name="settings_mcp_https_import_p12_subtitle_default">Automatisch erzeugte Haven-Stamm-CA aktiv — tippen, um ein eigenes PKCS#12-Paket zu importieren</string>
+    <string name="settings_mcp_https_import_p12_subtitle_default">Automatisch erzeugte haven-lite-Stamm-CA aktiv — tippen, um ein eigenes PKCS#12-Paket zu importieren</string>
     <string name="settings_mcp_https_import_p12_subtitle_custom">Eigenes Paket aktiv (%1$s) — tippen, um zur automatisch erzeugten Stamm-CA zurückzukehren</string>
     <string name="settings_mcp_https_p12_password_label">PKCS#12-Passwort (leer lassen, falls keines)</string>
     <string name="settings_mcp_https_p12_imported_toast">Eigenes HTTPS-Zertifikat importiert</string>
@@ -625,12 +625,12 @@ Jeder bereits in Haven gespeicherte private Schlüssel muss erneut importiert od
     <string name="settings_update_changelog_dialog_title">Neu in %1$s</string>
     <string name="settings_update_changelog_empty">Für diesen Build wurden keine Versionshinweise hinterlegt.</string>
     <string name="settings_update_open_github_release">Release-Seite öffnen</string>
-    <string name="settings_update_fdroid_subtitle">Über F-Droid installiert — tippen, um Haven auf F-Droid zu öffnen</string>
-    <string name="settings_about_rolling_release">Haven veröffentlicht fortlaufende Releases, sobald Korrekturen fertig sind; prüfen Sie vor dem Aktualisieren die Versionshinweise.</string>
+    <string name="settings_update_fdroid_subtitle">Über F-Droid installiert — tippen, um haven-lite auf F-Droid zu öffnen</string>
+    <string name="settings_about_rolling_release">haven-lite veröffentlicht fortlaufende Releases, sobald Korrekturen fertig sind; prüfen Sie vor dem Aktualisieren die Versionshinweise.</string>
     <string name="settings_update_download_install">Herunterladen &amp; installieren</string>
     <string name="settings_update_downloading_pct">Wird heruntergeladen und geprüft… %1$d%%</string>
     <string name="settings_update_downloading">Wird heruntergeladen und geprüft…</string>
-    <string name="settings_update_installed_shizuku">Update über Shizuku installiert. Starten Sie Haven zum Abschließen neu.</string>
+    <string name="settings_update_installed_shizuku">Update über Shizuku installiert. Starten Sie haven-lite zum Abschließen neu.</string>
     <string name="settings_update_installer_opened">Geprüfte APK an das System-Installationsprogramm übergeben.</string>
     <string name="settings_update_install_failed">Update fehlgeschlagen: %1$s</string>
     <string name="settings_mcp_tunnel_url_title">Tunnel-MCP-URL kopieren</string>
@@ -646,7 +646,7 @@ Jeder bereits in Haven gespeicherte private Schlüssel muss erneut importiert od
     <string name="settings_mcp_allow_pairings_on">Entsperrt — neue Clients fragen auf dem Gerät nach Freigabe</string>
     <string name="settings_mcp_allow_pairings_off">Gesperrt — neue Kopplungsanfragen werden abgelehnt; gekoppelte Tokens funktionieren weiter</string>
     <string name="settings_mutiny_pair_title">Mutiny-Desktop koppeln</string>
-    <string name="settings_mutiny_pair_subtitle">Mit einem Mutiny-Desktop über Haven-Tunnel oder SSH-Forwarding verbinden</string>
+    <string name="settings_mutiny_pair_subtitle">Mit einem Mutiny-Desktop über haven-lite-Tunnel oder SSH-Forwarding verbinden</string>
     <string name="settings_mutiny_pairing_wait">Warte auf Bestätigung am Mutiny-Desktop…</string>
     <string name="settings_mutiny_revoke">Mutiny-Peer widerrufen</string>
     <string name="settings_mutiny_field_label">Peer-Bezeichnung</string>
@@ -666,7 +666,7 @@ Jeder bereits in Haven gespeicherte private Schlüssel muss erneut importiert od
     <string name="settings_desktop_scroll_inertia_title">Desktop-Bildlauf mit Schwung</string>
     <string name="settings_desktop_scroll_inertia_subtitle">Ein Zwei-Finger-Wischen lässt die entfernte Seite weiterlaufen und sanft auslaufen, wie bei einem Laptop-Trackpad</string>
     <string name="settings_agent_sign_title">Vor Nutzung weitergeleiteter Schlüssel fragen</string>
-    <string name="settings_agent_sign_explain">Jedes Mal, wenn ein Server einen weitergeleiteten Schlüssel (Agent-Weiterleitung) zum Signieren auffordert, fragt Haven zuerst und zeigt, welche Verbindung gefragt hat. Im Hintergrund fragt eine Benachrichtigung. Ohne Antwort innerhalb der Wartezeit wird die Anfrage abgelehnt.</string>
+    <string name="settings_agent_sign_explain">Jedes Mal, wenn ein Server einen weitergeleiteten Schlüssel (Agent-Weiterleitung) zum Signieren auffordert, fragt haven-lite zuerst und zeigt, welche Verbindung gefragt hat. Im Hintergrund fragt eine Benachrichtigung. Ohne Antwort innerhalb der Wartezeit wird die Anfrage abgelehnt.</string>
     <string name="settings_agent_sign_timeout_title">Wartezeit bis zur Ablehnung</string>
     <string name="settings_agent_sign_timeout_value">%1$d Sekunden</string>
     <string name="settings_agent_sign_off">Aus (ohne Nachfrage signieren)</string>

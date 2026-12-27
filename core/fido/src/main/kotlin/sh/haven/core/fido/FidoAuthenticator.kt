@@ -358,7 +358,7 @@ class FidoAuthenticator @Inject constructor(
                 FidoTouchPrompt.TouchKey.Transport.USB -> "Touch your security key" + (key?.let { " ($it)" } ?: "")
             }
             is FidoTouchPrompt.WrongKey -> "Wrong key — present ${key ?: "the correct key"}"
-            is FidoTouchPrompt.EnterPin -> "Open Haven to enter your security-key PIN"
+            is FidoTouchPrompt.EnterPin -> "Open haven-lite to enter your security-key PIN"
         }
 
         // Tap brings Haven forward (REORDER_TO_FRONT preserves the existing task
@@ -1997,7 +1997,7 @@ fun fidoFailureMessage(e: Throwable): String? {
         // re-dispatched while we held the old one); "Tag was lost" is the field
         // breaking mid-transceive. Neither tells the user what to do.
         raw.contains("is out of date") || raw.contains("Tag was lost") ->
-            "The security key moved out of range before Haven finished reading it. " +
+            "The security key moved out of range before haven-lite finished reading it. " +
                 "Hold it flat against the phone without moving it until the operation " +
                 "completes — this can take a few seconds — then try again."
         else -> null

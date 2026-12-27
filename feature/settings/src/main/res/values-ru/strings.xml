@@ -33,14 +33,14 @@
 
     <!-- Security section -->
     <string name="settings_biometric_title">Блокировка экрана</string>
-    <string name="settings_biometric_subtitle">Требовать аутентификацию для открытия Haven</string>
+    <string name="settings_biometric_subtitle">Требовать аутентификацию для открытия haven-lite</string>
     <string name="settings_lock_timeout_title">Время блокировки</string>
     <string name="settings_prevent_screenshots_title">Запрет снимков экрана</string>
     <string name="settings_prevent_screenshots_subtitle">Блокировать захват экрана и превью в диспетчере задач</string>
 
     <!-- Logging section -->
     <string name="settings_exclude_recents_title">Скрывать из недавних</string>
-    <string name="settings_exclude_recents_subtitle">Скрывает карточку Haven на экране недавних; сеансы продолжают работать. Открыть снова — с иконки приложения.</string>
+    <string name="settings_exclude_recents_subtitle">Скрывает карточку haven-lite на экране недавних; сеансы продолжают работать. Открыть снова — с иконки приложения.</string>
     <string name="settings_connection_logging_title">Журнал подключений</string>
     <string name="settings_connection_logging_subtitle">Записывать события подключений (подключение, отключение, ошибки). Хранится локально, защищено шифрованием устройства</string>
     <string name="settings_view_connection_log_title">Просмотр журнала подключений</string>
@@ -87,9 +87,9 @@
     <string name="settings_wayland_shell_title">Оболочка рабочего стола Wayland</string>
     <string name="settings_proot_idle_title">Автоостановка простаивающего гостя Linux</string>
     <string name="settings_proot_idle_off">Выключено — гость Linux работает, пока вы его не остановите</string>
-    <string name="settings_proot_idle_on">Останавливает гостя через %1$d мин после выхода из Haven (запущенная гостевая служба удерживает его)</string>
+    <string name="settings_proot_idle_on">Останавливает гостя через %1$d мин после выхода из haven-lite (запущенная гостевая служба удерживает его)</string>
     <string name="settings_proot_idle_dialog_title">Автоостановка простаивающего гостя Linux</string>
-    <string name="settings_proot_idle_dialog_body">Когда Haven пробыл в фоне столько времени, остановить терминалы и рабочие столы гостя Linux, чтобы освободить память. Запущенная гостевая служба удерживает его. Долгая задача в фоновом терминале тоже будет остановлена — оставьте выключенным, если не нужна очистка при простое.</string>
+    <string name="settings_proot_idle_dialog_body">Когда haven-lite пробыл в фоне столько времени, остановить терминалы и рабочие столы гостя Linux, чтобы освободить память. Запущенная гостевая служба удерживает его. Долгая задача в фоновом терминале тоже будет остановлена — оставьте выключенным, если не нужна очистка при простое.</string>
     <string name="settings_proot_idle_off_label">Выключено</string>
     <string name="settings_shizuku_title">Интеграция Shizuku</string>
     <string name="settings_shizuku_enabled">Включено — автоисключение батареи, общий сокет Wayland</string>
@@ -120,7 +120,7 @@
     <string name="settings_backup_working">Обработка…</string>
 
     <!-- About section -->
-    <string name="settings_about_title">О Haven</string>
+    <string name="settings_about_title">О haven-lite</string>
     <string name="settings_support_title">Поддержать Haven</string>
     <string name="settings_support_subtitle">Угостить разработчика кофе</string>
     <string name="settings_version_unknown">неизвестно</string>
@@ -156,8 +156,8 @@
     <string name="settings_backup_restore_button">Восстановить</string>
 
     <!-- About dialog -->
-    <string name="settings_about_dialog_title">О Haven</string>
-    <string name="settings_about_app_name">Haven</string>
+    <string name="settings_about_dialog_title">О haven-lite</string>
+    <string name="settings_about_app_name">haven-lite</string>
     <string name="settings_about_description">Клиент SSH, VNC, RDP и облачного хранилища с открытым кодом для Android</string>
     <string name="settings_about_version">Версия %1$s (сборка %2$d)</string>
     <string name="settings_about_android">Android %1$s (API %2$d)</string>
@@ -356,9 +356,9 @@
     <string name="settings_reverse_tunnel_subtitle_set">Туннель к \"%1$s\" — сохраняется при смене Wi-Fi и перезапуске приложения</string>
     <string name="settings_reverse_tunnel_subtitle_unset">Не задана — конечная точка доступна только на устройстве</string>
     <string name="settings_reverse_tunnel_none">Нет (только на устройстве)</string>
-    <string name="settings_mcp_wireguard_title">Открыть через туннель Haven</string>
+    <string name="settings_mcp_wireguard_title">Открыть через туннель haven-lite</string>
     <string name="settings_mcp_wireguard_subtitle_on">Включено — доступно через выбранный туннель WireGuard, Tailscale, NetBird, Yggdrasil, OpenVPN или AnyConnect</string>
-    <string name="settings_mcp_wireguard_subtitle_off">Отключено — включите для работы MCP через туннель Haven</string>
+    <string name="settings_mcp_wireguard_subtitle_off">Отключено — включите для работы MCP через туннель haven-lite</string>
     <string name="settings_mcp_lan_title">Открыть через Wi-Fi/LAN</string>
     <string name="settings_mcp_lan_subtitle_on">Включено — также доступно по адресу &lt;device-lan-ip&gt;:8730 в локальной сети</string>
     <string name="settings_mcp_lan_subtitle_off">Отключено — включите для прямого доступа с устройства в той же Wi-Fi/LAN-сети</string>
@@ -477,10 +477,10 @@
     <string name="settings_terminal_locale_label">LANG</string>
     <string name="settings_terminal_opacity_title">Непрозрачность фона</string>
     <string name="settings_terminal_opacity_value">%1$d%%</string>
-    <string name="settings_terminal_opacity_hint" formatted="false">Ниже 100% Haven становится полупрозрачным и показывает обои устройства за каждым экраном (терминал, списки, настройки). Переопределение для отдельного подключения действует только на его терминал.</string>
+    <string name="settings_terminal_opacity_hint" formatted="false">Ниже 100% haven-lite становится полупрозрачным и показывает обои устройства за каждым экраном (терминал, списки, настройки). Переопределение для отдельного подключения действует только на его терминал.</string>
     <string name="settings_section_mcp">ИИ-агент (MCP)</string>
     <string name="settings_tailscale_discovery_title">Обнаружение узлов Tailscale</string>
-    <string name="settings_tailscale_discovery_subtitle">Искать хосты вашей сети Tailscale через локальный API при сканировании. Отключите, чтобы Haven не читал список узлов; на сам Tailscale это не влияет.</string>
+    <string name="settings_tailscale_discovery_subtitle">Искать хосты вашей сети Tailscale через локальный API при сканировании. Отключите, чтобы haven-lite не читал список узлов; на сам Tailscale это не влияет.</string>
     <string name="settings_audio_bridge_title">Звук proot (экспериментально)</string>
     <string name="settings_audio_bridge_subtitle">Воспроизводит звук из приложений Linux через динамик устройства с помощью моста PulseAudio в гостевой системе. Только вывод. Поток идёт непрерывно, пока включено — выключайте, когда не используется.</string>
     <string name="settings_reverse_tunnel_status_active">Near (SSH): через %1$s — подключено</string>
@@ -508,8 +508,8 @@
     <string name="settings_rdp_desktop_size_width">Ширина</string>
     <string name="settings_rdp_desktop_size_height">Высота</string>
     <string name="settings_native_crash_title">Сбои приложения</string>
-    <string name="settings_native_crash_subtitle">Haven неожиданно закрылся. Отчёт ниже показывает, где именно — приложите его к сообщению об ошибке.</string>
-    <string name="settings_native_crash_subtitle_no_trace">Haven неожиданно закрылся. Android не сохранил подробный отчёт для таких случаев, известны только время и сигнал — всё равно приложите их к сообщению об ошибке: сигнал сужает круг причин.</string>
+    <string name="settings_native_crash_subtitle">haven-lite неожиданно закрылся. Отчёт ниже показывает, где именно — приложите его к сообщению об ошибке.</string>
+    <string name="settings_native_crash_subtitle_no_trace">haven-lite неожиданно закрылся. Android не сохранил подробный отчёт для таких случаев, известны только время и сигнал — всё равно приложите их к сообщению об ошибке: сигнал сужает круг причин.</string>
     <string name="settings_native_crash_no_trace">Подробный отчёт для этого сбоя не сохранён.</string>
     <string name="settings_native_crash_copy">Скопировать отчёт</string>
     <string name="settings_native_crash_copied">Отчёт о сбое скопирован</string>
@@ -521,20 +521,20 @@
         <item quantity="other">%1$d минуты</item>
     </plurals>
     <string name="settings_hide_nav_bar_in_terminal_title">Скрывать панель вкладок приложения в терминале</string>
-    <string name="settings_hide_nav_bar_in_terminal_subtitle">Скрывает нижнюю панель вкладок Haven на экране терминала. Строка состояния и панель навигации Android остаются видимыми.</string>
+    <string name="settings_hide_nav_bar_in_terminal_subtitle">Скрывает нижнюю панель вкладок haven-lite на экране терминала. Строка состояния и панель навигации Android остаются видимыми.</string>
     <string name="settings_shortcut_toolbar_title">Панель ярлыков</string>
     <string name="settings_shortcut_toolbar_subtitle">Дополнительные ряды клавиш под терминалом. «Авто» скрывает их, пока подключена физическая клавиатура.</string>
     <string name="settings_shortcut_toolbar_show">Всегда показывать</string>
     <string name="settings_shortcut_toolbar_auto">Авто</string>
     <string name="settings_shortcut_toolbar_hide">Всегда скрывать</string>
     <string name="settings_credential_keystore_broken_title">Хранилище учётных данных недоступно</string>
-    <string name="settings_credential_keystore_broken_subtitle">Хранилище ключей этого устройства потеряло ключ учётных данных Haven. Сохранённые пароли нельзя прочитать, а новые — сохранить. Нажмите, чтобы восстановить.</string>
+    <string name="settings_credential_keystore_broken_subtitle">Хранилище ключей этого устройства потеряло ключ учётных данных haven-lite. Сохранённые пароли нельзя прочитать, а новые — сохранить. Нажмите, чтобы восстановить.</string>
     <string name="settings_credential_reset_title">Восстановить хранилище учётных данных?</string>
-    <string name="settings_credential_reset_body">Будет создан новый ключ, чтобы пароли снова можно было сохранять.\n\nВсе пароли, парольные фразы и секреты, уже сохранённые в Haven, придётся ввести заново. Они и так нечитаемы — защищавший их ключ утрачен, — поэтому это восстанавливает приложение, а не теряет что-то ещё.</string>
+    <string name="settings_credential_reset_body">Будет создан новый ключ, чтобы пароли снова можно было сохранять.\n\nВсе пароли, парольные фразы и секреты, уже сохранённые в haven-lite, придётся ввести заново. Они и так нечитаемы — защищавший их ключ утрачен, — поэтому это восстанавливает приложение, а не теряет что-то ещё.</string>
     <string name="settings_credential_reset_confirm">Восстановить</string>
     <string name="settings_credential_reset_cancel">Отмена</string>
     <string name="settings_update_check_title">Проверять обновления</string>
-    <string name="settings_update_check_subtitle">Искать новый выпуск при запуске Haven, не чаще раза в час. По умолчанию выключено.</string>
+    <string name="settings_update_check_subtitle">Искать новый выпуск при запуске haven-lite, не чаще раза в час. По умолчанию выключено.</string>
     <string name="settings_update_check_now_title">Проверить сейчас</string>
     <string name="settings_update_check_now_subtitle">Запросить у GitHub последний выпуск</string>
     <string name="settings_update_checking">Проверка…</string>
@@ -542,13 +542,13 @@
     <string name="settings_update_check_available">Нажмите, чтобы открыть страницу выпуска</string>
     <string name="settings_update_check_up_to_date">Установлена последняя версия %1$s</string>
     <string name="settings_update_check_failed">Не удалось проверить: %1$s</string>
-    <string name="settings_update_check_other_channel">Эта копия установлена не из выпуска на GitHub, поэтому загрузка с GitHub её не заменит. Обновляйтесь там, где вы установили Haven.</string>
+    <string name="settings_update_check_other_channel">Эта копия установлена не из выпуска на GitHub, поэтому загрузка с GitHub её не заменит. Обновляйтесь там, где вы установили haven-lite.</string>
     <string name="settings_sshkey_keystore_broken_title">Хранилище SSH-ключей недоступно</string>
-    <string name="settings_sshkey_keystore_broken_subtitle">Хранилище ключей этого устройства потеряло SSH-ключ Haven. Сохранённые закрытые ключи нельзя прочитать, а новые нельзя создать. Нажмите, чтобы восстановить.</string>
+    <string name="settings_sshkey_keystore_broken_subtitle">Хранилище ключей этого устройства потеряло SSH-ключ haven-lite. Сохранённые закрытые ключи нельзя прочитать, а новые нельзя создать. Нажмите, чтобы восстановить.</string>
     <string name="settings_sshkey_reset_title">Восстановить хранилище SSH-ключей?</string>
     <string name="settings_sshkey_reset_body">Это создаст новый ключ, чтобы SSH-ключи можно было создавать снова.
 
-Каждый закрытый ключ, уже сохранённый в Haven, потребуется импортировать или создать заново. Они уже нечитаемы — ключ, который их защищал, утерян, обычно потому что приложение было переустановлено из другого источника — поэтому это восстанавливает приложение, а не приводит к новым потерям.</string>
+Каждый закрытый ключ, уже сохранённый в haven-lite, потребуется импортировать или создать заново. Они уже нечитаемы — ключ, который их защищал, утерян, обычно потому что приложение было переустановлено из другого источника — поэтому это восстанавливает приложение, а не приводит к новым потерям.</string>
     <string name="settings_sshkey_reset_confirm">Восстановить</string>
 
     <!-- Inline-image consent (#583) -->
@@ -568,7 +568,7 @@
     <string name="settings_ambiwidth_mode_auto_wide">Авто + Широкий</string>
     <string name="settings_ambiwidth_mode_auto_wide_desc">Замерять активный шрифт; при сбое 2 ячейки (CJK)</string>
     <string name="settings_bell_notification_title">Уведомление о звонке</string>
-    <string name="settings_bell_notification_subtitle">Когда программа в терминале подаёт звуковой сигнал, пока Haven в фоновом режиме, приходит уведомление с названием вкладки. Пока вы смотрите в терминал, ничего не появляется.</string>
+    <string name="settings_bell_notification_subtitle">Когда программа в терминале подаёт звуковой сигнал, пока haven-lite в фоновом режиме, приходит уведомление с названием вкладки. Пока вы смотрите в терминал, ничего не появляется.</string>
     <string name="settings_mcp_tools_category_off_count">выкл. %1$d</string>
     <string name="settings_mcp_tools_cat_terminal">Терминал</string>
     <string name="settings_mcp_tools_cat_connections">Подключения</string>
@@ -613,11 +613,11 @@
     <string name="settings_mcp_https_subtitle_off">Выключено — включите для локальных MCP-клиентов на устройстве, требующих https://127.0.0.1</string>
     <string name="settings_mcp_https_copy_url_title">Скопировать HTTPS URL конечной точки агента</string>
     <string name="settings_mcp_https_export_ca_title">Экспортировать локальный корневой сертификат CA для HTTPS (.crt)</string>
-    <string name="settings_mcp_https_export_ca_subtitle">Установите его в системных настройках Android, чтобы локальные HTTPS-клиенты доверяли Haven (SHA-256 %1$s)</string>
+    <string name="settings_mcp_https_export_ca_subtitle">Установите его в системных настройках Android, чтобы локальные HTTPS-клиенты доверяли haven-lite (SHA-256 %1$s)</string>
     <string name="settings_mcp_https_ca_exported_toast">Корневой сертификат CA сохранён</string>
     <string name="settings_mcp_https_ca_export_failed_toast">Не удалось сохранить корневой сертификат CA</string>
     <string name="settings_mcp_https_import_p12_title">Собственный HTTPS-сертификат сервера (.p12)</string>
-    <string name="settings_mcp_https_import_p12_subtitle_default">Используется автоматически созданный корневой CA Haven — нажмите, чтобы импортировать свой пакет PKCS#12</string>
+    <string name="settings_mcp_https_import_p12_subtitle_default">Используется автоматически созданный корневой CA haven-lite — нажмите, чтобы импортировать свой пакет PKCS#12</string>
     <string name="settings_mcp_https_import_p12_subtitle_custom">Используется собственный пакет (%1$s) — нажмите, чтобы вернуться к автоматически созданному корневому CA</string>
     <string name="settings_mcp_https_p12_password_label">Пароль PKCS#12 (оставьте пустым, если нет)</string>
     <string name="settings_mcp_https_p12_imported_toast">Собственный HTTPS-сертификат импортирован</string>
@@ -627,12 +627,12 @@
     <string name="settings_update_changelog_dialog_title">Что нового в %1$s</string>
     <string name="settings_update_changelog_empty">К этой сборке не приложено описание изменений.</string>
     <string name="settings_update_open_github_release">Открыть страницу выпуска</string>
-    <string name="settings_update_fdroid_subtitle">Установлено из F-Droid — нажмите, чтобы открыть Haven в F-Droid</string>
-    <string name="settings_about_rolling_release">Haven выпускает непрерывные обновления по мере готовности исправлений; проверяйте описание изменений перед обновлением.</string>
+    <string name="settings_update_fdroid_subtitle">Установлено из F-Droid — нажмите, чтобы открыть haven-lite в F-Droid</string>
+    <string name="settings_about_rolling_release">haven-lite выпускает непрерывные обновления по мере готовности исправлений; проверяйте описание изменений перед обновлением.</string>
     <string name="settings_update_download_install">Скачать и установить</string>
     <string name="settings_update_downloading_pct">Загрузка и проверка… %1$d%%</string>
     <string name="settings_update_downloading">Загрузка и проверка…</string>
-    <string name="settings_update_installed_shizuku">Обновление установлено через Shizuku. Перезапустите Haven для завершения.</string>
+    <string name="settings_update_installed_shizuku">Обновление установлено через Shizuku. Перезапустите haven-lite для завершения.</string>
     <string name="settings_update_installer_opened">Проверенный APK передан системному установщику.</string>
     <string name="settings_update_install_failed">Ошибка обновления: %1$s</string>
     <string name="settings_mcp_tunnel_url_title">Скопировать URL туннеля MCP</string>
@@ -648,7 +648,7 @@
     <string name="settings_mcp_allow_pairings_on">Открыто — новые клиенты запрашивают подтверждение на устройстве</string>
     <string name="settings_mcp_allow_pairings_off">Заблокировано — новые запросы отклоняются, выданные токены продолжают работать</string>
     <string name="settings_mutiny_pair_title">Сопрячь рабочий стол Mutiny</string>
-    <string name="settings_mutiny_pair_subtitle">Подключиться к терминалу Mutiny через туннель Haven или SSH-проброс</string>
+    <string name="settings_mutiny_pair_subtitle">Подключиться к терминалу Mutiny через туннель haven-lite или SSH-проброс</string>
     <string name="settings_mutiny_pairing_wait">Ожидание подтверждения в Mutiny на компьютере…</string>
     <string name="settings_mutiny_revoke">Отозвать узел Mutiny</string>
     <string name="settings_mutiny_field_label">Имя узла</string>
@@ -668,7 +668,7 @@
     <string name="settings_desktop_scroll_inertia_title">Инерционная прокрутка рабочего стола</string>
     <string name="settings_desktop_scroll_inertia_subtitle">Быстрый жест двумя пальцами продолжает прокрутку удалённой страницы и плавно останавливает её, как тачпад ноутбука</string>
     <string name="settings_agent_sign_title">Спрашивать перед использованием перенаправленного ключа</string>
-    <string name="settings_agent_sign_explain">Каждый раз, когда сервер просит перенаправленный ключ (перенаправление агента) подписать, Haven сначала спрашивает вас и показывает, какое подключение запросило. В фоне спрашивает уведомление. Без ответа в течение времени ожидания запрос отклоняется.</string>
+    <string name="settings_agent_sign_explain">Каждый раз, когда сервер просит перенаправленный ключ (перенаправление агента) подписать, haven-lite сначала спрашивает вас и показывает, какое подключение запросило. В фоне спрашивает уведомление. Без ответа в течение времени ожидания запрос отклоняется.</string>
     <string name="settings_agent_sign_timeout_title">Время ожидания до отказа</string>
     <string name="settings_agent_sign_timeout_value">%1$d секунд</string>
     <string name="settings_agent_sign_off">Выкл. (подписывать без вопроса)</string>

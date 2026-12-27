@@ -40,7 +40,7 @@ jobs:
           version="${tag#v}"
           echo "Latest release: $tag"
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets \
-               -q '.assets[].name' | grep -q "haven-${version}-armv7-release.apk"; then
+               -q '.assets[].name' | grep -q "haven-lite-${version}-armv7-release.apk"; then
             echo "armv7 assets already present for $tag — nothing to do"
             echo "needed=false" >> "$GITHUB_OUTPUT"
           else

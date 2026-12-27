@@ -49,7 +49,7 @@
     <string name="connections_fido_pin_help">سُجِّل مفتاح SSH هذا بخيار verify-required. أدخل رمز PIN المُعدّ على مفتاح الأمان للمتابعة.</string>
     <string name="connections_fido_pin_wrong">رمز PIN خاطئ. تبقّت %1$d محاولات قبل قفل المفتاح.</string>
     <string name="connections_fido_waiting_title">مطلوب مفتاح أمان</string>
-    <string name="connections_fido_waiting_body">وصّل مفتاح الأمان عبر USB، أو المسه بظهر الجهاز لاستخدام NFC. سيتابع Haven تلقائيًا بمجرد اكتشافه.</string>
+    <string name="connections_fido_waiting_body">وصّل مفتاح الأمان عبر USB، أو المسه بظهر الجهاز لاستخدام NFC. سيتابع haven-lite تلقائيًا بمجرد اكتشافه.</string>
     <string name="connections_fido_touch_usb_title">المس مفتاح الأمان</string>
     <string name="connections_fido_touch_usb_body">اضغط الزر على مفتاح الأمان الآن للسماح بتوقيع SSH. قد يومض المفتاح للإشارة إلى أنه في انتظارك.</string>
     <string name="connections_fido_touch_nfc_title">أمسك مفتاح الأمان</string>
@@ -58,6 +58,6 @@
     <string name="connections_fido_key_label">المفتاح: %1$s</string>
     <string name="connections_fido_wrong_title">مفتاح أمان خاطئ</string>
     <string name="connections_fido_wrong_body">لا يحتوي هذا المفتاح على بيانات الاعتماد التي طلبها الخادم. قدّم المفتاح المطلوب والمسه.</string>
-    <string name="keyboard_grab_service_label">التقاط مفاتيح Haven</string>
-    <string name="keyboard_grab_service_description">يرسل مفاتيح النظام مثل Meta وAlt+Tab إلى سطح المكتب البعيد عندما تشغّل التقاط المفاتيح في جلسة Haven. لا تستقبل الخدمة المفاتيح إلا خلال ذلك الوقت ولا تقرأ محتوى الشاشة.</string>
+    <string name="keyboard_grab_service_label">التقاط مفاتيح haven-lite</string>
+    <string name="keyboard_grab_service_description">يرسل مفاتيح النظام مثل Meta وAlt+Tab إلى سطح المكتب البعيد عندما تشغّل التقاط المفاتيح في جلسة haven-lite. لا تستقبل الخدمة المفاتيح إلا خلال ذلك الوقت ولا تقرأ محتوى الشاشة.</string>
 </resources>

@@ -66,7 +66,7 @@ object SshConnectDiagnosis {
         val match = UNSUPPORTED_MLDSA_KEY_REGEX.find(e.message.orEmpty()) ?: return e
         val keyType = match.groupValues[1]
         return JSchException(
-            "Key type $keyType requires Haven's sshlib SSH engine (JSch does not support ML-DSA keys). " +
+            "Key type $keyType requires haven-lite's sshlib SSH engine (JSch does not support ML-DSA keys). " +
                 "Edit this connection profile, set SSH engine to sshlib, and clear JSch-only options " +
                 "(such as local bind address or OpenSSH user certificates).",
             e,

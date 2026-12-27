@@ -382,11 +382,11 @@ class ConnectionsViewModel @Inject constructor(
                                     append(
                                         "Dropped within ")
                                     append(sh.haven.core.ssh.BackgroundDisconnectDetector.WINDOW_MS / 1000)
-                                    append("s of Haven going to the background, while the ")
+                                    append("s of haven-lite going to the background, while the ")
                                     append("connection notification was still showing. That is usually the ")
                                     append("phone's own background restrictions cutting the connection, not ")
-                                    append("Haven closing it — and it is a separate setting from Android's ")
-                                    append("battery optimisation, which Haven cannot read. ")
+                                    append("haven-lite closing it — and it is a separate setting from Android's ")
+                                    append("battery optimisation, which haven-lite cannot read. ")
                                     if (hint != null) {
                                         append("On ")
                                         append(android.os.Build.MANUFACTURER)
@@ -7189,7 +7189,7 @@ class ConnectionsViewModel @Inject constructor(
                         append(" passphrase-protected with no stored passphrase; the forwarded agent will be empty. ")
                         append("Store the passphrase on the key (Keys tab) to forward it.")
                     }
-                    hadNoStoredKeys -> "Agent forwarding enabled but no SSH keys are stored in Haven; the forwarded agent will be empty."
+                    hadNoStoredKeys -> "Agent forwarding enabled but no SSH keys are stored in haven-lite; the forwarded agent will be empty."
                     else -> null
                 }
             }

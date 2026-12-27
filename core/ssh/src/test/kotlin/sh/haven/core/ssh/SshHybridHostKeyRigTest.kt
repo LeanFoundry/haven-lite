@@ -116,7 +116,7 @@ class SshHybridHostKeyRigTest {
             } catch (e: Exception) {
                 val chain = generateSequence<Throwable>(e) { it.cause }.joinToString(" <- ") { it.toString() }
                 // Haven refuses the profile before dialing, with the instruction to switch engines.
-                assertTrue("unexpected failure: $chain", chain.contains("requires Haven's sshlib SSH engine"))
+                assertTrue("unexpected failure: $chain", chain.contains("requires haven-lite's sshlib SSH engine"))
             }
         }
 }

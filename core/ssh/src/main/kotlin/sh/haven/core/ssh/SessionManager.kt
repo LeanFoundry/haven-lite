@@ -31,31 +31,31 @@ enum class SessionManager(
 ) {
     NONE("None", null, null),
     TMUX("tmux",
-        { name -> val safe = requireSafeMuxName(name); "exec sh -c 'if ! command -v tmux >/dev/null 2>&1; then echo \"Haven: tmux not found. Install it (e.g. apt install tmux) or change session manager in connection settings.\"; elif tmux -T sync -V >/dev/null 2>&1; then exec tmux -T sync new-session -A -s $safe \\; set -gq allow-passthrough on \\; set -gq mouse on \\; set -asq terminal-features \",xterm*:sync\" \\; set -q set-titles on \\; set -q status-interval 1 \\; set -q set-titles-string \"#T [haven-mux:alt=#{alternate_on},panes=#{window_panes}]\"; else exec tmux new-session -A -s $safe \\; set -gq allow-passthrough on \\; set -gq mouse on \\; set -q set-titles on \\; set -q status-interval 1 \\; set -q set-titles-string \"#T [haven-mux:alt=#{alternate_on},panes=#{window_panes}]\"; fi'" },
+        { name -> val safe = requireSafeMuxName(name); "exec sh -c 'if ! command -v tmux >/dev/null 2>&1; then echo \"haven-lite: tmux not found. Install it (e.g. apt install tmux) or change session manager in connection settings.\"; elif tmux -T sync -V >/dev/null 2>&1; then exec tmux -T sync new-session -A -s $safe \\; set -gq allow-passthrough on \\; set -gq mouse on \\; set -asq terminal-features \",xterm*:sync\" \\; set -q set-titles on \\; set -q status-interval 1 \\; set -q set-titles-string \"#T [haven-mux:alt=#{alternate_on},panes=#{window_panes}]\"; else exec tmux new-session -A -s $safe \\; set -gq allow-passthrough on \\; set -gq mouse on \\; set -q set-titles on \\; set -q status-interval 1 \\; set -q set-titles-string \"#T [haven-mux:alt=#{alternate_on},panes=#{window_panes}]\"; fi'" },
         "${EXEC_SH}tmux ls -F \"#{session_name}\" 2>/dev/null'",
         { name -> val safe = requireSafeMuxName(name); "${EXEC_SH}tmux kill-session -t $safe'" },
         { old, new -> val safeOld = requireSafeMuxName(old); val safeNew = requireSafeMuxName(new); "${EXEC_SH}tmux rename-session -t $safeOld $safeNew'" },
     ),
     ZELLIJ("zellij",
-        { name -> val safe = requireSafeMuxName(name); "exec sh -c 'if ! command -v zellij >/dev/null 2>&1; then echo \"Haven: zellij not found. See https://zellij.dev/documentation/installation or change session manager in connection settings.\"; else exec zellij attach $safe --create; fi'" },
+        { name -> val safe = requireSafeMuxName(name); "exec sh -c 'if ! command -v zellij >/dev/null 2>&1; then echo \"haven-lite: zellij not found. See https://zellij.dev/documentation/installation or change session manager in connection settings.\"; else exec zellij attach $safe --create; fi'" },
         "${EXEC_SH}zellij ls 2>/dev/null'",
         { name -> val safe = requireSafeMuxName(name); "${EXEC_SH}zellij kill-session $safe 2>/dev/null; zellij delete-session $safe 2>/dev/null'" },
         { old, new -> val safeOld = requireSafeMuxName(old); val safeNew = requireSafeMuxName(new); "${EXEC_SH}zellij delete-session $safeNew 2>/dev/null; zellij --session $safeOld action rename-session $safeNew'" },
     ),
     SCREEN("screen",
-        { name -> val safe = requireSafeMuxName(name); "exec sh -c 'if ! command -v screen >/dev/null 2>&1; then echo \"Haven: screen not found. Install it (e.g. apt install screen) or change session manager in connection settings.\"; else exec screen -dRR $safe; fi'" },
+        { name -> val safe = requireSafeMuxName(name); "exec sh -c 'if ! command -v screen >/dev/null 2>&1; then echo \"haven-lite: screen not found. Install it (e.g. apt install screen) or change session manager in connection settings.\"; else exec screen -dRR $safe; fi'" },
         "${EXEC_SH}screen -ls 2>/dev/null'",
         { name -> val safe = requireSafeMuxName(name); "${EXEC_SH}screen -S $safe -X quit'" },
         { old, new -> val safeOld = requireSafeMuxName(old); val safeNew = requireSafeMuxName(new); "${EXEC_SH}screen -S $safeOld -X sessionname $safeNew'" },
     ),
     BYOBU("byobu",
-        { name -> val safe = requireSafeMuxName(name); "exec sh -c 'if ! command -v byobu >/dev/null 2>&1; then echo \"Haven: byobu not found. Install it (e.g. apt install byobu) or change session manager in connection settings.\"; else exec byobu new-session -A -s $safe \\; set -gq mouse on \\; set -asq terminal-features \",xterm*:sync\" \\; set -q set-titles on \\; set -q status-interval 1 \\; set -q set-titles-string \"#T [haven-mux:alt=#{alternate_on},panes=#{window_panes}]\"; fi'" },
+        { name -> val safe = requireSafeMuxName(name); "exec sh -c 'if ! command -v byobu >/dev/null 2>&1; then echo \"haven-lite: byobu not found. Install it (e.g. apt install byobu) or change session manager in connection settings.\"; else exec byobu new-session -A -s $safe \\; set -gq mouse on \\; set -asq terminal-features \",xterm*:sync\" \\; set -q set-titles on \\; set -q status-interval 1 \\; set -q set-titles-string \"#T [haven-mux:alt=#{alternate_on},panes=#{window_panes}]\"; fi'" },
         "${EXEC_SH}byobu ls -F \"#{session_name}\" 2>/dev/null'",
         { name -> val safe = requireSafeMuxName(name); "${EXEC_SH}byobu kill-session -t $safe'" },
         { old, new -> val safeOld = requireSafeMuxName(old); val safeNew = requireSafeMuxName(new); "${EXEC_SH}byobu rename-session -t $safeOld $safeNew'" },
     ),
     HERDR("herdr",
-        { name -> val safe = requireSafeMuxName(name); "exec sh -c 'if ! command -v herdr >/dev/null 2>&1; then echo \"Haven: Herdr not found. See https://herdr.dev or change session manager in connection settings.\"; else exec herdr --session $safe; fi'" },
+        { name -> val safe = requireSafeMuxName(name); "exec sh -c 'if ! command -v herdr >/dev/null 2>&1; then echo \"haven-lite: Herdr not found. See https://herdr.dev or change session manager in connection settings.\"; else exec herdr --session $safe; fi'" },
         "${EXEC_SH}herdr session list --json 2>/dev/null'",
         { name -> val safe = requireSafeMuxName(name); "${EXEC_SH}herdr session stop $safe --json >/dev/null 2>&1 || true; herdr session delete $safe --json >/dev/null 2>&1'" },
     ),
@@ -63,12 +63,12 @@ enum class SessionManager(
     // (created ...)" unless asked for -F, and `rename-session` takes only the
     // new name and acts on the current session, so no target-based rename.
     PSMUX("psmux",
-        { name -> val safe = requireSafeMuxName(name); "exec sh -c 'if ! command -v psmux >/dev/null 2>&1; then echo \"Haven: psmux not found. See https://github.com/psmux/psmux or change session manager in connection settings.\"; else exec psmux attach -t $safe || exec psmux new-session -s $safe; fi'" },
+        { name -> val safe = requireSafeMuxName(name); "exec sh -c 'if ! command -v psmux >/dev/null 2>&1; then echo \"haven-lite: psmux not found. See https://github.com/psmux/psmux or change session manager in connection settings.\"; else exec psmux attach -t $safe || exec psmux new-session -s $safe; fi'" },
         "${EXEC_SH}psmux ls -F \"#{session_name}\" 2>/dev/null'",
         { name -> val safe = requireSafeMuxName(name); "${EXEC_SH}psmux kill-session -t $safe'" },
     ),
     RMUX("rmux",
-        { name -> val safe = requireSafeMuxName(name); "exec sh -c 'PATH=\"\$PATH:\$HOME/.local/bin:\$HOME/.cargo/bin\"; if ! command -v rmux >/dev/null 2>&1; then echo \"Haven: rmux not found. See https://github.com/Helvesec/rmux or change session manager in connection settings.\"; elif rmux -T sync -V >/dev/null 2>&1; then exec rmux -T sync new-session -A -s $safe \\; set -gq allow-passthrough on \\; set -gq mouse on \\; set -asq terminal-features \",xterm*:sync\"; else exec rmux new-session -A -s $safe \\; set -gq allow-passthrough on \\; set -gq mouse on \\; set -gaq terminal-features \",xterm*:sync\"; fi'" },
+        { name -> val safe = requireSafeMuxName(name); "exec sh -c 'PATH=\"\$PATH:\$HOME/.local/bin:\$HOME/.cargo/bin\"; if ! command -v rmux >/dev/null 2>&1; then echo \"haven-lite: rmux not found. See https://github.com/Helvesec/rmux or change session manager in connection settings.\"; elif rmux -T sync -V >/dev/null 2>&1; then exec rmux -T sync new-session -A -s $safe \\; set -gq allow-passthrough on \\; set -gq mouse on \\; set -asq terminal-features \",xterm*:sync\"; else exec rmux new-session -A -s $safe \\; set -gq allow-passthrough on \\; set -gq mouse on \\; set -gaq terminal-features \",xterm*:sync\"; fi'" },
         "${EXEC_SH}rmux ls -F \"#{session_name}\" 2>/dev/null'",
         { name -> val safe = requireSafeMuxName(name); "${EXEC_SH}rmux kill-session -t $safe'" },
         { old, new -> val safeOld = requireSafeMuxName(old); val safeNew = requireSafeMuxName(new); "${EXEC_SH}rmux rename-session -t $safeOld $safeNew'" },
@@ -94,14 +94,14 @@ enum class SessionManager(
             // cmd has no `command -v`; `where /q` sets ERRORLEVEL instead.
             // The echo text must stay free of parentheses (they close the
             // `if (…)` block).
-            HERDR -> "where /q herdr & if errorlevel 1 (echo Haven: Herdr not found. See https://herdr.dev or change session manager in connection settings.) else herdr --session $name"
-            PSMUX -> "where /q psmux & if errorlevel 1 (echo Haven: psmux not found. See https://github.com/psmux/psmux or change session manager in connection settings.) else psmux attach -t $name || psmux new-session -s $name"
+            HERDR -> "where /q herdr & if errorlevel 1 (echo haven-lite: Herdr not found. See https://herdr.dev or change session manager in connection settings.) else herdr --session $name"
+            PSMUX -> "where /q psmux & if errorlevel 1 (echo haven-lite: psmux not found. See https://github.com/psmux/psmux or change session manager in connection settings.) else psmux attach -t $name || psmux new-session -s $name"
             else -> command?.invoke(name)
         }
         RemotePlatform.WINDOWS_POWERSHELL -> when (this) {
-            HERDR -> "if (Get-Command herdr -ErrorAction SilentlyContinue) { herdr --session $name } else { echo 'Haven: Herdr not found. See https://herdr.dev or change session manager in connection settings.' }"
+            HERDR -> "if (Get-Command herdr -ErrorAction SilentlyContinue) { herdr --session $name } else { echo 'haven-lite: Herdr not found. See https://herdr.dev or change session manager in connection settings.' }"
             // Windows PowerShell 5.1 has no `||`; branch on $LASTEXITCODE.
-            PSMUX -> "if (Get-Command psmux -ErrorAction SilentlyContinue) { psmux attach -t $name; if (\$LASTEXITCODE -ne 0) { psmux new-session -s $name } } else { echo 'Haven: psmux not found. See https://github.com/psmux/psmux or change session manager in connection settings.' }"
+            PSMUX -> "if (Get-Command psmux -ErrorAction SilentlyContinue) { psmux attach -t $name; if (\$LASTEXITCODE -ne 0) { psmux new-session -s $name } } else { echo 'haven-lite: psmux not found. See https://github.com/psmux/psmux or change session manager in connection settings.' }"
             else -> command?.invoke(name)
         }
         else -> command?.invoke(name)

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Haven</string>
+    <string name="app_name">haven-lite</string>
 
 
     <!-- Common strings shared across modules -->
@@ -39,7 +39,7 @@
 
     <!-- Battery optimization -->
     <string name="battery_title">إبقاء الاتصالات نشطة؟</string>
-    <string name="battery_message">قد يغلق Android اتصالات SSH في الخلفية لتوفير البطارية. تعطيل تحسين البطارية لـ Haven يمنع ذلك.</string>
+    <string name="battery_message">قد يغلق Android اتصالات SSH في الخلفية لتوفير البطارية. تعطيل تحسين البطارية لـ haven-lite يمنع ذلك.</string>
 
     <!-- Workspace profiles -->
     <string name="workspace_section_title">مساحات العمل</string>
@@ -71,7 +71,7 @@
     <string name="agent_deny">رفض</string>
 
     <!-- i18n sweep #210 -->
-    <string name="app_biometric_locked_title">Haven مقفل</string>
+    <string name="app_biometric_locked_title">haven-lite مقفل</string>
     <string name="app_biometric_authenticate_prompt">المصادقة للمتابعة</string>
     <string name="app_biometric_open_device_settings">فتح إعدادات الجهاز</string>
     <string name="app_desktop_app_windows_title">نوافذ التطبيقات</string>
@@ -120,7 +120,7 @@
     <string name="app_desktop_custom_cmd_unset">عيّن أمر الجلسة أولًا</string>
     <string name="app_desktop_custom_cmd_edit">تحرير أمر الجلسة</string>
     <string name="app_desktop_custom_cmd_title">أمر جلسة مخصّص</string>
-    <string name="app_desktop_custom_cmd_description">يعمل على خادم X الخاص بـ Haven داخل التوزيعة النشطة — بنمط termux-x11، مثل dbus-launch startxfce4. ثبّت حزم سطح المكتب في التوزيعة أولًا. تستخدم أسطح مكتب X11 العرض البرمجي: أسطح المكتب التي تتطلب مُركِّب GL (GNOME Shell وKWin) لن تعمل.</string>
+    <string name="app_desktop_custom_cmd_description">يعمل على خادم X الخاص بـ haven-lite داخل التوزيعة النشطة — بنمط termux-x11، مثل dbus-launch startxfce4. ثبّت حزم سطح المكتب في التوزيعة أولًا. تستخدم أسطح مكتب X11 العرض البرمجي: أسطح المكتب التي تتطلب مُركِّب GL (GNOME Shell وKWin) لن تعمل.</string>
     <string name="app_desktop_custom_cmd_label">أمر الجلسة</string>
     <string name="app_desktop_custom_cmd_save_start">حفظ وتشغيل</string>
     <string name="app_desktop_de_with_size">%1$s (%2$s)</string>
@@ -143,7 +143,7 @@
     <string name="app_agent_action_requested">إجراء وكيل مطلوب</string>
     <string name="app_agent_from_client">من: %1$s</string>
     <string name="app_agent_tool">الأداة: %1$s</string>
-    <string name="app_agent_bypass_label">السماح لجميع طلبات MCP من \'%1$s\' حتى إعادة تشغيل Haven</string>
+    <string name="app_agent_bypass_label">السماح لجميع طلبات MCP من \'%1$s\' حتى إعادة تشغيل haven-lite</string>
     <string name="app_agent_bypass_description">يشمل العمليات التدميرية (إدخال الطرفية، كتابة/حذف الملفات، تثبيت APK). يُمسح عند إغلاق التطبيق.</string>
     <string name="app_agent_auto_allow_window">نافذة السماح التلقائي:</string>
     <string name="app_agent_minutes">%1$d د</string>
@@ -162,10 +162,10 @@
     <string name="app_present_preparing_audio">جارٍ تحضير الصوت…</string>
 
     <!-- i18n sweep #210 (follow-up batch) -->
-    <string name="app_biometric_blocked_no_activity_title">Haven مقفل</string>
+    <string name="app_biometric_blocked_no_activity_title">haven-lite مقفل</string>
     <string name="app_biometric_blocked_no_activity_body">يتعذّر عرض مطالبة المصادقة في هذا السياق.</string>
     <string name="app_biometric_not_enrolled_title">إعداد قفل الشاشة</string>
-    <string name="app_biometric_not_enrolled_body">قفل تطبيق Haven مفعّل، لكن هذا الجهاز ليس به قفل شاشة أو بصمة مسجّلة. أعدّ واحدًا في إعدادات الجهاز للإلغاء.</string>
+    <string name="app_biometric_not_enrolled_body">قفل تطبيق haven-lite مفعّل، لكن هذا الجهاز ليس به قفل شاشة أو بصمة مسجّلة. أعدّ واحدًا في إعدادات الجهاز للإلغاء.</string>
     <string name="app_biometric_no_hardware_title">المصادقة غير متاحة</string>
     <string name="app_biometric_no_hardware_body">يتعذّر على هذا الجهاز إجراء المصادقة (لا توجد أجهزة قياسات حيوية ولا بيانات اعتماد للجهاز). أعدّ رمز PIN أو كلمة مرور في الإعدادات للإلغاء.</string>
     <string name="app_present_minimize">تصغير</string>
@@ -183,7 +183,7 @@
     <string name="app_desktop_primary_running">قيد التشغيل</string>
     <string name="app_desktop_primary_chip_quick">سريع · %1$s</string>
     <string name="app_desktop_primary_chip_full">كامل · %1$s</string>
-    <string name="app_desktop_manager_description">شغّل سطح مكتب Linux كاملاً داخل Haven. اختر توزيعة، وثبّت بيئة سطح مكتب (Xfce4 أو Openbox أو Sway)، ثم اضغط تشغيل — دون الحاجة إلى خادم أو اتصال منفصل.</string>
+    <string name="app_desktop_manager_description">شغّل سطح مكتب Linux كاملاً داخل haven-lite. اختر توزيعة، وثبّت بيئة سطح مكتب (Xfce4 أو Openbox أو Sway)، ثم اضغط تشغيل — دون الحاجة إلى خادم أو اتصال منفصل.</string>
 
     <!-- App windows / installed-app launcher (#250) -->
     <string name="app_desktop_app_window_pin_home_cd">إضافة %1$s إلى الشاشة الرئيسية</string>
@@ -330,11 +330,11 @@
     <string name="app_desktop_open_terminal_cd">فتح طرفية في %1$s</string>
     <string name="app_present_fullscreen">ملء الشاشة</string>
     <string name="app_present_exit_fullscreen">الخروج من ملء الشاشة</string>
-    <string name="tasker_plugin_name">تشغيل أمر على خادم Haven</string>
-    <string name="tasker_edit_title">تشغيل أمر shell على اتصال SSH محفوظ في Haven.</string>
+    <string name="tasker_plugin_name">تشغيل أمر على خادم haven-lite</string>
+    <string name="tasker_edit_title">تشغيل أمر shell على اتصال SSH محفوظ في haven-lite.</string>
     <string name="tasker_loading">جارٍ تحميل الاتصالات…</string>
-    <string name="tasker_no_ssh_profiles">لا توجد اتصالات SSH محفوظة. أضِف واحدًا في Haven أولاً.</string>
-    <string name="tasker_field_server">خادم Haven</string>
+    <string name="tasker_no_ssh_profiles">لا توجد اتصالات SSH محفوظة. أضِف واحدًا في haven-lite أولاً.</string>
+    <string name="tasker_field_server">خادم haven-lite</string>
     <string name="tasker_field_command">الأمر</string>
     <string name="tasker_field_command_help">يعمل في صدفة تسجيل الدخول. تُستبدل متغيرات Tasker/MacroDroid قبل تشغيله.</string>
     <string name="tasker_toggle_overlay">عرض الأمر في طرفية مباشرة</string>
@@ -362,7 +362,7 @@
     <string name="backup_pull_toast_success">تمت استعادة النسخة الاحتياطية</string>
     <string name="backup_pull_toast_failure">فشل سحب النسخة الاحتياطية: %1$s</string>
     <string name="backup_pull_started">جارٍ سحب النسخة الاحتياطية في الخلفية…</string>
-    <string name="backup_pull_no_password">لا توجد كلمة مرور محفوظة. يتم فتح Haven…</string>
+    <string name="backup_pull_no_password">لا توجد كلمة مرور محفوظة. يتم فتح haven-lite…</string>
     <plurals name="app_agent_more_pending">
         <item quantity="zero">＋لا توجد طلبات أخرى في الانتظار</item>
         <item quantity="one">＋طلب واحد آخر في الانتظار خلف هذا — سيظهر بعده</item>
@@ -396,7 +396,7 @@
         <item quantity="other">%1$d موقع بعيد</item>
     </plurals>
     <string name="update_notification_channel">تحديثات التطبيق</string>
-    <string name="update_notification_title">Haven %1$s متاح</string>
+    <string name="update_notification_title">haven-lite %1$s متاح</string>
     <string name="update_notification_text">اضغط لفتح صفحة الإصدار.</string>
     <string name="app_desktop_guest_user_title">مستخدم الضيف</string>
     <string name="app_desktop_guest_user_description">تشغيل الصدفات وأسطح مكتب X11 كمستخدم عادي (uid 1000) مع صلاحية sudo بدون كلمة مرور بدلاً من الجذر. اتركه فارغاً أو اضبطه على root لوضع الجذر.</string>
@@ -407,7 +407,7 @@
     <string name="app_desktop_routing_reset">إعادة ضبط</string>
     <string name="app_desktop_routing_mode_follow_tunnel">اتّباع النفق النشط</string>
     <string name="app_desktop_routing_mode_direct">مباشر (بدون وكيل)</string>
-    <string name="app_desktop_routing_mode_haven_tunnel">نفق Haven</string>
+    <string name="app_desktop_routing_mode_haven_tunnel">نفق haven-lite</string>
     <string name="app_desktop_routing_mode_socks5">SOCKS5 مخصّص</string>
     <string name="app_desktop_routing_mode_http">HTTP(S) مخصّص</string>
     <string name="app_desktop_routing_tunnel_select">اختر نفقًا…</string>
@@ -416,7 +416,7 @@
     <string name="app_desktop_routing_no_proxy_label">المضيفات المستثناة (NO_PROXY)</string>
     <string name="app_desktop_routing_proxychains_title">التغليف عبر proxychains4</string>
     <string name="app_desktop_routing_proxychains_description">يكتب الملف /etc/proxychains-haven.conf ويشغّل الصدفات والأوامر عبر proxychains4 عند تثبيته داخل الضيف (للبرامج المرتبطة ديناميكيًا فقط).</string>
-    <string name="app_desktop_routing_err_missing_tunnel">اختر نفق Haven محفوظًا.</string>
+    <string name="app_desktop_routing_err_missing_tunnel">اختر نفق haven-lite محفوظًا.</string>
     <string name="app_desktop_routing_err_missing_url">أدخل مضيف:منفذ أو عنوان URL للوكيل.</string>
     <string name="app_desktop_routing_err_scheme_socks5">يتطلّب وضع SOCKS5 الصيغة host:port أو socks5:// أو socks5h://.</string>
     <string name="app_desktop_routing_err_scheme_http">يتطلّب وضع HTTP الصيغة host:port أو http:// أو https://.</string>
@@ -442,7 +442,7 @@
     <string name="app_recipe_import_load_file">تحميل ملف .json</string>
     <string name="app_recipe_import_review">مراجعة النصوص البرمجية</string>
     <string name="app_recipe_import_confirm">إضافة الوصفات</string>
-    <string name="widget_connections_title">Haven</string>
+    <string name="widget_connections_title">haven-lite</string>
     <string name="widget_connections_description">تشغيل سريع لاتصالات SSH وسطح المكتب والتخزين المحفوظة.</string>
     <string name="widget_connections_empty">لا توجد اتصالات محفوظة</string>
     <string name="widget_connections_filter_action">تصفية</string>
@@ -464,7 +464,7 @@
     <string name="agent_sign_channel_desc">يسأل قبل أن يوقّع مفتاح وكيل SSH المُمرَّر. يُرفض الطلب إذا لم تتم الإجابة خلال مدة الانتظار المحددة في الإعدادات.</string>
     <string name="agent_sign_notif_title">استخدام مفتاح SSH: %1$s</string>
     <string name="agent_sign_notif_tap">المفتاح %1$s يريد التوقيع. هل تسمح؟</string>
-    <string name="agent_sign_notif_verify">المفتاح %1$s يريد التوقيع. انقر للتحقق في Haven.</string>
+    <string name="agent_sign_notif_verify">المفتاح %1$s يريد التوقيع. انقر للتحقق في haven-lite.</string>
     <string name="agent_sign_notif_timeout">يُرفض تلقائيًا بعد %1$d ث إذا لم تُجب.</string>
     <string name="agent_sign_notif_public_title">طلب استخدام مفتاح SSH</string>
     <string name="agent_sign_notif_public_text">افتح القفل للإجابة.</string>

@@ -465,7 +465,7 @@ class HavenDocumentsProvider : DocumentsProvider() {
                         RootDescriptor(
                             rootId = rootId,
                             documentId = encodeDocId(rootId, "/"),
-                            title = "Haven (${distro.label})",
+                            title = "haven-lite (${distro.label})",
                             summary = "Local (${distro.id})",
                         ),
                     )
@@ -479,7 +479,7 @@ class HavenDocumentsProvider : DocumentsProvider() {
                 RootDescriptor(
                     rootId = LOCAL_HOME_ROOT_ID,
                     documentId = encodeDocId(LOCAL_HOME_ROOT_ID, "/"),
-                    title = "Haven Home",
+                    title = "haven-lite Home",
                     summary = "Local",
                 ),
             )
@@ -947,13 +947,13 @@ class HavenDocumentsProvider : DocumentsProvider() {
     }
 
     internal fun getRootLabel(profileId: String, ep: ProviderEntryPoint): String {
-        if (profileId == LOCAL_HOME_ROOT_ID) return "Haven Home"
+        if (profileId == LOCAL_HOME_ROOT_ID) return "haven-lite Home"
         if (profileId.startsWith(LOCAL_DISTRO_PREFIX)) {
             val distroId = profileId.removePrefix(LOCAL_DISTRO_PREFIX)
             val distro = runCatching {
                 ep.localSessionManager().prootManager.installedDistros.firstOrNull { it.id == distroId }
             }.getOrNull()
-            return if (distro != null) "Haven (${distro.label})" else "Haven ($distroId)"
+            return if (distro != null) "haven-lite (${distro.label})" else "haven-lite ($distroId)"
         }
         val ssh = ep.sshSessionManager()
         val mosh = ep.moshSessionManager()

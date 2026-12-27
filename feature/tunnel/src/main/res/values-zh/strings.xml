@@ -18,11 +18,11 @@
     <string name="tunnel_wireguard_help">粘贴 wg-quick 风格的配置，或加载 .conf 文件。仅读取 [Interface] 和 [Peer] 字段；未知键（PostUp、Table、MTU）将被忽略。主机名端点和 DNS 名称在隧道启动时解析。</string>
     <string name="tunnel_load_from_file">从文件加载…</string>
     <string name="tunnel_wireguard_config">WireGuard 配置</string>
-    <string name="tunnel_tailscale_help">在 Tailscale 管理控制台（设置 → Keys）中生成认证密钥，或在您的 Headscale CLI 中生成（`headscale preauthkeys create`）。Haven 首次使用时加入您的 tailnet，之后复用节点状态，因此一次性密钥即可。可重用密钥可在重装后重新连接。</string>
+    <string name="tunnel_tailscale_help">在 Tailscale 管理控制台（设置 → Keys）中生成认证密钥，或在您的 Headscale CLI 中生成（`headscale preauthkeys create`）。haven-lite 首次使用时加入您的 tailnet，之后复用节点状态，因此一次性密钥即可。可重用密钥可在重装后重新连接。</string>
     <string name="tunnel_tailscale_authkey_label">认证密钥（tskey-auth-…）</string>
     <string name="tunnel_tailscale_control_url_label">控制平面 URL（可选）</string>
     <string name="tunnel_tailscale_control_url_help">留空则使用 Tailscale 托管的控制平面。设为 Headscale URL 可使用自托管的协调服务器。</string>
-    <string name="tunnel_netbird_help">在 NetBird 控制台中生成 setup key（Setup Keys → Add setup key）。Haven 在首次使用时加入你的网络，之后复用节点状态，因此一次性密钥即可。可重复使用的密钥便于重装后重新连接。</string>
+    <string name="tunnel_netbird_help">在 NetBird 控制台中生成 setup key（Setup Keys → Add setup key）。haven-lite 在首次使用时加入你的网络，之后复用节点状态，因此一次性密钥即可。可重复使用的密钥便于重装后重新连接。</string>
     <string name="tunnel_netbird_setup_key_label">Setup key（设置密钥）</string>
     <string name="tunnel_netbird_management_url_label">管理 URL（可选）</string>
     <string name="tunnel_netbird_management_url_help">留空则使用 NetBird 托管的管理服务。使用自托管管理服务器时，设为该服务器的 URL。</string>
@@ -42,7 +42,7 @@
     <string name="tunnel_openvpn_password_label">密码（可选）</string>
 
     <!-- Cloudflare Access SSH tunnel (#154) -->
-    <string name="cf_experimental_banner">实验性功能——Haven 实现了与 `cloudflared access ssh` 相同的 WebSocket 线路协议。已针对少量租户测试；如遇不匹配请通过 GitHub #154 反馈。</string>
+    <string name="cf_experimental_banner">实验性功能——haven-lite 实现了与 `cloudflared access ssh` 相同的 WebSocket 线路协议。已针对少量租户测试；如遇不匹配请通过 GitHub #154 反馈。</string>
     <string name="cf_intro_blurb">将 SSH 经由 Cloudflare Tunnel 发布的主机名路由——等同于应用内的 `cloudflared access ssh --hostname &lt;host&gt;`。公开的 Tunnel 路由只需主机名。受 Access 保护的路由还需 JWT——点按登录，通过您团队的 IdP 获取。</string>
     <string name="cf_field_hostname">主机名（例如 ssh.example.com）</string>
     <string name="cf_jwt_none">无 JWT——仅适用于未受保护的 Tunnel 路由</string>
@@ -70,7 +70,7 @@
     <string name="tunnel_anyconnect_group_label">认证组（可选）</string>
     <string name="tunnel_anyconnect_group_help">从服务器列表中选择的组或配置文件。留空则使用默认组。</string>
     <string name="tunnel_anyconnect_otp_label">OTP 密钥（可选）</string>
-    <string name="tunnel_anyconnect_otp_help">来自身份验证器设置的 Base32 密钥或 otpauth:// 链接。Haven 会自动回答验证码提示，使隧道可以无人值守地重新连接。</string>
+    <string name="tunnel_anyconnect_otp_help">来自身份验证器设置的 Base32 密钥或 otpauth:// 链接。haven-lite 会自动回答验证码提示，使隧道可以无人值守地重新连接。</string>
     <string name="tunnel_anyconnect_secondary_label">二次验证应答（可选）</string>
     <string name="tunnel_anyconnect_secondary_help">对第二个提示的固定应答，例如 Duo 的 push。仅在未设置 OTP 密钥时使用。</string>
     <string name="tunnel_anyconnect_cert_label">服务器证书（可选）</string>
@@ -78,7 +78,7 @@
     <string name="tunnel_status_connected">已连接</string>
     <string name="tunnel_sign_out">退出登录</string>
     <string name="tunnel_anyconnect_password_help">留空则在登录时询问。</string>
-    <string name="tunnel_anyconnect_prompt_help">通过短信或电子邮件发送的验证码：将 OTP 密钥和二次验证应答留空，Haven 会在登录时询问验证码。</string>
+    <string name="tunnel_anyconnect_prompt_help">通过短信或电子邮件发送的验证码：将 OTP 密钥和二次验证应答留空，haven-lite 会在登录时询问验证码。</string>
     <string name="tunnel_anyconnect_stay_connected_label">保持连接</string>
     <string name="tunnel_anyconnect_stay_connected_help">像 Cisco 应用一样，在最后一个连接关闭后仍保持 VPN 连接。关闭时：VPN 会断开，但不久后重新连接可恢复会话而无需新验证码。</string>
     <string name="tunnel_status_connecting">正在连接…</string>
@@ -106,7 +106,7 @@
     <string name="tunnel_underlay_network_cellular">移动数据</string>
     <string name="tunnel_underlay_network_ethernet">以太网</string>
     <string name="tunnel_underlay_on_network">绑定 %1$s</string>
-    <string name="tunnel_stunnel_help">通过 TLS 1.2/1.3 连接服务端 stunnel 监听端口，支持自定义 SNI、CA 验证或 SHA-256 证书固定以及 TLS 会话恢复。无需原生二进制文件或系统级 VPN，即可在 127.0.0.1 提供本地 SOCKS5 / HTTP 代理并转发 Haven 连接配置。</string>
+    <string name="tunnel_stunnel_help">通过 TLS 1.2/1.3 连接服务端 stunnel 监听端口，支持自定义 SNI、CA 验证或 SHA-256 证书固定以及 TLS 会话恢复。无需原生二进制文件或系统级 VPN，即可在 127.0.0.1 提供本地 SOCKS5 / HTTP 代理并转发 haven-lite 连接配置。</string>
     <string name="tunnel_stunnel_server_label">服务器 (host:port)</string>
     <string name="tunnel_stunnel_server_help">远程 stunnel 地址，例如 proxy.example.com:443 或 203.0.113.10:8443。</string>
     <string name="tunnel_stunnel_sni_label">自定义 SNI（可选）</string>
@@ -117,7 +117,7 @@
     <string name="tunnel_stunnel_upstream_socks5">SOCKS5 代理 (protocol = socks / dante / microsocks)</string>
     <string name="tunnel_stunnel_upstream_http">HTTP 代理 (Squid / Tinyproxy / HTTP CONNECT)</string>
     <string name="tunnel_stunnel_upstream_raw">原始 TCP（固定服务，如 sshd）</string>
-    <string name="tunnel_stunnel_upstream_help">在 SOCKS5 与 HTTP 代理模式下，Haven 的本地 127.0.0.1 监听端口可在同一端口同时接收 SOCKS5 和 HTTP 代理流量。</string>
+    <string name="tunnel_stunnel_upstream_help">在 SOCKS5 与 HTTP 代理模式下，haven-lite 的本地 127.0.0.1 监听端口可在同一端口同时接收 SOCKS5 和 HTTP 代理流量。</string>
     <string name="tunnel_stunnel_local_port_label">本地监听端口（可选）</string>
     <string name="tunnel_stunnel_local_port_help">127.0.0.1 上的固定端口（如 1080 或 8080）。留空或填 0 则自动分配端口。</string>
     <string name="tunnel_stunnel_trust_label">证书验证方式</string>

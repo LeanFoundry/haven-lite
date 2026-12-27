@@ -64,7 +64,7 @@ class BiometricAuthenticator @Inject constructor(
 
     suspend fun authenticate(
         activity: FragmentActivity,
-        title: String = "Unlock Haven",
+        title: String = "Unlock haven-lite",
         subtitle: String = "Authenticate to continue",
         description: String? = null,
     ): AuthResult = showPrompt(

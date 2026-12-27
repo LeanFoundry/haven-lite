@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Haven</string>
+    <string name="app_name">haven-lite</string>
 
 
     <!-- Common strings shared across modules -->
@@ -39,7 +39,7 @@
 
     <!-- Battery optimization -->
     <string name="battery_title">कनेक्शन सक्रिय रखें?</string>
-    <string name="battery_message">Android बैटरी बचाने के लिए बैकग्राउंड SSH कनेक्शन बंद कर सकता है। Haven के लिए बैटरी ऑप्टिमाइज़ेशन अक्षम करने से यह रुक जाएगा।</string>
+    <string name="battery_message">Android बैटरी बचाने के लिए बैकग्राउंड SSH कनेक्शन बंद कर सकता है। haven-lite के लिए बैटरी ऑप्टिमाइज़ेशन अक्षम करने से यह रुक जाएगा।</string>
 
     <!-- Workspace profiles -->
     <string name="workspace_section_title">वर्कस्पेस</string>
@@ -71,7 +71,7 @@
     <string name="agent_deny">अस्वीकार करें</string>
 
     <!-- i18n sweep #210 -->
-    <string name="app_biometric_locked_title">Haven लॉक है</string>
+    <string name="app_biometric_locked_title">haven-lite लॉक है</string>
     <string name="app_biometric_authenticate_prompt">जारी रखने के लिए प्रमाणीकरण करें</string>
     <string name="app_biometric_open_device_settings">डिवाइस सेटिंग्स खोलें</string>
     <string name="app_desktop_app_windows_title">एप्लिकेशन विंडो</string>
@@ -120,7 +120,7 @@
     <string name="app_desktop_custom_cmd_unset">पहले सेशन कमांड सेट करें</string>
     <string name="app_desktop_custom_cmd_edit">सेशन कमांड संपादित करें</string>
     <string name="app_desktop_custom_cmd_title">कस्टम सेशन कमांड</string>
-    <string name="app_desktop_custom_cmd_description">सक्रिय डिस्ट्रो के अंदर Haven के X सर्वर पर चलता है — termux-x11 वाला तरीका, जैसे dbus-launch startxfce4। पहले डिस्ट्रो में डेस्कटॉप के पैकेज इंस्टॉल करें। X11 डेस्कटॉप सॉफ़्टवेयर रेंडरिंग इस्तेमाल करते हैं: जिन डेस्कटॉप को GL कंपोज़िटर चाहिए (GNOME Shell, KWin), वे शुरू नहीं होंगे।</string>
+    <string name="app_desktop_custom_cmd_description">सक्रिय डिस्ट्रो के अंदर haven-lite के X सर्वर पर चलता है — termux-x11 वाला तरीका, जैसे dbus-launch startxfce4। पहले डिस्ट्रो में डेस्कटॉप के पैकेज इंस्टॉल करें। X11 डेस्कटॉप सॉफ़्टवेयर रेंडरिंग इस्तेमाल करते हैं: जिन डेस्कटॉप को GL कंपोज़िटर चाहिए (GNOME Shell, KWin), वे शुरू नहीं होंगे।</string>
     <string name="app_desktop_custom_cmd_label">सेशन कमांड</string>
     <string name="app_desktop_custom_cmd_save_start">सहेजें और शुरू करें</string>
     <string name="app_desktop_de_with_size">%1$s (%2$s)</string>
@@ -143,7 +143,7 @@
     <string name="app_agent_action_requested">Agent की कार्रवाई अनुरोधित</string>
     <string name="app_agent_from_client">से: %1$s</string>
     <string name="app_agent_tool">Tool: %1$s</string>
-    <string name="app_agent_bypass_label">Haven पुनः आरंभ होने तक \'%1$s\' के सभी MCP अनुरोधों की अनुमति दें</string>
+    <string name="app_agent_bypass_label">haven-lite पुनः आरंभ होने तक \'%1$s\' के सभी MCP अनुरोधों की अनुमति दें</string>
     <string name="app_agent_bypass_description">इसमें विनाशकारी कार्रवाइयाँ शामिल हैं (terminal input, file write/delete, APK install)। ऐप बंद होने पर रीसेट।</string>
     <string name="app_agent_auto_allow_window">Auto-allow विंडो:</string>
     <string name="app_agent_minutes">%1$dm</string>
@@ -162,10 +162,10 @@
     <string name="app_present_preparing_audio">ऑडियो तैयार हो रहा है…</string>
 
     <!-- i18n sweep #210 (follow-up batch) -->
-    <string name="app_biometric_blocked_no_activity_title">Haven लॉक है</string>
+    <string name="app_biometric_blocked_no_activity_title">haven-lite लॉक है</string>
     <string name="app_biometric_blocked_no_activity_body">इस संदर्भ में authentication prompt नहीं दिखाया जा सकता।</string>
     <string name="app_biometric_not_enrolled_title">screen lock सेट अप करें</string>
-    <string name="app_biometric_not_enrolled_body">Haven app-lock चालू है, लेकिन इस डिवाइस पर कोई screen lock या biometric नामांकित नहीं है। अनलॉक करने के लिए डिवाइस Settings में एक सेट अप करें।</string>
+    <string name="app_biometric_not_enrolled_body">haven-lite app-lock चालू है, लेकिन इस डिवाइस पर कोई screen lock या biometric नामांकित नहीं है। अनलॉक करने के लिए डिवाइस Settings में एक सेट अप करें।</string>
     <string name="app_biometric_no_hardware_title">Authentication उपलब्ध नहीं</string>
     <string name="app_biometric_no_hardware_body">यह डिवाइस authenticate नहीं कर सकता (न biometric hardware है, न device credential)। अनलॉक करने के लिए Settings में PIN या पासवर्ड सेट अप करें।</string>
     <string name="app_present_minimize">छोटा करें</string>
@@ -183,7 +183,7 @@
     <string name="app_desktop_primary_running">चल रहा है</string>
     <string name="app_desktop_primary_chip_quick">त्वरित · %1$s</string>
     <string name="app_desktop_primary_chip_full">पूर्ण · %1$s</string>
-    <string name="app_desktop_manager_description">Haven के अंदर पूरा Linux डेस्कटॉप चलाएँ। एक distro चुनें, एक डेस्कटॉप वातावरण (Xfce4, Openbox, या Sway) इंस्टॉल करें, फिर लॉन्च करें — किसी अलग सर्वर या कनेक्शन की ज़रूरत नहीं।</string>
+    <string name="app_desktop_manager_description">haven-lite के अंदर पूरा Linux डेस्कटॉप चलाएँ। एक distro चुनें, एक डेस्कटॉप वातावरण (Xfce4, Openbox, या Sway) इंस्टॉल करें, फिर लॉन्च करें — किसी अलग सर्वर या कनेक्शन की ज़रूरत नहीं।</string>
 
     <!-- App windows / installed-app launcher (#250) -->
     <string name="app_desktop_app_window_pin_home_cd">%1$s को होम स्क्रीन पर जोड़ें</string>
@@ -330,11 +330,11 @@
     <string name="app_desktop_open_terminal_cd">%1$s में टर्मिनल खोलें</string>
     <string name="app_present_fullscreen">फ़ुल स्क्रीन</string>
     <string name="app_present_exit_fullscreen">फ़ुल स्क्रीन से बाहर निकलें</string>
-    <string name="tasker_plugin_name">Haven सर्वर पर कमांड चलाएँ</string>
-    <string name="tasker_edit_title">किसी सहेजे गए Haven SSH कनेक्शन पर शेल कमांड चलाएँ।</string>
+    <string name="tasker_plugin_name">haven-lite सर्वर पर कमांड चलाएँ</string>
+    <string name="tasker_edit_title">किसी सहेजे गए haven-lite SSH कनेक्शन पर शेल कमांड चलाएँ।</string>
     <string name="tasker_loading">कनेक्शन लोड हो रहे हैं…</string>
-    <string name="tasker_no_ssh_profiles">कोई SSH कनेक्शन सहेजा नहीं गया। पहले Haven में एक जोड़ें।</string>
-    <string name="tasker_field_server">Haven सर्वर</string>
+    <string name="tasker_no_ssh_profiles">कोई SSH कनेक्शन सहेजा नहीं गया। पहले haven-lite में एक जोड़ें।</string>
+    <string name="tasker_field_server">haven-lite सर्वर</string>
     <string name="tasker_field_command">कमांड</string>
     <string name="tasker_field_command_help">लॉगिन शेल में चलता है। चलने से पहले Tasker/MacroDroid वैरिएबल प्रतिस्थापित किए जाते हैं।</string>
     <string name="tasker_toggle_overlay">कमांड को लाइव टर्मिनल में दिखाएँ</string>
@@ -362,7 +362,7 @@
     <string name="backup_pull_toast_success">बैकअप पुनर्स्थापित</string>
     <string name="backup_pull_toast_failure">बैकअप खींचना विफल: %1$s</string>
     <string name="backup_pull_started">पृष्ठभूमि में बैकअप लाया जा रहा है…</string>
-    <string name="backup_pull_no_password">कोई पासवर्ड सहेजा नहीं है। Haven खोला जा रहा है…</string>
+    <string name="backup_pull_no_password">कोई पासवर्ड सहेजा नहीं है। haven-lite खोला जा रहा है…</string>
     <plurals name="app_agent_more_pending">
         <item quantity="one">＋%1$d और अनुरोध इसके पीछे प्रतीक्षा में — आप उसे इसके बाद देखेंगे</item>
         <item quantity="other">＋%1$d और अनुरोध इसके पीछे प्रतीक्षा में — आप उन्हें इसके बाद देखेंगे</item>
@@ -380,7 +380,7 @@
         <item quantity="other">%1$d रिमोट</item>
     </plurals>
     <string name="update_notification_channel">ऐप अपडेट</string>
-    <string name="update_notification_title">Haven %1$s उपलब्ध है</string>
+    <string name="update_notification_title">haven-lite %1$s उपलब्ध है</string>
     <string name="update_notification_text">रिलीज़ पेज खोलने के लिए टैप करें।</string>
     <string name="app_desktop_guest_user_title">अतिथि उपयोगकर्ता</string>
     <string name="app_desktop_guest_user_description">रूट के बजाय बिना पासवर्ड वाले sudo के साथ सामान्य उपयोगकर्ता (uid 1000) के रूप में शेल और X11 डेस्कटॉप चलाएं। रूट मोड के लिए खाली छोड़ें या root सेट करें।</string>
@@ -391,7 +391,7 @@
     <string name="app_desktop_routing_reset">रीसेट करें</string>
     <string name="app_desktop_routing_mode_follow_tunnel">सक्रिय टनल का अनुसरण करें</string>
     <string name="app_desktop_routing_mode_direct">प्रत्यक्ष (बिना प्रॉक्सी)</string>
-    <string name="app_desktop_routing_mode_haven_tunnel">Haven टनल</string>
+    <string name="app_desktop_routing_mode_haven_tunnel">haven-lite टनल</string>
     <string name="app_desktop_routing_mode_socks5">कस्टम SOCKS5</string>
     <string name="app_desktop_routing_mode_http">कस्टम HTTP(S)</string>
     <string name="app_desktop_routing_tunnel_select">टनल चुनें…</string>
@@ -400,7 +400,7 @@
     <string name="app_desktop_routing_no_proxy_label">बाईपास होस्ट (NO_PROXY)</string>
     <string name="app_desktop_routing_proxychains_title">proxychains4 के साथ चलाएँ</string>
     <string name="app_desktop_routing_proxychains_description">/etc/proxychains-haven.conf लिखता है और गेस्ट में proxychains4 इंस्टॉल होने पर उसके अंतर्गत शेल/कमांड चलाता है (केवल डायनेमिक बाइनरी)।</string>
-    <string name="app_desktop_routing_err_missing_tunnel">सहेजा गया Haven टनल चुनें।</string>
+    <string name="app_desktop_routing_err_missing_tunnel">सहेजा गया haven-lite टनल चुनें।</string>
     <string name="app_desktop_routing_err_missing_url">प्रॉक्सी host:port या URL दर्ज करें।</string>
     <string name="app_desktop_routing_err_scheme_socks5">SOCKS5 मोड में host:port, socks5:// या socks5h:// अपेक्षित है।</string>
     <string name="app_desktop_routing_err_scheme_http">HTTP मोड में host:port, http:// या https:// अपेक्षित है।</string>
@@ -426,7 +426,7 @@
     <string name="app_recipe_import_load_file">.json फ़ाइल लोड करें</string>
     <string name="app_recipe_import_review">स्क्रिप्ट देखें</string>
     <string name="app_recipe_import_confirm">रेसिपी जोड़ें</string>
-    <string name="widget_connections_title">Haven</string>
+    <string name="widget_connections_title">haven-lite</string>
     <string name="widget_connections_description">सहेजे गए SSH, डेस्कटॉप और स्टोरेज कनेक्शन तुरंत शुरू करें।</string>
     <string name="widget_connections_empty">कोई सहेजा गया कनेक्शन नहीं</string>
     <string name="widget_connections_filter_action">फ़िल्टर</string>
@@ -448,7 +448,7 @@
     <string name="agent_sign_channel_desc">फ़ॉरवर्ड की गई SSH एजेंट कुंजी के हस्ताक्षर करने से पहले पूछता है। सेटिंग्स में चुने गए प्रतीक्षा समय में उत्तर न मिलने पर अस्वीकार।</string>
     <string name="agent_sign_notif_title">SSH कुंजी उपयोग: %1$s</string>
     <string name="agent_sign_notif_tap">कुंजी %1$s हस्ताक्षर करना चाहती है। अनुमति दें?</string>
-    <string name="agent_sign_notif_verify">कुंजी %1$s हस्ताक्षर करना चाहती है। Haven में सत्यापित करने के लिए टैप करें।</string>
+    <string name="agent_sign_notif_verify">कुंजी %1$s हस्ताक्षर करना चाहती है। haven-lite में सत्यापित करने के लिए टैप करें।</string>
     <string name="agent_sign_notif_timeout">उत्तर न देने पर %1$d सेकंड में अपने आप अस्वीकार।</string>
     <string name="agent_sign_notif_public_title">SSH कुंजी उपयोग अनुरोध</string>
     <string name="agent_sign_notif_public_text">उत्तर देने के लिए अनलॉक करें।</string>

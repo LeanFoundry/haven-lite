@@ -108,7 +108,7 @@ class SshKeySection @Inject constructor(
                 BiometricGate.Decision.UNAVAILABLE ->
                     return KeystoreFetch.Denied(
                         "Key \"${row.label}\" needs authentication, and the prompt " +
-                            "could not be shown. Open Haven and try again.",
+                            "could not be shown. Open haven-lite and try again.",
                     )
             }
         }

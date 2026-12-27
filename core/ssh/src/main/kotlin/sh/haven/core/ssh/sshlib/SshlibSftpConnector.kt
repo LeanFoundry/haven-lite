@@ -204,7 +204,7 @@ internal object SshlibSftpConnector {
             when (val result = connectOutcome) {
                 is ConnectResult.Success -> Unit
                 is ConnectResult.HostKeyRejected -> throw SshIoException(
-                    "sshlib: host key for ${config.host} is not in Haven's trusted known hosts",
+                    "sshlib: host key for ${config.host} is not in haven-lite's trusted known hosts",
                 )
                 is ConnectResult.AlgorithmMismatch ->
                     throw SshIoException("sshlib: algorithm negotiation failed: ${result.message}")

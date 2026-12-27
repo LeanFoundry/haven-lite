@@ -49,7 +49,7 @@
     <string name="connections_fido_pin_help">Овај SSH кључ је регистрован са verify-required. Да бисте наставили, унесите PIN који је подешен на вашем безбедносном кључу.</string>
     <string name="connections_fido_pin_wrong">Неисправан PIN. Преостаје још %1$d покушаја пре него што се кључ закључа.</string>
     <string name="connections_fido_waiting_title">Потребан је безбедносни кључ</string>
-    <string name="connections_fido_waiting_body">Уметните свој безбедносни кључ у USB, или га тапните на позадину уређаја за NFC. Када се детектује, Haven ће аутоматски да настави даље.</string>
+    <string name="connections_fido_waiting_body">Уметните свој безбедносни кључ у USB, или га тапните на позадину уређаја за NFC. Када се детектује, haven-lite ће аутоматски да настави даље.</string>
     <string name="connections_fido_touch_usb_title">Додирните свој безбедносни кључ</string>
     <string name="connections_fido_touch_usb_body">Притисните сада дугме на свом безбедносном кључу да ауторизујете SSH потпис. Кључ може да трепти и тако вас обавести да чека.</string>
     <string name="connections_fido_touch_nfc_title">Држите свој безбедносни кључ</string>
@@ -58,6 +58,6 @@
     <string name="connections_fido_key_label">Кључ: %1$s</string>
     <string name="connections_fido_wrong_title">Погрешан безбедносни кључ</string>
     <string name="connections_fido_wrong_body">Тај кључ не садржи приступне податке које је тражио сервер. Представите тражени кључ и додирните га.</string>
-    <string name="keyboard_grab_service_label">Хватање тастера Haven</string>
-    <string name="keyboard_grab_service_description">Шаље системске тастере као што су Meta и Alt+Tab на удаљену радну површину док је у сесији Haven укључено хватање тастера. Услуга прима тастере само тада и не чита садржај екрана.</string>
+    <string name="keyboard_grab_service_label">Хватање тастера haven-lite</string>
+    <string name="keyboard_grab_service_description">Шаље системске тастере као што су Meta и Alt+Tab на удаљену радну површину док је у сесији haven-lite укључено хватање тастера. Услуга прима тастере само тада и не чита садржај екрана.</string>
 </resources>

@@ -3666,7 +3666,7 @@ class SftpViewModel @Inject constructor(
                 val clipboard = appContext.getSystemService(Context.CLIPBOARD_SERVICE)
                     as? android.content.ClipboardManager
                 clipboard?.setPrimaryClip(
-                    android.content.ClipData.newPlainText("Haven stream URL", url),
+                    android.content.ClipData.newPlainText("haven-lite stream URL", url),
                 )
                 _message.value = "Streaming ${items.size} files on $url (copied to clipboard)"
                 appendLog("streaming at $url")
@@ -3765,7 +3765,7 @@ class SftpViewModel @Inject constructor(
                     val clipboard = appContext.getSystemService(Context.CLIPBOARD_SERVICE)
                         as? android.content.ClipboardManager
                     clipboard?.setPrimaryClip(
-                        android.content.ClipData.newPlainText("Haven stream URL", url)
+                        android.content.ClipData.newPlainText("haven-lite stream URL", url)
                     )
                     _message.value = "Streaming on $url (copied to clipboard)"
                 }

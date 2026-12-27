@@ -49,7 +49,7 @@
     <string name="connections_fido_pin_help">此 SSH 密钥需要验证。请输入安全密钥上设置的 PIN 码以继续。</string>
     <string name="connections_fido_pin_wrong">PIN 码错误。安全密钥锁定前还有 %1$d 次尝试机会。</string>
     <string name="connections_fido_waiting_title">需要安全密钥</string>
-    <string name="connections_fido_waiting_body">通过 USB 插入安全密钥，或将其贴在设备背面以使用 NFC。检测到密钥后 Haven 会自动继续。</string>
+    <string name="connections_fido_waiting_body">通过 USB 插入安全密钥，或将其贴在设备背面以使用 NFC。检测到密钥后 haven-lite 会自动继续。</string>
     <string name="connections_fido_touch_usb_title">触摸您的安全密钥</string>
     <string name="connections_fido_touch_usb_body">现在按下安全密钥上的按钮以授权 SSH 签名。密钥可能会闪烁提示等待操作。</string>
     <string name="connections_fido_touch_nfc_title">贴住您的安全密钥</string>
@@ -58,6 +58,6 @@
     <string name="connections_fido_key_label">密钥：%1$s</string>
     <string name="connections_fido_wrong_title">安全密钥不正确</string>
     <string name="connections_fido_wrong_body">该密钥未持有服务器请求的凭据。请出示所需的密钥并触摸它。</string>
-    <string name="keyboard_grab_service_label">Haven 按键捕获</string>
-    <string name="keyboard_grab_service_description">在 Haven 会话中开启按键捕获时，将 Meta 和 Alt+Tab 等系统按键发送到远程桌面。该服务仅在此期间接收按键，不读取屏幕内容。</string>
+    <string name="keyboard_grab_service_label">haven-lite 按键捕获</string>
+    <string name="keyboard_grab_service_description">在 haven-lite 会话中开启按键捕获时，将 Meta 和 Alt+Tab 等系统按键发送到远程桌面。该服务仅在此期间接收按键，不读取屏幕内容。</string>
 </resources>

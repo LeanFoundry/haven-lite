@@ -16,13 +16,13 @@ private fun describeTlsFailure(msg: String): String {
         msg.contains("no shared TLS parameters", ignoreCase = true) ||
             msg.contains("PeerIncompatible", ignoreCase = true) -> buildString {
             append("TLS negotiation failed: no shared cipher / key-exchange / signature with the server.\n\n")
-            append("Haven uses the rustls/ring TLS stack, which supports a narrower cipher set than ")
+            append("haven-lite uses the rustls/ring TLS stack, which supports a narrower cipher set than ")
             append("Microsoft's Windows RDP client (SChannel) or OpenSSL. The most compatible server-side ")
             append("setting is ECDHE-RSA + AES-GCM over TLS 1.2 or 1.3.")
         }
         msg.contains("HandshakeFailure", ignoreCase = true) -> buildString {
             append("TLS handshake failed: server rejected our cipher list.\n\n")
-            append("This usually means the server has no cipher suite in common with Haven. ")
+            append("This usually means the server has no cipher suite in common with haven-lite. ")
             append("Enable ECDHE-RSA + AES-GCM (TLS 1.2 or 1.3) on the server, or check the server's RDP TLS configuration.")
         }
         msg.contains("certificate problem", ignoreCase = true) ||
@@ -31,7 +31,7 @@ private fun describeTlsFailure(msg: String): String {
             append("Detail: $msg")
         }
         msg.contains("ALPN", ignoreCase = true) -> buildString {
-            append("TLS negotiation failed: server requires an application protocol Haven doesn't advertise.\n\n")
+            append("TLS negotiation failed: server requires an application protocol haven-lite doesn't advertise.\n\n")
             append("Detail: $msg")
         }
         else -> "TLS negotiation failed.\n\nDetail: $msg"
@@ -77,7 +77,7 @@ fun describeRdpError(e: Exception, host: String? = null, port: Int? = null): Str
                     msg.contains("public-key hash", ignoreCase = true) -> buildString {
                     append("Authentication failed: server rejected the CredSSP public-key hash.\n\n")
                     append("This is usually a server-side interop bug — Linux gnome-remote-desktop ")
-                    append("and certain xrdp builds compute the hash differently than Haven's ironrdp/sspi-rs.\n\n")
+                    append("and certain xrdp builds compute the hash differently than haven-lite's ironrdp/sspi-rs.\n\n")
                     append("Workaround: edit this connection profile and uncheck \"Network Level Authentication (NLA)\". ")
                     append("Without NLA, RDP authenticates after channel setup instead — slower but unaffected by this mismatch.\n\n")
                     append("Detail: $msg")

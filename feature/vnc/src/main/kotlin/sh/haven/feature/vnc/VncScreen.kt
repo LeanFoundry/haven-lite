@@ -1938,7 +1938,7 @@ fun describeVncError(e: Exception, host: String? = null, port: Int? = null): Str
             val msg = e.message ?: "Unknown protocol error"
             append("VNC protocol error: $msg\n\n")
             if (msg.contains("encoding", ignoreCase = true)) {
-                append("The server is using an encoding Haven doesn't support.\n")
+                append("The server is using an encoding haven-lite doesn't support.\n")
                 append("Try setting the server to use Raw or Hextile encoding.")
             } else if (msg.contains("Unexpected end", ignoreCase = true)) {
                 append("The server closed the connection unexpectedly.\n")

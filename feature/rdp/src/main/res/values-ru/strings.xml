@@ -17,8 +17,8 @@
     <string name="rdp_cd_keyboard_grab">Перехватывать все клавиши</string>
     <string name="rdp_keyboard_grab_unavailable">Это устройство не может перехватывать системные клавиши</string>
     <string name="rdp_keyboard_grab_service_title">Включите перехват клавиш</string>
-    <string name="rdp_keyboard_grab_service_message">На этом устройстве Haven перехватывает системные клавиши, такие как Meta и Alt+Tab, через свою службу специальных возможностей. Включите «Перехват клавиш Haven» в настройках специальных возможностей и снова нажмите кнопку. Служба получает клавиши, только пока сеанс удерживает перехват.</string>
-    <string name="rdp_keyboard_grab_service_stopped_message">Android остановил «Перехват клавиш Haven» после неожиданного закрытия Haven. Выключите и снова включите его в настройках специальных возможностей, затем снова нажмите кнопку.</string>
+    <string name="rdp_keyboard_grab_service_message">На этом устройстве haven-lite перехватывает системные клавиши, такие как Meta и Alt+Tab, через свою службу специальных возможностей. Включите «Перехват клавиш haven-lite» в настройках специальных возможностей и снова нажмите кнопку. Служба получает клавиши, только пока сеанс удерживает перехват.</string>
+    <string name="rdp_keyboard_grab_service_stopped_message">Android остановил «Перехват клавиш haven-lite» после неожиданного закрытия haven-lite. Выключите и снова включите его в настройках специальных возможностей, затем снова нажмите кнопку.</string>
     <string name="rdp_keyboard_grab_service_open">Открыть настройки</string>
     <string name="rdp_cd_input_mode_trackpad_on">Режим трекпада включён (нажмите для прямого касания)</string>
     <string name="rdp_cd_input_mode_direct">Режим прямого касания (нажмите для трекпада)</string>
@@ -30,19 +30,19 @@
 
     <!-- i18n sweep #210 (follow-up batch) -->
     <string name="rdp_hint_legacy_rdp_title">Сервер использует устаревший незашифрованный RDP</string>
-    <string name="rdp_hint_legacy_rdp_body">Haven поддерживает только RDP с шифрованием TLS. Ваш сервер (обычно xrdp в Linux) согласовал устаревший протокол STANDARD_RDP_SECURITY — как правило, потому что TLS-сертификат сервера отсутствует или нечитаем. Перегенерируйте /etc/xrdp/cert.pem и /etc/xrdp/key.pem на сервере, затем перезапустите xrdp.</string>
+    <string name="rdp_hint_legacy_rdp_body">haven-lite поддерживает только RDP с шифрованием TLS. Ваш сервер (обычно xrdp в Linux) согласовал устаревший протокол STANDARD_RDP_SECURITY — как правило, потому что TLS-сертификат сервера отсутствует или нечитаем. Перегенерируйте /etc/xrdp/cert.pem и /etc/xrdp/key.pem на сервере, затем перезапустите xrdp.</string>
     <string name="rdp_hint_legacy_rdp_link">Инструкции по исправлению на стороне сервера</string>
     <string name="rdp_hint_nla_internal_error_title">Сервер отклонил сессию TLS во время NLA</string>
-    <string name="rdp_hint_nla_internal_error_body">Раньше это было симптомом ошибки Haven, исправленной в v5.24.37 — если у вас более новая сборка, но вы всё равно видите это, сервер, возможно, вообще не поддерживает CredSSP. Попробуйте снять флажок Network Level Authentication в профиле подключения и переподключиться.</string>
+    <string name="rdp_hint_nla_internal_error_body">Раньше это было симптомом ошибки haven-lite, исправленной в v5.24.37 — если у вас более новая сборка, но вы всё равно видите это, сервер, возможно, вообще не поддерживает CredSSP. Попробуйте снять флажок Network Level Authentication в профиле подключения и переподключиться.</string>
     <string name="rdp_hint_logon_failure_title">Неверное имя пользователя или пароль</string>
     <string name="rdp_hint_logon_failure_body">Сервер корректно завершил CredSSP и отклонил ваши учётные данные. Проверьте имя пользователя (попробуйте DOMAIN\\User, если учётная запись присоединена к домену) и пароль.</string>
     <string name="rdp_hint_pubkey_hash_title">Сервер отклонил хеш открытого ключа CredSSP</string>
-    <string name="rdp_hint_pubkey_hash_body">Linux gnome-remote-desktop и некоторые сборки xrdp вычисляют хеш CredSSP pub_key_auth иначе, чем ironrdp/sspi-rs в Haven — рукопожатие TLS проходит успешно, но NLA отказывает уровнем выше.\n\nОбходной путь: отредактируйте профиль этого подключения и снимите флажок \"Network Level Authentication (NLA)\". RDP перейдёт к аутентификации после настройки канала, минуя несовпадающий хеш.</string>
+    <string name="rdp_hint_pubkey_hash_body">Linux gnome-remote-desktop и некоторые сборки xrdp вычисляют хеш CredSSP pub_key_auth иначе, чем ironrdp/sspi-rs в haven-lite — рукопожатие TLS проходит успешно, но NLA отказывает уровнем выше.\n\nОбходной путь: отредактируйте профиль этого подключения и снимите флажок \"Network Level Authentication (NLA)\". RDP перейдёт к аутентификации после настройки канала, минуя несовпадающий хеш.</string>
     <string name="rdp_hint_pubkey_hash_link">Трекер задач</string>
     <string name="rdp_hint_time_skew_title">Часы устройства отличаются от часов сервера</string>
     <string name="rdp_hint_time_skew_body">CredSSP отклоняет сессию, когда часы устройства расходятся с часами сервера более чем на несколько минут. Проверьте Настройки → Дата и время → Устанавливать автоматически и переподключитесь.</string>
-    <string name="rdp_hint_tls_ciphers_title">Сервер требует шифры TLS, которые Haven не поддерживает</string>
-    <string name="rdp_hint_tls_ciphers_body">Haven использует TLS-стек rustls/ring, у которого охват шифров уже, чем у RDP-клиента Microsoft (SChannel) или OpenSSL. Наиболее совместимая настройка на стороне сервера — ECDHE-RSA + AES-GCM поверх TLS 1.2 или 1.3.</string>
+    <string name="rdp_hint_tls_ciphers_title">Сервер требует шифры TLS, которые haven-lite не поддерживает</string>
+    <string name="rdp_hint_tls_ciphers_body">haven-lite использует TLS-стек rustls/ring, у которого охват шифров уже, чем у RDP-клиента Microsoft (SChannel) или OpenSSL. Наиболее совместимая настройка на стороне сервера — ECDHE-RSA + AES-GCM поверх TLS 1.2 или 1.3.</string>
 
     <!-- Backfill 2026-07: strings added since the last i18n pass -->
     <string name="rdp_cd_two_finger_viewport">Два пальца перемещают вид (нажмите, чтобы прокручивать удалённый экран)</string>

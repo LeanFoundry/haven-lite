@@ -25,11 +25,11 @@
     <string name="tunnel_wireguard_help">Paste a wg-quick style config or load a .conf file. Only [Interface] and [Peer] fields are read; unknown keys (PostUp, Table, MTU) are ignored. Hostname endpoints and DNS names are resolved at tunnel start.</string>
     <string name="tunnel_load_from_file">Load from file…</string>
     <string name="tunnel_wireguard_config">WireGuard config</string>
-    <string name="tunnel_tailscale_help">Generate an authkey in the Tailscale admin console (Settings → Keys), or in your Headscale CLI (`headscale preauthkeys create`). Haven joins your tailnet on first use and reuses the node state after that, so a one-time key is fine. Reusable keys let you reconnect after reinstall.</string>
+    <string name="tunnel_tailscale_help">Generate an authkey in the Tailscale admin console (Settings → Keys), or in your Headscale CLI (`headscale preauthkeys create`). haven-lite joins your tailnet on first use and reuses the node state after that, so a one-time key is fine. Reusable keys let you reconnect after reinstall.</string>
     <string name="tunnel_tailscale_authkey_label">Auth key (tskey-auth-…)</string>
     <string name="tunnel_tailscale_control_url_label">Control plane URL (optional)</string>
     <string name="tunnel_tailscale_control_url_help">Leave blank for Tailscale\'s hosted controlplane. Set to a Headscale URL for a self-hosted coordination server.</string>
-    <string name="tunnel_netbird_help">Generate a setup key in the NetBird dashboard (Setup Keys → Add setup key). Haven joins your network on first use and reuses the peer state after that, so a one-time key is fine. Reusable keys let you reconnect after reinstall.</string>
+    <string name="tunnel_netbird_help">Generate a setup key in the NetBird dashboard (Setup Keys → Add setup key). haven-lite joins your network on first use and reuses the peer state after that, so a one-time key is fine. Reusable keys let you reconnect after reinstall.</string>
     <string name="tunnel_netbird_setup_key_label">Setup key</string>
     <string name="tunnel_netbird_management_url_label">Management URL (optional)</string>
     <string name="tunnel_netbird_management_url_help">Leave blank for NetBird\'s hosted management. Set to your server\'s URL for a self-hosted management service.</string>
@@ -49,7 +49,7 @@
     <string name="tunnel_openvpn_password_label">Password (optional)</string>
 
     <!-- Cloudflare Access inline fields (SSH-over-Cloudflare-Tunnel transport) -->
-    <string name="cf_experimental_banner">Experimental — Haven implements the same WebSocket wire protocol as `cloudflared access ssh`. Tested against a small set of tenants; please report mismatches via GitHub #154.</string>
+    <string name="cf_experimental_banner">Experimental — haven-lite implements the same WebSocket wire protocol as `cloudflared access ssh`. Tested against a small set of tenants; please report mismatches via GitHub #154.</string>
     <string name="cf_intro_blurb">Route SSH through a Cloudflare Tunnel published hostname — the in-app equivalent of `cloudflared access ssh --hostname &lt;host&gt;`. Public Tunnel routes need only a hostname. Access-protected routes additionally require a JWT — tap Sign in to capture one via your team\'s IdP.</string>
     <string name="cf_field_hostname">Hostname (e.g. ssh.example.com)</string>
     <string name="cf_jwt_none">No JWT — only works for unprotected Tunnel routes</string>
@@ -78,7 +78,7 @@
     <string name="tunnel_anyconnect_group_label">Auth group (optional)</string>
     <string name="tunnel_anyconnect_group_help">The group or profile to choose from the server\'s list. Leave blank for the default.</string>
     <string name="tunnel_anyconnect_otp_label">OTP secret (optional)</string>
-    <string name="tunnel_anyconnect_otp_help">Base32 secret or otpauth:// link from your authenticator setup. Haven answers the code prompt itself, which lets the tunnel reconnect unattended.</string>
+    <string name="tunnel_anyconnect_otp_help">Base32 secret or otpauth:// link from your authenticator setup. haven-lite answers the code prompt itself, which lets the tunnel reconnect unattended.</string>
     <string name="tunnel_anyconnect_secondary_label">Second-factor answer (optional)</string>
     <string name="tunnel_anyconnect_secondary_help">A fixed answer to the second prompt, e.g. push for Duo. Used only when no OTP secret is set.</string>
     <string name="tunnel_anyconnect_cert_label">Server certificate (optional)</string>
@@ -100,7 +100,7 @@
     <string name="tunnel_auto_proxy_subtitle">Export ALL_PROXY / HTTP(S)_PROXY to the active tunnel\'s SOCKS5 listener in PRoot shells and desktops (or use `with-tunnel &lt;cmd&gt;` on demand; in QEMU use 10.0.2.2:&lt;port&gt;).</string>
     <string name="tunnel_close">Close</string>
     <string name="tunnel_anyconnect_password_help">Leave empty to be asked when signing in.</string>
-    <string name="tunnel_anyconnect_prompt_help">Codes sent by SMS or e-mail: leave the OTP secret and second-factor answer empty, and Haven asks for the code when you sign in.</string>
+    <string name="tunnel_anyconnect_prompt_help">Codes sent by SMS or e-mail: leave the OTP secret and second-factor answer empty, and haven-lite asks for the code when you sign in.</string>
     <string name="tunnel_anyconnect_stay_connected_label">Stay connected</string>
     <string name="tunnel_anyconnect_stay_connected_help">Keep the VPN up after your last connection closes, like Cisco\'s app. Off: it disconnects, and reconnecting soon after resumes the session without a new code.</string>
     <string name="tunnel_underlay_carrier_label">Route underlay through (optional)</string>
@@ -116,7 +116,7 @@
     <string name="tunnel_underlay_on_network">on %1$s</string>
 
     <!-- stunnel (TLS) client tunnel (#937) -->
-    <string name="tunnel_stunnel_help">Connect to a server-side stunnel listener over TLS 1.2/1.3 with custom SNI, CA or SHA-256 certificate pinning, and TLS session resumption. Exposes a local SOCKS5 / HTTP proxy on 127.0.0.1 and routes Haven connection profiles without a native binary or system VPN.</string>
+    <string name="tunnel_stunnel_help">Connect to a server-side stunnel listener over TLS 1.2/1.3 with custom SNI, CA or SHA-256 certificate pinning, and TLS session resumption. Exposes a local SOCKS5 / HTTP proxy on 127.0.0.1 and routes haven-lite connection profiles without a native binary or system VPN.</string>
     <string name="tunnel_stunnel_server_label">Server (host:port)</string>
     <string name="tunnel_stunnel_server_help">Remote stunnel endpoint, e.g. proxy.example.com:443 or 203.0.113.10:8443.</string>
     <string name="tunnel_stunnel_sni_label">Custom SNI (optional)</string>
@@ -127,7 +127,7 @@
     <string name="tunnel_stunnel_upstream_socks5">SOCKS5 proxy (protocol = socks / dante / microsocks)</string>
     <string name="tunnel_stunnel_upstream_http">HTTP proxy (Squid / Tinyproxy / HTTP CONNECT)</string>
     <string name="tunnel_stunnel_upstream_raw">Raw TCP (fixed service, e.g. sshd)</string>
-    <string name="tunnel_stunnel_upstream_help">In SOCKS5 and HTTP proxy modes, Haven\'s local 127.0.0.1 listener accepts both SOCKS5 and HTTP proxy traffic on the same port.</string>
+    <string name="tunnel_stunnel_upstream_help">In SOCKS5 and HTTP proxy modes, haven-lite\'s local 127.0.0.1 listener accepts both SOCKS5 and HTTP proxy traffic on the same port.</string>
     <string name="tunnel_stunnel_local_port_label">Local listen port (optional)</string>
     <string name="tunnel_stunnel_local_port_help">Fixed port on 127.0.0.1 (e.g. 1080 or 8080). Leave blank or 0 for an automatic port.</string>
     <string name="tunnel_stunnel_trust_label">Certificate verification</string>

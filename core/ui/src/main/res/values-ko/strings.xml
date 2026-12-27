@@ -56,11 +56,11 @@
     <string name="connections_fido_touch_nfc_title">보안 키를 대고 있으세요</string>
     <string name="connections_fido_touch_usb_body">지금 보안 키의 버튼을 눌러 SSH 서명을 승인하세요. 키가 대기 중임을 알리기 위해 깜박일 수 있습니다.</string>
     <string name="connections_fido_touch_usb_title">보안 키를 터치하세요</string>
-    <string name="connections_fido_waiting_body">보안 키를 USB로 연결하거나, NFC라면 기기 뒷면에 태그하세요. 감지되면 Haven이 자동으로 계속 진행합니다.</string>
+    <string name="connections_fido_waiting_body">보안 키를 USB로 연결하거나, NFC라면 기기 뒷면에 태그하세요. 감지되면 haven-lite가 자동으로 계속 진행합니다.</string>
     <string name="connections_fido_waiting_title">보안 키 대기 중</string>
     <string name="connections_fido_key_label">키: %1$s</string>
     <string name="connections_fido_wrong_title">잘못된 보안 키</string>
     <string name="connections_fido_wrong_body">이 키에는 서버가 요청한 자격 증명이 없습니다. 요청된 키를 제시하고 터치하세요.</string>
-    <string name="keyboard_grab_service_label">Haven 키 캡처</string>
-    <string name="keyboard_grab_service_description">Haven 세션에서 키 캡처를 켜 두는 동안 Meta, Alt+Tab 같은 시스템 키를 원격 데스크톱으로 보냅니다. 서비스는 그동안에만 키를 받으며 화면 내용은 읽지 않습니다.</string>
+    <string name="keyboard_grab_service_label">haven-lite 키 캡처</string>
+    <string name="keyboard_grab_service_description">haven-lite 세션에서 키 캡처를 켜 두는 동안 Meta, Alt+Tab 같은 시스템 키를 원격 데스크톱으로 보냅니다. 서비스는 그동안에만 키를 받으며 화면 내용은 읽지 않습니다.</string>
 </resources>

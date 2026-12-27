@@ -49,7 +49,7 @@
     <string name="connections_fido_pin_help">Этот ключ SSH зарегистрирован с verify-required. Введите PIN, заданный на аппаратном ключе, чтобы продолжить.</string>
     <string name="connections_fido_pin_wrong">Неверный PIN. Осталось попыток до блокировки ключа: %1$d.</string>
     <string name="connections_fido_waiting_title">Требуется аппаратный ключ</string>
-    <string name="connections_fido_waiting_body">Подключите аппаратный ключ по USB или приложите его к задней панели для NFC. Haven продолжит автоматически, как только обнаружит ключ.</string>
+    <string name="connections_fido_waiting_body">Подключите аппаратный ключ по USB или приложите его к задней панели для NFC. haven-lite продолжит автоматически, как только обнаружит ключ.</string>
     <string name="connections_fido_touch_usb_title">Коснитесь аппаратного ключа</string>
     <string name="connections_fido_touch_usb_body">Нажмите кнопку на аппаратном ключе, чтобы разрешить подпись SSH. Ключ может мигать, показывая ожидание.</string>
     <string name="connections_fido_touch_nfc_title">Держите аппаратный ключ</string>
@@ -58,6 +58,6 @@
     <string name="connections_fido_key_label">Ключ: %1$s</string>
     <string name="connections_fido_wrong_title">Неверный ключ безопасности</string>
     <string name="connections_fido_wrong_body">Этот ключ не содержит учётные данные, запрошенные сервером. Предъявите запрошенный ключ и коснитесь его.</string>
-    <string name="keyboard_grab_service_label">Перехват клавиш Haven</string>
-    <string name="keyboard_grab_service_description">Передаёт системные клавиши, такие как Meta и Alt+Tab, на удалённый рабочий стол, пока в сеансе Haven включён перехват клавиш. Служба получает клавиши только в это время и не читает содержимое экрана.</string>
+    <string name="keyboard_grab_service_label">Перехват клавиш haven-lite</string>
+    <string name="keyboard_grab_service_description">Передаёт системные клавиши, такие как Meta и Alt+Tab, на удалённый рабочий стол, пока в сеансе haven-lite включён перехват клавиш. Служба получает клавиши только в это время и не читает содержимое экрана.</string>
 </resources>

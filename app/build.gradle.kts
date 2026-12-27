@@ -11,7 +11,7 @@ android {
     compileSdkMinor = 1
 
     defaultConfig {
-        applicationId = "sh.haven.app"
+        applicationId = "io.github.leanfoundry.havenlite"
         minSdk = 26
         targetSdk = 35
         versionCode = 1059
@@ -174,7 +174,7 @@ android {
 }
 
 // Version code scheme: base * 10 + abiOffset; APK named
-// haven-<version>-<abi>-<buildtype>.apk, with "-terminal" inserted for the
+// haven-lite-<version>-<abi>-<buildtype>.apk, with "-terminal" inserted for the
 // stripped flavour. Rewritten from the removed applicationVariants API for
 // AGP 9's Variant API; outputFileName still needs the impl cast — there is
 // no public rename hook yet.
@@ -251,7 +251,7 @@ androidComponents {
                 output.versionCode.set(base * 10 + abiCode)
             }
             (output as? com.android.build.api.variant.impl.VariantOutputImpl)
-                ?.outputFileName?.set("haven-$versionName-$abi$suffix-${variant.buildType}.apk")
+                ?.outputFileName?.set("haven-lite-$versionName-$abi$suffix-${variant.buildType}.apk")
         }
     }
 }

@@ -298,11 +298,11 @@ private class AndroidCamera2SourceAdapter(
         var extCount = 0
         return ordered.map { cand ->
             val name = when (cand.facing) {
-                CameraCharacteristics.LENS_FACING_FRONT -> "Haven Front Camera"
-                CameraCharacteristics.LENS_FACING_BACK -> "Haven Back Camera"
+                CameraCharacteristics.LENS_FACING_FRONT -> "haven-lite Front Camera"
+                CameraCharacteristics.LENS_FACING_BACK -> "haven-lite Back Camera"
                 else -> {
                     extCount += 1
-                    if (extCount == 1) "Haven External Camera" else "Haven External Camera $extCount"
+                    if (extCount == 1) "haven-lite External Camera" else "haven-lite External Camera $extCount"
                 }
             }
             RdpCameraDevice(id = cand.id, name = name, modes = cand.modes)
