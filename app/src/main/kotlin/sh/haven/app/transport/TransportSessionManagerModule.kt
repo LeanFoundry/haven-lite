@@ -156,17 +156,6 @@ object TransportSessionManagerModule {
         override fun removeAllSessionsForProfile(profileId: String) = m.removeAllSessionsForProfile(profileId)
     }
 
-    @Provides @IntoSet
-    fun tls(m: sh.haven.core.tunnel.StunnelProfileSessionManager): TransportSessionManager = object : TransportSessionManager {
-        override val transport = Transport.TLS
-        override fun removeAllSessionsForProfile(profileId: String) = m.removeAllSessionsForProfile(profileId)
-        override val activeSessionCount get() = m.activeSessions.size
-        override val sessions
-            get() = m.sessions.value.values.map {
-                UnifiedSession(it.sessionId, it.profileId, it.label, mapStatus(it.status.name), Transport.TLS)
-            }
-    }
-
     /**
      * Telnet terminal sessions (#964). The server's telnetd allocates the PTY,
      * so nothing is forked locally and there is no `sessionManagerLabel` —

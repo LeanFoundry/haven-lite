@@ -105,11 +105,10 @@ internal fun normalizeProxyInput(
 
 /**
  * Apply the shared Route-through picker's state onto a profile being
- * saved. The picker (WireGuard/Tailscale tunnel or SOCKS/HTTP proxy,
- * mutually exclusive) is rendered for VNC / RDP / SPICE / SMB as well as
- * SSH, but only the SSH and EMAIL save branches ever persisted what it
- * wrote — for the other four a picked tunnel or proxy silently reverted
- * to "None (direct)" on save (#527).
+ * saved. The picker (SOCKS/HTTP proxy) is rendered for VNC / RDP / SPICE /
+ * SMB as well as SSH, but only the SSH and EMAIL save branches ever
+ * persisted what it wrote — for the other four a picked proxy silently
+ * reverted to "None (direct)" on save (#527).
  */
 internal fun sh.haven.core.data.db.entities.ConnectionProfile.withRoutingSelection(
     proxyType: String?,
@@ -117,7 +116,6 @@ internal fun sh.haven.core.data.db.entities.ConnectionProfile.withRoutingSelecti
     proxyPort: String,
     proxyUser: String,
     proxyPassword: String,
-    tunnelConfigId: String?,
 ): sh.haven.core.data.db.entities.ConnectionProfile {
     val (effectiveType, normalizedHost, normalizedPort) = normalizeProxyInput(
         proxyType = proxyType,
@@ -131,6 +129,5 @@ internal fun sh.haven.core.data.db.entities.ConnectionProfile.withRoutingSelecti
         proxyUser = if (effectiveType == null) null else proxyUser.trim().ifBlank { null },
         proxyPassword = if (effectiveType == null || effectiveType == "SOCKS4") null
             else proxyPassword.ifBlank { null },
-        tunnelConfigId = tunnelConfigId,
     )
 }

@@ -370,8 +370,6 @@
     <string name="settings_terminal_opacity_title">Opacidade do fundo</string>
     <string name="settings_terminal_opacity_value">%1$d%%</string>
     <string name="settings_terminal_opacity_hint" formatted="false">Abaixo de 100% o haven-lite fica translúcido e mostra o papel de parede do dispositivo atrás de todas as telas (terminal, listas, configurações). Uma substituição por conexão se aplica apenas àquele terminal.</string>
-    <string name="settings_tailscale_discovery_title">Descoberta de pares do Tailscale</string>
-    <string name="settings_tailscale_discovery_subtitle">Procurar hosts da sua rede Tailscale pela API local durante a varredura. Desative para impedir que o haven-lite leia a lista de pares; o Tailscale não é afetado.</string>
     <string name="settings_remote_clipboard_title">Sincronizar área de transferência remota</string>
     <string name="settings_remote_clipboard_subtitle">Permite que uma área de trabalho remota (VNC) copie para a área de transferência do dispositivo. Desativado por padrão.</string>
     <string name="settings_rdp_progressive_upgrade_title">RDP: decodificar blocos de atualização progressiva (experimental)</string>
@@ -505,7 +503,4 @@ Cada chave privada já armazenada no haven-lite precisará ser importada ou gera
     <string name="settings_agent_sign_off">Desativado (assinar sem perguntar)</string>
     <string name="settings_agent_sign_tap">Tocar em Permitir ou Negar</string>
     <string name="settings_agent_sign_biometric">Impressão digital ou bloqueio de tela</string>
-    <string name="settings_section_tunnels">Túneis</string>
-    <string name="settings_manage_tunnels_title">Gerenciar túneis</string>
-    <string name="settings_manage_tunnels_subtitle">Configurar túneis WireGuard, Tailscale, NetBird, OpenVPN, AnyConnect, Yggdrasil e stunnel (TLS) e proxies locais</string>
 </resources>

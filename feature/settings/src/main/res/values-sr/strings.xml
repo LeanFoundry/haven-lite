@@ -416,8 +416,6 @@
     <string name="settings_sudo_prompt_detection_subtitle">Приликом изврши-као и [sudo] упита, нуди биометријско ауто-попуњавање. Лозинке остају шифроване у Android Keystore на овом уређају и захтева се откључавање приликом сваке употребе.</string>
     <string name="settings_bell_notification_title">Обавештење звонцем</string>
     <string name="settings_bell_notification_subtitle">Када терминалски програм зазвони звонце док је haven-lite у позадини, објављује се обавештење које помиње картицу. Док гледате у терминал, ништа се не дешава</string>
-    <string name="settings_tailscale_discovery_title">Откривање Tailscale парњака</string>
-    <string name="settings_tailscale_discovery_subtitle">Претражује хостове на вашој Tailscale мрежи користећи његов локални локални API током скенирања. Искључите ако не желите да haven-lite чита листу парњака; сам Tailscale није обухваћен овиме.</string>
     <string name="settings_update_view_changelog_subtitle">Тапните да прочитате напомене о издању или да отворите страницу издања</string>
     <string name="settings_update_changelog_dialog_title">Шта је ново у %1$s</string>
     <string name="settings_update_changelog_empty">Уз ову изградњу нису приложене напомене о издању.</string>
@@ -441,8 +439,5 @@
     <string name="settings_agent_sign_off">Искључено (потписуј без питања)</string>
     <string name="settings_agent_sign_tap">Додирни Дозволи или Одбиј</string>
     <string name="settings_agent_sign_biometric">Отисак прста или закључавање екрана</string>
-    <string name="settings_section_tunnels">Тунели</string>
-    <string name="settings_manage_tunnels_title">Управљање тунелима</string>
-    <string name="settings_manage_tunnels_subtitle">Подешавање WireGuard, Tailscale, NetBird, OpenVPN, AnyConnect, Yggdrasil и stunnel (TLS) тунела и локалних проксија</string>
 </resources>
 

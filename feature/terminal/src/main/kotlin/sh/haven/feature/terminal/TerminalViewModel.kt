@@ -524,7 +524,6 @@ class TerminalViewModel @Inject constructor(
     private val preferencesRepository: UserPreferencesRepository,
     private val inlineImageConsent: InlineImageConsentRegistry,
     private val connectionRepository: sh.haven.core.data.repository.ConnectionRepository,
-    private val tunnelResolver: sh.haven.core.tunnel.TunnelResolver,
     private val agentUiCommandBus: sh.haven.core.data.agent.AgentUiCommandBus,
     private val userMessageBus: sh.haven.core.data.message.UserMessageBus,
     val attachCoordinator: sh.haven.feature.sftp.attach.TerminalAttachCoordinator,
@@ -2611,7 +2610,7 @@ class TerminalViewModel @Inject constructor(
             syncSessions()
             // Returning to Connections fires HERE — on an EXPLICIT user tab
             // close that empties the list — not inside syncSessions(). A
-            // session dying on its own (e.g. a flaky-WireGuard drop right after
+            // session dying on its own (e.g. a flaky-network drop right after
             // connect) also runs syncSessions and removes its tab, but must NOT
             // bounce the user off the Terminal they just connected to. That
             // reconciliation-driven bounce was the connect→Terminal→Connections
@@ -3056,13 +3055,11 @@ class TerminalViewModel @Inject constructor(
                 }
             }
             // Reuse a live SSH connection to this profile instead of dialing a
-            // second flow — a 2nd dial over a WireGuard/Tailscale tunnel can't be
-            // serviced by some peers (a FRITZ!Box drops the 2nd concurrent WG→LAN
-            // flow), and one SSH connection carrying several tmux sessions is the
-            // canonical model. Reused for tunnel-routed profiles AND any
-            // session-manager profile (tmux/screen/byobu/zellij) — re-dialing the
-            // latter would force a second authentication (e.g. a FIDO/YubiKey tap,
-            // whose prompt isn't surfaced in the terminal screen, so it would hang).
+            // second flow: one SSH connection carrying several tmux sessions is
+            // the canonical model. Reused for any session-manager profile
+            // (tmux/screen/byobu/zellij) — re-dialing would force a second
+            // authentication (e.g. a FIDO/YubiKey tap, whose prompt isn't
+            // surfaced in the terminal screen, so it would hang).
             // Only "None" keeps independent-per-tab shells.
             // If this profile already has a CONNECTED shell-less session (e.g.
             // an auto-opened jump host or a jump carrier whose terminal tab was
@@ -3082,10 +3079,7 @@ class TerminalViewModel @Inject constructor(
                 null
             } else if (existingShellLess != null) {
                 existingShellLess.client
-            } else if (
-                connectionRepository.getById(profileId)?.tunnelConfigId != null ||
-                sshSessionMgr.listCommand != null
-            ) {
+            } else if (sshSessionMgr.listCommand != null) {
                 // awaitReusableClient also waits for an in-flight connect (e.g. one
                 // started on app launch) so a restored tab reuses it instead of
                 // racing a second dial.
@@ -3101,14 +3095,10 @@ class TerminalViewModel @Inject constructor(
                     Log.i(TAG, "Reusing live SSH connection to $label for a new tab (no new dial)")
                     sessionManager.storeReuseConfig(sessionId, profileId, sshSessionMgr)
                 } else {
-                    // Route through the profile's tunnel (WireGuard / Tailscale) or
-                    // legacy SOCKS/HTTP proxy, same as the primary connect path
-                    // (ConnectionsViewModel). Without this a second tab on a
-                    // tunnel-routed profile dials the host directly and times out
-                    // ("Session not connected") because the host is only reachable
-                    // through the tunnel.
+                    // Route through the profile's SOCKS/HTTP proxy, same as the
+                    // primary connect path (ConnectionsViewModel).
                     val proxy = connectionRepository.getById(profileId)
-                        ?.let { tunnelResolver.havenProxy(it) }
+                        ?.let { sh.haven.core.ssh.ProxyResolver.havenProxy(it) }
                     var verifiedInKex = false
                     var rejectedChanged: Boolean? = null
                     val hostKeyEntry = try {
@@ -3179,11 +3169,10 @@ class TerminalViewModel @Inject constructor(
                     }
 
                     sessionManager.storeConnectionConfig(sessionId, config, sshSessionMgr)
-                    // Re-resolve the profile's tunnel / proxy on auto-reconnect, the
-                    // same way the initial connect did — otherwise a tunnel-routed
-                    // tab reconnects directly and stalls when off-LAN.
+                    // Re-resolve the profile's proxy on auto-reconnect, the same
+                    // way the initial connect did.
                     sessionManager.setReconnectProxyProvider(sessionId) {
-                        connectionRepository.getById(profileId)?.let { tunnelResolver.havenProxy(it) }
+                        connectionRepository.getById(profileId)?.let { sh.haven.core.ssh.ProxyResolver.havenProxy(it) }
                     }
                 }
 
@@ -3303,7 +3292,7 @@ class TerminalViewModel @Inject constructor(
                         port = profile?.reticulumPort ?: 0,
                         ifacNetname = profile?.reticulumNetworkName,
                         ifacNetkey = profile?.reticulumPassphrase,
-                        socketDialer = profile?.let { tunnelResolver.socketDialer(it) },
+                        socketDialer = profile?.let { sh.haven.core.ssh.ProxyResolver.socketDialer(it) },
                     )
                 }
                 syncSessions()
@@ -3341,14 +3330,10 @@ class TerminalViewModel @Inject constructor(
         viewModelScope.launch {
             _newTabLoading.value = true
             // Reuse a live SSH connection to this profile instead of dialing a
-            // second flow (a 2nd dial over a WireGuard tunnel can't be serviced
-            // by some peers; one SSH connection carries multiple tmux sessions).
-            // Reused for tunnel-routed AND session-manager profiles — re-dialing
-            // the latter would force a second auth (e.g. a FIDO/YubiKey tap).
-            val reuseClient = if (
-                connectionRepository.getById(profileId)?.tunnelConfigId != null ||
-                sshSessionMgr.listCommand != null
-            ) {
+            // second flow (one SSH connection carries multiple tmux sessions).
+            // Reused for session-manager profiles — re-dialing would force a
+            // second auth (e.g. a FIDO/YubiKey tap).
+            val reuseClient = if (sshSessionMgr.listCommand != null) {
                 // awaitReusableClient also waits for an in-flight connect (e.g. one
                 // started on app launch) so a restored tab reuses it instead of
                 // racing a second dial.
@@ -3365,9 +3350,9 @@ class TerminalViewModel @Inject constructor(
                     Log.i(TAG, "Reusing live SSH connection to $label to attach session '$sessionName' (no new dial)")
                     sessionManager.storeReuseConfig(sessionId, profileId, sshSessionMgr)
                 } else {
-                    // Route through the profile's tunnel / proxy (see addSshTabForProfile).
+                    // Route through the profile's proxy (see addSshTabForProfile).
                     val proxy = connectionRepository.getById(profileId)
-                        ?.let { tunnelResolver.havenProxy(it) }
+                        ?.let { sh.haven.core.ssh.ProxyResolver.havenProxy(it) }
                     var verifiedInKex = false
                     var rejectedChanged: Boolean? = null
                     val hostKeyEntry = try {
@@ -3427,9 +3412,9 @@ class TerminalViewModel @Inject constructor(
                         }
                     }
                     sessionManager.storeConnectionConfig(sessionId, config, sshSessionMgr)
-                    // Re-resolve the profile's tunnel / proxy on auto-reconnect.
+                    // Re-resolve the profile's proxy on auto-reconnect.
                     sessionManager.setReconnectProxyProvider(sessionId) {
-                        connectionRepository.getById(profileId)?.let { tunnelResolver.havenProxy(it) }
+                        connectionRepository.getById(profileId)?.let { sh.haven.core.ssh.ProxyResolver.havenProxy(it) }
                     }
                 }
                 sessionManager.setChosenSessionName(sessionId, sessionName)
@@ -4117,7 +4102,7 @@ class TerminalViewModel @Inject constructor(
         val overflowClient = sshClientFactory()
         return try {
             Log.i(TAG, "Shared SSH client reached MaxSessions for ${LogRedact.of(current.label)} — dialing overflow client (#888)")
-            val proxy = connectionRepository.getById(profileId)?.let { tunnelResolver.havenProxy(it) }
+            val proxy = connectionRepository.getById(profileId)?.let { sh.haven.core.ssh.ProxyResolver.havenProxy(it) }
             var verifiedInKex = false
             val hostKeyEntry = withContext(Dispatchers.IO) {
                 overflowClient.connect(
@@ -4146,7 +4131,7 @@ class TerminalViewModel @Inject constructor(
             if (chosenName != null) sessionManager.setChosenSessionName(sessionId, chosenName)
             if (bypassMgr) sessionManager.setBypassSessionManager(sessionId, true)
             sessionManager.setReconnectProxyProvider(sessionId) {
-                connectionRepository.getById(profileId)?.let { tunnelResolver.havenProxy(it) }
+                connectionRepository.getById(profileId)?.let { sh.haven.core.ssh.ProxyResolver.havenProxy(it) }
             }
             overflowClient
         } catch (e: Exception) {

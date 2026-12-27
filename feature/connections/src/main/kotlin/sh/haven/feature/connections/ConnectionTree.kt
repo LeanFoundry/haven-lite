@@ -14,20 +14,13 @@ import sh.haven.core.data.db.entities.ConnectionProfile
 internal fun dependentParentId(
     profile: ConnectionProfile,
     knownIds: Set<String>,
-    tlsOwnersByTunnelId: Map<String, String> = emptyMap(),
 ): String? {
-    val tlsCarrierId = if (!profile.isTls) {
-        profile.tunnelConfigId?.let { tlsOwnersByTunnelId[it] }
-    } else {
-        null
-    }
     val parentId = profile.jumpProfileId
         ?: profile.vncSshProfileId?.takeIf { profile.vncSshForward }
         ?: profile.rdpSshProfileId
         ?: profile.spiceSshProfileId?.takeIf { profile.spiceSshForward }
         ?: profile.glkvmSshProfileId?.takeIf { profile.glkvmSshForward }
         ?: profile.smbSshProfileId?.takeIf { profile.smbSshForward }
-        ?: tlsCarrierId
     return parentId?.takeIf { it in knownIds && it != profile.id }
 }
 
@@ -40,11 +33,8 @@ internal fun groupDependents(
     connections: List<ConnectionProfile>,
 ): Map<String, List<ConnectionProfile>> {
     val knownIds = connections.mapTo(HashSet()) { it.id }
-    val tlsOwners = connections
-        .filter { it.isTls && !it.tunnelConfigId.isNullOrBlank() }
-        .associate { it.tunnelConfigId!! to it.id }
     return connections
-        .mapNotNull { profile -> dependentParentId(profile, knownIds, tlsOwners)?.let { it to profile } }
+        .mapNotNull { profile -> dependentParentId(profile, knownIds)?.let { it to profile } }
         .groupBy({ it.first }, { it.second })
 }
 
@@ -117,12 +107,9 @@ internal fun sortOrderAfterSiblings(
 ): Int? {
     val others = all.filter { it.id != profile.id }
     val knownIds = others.mapTo(HashSet()) { it.id }
-    val tlsOwners = others
-        .filter { it.isTls && !it.tunnelConfigId.isNullOrBlank() }
-        .associate { it.tunnelConfigId!! to it.id }
-    val parentId = dependentParentId(profile, knownIds, tlsOwners) ?: return null
-    if (existing != null && dependentParentId(existing, knownIds, tlsOwners) == parentId) return null
-    val siblings = others.filter { dependentParentId(it, knownIds, tlsOwners) == parentId }
+    val parentId = dependentParentId(profile, knownIds) ?: return null
+    if (existing != null && dependentParentId(existing, knownIds) == parentId) return null
+    val siblings = others.filter { dependentParentId(it, knownIds) == parentId }
     return (siblings.maxOfOrNull { it.sortOrder } ?: -1) + 1
 }
 

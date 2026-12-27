@@ -38,15 +38,6 @@ class MoshSession(
     private val initialRows: Int = 24,
     private val verboseBuffer: ConcurrentLinkedQueue<String>? = null,
     /**
-     * UDP socket factory. Defaults to a plain
-     * [java.net.DatagramSocket] via [AndroidUdpAdapter]. When the
-     * profile selects a tunnel, [MoshSessionManager.connectSession]
-     * supplies a provider that routes UDP through the tunnel
-     * ([sh.haven.core.tunnel.TunneledDatagramSocket]) — fix for #164.
-     */
-    private val socketProvider: UdpSocketProvider =
-        UdpSocketProvider { AndroidUdpAdapter() },
-    /**
      * Reports whether the device has a usable network, so the transport can
      * tell a roaming session apart from one the server no longer has (#421).
      * Defaults to "assume online"; [MoshSessionManager] supplies the real
@@ -124,7 +115,7 @@ class MoshSession(
             logger = logger,
             initialCols = initialCols,
             initialRows = initialRows,
-            socketProvider = socketProvider,
+            socketProvider = UdpSocketProvider { AndroidUdpAdapter() },
             networkAvailable = networkAvailable,
         )
         transport = t

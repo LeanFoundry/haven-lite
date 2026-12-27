@@ -24,9 +24,8 @@ interface ReticulumTransport {
      * @param ifacNetkey IFAC passphrase for gateway isolation (optional)
      * @param socketDialer Optional `(host, port, timeoutMs) -> Socket`
      *   used by the gateway TCP interface in place of a direct kernel
-     *   dial. Routes Reticulum's TCP transport through a userspace
-     *   tunnel (WireGuard / Tailscale) or SOCKS/HTTP proxy when the
-     *   connection profile selects one (#149). Ignored in shared-
+     *   dial. Routes Reticulum's TCP transport through a SOCKS/HTTP
+     *   proxy when the connection profile selects one (#149). Ignored in shared-
      *   instance mode where the local Sideband daemon owns the socket.
      * @return Haven's RNS identity hash (hex)
      */

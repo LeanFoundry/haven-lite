@@ -400,8 +400,6 @@
     <string name="settings_nav_tab_visibility_always_hint">Always visible</string>
 
     <!-- Guest notifications (#851) -->
-    <string name="settings_tailscale_discovery_title">Tailscale peer discovery</string>
-    <string name="settings_tailscale_discovery_subtitle">Look up hosts on your Tailscale network through its local API when scanning. Turn off to stop haven-lite from reading the peer list; Tailscale itself is unaffected.</string>
 
     <!-- Logcat capture -->
     <string name="settings_logcat_capture_title">Logcat Capture</string>
@@ -543,7 +541,4 @@ Every private key already stored in haven-lite will need to be imported or gener
     <string name="settings_agent_sign_off">Off (sign without asking)</string>
     <string name="settings_agent_sign_tap">Tap Allow or Deny</string>
     <string name="settings_agent_sign_biometric">Fingerprint or screen lock</string>
-    <string name="settings_section_tunnels">Tunnels</string>
-    <string name="settings_manage_tunnels_title">Manage tunnels</string>
-    <string name="settings_manage_tunnels_subtitle">Configure WireGuard, Tailscale, NetBird, OpenVPN, AnyConnect, Yggdrasil, and stunnel (TLS) tunnels and local proxies</string>
 </resources>

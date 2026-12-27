@@ -36,31 +36,8 @@ class SshConnectionService : Service() {
     @Inject
     lateinit var participants: Set<@JvmSuppressWildcards ForegroundSessionParticipant>
 
-    /** Read by [hasAnythingForeground] so the notification is not torn down
-     *  while a lingering AnyConnect tunnel or local work still needs
-     *  the service foreground (#757). */
-    @Inject
-    lateinit var keepAlives: Set<@JvmSuppressWildcards ForegroundKeepAlive>
-
     @Inject
     lateinit var networkMonitor: NetworkMonitor
-
-    /**
-     * Transports the standard SSH recovery paths skip (e.g. an AnyConnect
-     * tunnel). Kicked on the same two triggers as the SSH sessions —
-     * return-to-foreground and network-available — so they don't wait out their
-     * own (Doze-deferrable) watchdog timers.
-     */
-    @Inject
-    lateinit var reviveHooks: Set<@JvmSuppressWildcards ForegroundReviveHook>
-
-    /**
-     * Runs the same hooks on a timer, because both of the triggers above need
-     * something an on-device loopback client never produces — a return to the
-     * foreground, or a network transition (#494).
-     */
-    @Inject
-    lateinit var reviveTicker: ForegroundReviveTicker
 
     /** Stamps process background/foreground so a drop can be attributed (#495). */
     @Inject
@@ -81,9 +58,6 @@ class SshConnectionService : Service() {
         override fun onStart(owner: LifecycleOwner) {
             backgroundDisconnectDetector.onForegrounded()
             serviceScope.launch { sessionManager.probeAndReconnectStale() }
-            // probeAndReconnectStale skips headless transports;
-            // give them their own immediate kick rather than the deferrable watchdog.
-            reviveHooks.forEach { it.reviveNow() }
         }
 
         // Stamped here rather than in MainActivity.onPause because this is the
@@ -134,7 +108,6 @@ class SshConnectionService : Service() {
         // Service.onCreate runs on the main thread, where ProcessLifecycleOwner
         // observers must be added.
         ProcessLifecycleOwner.get().lifecycle.addObserver(foregroundObserver)
-        reviveTicker.start()
         serviceScope.launch {
             networkMonitor.events
                 .debounce(2_000) // network changes fire rapidly during handoff
@@ -142,10 +115,6 @@ class SshConnectionService : Service() {
                     if (event is NetworkMonitor.Event.Available) {
                         Log.d("SshConnectionService", "Network available — requesting reconnect for disconnected sessions")
                         sessionManager.requestReconnectAll()
-                        // requestReconnectAll only acts on already-DISCONNECTED/ERROR
-                        // sessions; a roamed headless tunnel may still read stale
-                        // CONNECTED, so kick it explicitly to revive/probe now.
-                        reviveHooks.forEach { it.reviveNow() }
                     }
                 }
         }
@@ -162,11 +131,11 @@ class SshConnectionService : Service() {
         // empties: onDestroy disconnects every participant, so stopping here
         // would kill sessions that dropped to DISCONNECTED awaiting a background
         // reconnect. Taking the service down stays with the explicit paths
-        // (ConnectionsViewModel, AnyConnectSessionController, Disconnect All).
+        // (ConnectionsViewModel, Disconnect All).
         // Debounced so a burst of session churn doesn't spam the shade; the
         // channel is IMPORTANCE_LOW so updates are silent.
         serviceScope.launch {
-            foregroundChangeSignal(participants, keepAlives)
+            foregroundChangeSignal(participants)
                 .debounce(300)
                 .collect {
                     val notification = notificationForCurrentSessions() ?: return@collect
@@ -186,9 +155,7 @@ class SshConnectionService : Service() {
      * instance (#757).
      */
     internal fun notificationForCurrentSessions(): Notification? =
-        if (participants.any { it.activeSessions.isNotEmpty() } ||
-            keepAlives.any { it.isActive }
-        ) {
+        if (participants.any { it.activeSessions.isNotEmpty() }) {
             buildNotification()
         } else {
             null
@@ -229,7 +196,6 @@ class SshConnectionService : Service() {
 
     override fun onDestroy() {
         ProcessLifecycleOwner.get().lifecycle.removeObserver(foregroundObserver)
-        reviveTicker.stop()
         networkMonitor.stop()
         serviceScope.cancel()
         super.onDestroy()
@@ -293,14 +259,13 @@ class SshConnectionService : Service() {
 }
 
 /**
- * Emits whenever any participant's or keep-alive's active set may have
- * changed — the signal the #757 collector rides. A change on ANY contributor
- * must reach the collector, and a contributor whose `changes` never emits
+ * Emits whenever any participant's active set may have changed — the
+ * signal the #757 collector rides. A change on ANY participant must
+ * reach the collector, and a participant whose `changes` never emits
  * (the default) must not block the others. Top-level so the wiring is
  * unit-testable without constructing the Service.
  */
 internal fun foregroundChangeSignal(
     participants: Set<ForegroundSessionParticipant>,
-    keepAlives: Set<ForegroundKeepAlive>,
 ): kotlinx.coroutines.flow.Flow<Unit> =
-    (participants.map { it.changes } + keepAlives.map { it.changes }).merge()
+    participants.map { it.changes }.merge()

@@ -6,6 +6,8 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
 import io.mockk.slot
 import io.mockk.verify
 import org.junit.Assert.assertEquals
@@ -97,20 +99,16 @@ class ConnectionsViewModelSessionTest {
     private lateinit var certRenewalGate: sh.haven.core.stepca.CertRenewalGate
     private lateinit var desktopSessionRegistry: sh.haven.core.data.desktop.DesktopSessionRegistry
     private lateinit var biometricGate: sh.haven.core.data.keystore.BiometricGate
-    private lateinit var stunnelProfileSessionManager: sh.haven.core.tunnel.StunnelProfileSessionManager
-    private val tunnelResolver: sh.haven.core.tunnel.TunnelResolver = mockk(relaxed = true)
     private lateinit var viewModel: ConnectionsViewModel
 
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
+        mockkObject(sh.haven.core.ssh.ProxyResolver)
 
         appContext = mockk(relaxed = true)
         desktopSessionRegistry = sh.haven.core.data.desktop.DesktopSessionRegistry()
         biometricGate = mockk(relaxed = true)
-        stunnelProfileSessionManager = mockk(relaxed = true) {
-            every { sessions } returns MutableStateFlow(emptyMap())
-        }
         repository = mockk(relaxed = true) {
             every { observeAll() } returns flowOf(emptyList())
         }
@@ -162,7 +160,6 @@ class ConnectionsViewModelSessionTest {
                 disconnectable(Transport.BLESERIAL) {},
                 disconnectable(Transport.USBSERIAL) {},
             ),
-            keepAlives = emptySet(),
         )
 
         sshKeyRepository = mockk(relaxed = true) {
@@ -245,7 +242,6 @@ class ConnectionsViewModelSessionTest {
             },
             hostKeyVerifier = mockk(relaxed = true),
             connectionLogRepository = connectionLogRepository,
-            tunnelResolver = tunnelResolver,
             portKnocker = mockk(relaxed = true),
             spaSender = spaSender,
             tunnelConfigRepository = mockk(relaxed = true) {
@@ -262,11 +258,11 @@ class ConnectionsViewModelSessionTest {
             },
             usbipForwarder = mockk(relaxed = true),
             biometricGate = biometricGate,
-            stunnelProfileSessionManager = stunnelProfileSessionManager,
         )
 
     @After
     fun tearDown() {
+        unmockkObject(sh.haven.core.ssh.ProxyResolver)
         // Cancel viewModelScope and drain any in-flight withContext(Dispatchers.IO)
         // continuations before unsetting Dispatchers.Main; otherwise an IO worker
         // finishing after resetMain() calls TestMainDispatcher.isDispatchNeeded()
@@ -408,19 +404,19 @@ class ConnectionsViewModelSessionTest {
         connectionType = "SSH", authMethods = authMethods,
     )
 
-    // #690: a jump profile that routes through a tunnel must have that tunnel
+    // #690: a jump profile that routes through a proxy must have that proxy
     // applied to the JUMP LEG's dial. The direct path resolves
-    // tunnelResolver.havenProxy for its connect; the jump leg used to dial
-    // with no proxy, so a tailnet-only jump server failed even though a
+    // ProxyResolver.havenProxy for its connect; the jump leg used to dial
+    // with no proxy, so a proxy-only jump server failed even though a
     // direct connect to the same profile worked.
     @Test
-    fun `a tunnel-routed jump profile dials the jump leg through its tunnel`() = runTest {
-        val jumpTunnel = mockk<sh.haven.core.ssh.HavenProxy>()
-        val jp = jumpProfile("PASSWORD").copy(sshPassword = "pw", tunnelConfigId = "ts1")
+    fun `a proxied jump profile dials the jump leg through its proxy`() = runTest {
+        val jumpProxy = mockk<sh.haven.core.ssh.HavenProxy>()
+        val jp = jumpProfile("PASSWORD").copy(sshPassword = "pw", proxyType = "SOCKS5", proxyHost = "127.0.0.1")
         every { sshSessionManager.getSessionsForProfile("jump") } returns emptyList()
         coEvery { repository.getById("jump") } returns jp
         every { sshSessionManager.registerSession("jump", any(), any(), any()) } returns "jump-sess"
-        coEvery { tunnelResolver.havenProxy(jp) } returns jumpTunnel
+        every { sh.haven.core.ssh.ProxyResolver.havenProxy(jp) } returns jumpProxy
         val jumpClient = mockk<sh.haven.core.ssh.SshConnection>(relaxed = true)
         coEvery { jumpClient.connect(any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns null
         viewModel.jumpClientFactory = { jumpClient }
@@ -430,10 +426,10 @@ class ConnectionsViewModelSessionTest {
 
         assertEquals("jump-sess", sessionId)
         assertFalse("expected a newly opened jump session, not a reuse", reused)
-        // The gate: the dial must carry the jump profile's tunnel proxy.
+        // The gate: the dial must carry the jump profile's proxy.
         // Reverting the fix (no proxy= argument) fails this with proxy=null.
         coVerify(exactly = 1) {
-            jumpClient.connect(any(), any(), proxy = jumpTunnel, any(), any(), any(), any(), any(), any())
+            jumpClient.connect(any(), any(), proxy = jumpProxy, any(), any(), any(), any(), any(), any())
         }
         // And the reconnect path re-resolves it, same contract as the direct path.
         verify { sshSessionManager.setReconnectProxyProvider("jump-sess", any()) }
@@ -1427,8 +1423,8 @@ class ConnectionsViewModelSessionTest {
         )
         val expectedProxy = mockk<sh.haven.core.ssh.HavenProxy>(relaxed = true)
         coEvery { repository.getById("p-recon") } returns withProxy
-        coEvery { tunnelResolver.havenProxy(withProxy) } returns expectedProxy
-        coEvery { tunnelResolver.havenProxy(initial) } returns null
+        every { sh.haven.core.ssh.ProxyResolver.havenProxy(withProxy) } returns expectedProxy
+        every { sh.haven.core.ssh.ProxyResolver.havenProxy(initial) } returns null
 
         val providerSlot = slot<suspend () -> sh.haven.core.ssh.HavenProxy?>()
         every { sshSessionManager.registerSession("p-recon", any(), any()) } returns "recon-sess"
@@ -2217,7 +2213,7 @@ class ConnectionsViewModelSessionTest {
     }
 
     @Test
-    fun `TLS transport profile connects with port forwards and hot-updates rules live`() = runTest {
+    fun `a saved TLS row says it is no longer supported when opened`() = runTest {
         val tlsProfile = ConnectionProfile(
             id = "p-tls-gw",
             label = "My TLS Tunnel",
@@ -2227,54 +2223,47 @@ class ConnectionsViewModelSessionTest {
             connectionType = "TLS",
             tunnelConfigId = "t-stunnel-99",
         )
-        val rule1 = sh.haven.core.data.db.entities.PortForwardRule(
-            id = "pf-1",
-            profileId = "p-tls-gw",
-            type = sh.haven.core.data.db.entities.PortForwardRule.Type.LOCAL,
-            bindAddress = "127.0.0.1",
-            bindPort = 15432,
-            targetHost = "db.internal",
-            targetPort = 5432,
-        )
-        every { portForwardRepository.observeForProfile("p-tls-gw") } returns flowOf(listOf(rule1))
-        val connectedState = sh.haven.core.tunnel.StunnelProfileSessionManager.SessionState(
-            sessionId = "tls-p-tls-gw",
-            profileId = "p-tls-gw",
-            label = "My TLS Tunnel",
-            status = sh.haven.core.tunnel.StunnelProfileSessionManager.SessionState.Status.CONNECTED,
-        )
-        coEvery {
-            stunnelProfileSessionManager.connect(
-                profileId = "p-tls-gw",
-                label = "My TLS Tunnel",
-                tunnelConfigId = "t-stunnel-99",
-                rules = listOf(rule1),
-            )
-        } returns connectedState
+        every {
+            appContext.getString(sh.haven.feature.connections.R.string.connections_error_tls_removed)
+        } returns "TLS removed"
 
         viewModel.connect(tlsProfile, "")
         testDispatcher.scheduler.advanceUntilIdle()
-        coVerify(exactly = 1) {
-            stunnelProfileSessionManager.connect("p-tls-gw", "My TLS Tunnel", "t-stunnel-99", listOf(rule1))
+
+        assertEquals("TLS removed", viewModel.error.value)
+        verify(exactly = 0) { sshSessionManager.registerSession(any(), any(), any()) }
+    }
+
+    @Test
+    fun `a profile that used a tunnel connects directly`() = runTest {
+        val profile = ConnectionProfile(
+            id = "p-wg", label = "box", host = "box.example.invalid", username = "u",
+            connectionType = "SSH", authMethods = "PASSWORD", sshPassword = "pw",
+            remoteCommand = "true", tunnelConfigId = "wg-1",
+        )
+        coEvery { repository.getById("p-wg") } returns profile
+        val providerSlot = slot<suspend () -> sh.haven.core.ssh.HavenProxy?>()
+        every { sshSessionManager.registerSession("p-wg", any(), any()) } returns "wg-sess"
+        every { sshSessionManager.setReconnectProxyProvider("wg-sess", capture(providerSlot)) } returns Unit
+        every { sshSessionManager.isClientShared(any()) } returns true
+        every { sshSessionManager.getSession(any()) } returns null
+        every { sshSessionManager.getConnectionConfigForProfile(any()) } returns null
+        coEvery { sshSessionManager.openShellAndAwaitReady(any(), any(), any()) } returns
+            sh.haven.core.ssh.ShellOutcome.Ready("wg-sess")
+        val client = mockk<sh.haven.core.ssh.SshConnection>(relaxed = true)
+        coEvery { client.connect(any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns null
+        viewModel.clientFactory = { _ -> client }
+
+        viewModel.connectSsh(profile, password = "pw", keyOnly = false)
+        val deadline = System.currentTimeMillis() + 10_000
+        while (!providerSlot.isCaptured && System.currentTimeMillis() < deadline) {
+            testDispatcher.scheduler.advanceUntilIdle()
+            Thread.sleep(20)
         }
 
-        // Live rule save + delete delegates to stunnelProfileSessionManager when CONNECTED.
-        every { stunnelProfileSessionManager.getSessionForProfile("p-tls-gw") } returns connectedState
-        val rule2 = sh.haven.core.data.db.entities.PortForwardRule(
-            id = "pf-2",
-            profileId = "p-tls-gw",
-            type = sh.haven.core.data.db.entities.PortForwardRule.Type.DYNAMIC,
-            bindAddress = "127.0.0.1",
-            bindPort = 11080,
-        )
-        viewModel.savePortForwardRule(rule2)
-        testDispatcher.scheduler.advanceUntilIdle()
-        coVerify(exactly = 1) { portForwardRepository.save(rule2) }
-        coVerify(exactly = 1) { stunnelProfileSessionManager.upsertRule("p-tls-gw", rule2) }
-
-        viewModel.deletePortForwardRule("pf-1", "p-tls-gw")
-        testDispatcher.scheduler.advanceUntilIdle()
-        coVerify(exactly = 1) { stunnelProfileSessionManager.removeRule("p-tls-gw", "pf-1") }
-        coVerify(exactly = 1) { portForwardRepository.delete("pf-1") }
+        coVerify(exactly = 1) {
+            client.connect(any(), any(), proxy = null, any(), any(), any(), any(), any(), any())
+        }
+        assertNull("reconnect dials directly too", providerSlot.captured.invoke())
     }
 }

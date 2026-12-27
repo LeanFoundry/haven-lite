@@ -40,7 +40,7 @@ class SessionManagerRegistryTest {
                 disconnectedProfiles += Transport.SSH to profileId
             }
         }
-        val registry = SessionManagerRegistry(setOf(usb, ssh), emptySet())
+        val registry = SessionManagerRegistry(setOf(usb, ssh))
         assertEquals(listOf("s1", "u1"), registry.allSessions.map { it.sessionId })
         assertTrue(registry.hasActiveSessions())
 
@@ -49,14 +49,13 @@ class SessionManagerRegistryTest {
     }
 
     @Test
-    fun `hasActiveSessions reflects ForegroundKeepAlive when transports are idle`() {
-        var active = false
-        val keepAlive = object : ForegroundKeepAlive {
-            override val isActive: Boolean get() = active
+    fun `hasActiveSessions is false when every transport is idle`() {
+        val idle = object : TransportSessionManager {
+            override val transport = Transport.SSH
+            override val activeSessionCount = 0
+            override val sessions = emptyList<Session>()
+            override fun removeAllSessionsForProfile(profileId: String) {}
         }
-        val registry = SessionManagerRegistry(emptySet(), setOf(keepAlive))
-        assertFalse(registry.hasActiveSessions())
-        active = true
-        assertTrue(registry.hasActiveSessions())
+        assertFalse(SessionManagerRegistry(setOf(idle)).hasActiveSessions())
     }
 }

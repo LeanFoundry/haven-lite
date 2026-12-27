@@ -38,7 +38,6 @@ class TransportBindingsTest {
             local(manager()),
             smb(manager()),
             rclone(manager()),
-            tls(manager()),
             telnet(manager()),
         )
     }
@@ -55,7 +54,8 @@ class TransportBindingsTest {
     fun `every transport has a registry binding`() {
         val bound = (nonDesktop + desktop).map { it.transport }.toSet()
 
-        assertEquals(Transport.entries.toSet(), bound)
+        // TLS keeps its constant, but the connection type is gone: no manager.
+        assertEquals(Transport.entries.toSet() - Transport.TLS, bound)
     }
 
     @Test

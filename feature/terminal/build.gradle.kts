@@ -39,7 +39,6 @@ dependencies {
     implementation(project(":core:ssh"))
     // Security-key (FIDO2/SK) authenticator, wired onto new-tab SshClients.
     implementation(project(":core:fido"))
-    implementation(project(":core:tunnel"))
     implementation(project(":core:reticulum"))
     implementation(project(":core:mosh"))
     implementation(project(":core:et"))

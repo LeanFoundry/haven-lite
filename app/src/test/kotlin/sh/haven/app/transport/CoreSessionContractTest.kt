@@ -10,9 +10,9 @@ import java.io.File
  * Track 4.2 architectural regression tests:
  *  - `:core:session` owns `Session`, `SessionStatus`, `Transport`,
  *    `TransportSessionManager`, `ForegroundSessionInfo`,
- *    `ForegroundSessionParticipant`, `ForegroundKeepAlive`, and
+ *    `ForegroundSessionParticipant`, and
  *    `SessionManagerRegistry` with zero dependency on `:core:ssh`.
- *  - Cross-transport wiring (`:app` transport modules, `:core:tunnel`,
+ *  - Cross-transport wiring (`:app` transport modules,
  *    `:feature:connections`) consumes `sh.haven.core.session.*` rather than
  *    importing the cross-transport contract from `sh.haven.core.ssh`.
  *  - `TerminalViewModel` deduplicates the 4x raw-socket Serial (`BTSERIAL`/
@@ -49,7 +49,6 @@ class CoreSessionContractTest {
             "sh.haven.core.session.TransportSessionManager",
             "sh.haven.core.session.ForegroundSessionInfo",
             "sh.haven.core.session.ForegroundSessionParticipant",
-            "sh.haven.core.session.ForegroundKeepAlive",
             "sh.haven.core.session.SessionManagerRegistry",
         )
         for (fqcn in expectedClasses) {
@@ -65,14 +64,13 @@ class CoreSessionContractTest {
             "app/src/main/kotlin/sh/haven/app/transport/TransportSessionManagerModule.kt",
             "app/src/main/kotlin/sh/haven/app/transport/ForegroundSessionParticipantModule.kt",
             "app/src/main/kotlin/sh/haven/app/transport/SessionAdapters.kt",
-            "app/src/full/kotlin/sh/haven/app/transport/DesktopTransportModule.kt",
-            "core/tunnel/src/main/kotlin/sh/haven/core/tunnel/AnyConnectForeground.kt",
+            "app/src/main/kotlin/sh/haven/app/transport/DesktopTransportModule.kt",
             "feature/connections/src/main/kotlin/sh/haven/feature/connections/usb/UsbForegroundParticipantModule.kt",
         ).filter { File(root, it).exists() }
 
         assertTrue("Expected transport wiring files to exist", files.size >= 5)
         val legacyImportRegex = Regex(
-            """^import\s+sh\.haven\.core\.ssh\.(Session|SessionStatus|Transport|TransportSessionManager|ForegroundSessionInfo|ForegroundSessionParticipant|ForegroundKeepAlive|SessionManagerRegistry)\b""",
+            """^import\s+sh\.haven\.core\.ssh\.(Session|SessionStatus|Transport|TransportSessionManager|ForegroundSessionInfo|ForegroundSessionParticipant|SessionManagerRegistry)\b""",
             RegexOption.MULTILINE,
         )
         for (rel in files) {

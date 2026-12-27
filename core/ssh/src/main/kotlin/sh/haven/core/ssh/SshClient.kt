@@ -78,18 +78,6 @@ class SshClient : SshConnection {
         private set
 
     /**
-     * The tunnel-resolved peer IP of the proxy dial that carried the last
-     * successful [connect], when the chain can report one (Tailscale /
-     * WireGuard tunnels — see [TunnelPeerAware]). Null for direct
-     * connections, plain proxies, and jump hosts. #539: this is the literal
-     * IP a tunneled mosh session must use as its UDP destination — the
-     * profile's host may be a MagicDNS name only the tunnel can resolve.
-     */
-    @Volatile
-    var tunnelPeerAddress: String? = null
-        private set
-
-    /**
      * True when the last successful [connect]/[connectBlocking] only got
      * through by appending the SHA-1 `ssh-rsa` host key algorithm after a
      * negotiation failure — see [LegacyHostKeyFallback]. Callers surface this
@@ -704,7 +692,6 @@ class SshClient : SshConnection {
                 runCatching { sess.timeout = connectTimeoutMs }
             }
             timing.mark("handshake")
-            tunnelPeerAddress = proxy?.tunnelPeerAddress
             negotiatedCrypto = captureNegotiatedCrypto(sess)
             Log.i(TAG, "connect timing: ${timing.summary()}")
         } catch (e: JSchException) {
@@ -1084,7 +1071,6 @@ class SshClient : SshConnection {
                 runCatching { sess.timeout = connectTimeoutMs }
             }
             timing.mark("handshake")
-            tunnelPeerAddress = proxy?.tunnelPeerAddress
             negotiatedCrypto = captureNegotiatedCrypto(sess)
             Log.i(TAG, "connect timing: ${timing.summary()}")
         } catch (e: JSchException) {

@@ -47,7 +47,6 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Fingerprint
-import androidx.compose.material.icons.filled.VpnLock
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.Visibility
@@ -169,7 +168,6 @@ import kotlinx.coroutines.launch
 fun SettingsScreen(
     openToolbarConfig: Boolean = false,
     onToolbarConfigConsumed: () -> Unit = {},
-    onManageTunnels: (() -> Unit)? = null,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val biometricEnabled by viewModel.biometricEnabled.collectAsState()
@@ -454,7 +452,6 @@ fun SettingsScreen(
     val settingsExpanded = remember {
         androidx.compose.runtime.mutableStateListOf(
             false, false, false, false, false, false, false, false, false, false,
-            false, // [10] Tunnels
         )
     }
     Column(modifier = Modifier.fillMaxSize()) {
@@ -1006,32 +1003,6 @@ fun SettingsScreen(
 
         }
         CollapsibleSettingsSection(stringResource(R.string.settings_section_connections_screen), settingsExpanded[5], { settingsExpanded[5] = !settingsExpanded[5] }) {
-        // Tailscale peer discovery (#654): off stops the quad-100 LocalAPI
-        // probe reading the peer list during scans; Tailscale itself is
-        // untouched. On by default to keep the scan behaviour unchanged.
-        val tailscaleDiscovery by viewModel.tailscaleDiscoveryEnabled.collectAsState()
-        SettingsToggleItem(
-            icon = Icons.Filled.VpnLock,
-            title = stringResource(R.string.settings_tailscale_discovery_title),
-            subtitle = stringResource(R.string.settings_tailscale_discovery_subtitle),
-            checked = tailscaleDiscovery,
-            onCheckedChange = viewModel::setTailscaleDiscoveryEnabled,
-        )
-
-        }
-        if (onManageTunnels != null) {
-            CollapsibleSettingsSection(
-                stringResource(R.string.settings_section_tunnels),
-                settingsExpanded[10],
-                { settingsExpanded[10] = !settingsExpanded[10] },
-            ) {
-                SettingsItem(
-                    icon = Icons.Filled.VpnLock,
-                    title = stringResource(R.string.settings_manage_tunnels_title),
-                    subtitle = stringResource(R.string.settings_manage_tunnels_subtitle),
-                    onClick = onManageTunnels,
-                )
-            }
         }
         CollapsibleSettingsSection(stringResource(R.string.settings_section_diagnostics), settingsExpanded[6], { settingsExpanded[6] = !settingsExpanded[6] }) {
         SettingsToggleItem(

@@ -138,7 +138,7 @@ sealed class DesktopTab {
         val _pointerPos: MutableStateFlow<Pair<Int, Int>> = MutableStateFlow(0 to 0),
         /** Lease tying this tab to its SSH tunnel; closing it releases the tunnel. */
         val tunnelLease: SshSessionManager.TunnelLease? = null,
-        /** Loopback TCP relay forwarding SPICE channel connections through a WireGuard/Tailscale/proxy factory. */
+        /** Loopback TCP relay forwarding SPICE channel connections through a proxy factory. */
         val tunnelRelay: java.io.Closeable? = null,
         override val profileId: String? = null,
         /** #606: resolved Windows KLID matching the guest VM's configured keyboard layout. */
@@ -173,7 +173,7 @@ sealed class DesktopTab {
         val _pointerPos: MutableStateFlow<Pair<Int, Int>> = MutableStateFlow(0 to 0),
         /** Lease tying this tab to its SSH tunnel; closing it releases the tunnel. */
         val tunnelLease: SshSessionManager.TunnelLease? = null,
-        /** Loopback TCP relay forwarding GLKVM HTTPS requests through a WireGuard/Tailscale/proxy factory. */
+        /** Loopback TCP relay forwarding GLKVM HTTPS requests through a proxy factory. */
         val tunnelRelay: java.io.Closeable? = null,
         override val profileId: String? = null,
     ) : DesktopTab() {

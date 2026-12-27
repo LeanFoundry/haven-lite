@@ -14,7 +14,6 @@ import javax.inject.Singleton
 @Singleton
 class SessionManagerRegistry @Inject constructor(
     private val transports: Set<@JvmSuppressWildcards TransportSessionManager>,
-    private val keepAlives: Set<@JvmSuppressWildcards ForegroundKeepAlive>,
 ) {
     /**
      * Set iteration order is undefined, and two of the operations below are
@@ -32,10 +31,10 @@ class SessionManagerRegistry @Inject constructor(
 
     /**
      * True if the FGS should stay running. Any active transport session
-     * keeps it alive, as does any registered [ForegroundKeepAlive].
+     * keeps it alive.
      */
     fun hasActiveSessions(): Boolean =
-        transports.any { it.activeSessionCount > 0 } || keepAlives.any { it.isActive }
+        transports.any { it.activeSessionCount > 0 }
 
     /**
      * All sessions across all transports as a unified [Session] view.

@@ -127,7 +127,6 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.remember
@@ -207,17 +206,7 @@ fun ConnectionsScreen(
     val sshKeys by viewModel.sshKeys.collectAsState()
     val identities by viewModel.identities.collectAsState()
     val totpSecrets by viewModel.totpSecrets.collectAsState()
-    val tunnelConfigs by viewModel.tunnelConfigs.collectAsState()
     val availableUsbDevices = remember { viewModel.availableUsbDevices() }
-    var showTunnelsScreen by remember { mutableStateOf(false) }
-    // When the user picks "+ New WireGuard tunnel" from a profile's
-    // Route-through dropdown, navigate to the Tunnels screen with the
-    // Add dialog auto-opened on that type. null means "Manage tunnels…"
-    // (no auto-open). Cloudflare Tunnel used to live here too but is
-    // now an inline SSH-profile transport — see #154.
-    var pendingTunnelAddType by remember {
-        mutableStateOf<sh.haven.core.data.db.entities.TunnelConfigType?>(null)
-    }
     val profileStatuses by viewModel.profileStatuses.collectAsState()
     val sessions by viewModel.sessions.collectAsState()
 
@@ -541,12 +530,7 @@ fun ConnectionsScreen(
             identities = identities,
             sshKeys = sshKeys,
             totpSecrets = totpSecrets,
-            tunnelConfigs = tunnelConfigs,
             usbDevices = availableUsbDevices,
-            onManageTunnels = { preselect ->
-                pendingTunnelAddType = preselect
-                showTunnelsScreen = true
-            },
             globalSessionManagerLabel = globalSessionManagerLabel,
             defaultAddressFamily = defaultAddressFamily,
             subnetScanning = subnetScanning,
@@ -582,8 +566,8 @@ fun ConnectionsScreen(
                 showAddDialog = false
                 prefillDraft = null
             },
-            onSave = { profile, cfTunnel, stunnelBlob ->
-                viewModel.saveProfileWithEmbeddedCloudflareTunnel(profile, cfTunnel, stunnelBlob)
+            onSave = { profile ->
+                viewModel.saveConnection(profile)
                 showAddDialog = false
                 prefillDraft = null
             },
@@ -655,16 +639,6 @@ fun ConnectionsScreen(
     }
 
     editingProfile?.let { profile ->
-        // Load the embedded Cloudflare Tunnel (if any) before showing the
-        // dialog so the inline transport fields can pre-populate. Loading
-        // happens once per profile-edit cycle; null is the "no embedded
-        // tunnel" state.
-        val embeddedCf = produceState<sh.haven.core.data.db.entities.TunnelConfig?>(
-            initialValue = null,
-            key1 = profile.id,
-        ) {
-            value = viewModel.embeddedCloudflareTunnelFor(profile.id)
-        }
         // #274: stored credential fields are pre-filled with the decrypted
         // secret, so gate the eye-reveal behind a biometric prompt.
         val revealTitle = stringResource(R.string.connections_reveal_password_title)
@@ -680,13 +654,7 @@ fun ConnectionsScreen(
             identities = identities,
             sshKeys = sshKeys,
             totpSecrets = totpSecrets,
-            tunnelConfigs = tunnelConfigs,
             usbDevices = availableUsbDevices,
-            embeddedCloudflareTunnel = embeddedCf.value,
-            onManageTunnels = { preselect ->
-                pendingTunnelAddType = preselect
-                showTunnelsScreen = true
-            },
             globalSessionManagerLabel = globalSessionManagerLabel,
             defaultAddressFamily = defaultAddressFamily,
             subnetScanning = subnetScanning,
@@ -709,8 +677,8 @@ fun ConnectionsScreen(
                 viewModel.testSpa(host, config)
             },
             onDismiss = { editingProfileId = null },
-            onSave = { updated, cfTunnel, stunnelBlob ->
-                viewModel.saveProfileWithEmbeddedCloudflareTunnel(updated, cfTunnel, stunnelBlob)
+            onSave = { updated ->
+                viewModel.saveConnection(updated)
                 editingProfileId = null
             },
         )
@@ -837,28 +805,6 @@ fun ConnectionsScreen(
         }
     }
 
-    // Rendered as a full-screen overlay Dialog so it's above the profile
-    // edit dialog when the user taps "Manage tunnels…" from the picker.
-    if (showTunnelsScreen) {
-        androidx.compose.ui.window.Dialog(
-            onDismissRequest = {
-                showTunnelsScreen = false
-                pendingTunnelAddType = null
-            },
-            properties = androidx.compose.ui.window.DialogProperties(
-                usePlatformDefaultWidth = false,
-            ),
-        ) {
-            sh.haven.feature.tunnel.TunnelsScreen(
-                onBack = {
-                    showTunnelsScreen = false
-                    pendingTunnelAddType = null
-                },
-                initialAddType = pendingTunnelAddType,
-            )
-        }
-    }
-
     deployingProfile?.let { profile ->
         DeployKeyDialog(
             profile = profile,
@@ -875,33 +821,15 @@ fun ConnectionsScreen(
         val pfRulesFlow = remember(profile.id) { viewModel.portForwardRules(profile.id) }
         val pfRules by pfRulesFlow.collectAsState()
         val allSessions by viewModel.sessions.collectAsState()
-        val tlsSessions by viewModel.tlsSessions.collectAsState()
-        val embeddedTlsMode = produceState(initialValue = false, key1 = profile.id, key2 = profile.isTls) {
-            if (profile.isTls) {
-                val owned = viewModel.embeddedCloudflareTunnelFor(profile.id)
-                val blob = owned?.configText?.let { sh.haven.core.tunnel.StunnelConfigBlob.parse(it) }
-                value = blob?.upstreamMode == sh.haven.core.tunnel.StunnelUpstreamMode.RAW_TCP
-            }
-        }
-        val activeForwards = if (profile.isTls) {
-            tlsSessions[profile.id]?.activeForwards.orEmpty()
-        } else {
-            allSessions.values
-                .filter { it.profileId == profile.id }
-                .flatMap { it.activeForwards }
-        }
-        val isRawTcpTls = profile.isTls && (
-            tlsSessions[profile.id]?.upstreamMode == sh.haven.core.tunnel.StunnelUpstreamMode.RAW_TCP ||
-                embeddedTlsMode.value
-            )
+        val activeForwards = allSessions.values
+            .filter { it.profileId == profile.id }
+            .flatMap { it.activeForwards }
 
         PortForwardDialog(
             profileLabel = profile.label,
             profileId = profile.id,
             rules = pfRules,
             activeForwards = activeForwards,
-            isTlsTunnel = profile.isTls,
-            tlsRawTcpMode = isRawTcpTls,
             onSave = { rule -> viewModel.savePortForwardRule(rule) },
             onDelete = { ruleId -> viewModel.deletePortForwardRule(ruleId, profile.id) },
             onDismiss = { portForwardProfile = null },
@@ -1018,9 +946,7 @@ fun ConnectionsScreen(
                     // (Local Shell quick-launch icon removed in 3c — local
                     // shells are now a normal Connection +, no special
                     // topbar entrypoint needed.)
-                    // (Tunnels icon and ⋮ overflow menu removed (#251) —
-                    // tunnels are per-connection and managed via Route through
-                    // inside ConnectionEditDialog; Import rclone config… now
+                    // (⋮ overflow menu removed (#251) — Import rclone config… now
                     // lives inside New Connection → Cloud Storage (rclone).)
                     IconButton(onClick = { showImportSshHosts = true }) {
                         Icon(
@@ -1412,7 +1338,6 @@ fun ConnectionsScreen(
                                             profile, profileStatuses[profile.id], sshKeys,
                                             id != null && (id.keyId != null || id.password != null),
                                             viewModel, onNavigateToSmb, onNavigateToRclone,
-                                            onOpenPortForwards = { portForwardProfile = profile },
                                         ) { connectingProfile = profile }
                                     },
                                     onRename = { newLabel -> viewModel.saveConnection(profile.copy(label = newLabel)) },
@@ -1543,7 +1468,6 @@ fun ConnectionsScreen(
                                                 dep, profileStatuses[dep.id], sshKeys,
                                                 id != null && (id.keyId != null || id.password != null),
                                                 viewModel, onNavigateToSmb, onNavigateToRclone,
-                                                onOpenPortForwards = { portForwardProfile = dep },
                                             ) { connectingProfile = dep }
                                         },
                                         onRename = { newLabel -> viewModel.saveConnection(dep.copy(label = newLabel)) },
@@ -1842,17 +1766,13 @@ private fun onTapProfile(
     viewModel: ConnectionsViewModel,
     onNavigateToSmb: (String) -> Unit,
     onNavigateToRclone: (String) -> Unit,
-    onOpenPortForwards: () -> Unit = {},
     showPasswordDialog: () -> Unit,
 ) {
     if (profile.isLocal) {
         viewModel.connect(profile, "")
     } else if (profile.isTls) {
-        if (profileStatus == ProfileStatus.CONNECTED) {
-            onOpenPortForwards()
-        } else {
-            viewModel.connect(profile, "")
-        }
+        // Removed type: connect() reports that it is no longer supported.
+        viewModel.connect(profile, "")
     } else if (profile.isTelnet) {
         // Before the CONNECTED arms below: a connected telnet profile would
         // otherwise land on ensureShellForProfile and fork a local shell over
@@ -2360,7 +2280,7 @@ private fun ConnectionTreeItem(
                 leadingIcon = { Icon(Icons.Filled.ContentCopy, null) },
                 onClick = { showMenu = false; onDuplicate() },
             )
-            if (profile.isSsh || profile.isTls) {
+            if (profile.isSsh) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.connections_menu_port_forwards)) },
                     leadingIcon = { Icon(Icons.Filled.SyncAlt, null) },

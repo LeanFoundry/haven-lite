@@ -472,10 +472,6 @@ class MainActivity : AppCompatActivity() {
                         sh.haven.app.BiometricGateHost()
                         // Forwarded SSH agent key-use requests (Tap / Fingerprint).
                         sh.haven.app.agentsign.AgentSignHost()
-                        // VPN sign-in questions (AnyConnect SMS code / unstored
-                        // password) — published by TunnelAuthBroker, possibly
-                        // from a background re-login, answered here.
-                        TunnelAuthHost()
                     }
                 }
             }

@@ -134,7 +134,6 @@
     <string name="connections_field_color_scheme">Цветовая схема терминала</string>
     <string name="connections_color_scheme_inherit">По умолчанию (общая настройка)</string>
 
-    <string name="connections_tunnel_dropdown_label">Туннель: %1$s</string>
     <string name="connections_session_default_with">По умолчанию (%1$s)</string>
     <string name="connections_discovered_count">Найдено (%1$d)</string>
     <string name="connections_discovered_count_filtered">Найдено (%1$d из %2$d)</string>
@@ -237,7 +236,6 @@
     <string name="connections_toggle_request_pty">Запросить терминал (PTY)</string>
     <string name="connections_helper_post_login">Отправляется после входа.</string>
     <string name="connections_dropdown_none_direct">Нет (напрямую)</string>
-    <string name="connections_dropdown_cloudflare_tunnel">Cloudflare Tunnel</string>
     <string name="connections_dropdown_default_none">По умолчанию (Нет)</string>
     <string name="connections_dropdown_none">Нет</string>
     <string name="connections_section_file_transport">Передача файлов</string>
@@ -323,8 +321,6 @@
     <string name="connections_helper_rdp_kerberos">Аутентификация через Kerberos внутри NLA (SPNEGO). Укажите имя хоста (FQDN) сервера, а не IP-адрес.</string>
     <string name="connections_field_rdp_kdc_optional">Сервер KDC (необязательно)</string>
     <string name="connections_helper_rdp_kdc">Оставьте пустым для поиска через _kerberos._tcp.&lt;realm&gt; DNS SRV. Для переопределения укажите host, host:port или tcp://host:88.</string>
-    <string name="connections_action_manage_tunnels">Управление туннелями…</string>
-    <string name="connections_helper_cloudflare_routing">Маршрутизация через коннектор Cloudflare Tunnel. Хост выше используется как имя хоста туннеля; порт не применяется (коннектор сам определяет вышестоящую цель SSH).</string>
     <string name="connections_vnc_depth_24">24-битный цвет (наилучшее качество)</string>
     <string name="connections_vnc_depth_16">16-битный цвет (быстрее)</string>
     <string name="connections_vnc_depth_8">256 цветов (наименьшая полоса пропускания)</string>
@@ -506,8 +502,6 @@
     <string name="connections_helper_persist_rediscovered_host">Обновлять профиль, когда локальный узел предъявляет тот же SSH-ключ хоста по новому адресу IPv4. Отключите, чтобы подключаться по найденному адресу только на время сеанса и сохранять настроенный хост (например, IP WireGuard).</string>
     <string name="connections_toggle_legacy_host_key_fallback">Повторить с устаревшим ключом хоста ssh-rsa</string>
     <string name="connections_helper_legacy_host_key_fallback">Если сервер предлагает только устаревший ключ хоста ssh-rsa (SHA-1), подключение повторяется один раз с добавлением этого алгоритма. Современные алгоритмы по-прежнему пробуются первыми, поэтому серверы с их поддержкой не затрагиваются. Отключите, чтобы завершать ошибкой вместо ослабления рукопожатия.</string>
-    <string name="connections_toggle_netbird_ssh_jwt">Вход NetBird SSH (JWT)</string>
-    <string name="connections_helper_netbird_ssh_jwt">Для серверов NetBird SSH, требующих входа: войдите с помощью своей учётной записи NetBird в браузере и используйте полученный токен как пароль SSH. Применяется только когда это соединение использует туннель NetBird.</string>
     <string name="connections_field_saved_password">Сохранённый пароль (SSH / sudo)</string>
     <string name="connections_helper_saved_password">Необязательно. Зашифрован в Android Keystore и используется для входа по паролю SSH и биометрической автоподстановки sudo в терминале.</string>
     <string name="connections_auth_banner_title">Аутентификация SSH</string>
@@ -591,6 +585,5 @@
     <string name="connections_auth_delete_title">Удалить заблокированное подключение</string>
     <string name="connections_auth_subtitle">Подтвердите личность для изменения %1$s</string>
     <string name="connections_delete_locked_hint">Удалить (заблокировано)</string>
-    <string name="connections_pf_via_tls_tunnel">через TLS-туннель</string>
-    <string name="connections_pf_tls_raw_note">Перенаправляет напрямую на фиксированный бэкенд удалённого сервера stunnel (режим RAW_TCP).</string>
+    <string name="connections_error_tls_removed">Подключения TLS больше не поддерживаются.</string>
 </resources>

@@ -73,7 +73,7 @@ class SmbClient : Closeable {
         // Drop any stale handles first so a reconnect doesn't leak the old ones.
         closeHandles()
         // socketFactory is non-null when the profile routes through a
-        // WireGuard / Tailscale tunnel (#149). smbj dials via the configured
+        // SOCKS/HTTP proxy (#149). smbj dials via the configured
         // factory; for direct connections we let smbj use its default.
         val smbClient = if (p.socketFactory != null) {
             SMBClient(SmbConfig.builder().withSocketFactory(p.socketFactory).build())

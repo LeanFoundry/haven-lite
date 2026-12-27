@@ -206,7 +206,6 @@
     <string name="connections_helper_destination_hash">32 位十六进制</string>
     <string name="connections_field_color_scheme">终端配色方案</string>
     <string name="connections_color_scheme_inherit">使用默认设置（全局）</string>
-    <string name="connections_tunnel_dropdown_label">隧道: %1$s</string>
     <string name="connections_session_default_with">默认（%1$s）</string>
     <string name="connections_discovered_count">已发现（%1$d）</string>
     <string name="connections_discovered_count_filtered">已发现（%1$d / %2$d）</string>
@@ -280,7 +279,6 @@
     <string name="connections_knock_host_blank">主机为空</string>
     <string name="connections_knock_success">已在 %2$d 毫秒内发送 %1$d 次敲门</string>
     <string name="connections_knock_failed">在 %1$d 毫秒后失败：%2$s</string>
-    <string name="connections_dropdown_cloudflare_tunnel">Cloudflare Tunnel</string>
     <string name="connections_section_general">常规</string>
     <string name="connections_section_local_shell">本地 Shell</string>
     <string name="connections_section_cloud_storage">云存储</string>
@@ -321,8 +319,6 @@
     <string name="connections_helper_rdp_kerberos">在 NLA (SPNEGO) 中使用 Kerberos 进行身份验证。请填写服务器主机名 (FQDN)，而不是 IP 地址。</string>
     <string name="connections_field_rdp_kdc_optional">KDC 服务器（可选）</string>
     <string name="connections_helper_rdp_kdc">留空将通过 _kerberos._tcp.&lt;realm&gt; DNS SRV 自动发现。如需手动指定，请填写 host、host:port 或 tcp://host:88。</string>
-    <string name="connections_action_manage_tunnels">管理隧道…</string>
-    <string name="connections_helper_cloudflare_routing">通过 Cloudflare Tunnel 连接器路由。上面的主机用作隧道主机名；端口不适用（连接器决定上游 SSH 目标）。</string>
     <string name="connections_vnc_depth_24">24 位色彩（最佳质量）</string>
     <string name="connections_vnc_depth_16">16 位色彩（更快）</string>
     <string name="connections_vnc_depth_8">256 色（最低带宽）</string>
@@ -504,8 +500,6 @@
     <string name="connections_helper_persist_rediscovered_host">当本地机器在新的 IPv4 地址上出示相同的 SSH 主机密钥时更新配置。关闭后仅在当前会话使用重新发现的地址连接，并保留已配置的主机地址（例如 WireGuard IP）。</string>
     <string name="connections_toggle_legacy_host_key_fallback">使用旧式 ssh-rsa 主机密钥重试</string>
     <string name="connections_helper_legacy_host_key_fallback">当服务器只提供旧的 SHA-1 ssh-rsa 主机密钥时，追加该算法后重试一次连接。现代算法仍会优先尝试，因此支持它们的服务器不受影响。关闭此项可在握手被削弱前直接失败。</string>
-    <string name="connections_toggle_netbird_ssh_jwt">NetBird SSH 登录（JWT）</string>
-    <string name="connections_helper_netbird_ssh_jwt">适用于需要登录的 NetBird SSH 服务器：在浏览器中用您的 NetBird 身份认证，并将所得令牌用作 SSH 密码。仅在此连接使用 NetBird 隧道时适用。</string>
     <string name="connections_field_saved_password">已保存密码 (SSH / sudo)</string>
     <string name="connections_helper_saved_password">可选。在 Android Keystore 中加密保存，用于 SSH 密码登录以及终端中受生物识别保护的 sudo 自动填充。</string>
     <string name="connections_auth_banner_title">SSH 身份验证</string>
@@ -589,6 +583,5 @@
     <string name="connections_auth_delete_title">删除已锁定的连接</string>
     <string name="connections_auth_subtitle">请验证身份以操作 %1$s</string>
     <string name="connections_delete_locked_hint">删除（已锁定）</string>
-    <string name="connections_pf_via_tls_tunnel">通过 TLS 隧道</string>
-    <string name="connections_pf_tls_raw_note">直接转发到远端 stunnel 服务器配置的固定后端（RAW_TCP 模式）。</string>
+    <string name="connections_error_tls_removed">不再支持 TLS 连接。</string>
 </resources>

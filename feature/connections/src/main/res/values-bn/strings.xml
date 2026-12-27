@@ -134,7 +134,6 @@
     <string name="connections_field_color_scheme">টার্মিনালের রঙের স্কিম</string>
     <string name="connections_color_scheme_inherit">ডিফল্ট ব্যবহার করুন (গ্লোবাল সেটিং)</string>
 
-    <string name="connections_tunnel_dropdown_label">টানেল: %1$s</string>
     <string name="connections_session_default_with">ডিফল্ট (%1$s)</string>
     <string name="connections_discovered_count">আবিষ্কৃত (%1$d)</string>
     <string name="connections_discovered_count_filtered">আবিষ্কৃত (%2$d এর মধ্যে %1$d)</string>
@@ -237,7 +236,6 @@
     <string name="connections_toggle_request_pty">টার্মিনাল অনুরোধ করুন (PTY)</string>
     <string name="connections_helper_post_login">লগইনের পরে পাঠানো হয়।</string>
     <string name="connections_dropdown_none_direct">কোনোটি নয় (সরাসরি)</string>
-    <string name="connections_dropdown_cloudflare_tunnel">Cloudflare Tunnel</string>
     <string name="connections_dropdown_default_none">ডিফল্ট (কোনোটি নয়)</string>
     <string name="connections_dropdown_none">কোনোটি নয়</string>
     <string name="connections_section_file_transport">ফাইল ট্রান্সপোর্ট</string>
@@ -323,8 +321,6 @@
     <string name="connections_helper_rdp_kerberos">NLA (SPNEGO)-এর ভেতরে Kerberos দিয়ে প্রমাণীকরণ করুন। IP ঠিকানার পরিবর্তে সার্ভারের হোস্টনাম (FQDN) ব্যবহার করুন।</string>
     <string name="connections_field_rdp_kdc_optional">KDC সার্ভার (ঐচ্ছিক)</string>
     <string name="connections_helper_rdp_kdc">_kerberos._tcp.&lt;realm&gt; DNS SRV দিয়ে স্বয়ংক্রিয়ভাবে খুঁজতে ফাঁকা রাখুন। ওভাররাইড করতে host, host:port বা tcp://host:88 দিন।</string>
-    <string name="connections_action_manage_tunnels">টানেল পরিচালনা করুন…</string>
-    <string name="connections_helper_cloudflare_routing">একটি Cloudflare Tunnel কানেক্টরের মাধ্যমে রাউটিং। উপরের হোস্ট টানেল হোস্টনাম হিসেবে ব্যবহৃত হয়; পোর্ট প্রযোজ্য নয় (কানেক্টর আপস্ট্রিম SSH লক্ষ্য নির্ধারণ করে)।</string>
     <string name="connections_vnc_depth_24">24-বিট রঙ (সেরা মান)</string>
     <string name="connections_vnc_depth_16">16-বিট রঙ (দ্রুততর)</string>
     <string name="connections_vnc_depth_8">256 রঙ (সর্বনিম্ন ব্যান্ডউইথ)</string>
@@ -506,8 +502,6 @@
     <string name="connections_helper_persist_rediscovered_host">কোনো লোকাল মেশিন নতুন IPv4 ঠিকানায় একই SSH হোস্ট কী প্রদান করলে প্রোফাইল আপডেট করুন। শুধুমাত্র সেই সেশনের জন্য পুনরায় খুঁজে পাওয়া ঠিকানায় সংযুক্ত হতে এবং আপনার কনফিগার করা হোস্ট (যেমন WireGuard IP) অপরিবর্তিত রাখতে এটি বন্ধ করুন।</string>
     <string name="connections_toggle_legacy_host_key_fallback">পুরনো ssh-rsa হোস্ট কী দিয়ে আবার চেষ্টা করুন</string>
     <string name="connections_helper_legacy_host_key_fallback">যখন সার্ভার শুধুমাত্র পুরনো SHA-1 ssh-rsa হোস্ট কী অফার করে, তখন এই অ্যালগরিদম যোগ করে একবার আবার সংযোগের চেষ্টা করুন। আধুনিক অ্যালগরিদম এখনও আগে চেষ্টা করা হয়, তাই যেসব সার্ভার সেগুলো সমর্থন করে সেগুলো প্রভাবিত হয় না। হ্যান্ডশেক দুর্বল করার বদলে ব্যর্থ হতে এটি বন্ধ করুন।</string>
-    <string name="connections_toggle_netbird_ssh_jwt">NetBird SSH সাইন-ইন (JWT)</string>
-    <string name="connections_helper_netbird_ssh_jwt">যেসব NetBird SSH সার্ভারে সাইন-ইন প্রয়োজন: ব্রাউজারে আপনার NetBird পরিচয় দিয়ে authenticate করুন এবং প্রাপ্ত টোকেনকে SSH পাসওয়ার্ড হিসেবে ব্যবহার করুন। শুধুমাত্র তখনই প্রযোজ্য যখন এই সংযোগ NetBird টানেল ব্যবহার করে।</string>
     <string name="connections_field_saved_password">সংরক্ষিত পাসওয়ার্ড (SSH / sudo)</string>
     <string name="connections_helper_saved_password">ঐচ্ছিক। Android Keystore-এ এনক্রিপ্ট করা থাকে এবং SSH পাসওয়ার্ড লগইন ও টার্মিনালে বায়োমেট্রিক sudo অটোফিলের জন্য ব্যবহৃত হয়।</string>
     <string name="connections_auth_banner_title">SSH প্রমাণীকরণ</string>
@@ -591,6 +585,5 @@
     <string name="connections_auth_delete_title">লক করা সংযোগ মুছুন</string>
     <string name="connections_auth_subtitle">%1$s পরিবর্তন করতে প্রমাণীকরণ করুন</string>
     <string name="connections_delete_locked_hint">মুছুন (লক করা)</string>
-    <string name="connections_pf_via_tls_tunnel">TLS টানেলের মাধ্যমে</string>
-    <string name="connections_pf_tls_raw_note">দূরবর্তী stunnel সার্ভারে কনফিগার করা নির্ধারিত ব্যাকএন্ডে সরাসরি ফরওয়ার্ড করে (RAW_TCP মোড)।</string>
+    <string name="connections_error_tls_removed">TLS সংযোগ আর সমর্থিত নয়।</string>
 </resources>

@@ -370,8 +370,6 @@
     <string name="settings_terminal_opacity_title">عتامة الخلفية</string>
     <string name="settings_terminal_opacity_value">%1$d%%</string>
     <string name="settings_terminal_opacity_hint" formatted="false">أقل من 100% يصبح haven-lite شبه شفاف ويعرض خلفية جهازك خلف كل شاشة (الطرفية، القوائم، الإعدادات). التجاوز الخاص بكل اتصال ينطبق على طرفيته فقط.</string>
-    <string name="settings_tailscale_discovery_title">اكتشاف أقران Tailscale</string>
-    <string name="settings_tailscale_discovery_subtitle">البحث عن مضيفين في شبكة Tailscale عبر واجهة API المحلية أثناء الفحص. أوقفه لمنع haven-lite من قراءة قائمة الأقران؛ لن يتأثر Tailscale نفسه.</string>
     <string name="settings_remote_clipboard_title">مزامنة حافظة الجهاز البعيد</string>
     <string name="settings_remote_clipboard_subtitle">السماح لسطح مكتب بعيد (VNC) بالنسخ إلى حافظة الجهاز. مُعطّل افتراضيًا.</string>
     <string name="settings_rdp_progressive_upgrade_title">RDP: فك ترميز مربّعات الترقية التدريجية (تجريبي)</string>
@@ -505,7 +503,4 @@
     <string name="settings_agent_sign_off">إيقاف (التوقيع دون سؤال)</string>
     <string name="settings_agent_sign_tap">النقر على سماح أو رفض</string>
     <string name="settings_agent_sign_biometric">بصمة الإصبع أو قفل الشاشة</string>
-    <string name="settings_section_tunnels">الأنفاق</string>
-    <string name="settings_manage_tunnels_title">إدارة الأنفاق</string>
-    <string name="settings_manage_tunnels_subtitle">تهيئة أنفاق WireGuard وTailscale وNetBird وOpenVPN وAnyConnect وYggdrasil وstunnel (TLS) والوكلاء المحليين</string>
 </resources>

@@ -370,8 +370,6 @@
     <string name="settings_terminal_opacity_title">Hintergrund-Deckkraft</string>
     <string name="settings_terminal_opacity_value">%1$d%%</string>
     <string name="settings_terminal_opacity_hint" formatted="false">Unter 100% wird haven-lite durchscheinend und zeigt dein Hintergrundbild hinter jedem Bildschirm (Terminal, Listen, Einstellungen). Eine Überschreibung pro Verbindung gilt nur für dieses Terminal.</string>
-    <string name="settings_tailscale_discovery_title">Tailscale-Peer-Erkennung</string>
-    <string name="settings_tailscale_discovery_subtitle">Hosts im Tailscale-Netzwerk über die lokale API beim Scannen ermitteln. Deaktivieren, damit haven-lite die Peer-Liste nicht mehr liest; Tailscale selbst bleibt unberührt.</string>
     <string name="settings_remote_clipboard_title">Entfernte Zwischenablage synchronisieren</string>
     <string name="settings_remote_clipboard_subtitle">Erlaubt einem entfernten Desktop (VNC), in die Zwischenablage des Geräts zu kopieren. Standardmäßig aus.</string>
     <string name="settings_rdp_progressive_upgrade_title">RDP: Progressive Upgrade-Kacheln dekodieren (experimentell)</string>
@@ -505,7 +503,4 @@ Jeder bereits in haven-lite gespeicherte private Schlüssel muss erneut importie
     <string name="settings_agent_sign_off">Aus (ohne Nachfrage signieren)</string>
     <string name="settings_agent_sign_tap">Zulassen oder Ablehnen tippen</string>
     <string name="settings_agent_sign_biometric">Fingerabdruck oder Displaysperre</string>
-    <string name="settings_section_tunnels">Tunnel</string>
-    <string name="settings_manage_tunnels_title">Tunnel verwalten</string>
-    <string name="settings_manage_tunnels_subtitle">WireGuard-, Tailscale-, NetBird-, OpenVPN-, AnyConnect-, Yggdrasil- und stunnel-(TLS-)Tunnel sowie lokale Proxys konfigurieren</string>
 </resources>

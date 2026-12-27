@@ -4,18 +4,17 @@ import com.jcraft.jsch.Proxy
 import org.connectbot.sshlib.transport.TransportFactory
 
 /**
- * Haven-internal opaque handle representing the proxy / tunnel chain a
+ * Haven-internal opaque handle representing the proxy / jump chain a
  * connection should route through.
  *
- * Constructed by `sh.haven.core.tunnel.TunnelResolver` (Tailscale, WireGuard,
- * Cloudflare Access, legacy SOCKS5/SOCKS4/HTTP) and by
+ * Constructed by [ProxyResolver] (SOCKS5/SOCKS4/HTTP) and by
  * [SshSessionManager.createProxyJump]. Consumed by [SshClient] and
  * `SshlibConnection`, which unwrap it internally, so callers in feature- and
  * app-modules pass a proxy through without importing either engine's types.
  *
  * Two shapes, because a jump host is a live connection on one engine or the
  * other:
- * - [jschProxy] — a JSch `Proxy`. Every tunnel type and a JSch jump session.
+ * - [jschProxy] — a JSch `Proxy`. Every proxy type and a JSch jump session.
  *   The sshlib engine adapts it via `JschProxyTransportFactory`, so this shape
  *   works on both engines.
  * - [sshlibJump] — opens a direct-tcpip transport on a sshlib jump session for a
@@ -30,22 +29,4 @@ class HavenProxy internal constructor(
 ) {
     /** The ordinary case: a JSch proxy, usable by either engine. */
     constructor(jschProxy: Proxy) : this(jschProxy, null)
-
-    /**
-     * The literal IP the underlying tunnel actually connected to during the
-     * proxy's dial, when the chain can say (Tailscale/WireGuard tunnels
-     * after a completed connect). Null for plain SOCKS/HTTP proxies, jump
-     * hosts, and before the dial. See [TunnelPeerAware] and #539.
-     */
-    val tunnelPeerAddress: String?
-        get() = (jschProxy as? TunnelPeerAware)?.tunnelPeerAddress
-}
-
-/**
- * Implemented by proxy adapters that can report the tunnel-resolved peer
- * address of their most recent dial. Lives in core/ssh (not core/tunnel)
- * so [HavenProxy] can query it without depending on the tunnel module.
- */
-interface TunnelPeerAware {
-    val tunnelPeerAddress: String?
 }

@@ -134,7 +134,6 @@
     <string name="connections_field_color_scheme">Esquema de cores do terminal</string>
     <string name="connections_color_scheme_inherit">Usar padrão (configuração global)</string>
 
-    <string name="connections_tunnel_dropdown_label">Tunnel: %1$s</string>
     <string name="connections_session_default_with">Default (%1$s)</string>
     <string name="connections_discovered_count">Discovered (%1$d)</string>
     <string name="connections_discovered_count_filtered">Descobertos (%1$d de %2$d)</string>
@@ -237,7 +236,6 @@
     <string name="connections_toggle_request_pty">Solicitar terminal (PTY)</string>
     <string name="connections_helper_post_login">Enviado após o login.</string>
     <string name="connections_dropdown_none_direct">Nenhum (direto)</string>
-    <string name="connections_dropdown_cloudflare_tunnel">Cloudflare Tunnel</string>
     <string name="connections_dropdown_default_none">Padrão (Nenhum)</string>
     <string name="connections_dropdown_none">Nenhum</string>
     <string name="connections_section_file_transport">Transferência de arquivos</string>
@@ -323,8 +321,6 @@
     <string name="connections_helper_rdp_kerberos">Autenticar via Kerberos dentro do NLA (SPNEGO). Use o nome de host (FQDN) do servidor, não um endereço IP.</string>
     <string name="connections_field_rdp_kdc_optional">Servidor KDC (opcional)</string>
     <string name="connections_helper_rdp_kdc">Deixe em branco para descobrir via _kerberos._tcp.&lt;realm&gt; DNS SRV. Informe host, host:port ou tcp://host:88 para substituir.</string>
-    <string name="connections_action_manage_tunnels">Gerenciar túneis…</string>
-    <string name="connections_helper_cloudflare_routing">Roteamento através de um conector do Cloudflare Tunnel. O host acima é usado como nome de host do túnel; a porta não se aplica (o conector decide o destino SSH upstream).</string>
     <string name="connections_vnc_depth_24">Cor de 24 bits (melhor qualidade)</string>
     <string name="connections_vnc_depth_16">Cor de 16 bits (mais rápido)</string>
     <string name="connections_vnc_depth_8">256 cores (menor largura de banda)</string>
@@ -506,8 +502,6 @@
     <string name="connections_helper_persist_rediscovered_host">Atualiza o perfil quando uma máquina local apresenta a mesma chave de host SSH em um novo endereço IPv4. Desative para conectar no endereço redescoberto apenas nessa sessão e manter o host configurado (ex.: um IP do WireGuard).</string>
     <string name="connections_toggle_legacy_host_key_fallback">Tentar novamente com chave de host ssh-rsa antiga</string>
     <string name="connections_helper_legacy_host_key_fallback">Quando um servidor oferece apenas a chave de host ssh-rsa (SHA-1) antiga, a conexão é repetida uma vez com esse algoritmo anexado. Os algoritmos modernos continuam sendo tentados primeiro, então servidores que os suportam não são afetados. Desative para falhar em vez de enfraquecer o handshake.</string>
-    <string name="connections_toggle_netbird_ssh_jwt">Login SSH do NetBird (JWT)</string>
-    <string name="connections_helper_netbird_ssh_jwt">Para servidores SSH do NetBird que exigem login: autentique-se com sua identidade NetBird em um navegador e use o token resultante como senha SSH. Aplica-se apenas quando esta conexão usa um túnel NetBird.</string>
     <string name="connections_field_saved_password">Senha salva (SSH / sudo)</string>
     <string name="connections_helper_saved_password">Opcional. Criptografada no Android Keystore e usada para login SSH por senha e preenchimento biométrico de sudo no terminal.</string>
     <string name="connections_auth_banner_title">Autenticação SSH</string>
@@ -591,6 +585,5 @@
     <string name="connections_auth_delete_title">Excluir conexão bloqueada</string>
     <string name="connections_auth_subtitle">Autentique-se para modificar %1$s</string>
     <string name="connections_delete_locked_hint">Excluir (bloqueado)</string>
-    <string name="connections_pf_via_tls_tunnel">via túnel TLS</string>
-    <string name="connections_pf_tls_raw_note">Encaminha diretamente para o backend fixo configurado no servidor stunnel remoto (modo RAW_TCP).</string>
+    <string name="connections_error_tls_removed">As conexões TLS não são mais compatíveis.</string>
 </resources>

@@ -147,6 +147,16 @@ class ProxyResolverTest {
         assertNull(ProxyResolver.dial(profile(), "example.com", 22, 1_000))
     }
 
+    // The VPN tunnels are gone; a saved row that still names one dials directly.
+    @Test
+    fun profileWithAStoredTunnelIdDialsDirectly() {
+        val p = profile().copy(tunnelConfigId = "wg-1")
+        assertNull(ProxyResolver.havenProxy(p))
+        assertNull(ProxyResolver.socketFactory(p))
+        assertNull(ProxyResolver.socketDialer(p))
+        assertNull(ProxyResolver.dial(p, "example.com", 22, 1_000))
+    }
+
     @Test
     fun dialAndSocketDialerConnectThroughTheProxy() {
         ServerSocket(0).use { proxy ->

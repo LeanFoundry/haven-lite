@@ -1,9 +1,10 @@
 package sh.haven.app.desktop
 
 import io.mockk.coEvery
-import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
 import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -26,7 +27,7 @@ import sh.haven.core.data.desktop.DesktopStatus
 import sh.haven.core.data.preferences.UserPreferencesRepository
 import sh.haven.core.data.repository.ConnectionRepository
 import sh.haven.core.ssh.SshSessionManager
-import sh.haven.core.tunnel.TunnelResolver
+import sh.haven.core.ssh.ProxyResolver
 import sh.haven.core.vnc.VncClient
 import java.io.IOException
 import java.util.concurrent.CountDownLatch
@@ -39,7 +40,6 @@ class DesktopViewModelTrack2Test {
 
     private val commandBus = AgentUiCommandBus()
     private val connectionRepository = mockk<ConnectionRepository>(relaxed = true)
-    private val tunnelResolver = mockk<TunnelResolver>(relaxed = true)
     private val sshSessionManager = mockk<SshSessionManager>(relaxed = true)
     private val preferencesRepository = mockk<UserPreferencesRepository>(relaxed = true)
     private val registry = DesktopSessionRegistry()
@@ -49,6 +49,7 @@ class DesktopViewModelTrack2Test {
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
+        mockkObject(ProxyResolver)
         every { preferencesRepository.verboseLoggingEnabled } returns flowOf(false)
 
         vm = DesktopViewModel(
@@ -58,7 +59,6 @@ class DesktopViewModelTrack2Test {
             connectionLogRepository = mockk(relaxed = true),
             preferencesRepository = preferencesRepository,
             connectionRepository = connectionRepository,
-            tunnelResolver = tunnelResolver,
             portKnocker = mockk(relaxed = true),
             agentUiCommandBus = commandBus,
             desktopSessionRegistry = registry,
@@ -70,10 +70,11 @@ class DesktopViewModelTrack2Test {
     @After
     fun tearDown() {
         Dispatchers.resetMain()
+        unmockkObject(ProxyResolver)
     }
 
     @Test
-    fun `addSpiceSession and addGlkvmSession fail closed when tunnelResolver fails`() = runTest {
+    fun `addSpiceSession and addGlkvmSession fail closed when the proxy fails`() = runTest {
         val spiceProfile = ConnectionProfile(
             id = "spice-wg",
             label = "SPICE over WG",
@@ -81,7 +82,8 @@ class DesktopViewModelTrack2Test {
             username = "",
             connectionType = "SPICE",
             spicePort = 5900,
-            tunnelConfigId = "wg-1",
+            proxyType = "SOCKS5",
+            proxyHost = "proxy.lan",
         )
         val glkvmProfile = ConnectionProfile(
             id = "glkvm-wg",
@@ -90,12 +92,13 @@ class DesktopViewModelTrack2Test {
             username = "admin",
             connectionType = "GLKVM",
             glkvmPort = 443,
-            tunnelConfigId = "wg-1",
+            proxyType = "SOCKS5",
+            proxyHost = "proxy.lan",
         )
         coEvery { connectionRepository.getById("spice-wg") } returns spiceProfile
         coEvery { connectionRepository.getById("glkvm-wg") } returns glkvmProfile
-        coEvery { tunnelResolver.socketFactory(spiceProfile) } throws IOException("WireGuard handshake failed")
-        coEvery { tunnelResolver.socketFactory(glkvmProfile) } throws IOException("WireGuard handshake failed")
+        every { ProxyResolver.socketFactory(spiceProfile) } throws IOException("proxy handshake failed")
+        every { ProxyResolver.socketFactory(glkvmProfile) } throws IOException("proxy handshake failed")
 
         vm.addSpiceSession(host = "10.99.0.10", port = 5900, password = null, profileId = "spice-wg")
         vm.addGlkvmSession(host = "10.99.0.11", port = 443, user = "admin", password = "pw", profileId = "glkvm-wg")
@@ -109,33 +112,34 @@ class DesktopViewModelTrack2Test {
             Thread.sleep(20)
         }
 
-        coVerify(atLeast = 1) { tunnelResolver.socketFactory(spiceProfile) }
-        coVerify(atLeast = 1) { tunnelResolver.socketFactory(glkvmProfile) }
+        verify(atLeast = 1) { ProxyResolver.socketFactory(spiceProfile) }
+        verify(atLeast = 1) { ProxyResolver.socketFactory(glkvmProfile) }
         assertEquals(DesktopStatus.ERROR, registry.statuses.value["spice-wg"])
         assertEquals(DesktopStatus.ERROR, registry.statuses.value["glkvm-wg"])
         // Both failed tabs must surface an error message rather than vanishing silently.
         val spiceTab = vm.tabs.value.firstOrNull { it.profileId == "spice-wg" }
         val glkvmTab = vm.tabs.value.firstOrNull { it.profileId == "glkvm-wg" }
-        assertNotNull("Failed SPICE tunnel setup must surface an error tab", spiceTab)
-        assertNotNull("Failed GLKVM tunnel setup must surface an error tab", glkvmTab)
-        assertTrue(spiceTab!!.error.value.orEmpty().contains("WireGuard"))
-        assertTrue(glkvmTab!!.error.value.orEmpty().contains("WireGuard"))
+        assertNotNull("Failed SPICE proxy setup must surface an error tab", spiceTab)
+        assertNotNull("Failed GLKVM proxy setup must surface an error tab", glkvmTab)
+        assertTrue(spiceTab!!.error.value.orEmpty().contains("proxy"))
+        assertTrue(glkvmTab!!.error.value.orEmpty().contains("proxy"))
     }
 
     @Test
-    fun `addGlkvmSession routes tunnel SocketFactory via loopback relay and surfaces tunnel dial error`() = runTest {
+    fun `addGlkvmSession routes proxy SocketFactory via loopback relay and surfaces proxy dial error`() = runTest {
         val glkvmProfile = ConnectionProfile(
             id = "glkvm-wg-dial",
-            label = "GLKVM LAN over WG",
+            label = "GLKVM LAN over a proxy",
             host = "glkvm.lan",
             username = "admin",
             connectionType = "GLKVM",
             glkvmPort = 443,
-            tunnelConfigId = "wg-home",
+            proxyType = "SOCKS5",
+            proxyHost = "proxy.lan",
         )
         val dialFailureFactory = object : javax.net.SocketFactory() {
             override fun createSocket(host: String?, port: Int): java.net.Socket {
-                throw IOException("WireGuard dial $host:$port failed: context deadline exceeded")
+                throw IOException("proxy dial $host:$port failed: context deadline exceeded")
             }
             override fun createSocket(host: String?, port: Int, lh: java.net.InetAddress?, lp: Int): java.net.Socket =
                 createSocket(host, port)
@@ -149,7 +153,7 @@ class DesktopViewModelTrack2Test {
             ): java.net.Socket = createSocket(a?.hostAddress, port)
         }
         coEvery { connectionRepository.getById("glkvm-wg-dial") } returns glkvmProfile
-        coEvery { tunnelResolver.socketFactory(glkvmProfile) } returns dialFailureFactory
+        every { ProxyResolver.socketFactory(glkvmProfile) } returns dialFailureFactory
 
         vm.addGlkvmSession(
             host = "glkvm.lan",
@@ -172,8 +176,8 @@ class DesktopViewModelTrack2Test {
         assertNotNull("Failed GLKVM session must remain visible with error", glkvmTab)
         val err = glkvmTab!!.error.value.orEmpty()
         assertTrue(
-            "Expected underlying WireGuard dial failure in tab error, got: $err",
-            err.contains("WireGuard dial glkvm.lan:443 failed"),
+            "Expected underlying proxy dial failure in tab error, got: $err",
+            err.contains("proxy dial glkvm.lan:443 failed"),
         )
     }
 
@@ -181,16 +185,12 @@ class DesktopViewModelTrack2Test {
     fun `onCleared closes active desktop sessions and releases tunnel dependents`() {
         val clientStopped = CountDownLatch(1)
         val leaseClosed = CountDownLatch(1)
-        val tunnelReleased = CountDownLatch(1)
 
         val vncClient = mockk<VncClient>(relaxed = true) {
             every { stop() } answers { clientStopped.countDown() }
         }
         val lease = mockk<SshSessionManager.TunnelLease>(relaxed = true) {
             every { close() } answers { leaseClosed.countDown() }
-        }
-        coEvery { tunnelResolver.release("vnc-1") } coAnswers {
-            tunnelReleased.countDown()
         }
 
         val tab = DesktopTab.Vnc(
@@ -222,8 +222,7 @@ class DesktopViewModelTrack2Test {
 
         assertTrue("VNC client.stop() must execute during onCleared()", clientStopped.await(3, TimeUnit.SECONDS))
         assertTrue("SSH tunnelLease.close() must execute during onCleared()", leaseClosed.await(3, TimeUnit.SECONDS))
-        assertTrue("tunnelResolver.release() must execute during onCleared()", tunnelReleased.await(3, TimeUnit.SECONDS))
-        verify { sshSessionManager.releaseTunnelDependent("vnc-1") }
+        verify(timeout = 3_000) { sshSessionManager.releaseTunnelDependent("vnc-1") }
     }
 
     @Test

@@ -313,15 +313,13 @@ class SshSessionManager @Inject constructor(
     private val leases = ConcurrentHashMap<String, LeaseRecord>()
 
     /**
-     * Per-session provider that re-resolves the routing proxy (per-profile
-     * WireGuard / Tailscale tunnel, or legacy SOCKS/HTTP) on auto-reconnect.
+     * Per-session provider that re-resolves the routing proxy (SOCKS/HTTP)
+     * on auto-reconnect.
      *
-     * core:ssh cannot depend on core:tunnel (core:tunnel already depends on
-     * core:ssh — a cycle), so [SshSessionManager] has no [TunnelResolver]. The
-     * ViewModel that owns the resolver registers this callback after a
+     * The ViewModel registers this callback after a
      * successful connect; [attemptReconnect] invokes it to rebuild the same
-     * proxy the initial connect used. Without it, a tunnel-routed session whose
-     * host is only reachable through the tunnel (device off-LAN) reconnects
+     * proxy the initial connect used. Without it, a proxied session whose
+     * host is only reachable through the proxy (device off-LAN) reconnects
      * directly and never recovers. Jump-host sessions don't use this — they go
      * through [createProxyJump] keyed on [SessionState.jumpSessionId].
      */
@@ -460,7 +458,7 @@ class SshSessionManager @Inject constructor(
      * Register (or clear, when [provider] is null) the routing-proxy provider
      * invoked on auto-reconnect for [sessionId]. Call after a successful connect
      * with the same resolution the initial connect used
-     * (`tunnelResolver.havenProxy(profile)`). Cleared automatically in
+     * (`ProxyResolver.havenProxy(profile)`). Cleared automatically in
      * [removeSession].
      */
     fun setReconnectProxyProvider(sessionId: String, provider: (suspend () -> HavenProxy?)?) {
@@ -1203,11 +1201,11 @@ class SshSessionManager @Inject constructor(
             var candidateClient: SshConnection? = null
             try {
                 // Rebuild the routing proxy the same way the initial connect
-                // did. Jump host > per-profile tunnel (WireGuard / Tailscale) /
-                // SOCKS / HTTP — mirroring ConnectionsViewModel.connectSsh.
-                // Without the tunnel branch a tunnel-routed profile reconnects
-                // directly and never recovers when the host is only reachable
-                // through the tunnel (device off-LAN).
+                // did. Jump host > SOCKS / HTTP proxy — mirroring
+                // ConnectionsViewModel.connectSsh. Without the proxy branch a
+                // proxied profile reconnects directly and never recovers when
+                // the host is only reachable through the proxy (device
+                // off-LAN).
                 val jumpSid = _sessions.value[sessionId]?.jumpSessionId
                 val proxy = if (jumpSid != null) {
                     val jumpSession = _sessions.value[jumpSid]

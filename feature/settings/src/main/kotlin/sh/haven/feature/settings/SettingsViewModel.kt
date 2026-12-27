@@ -535,9 +535,6 @@ class SettingsViewModel @Inject constructor(
     val tabVisibility: StateFlow<Map<String, TabVisibility>> = preferencesRepository.tabVisibility
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
 
-    val tailscaleDiscoveryEnabled: StateFlow<Boolean> = preferencesRepository.tailscaleDiscoveryEnabled
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
-
     val remoteClipboardToLocalEnabled: StateFlow<Boolean> = preferencesRepository.remoteClipboardToLocalEnabled
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
@@ -959,12 +956,6 @@ class SettingsViewModel @Inject constructor(
     fun setRootShellInitMountNamespace(enabled: Boolean) {
         viewModelScope.launch {
             preferencesRepository.setRootShellInitMountNamespace(enabled)
-        }
-    }
-
-    fun setTailscaleDiscoveryEnabled(enabled: Boolean) {
-        viewModelScope.launch {
-            preferencesRepository.setTailscaleDiscoveryEnabled(enabled)
         }
     }
 

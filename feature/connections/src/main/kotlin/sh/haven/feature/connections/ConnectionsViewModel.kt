@@ -233,7 +233,6 @@ class ConnectionsViewModel @Inject constructor(
     private val preferencesRepository: UserPreferencesRepository,
     private val hostKeyVerifier: HostKeyVerifier,
     private val connectionLogRepository: ConnectionLogRepository,
-    private val tunnelResolver: sh.haven.core.tunnel.TunnelResolver,
     private val portKnocker: PortKnocker,
     private val spaSender: sh.haven.core.spa.SpaSender,
     private val tunnelConfigRepository: sh.haven.core.data.repository.TunnelConfigRepository,
@@ -244,11 +243,7 @@ class ConnectionsViewModel @Inject constructor(
     private val hostRediscovery: HostRediscovery,
     private val usbipForwarder: sh.haven.feature.connections.usb.UsbipConnectionForwarder,
     private val biometricGate: sh.haven.core.data.keystore.BiometricGate,
-    private val stunnelProfileSessionManager: sh.haven.core.tunnel.StunnelProfileSessionManager,
 ) : ViewModel() {
-
-    val tlsSessions: StateFlow<Map<String, sh.haven.core.tunnel.StunnelProfileSessionManager.SessionState>>
-        get() = stunnelProfileSessionManager.sessions
 
     /**
      * Gate revealing a stored credential behind a biometric/device-credential
@@ -483,23 +478,6 @@ class ConnectionsViewModel @Inject constructor(
         totpSecretRepository.observeAll()
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    /**
-     * Shared (non-embedded) tunnel configs the route-through dropdown
-     * surfaces in the SSH profile editor. Cloudflare Tunnels embedded on
-     * a single SSH profile (GH #154, `ownerProfileId != null`) are
-     * excluded from this list — they're surfaced inline on the owning
-     * profile instead.
-     */
-    val tunnelConfigs: StateFlow<List<sh.haven.core.data.db.entities.TunnelConfig>> =
-        tunnelConfigRepository.observeAll()
-            .map { all ->
-                all.filter {
-                    it.ownerProfileId == null ||
-                        it.type == sh.haven.core.data.db.entities.TunnelConfigType.STUNNEL.name
-                }
-            }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-
     val globalSessionManagerLabel: StateFlow<String> = preferencesRepository.sessionManager
         .map { it.label }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "None")
@@ -602,9 +580,8 @@ class ConnectionsViewModel @Inject constructor(
                 rcloneSessionManager.sessions,
             ) { smb, local, rclone -> arrayOf(smb, local, rclone) },
             desktopSessionRegistry.statuses,
-            stunnelProfileSessionManager.sessions,
             telnetSessionManager.sessions,
-        ) { base, extra, deskMap, tlsSessions, telnetMap ->
+        ) { base, extra, deskMap, telnetMap ->
             @Suppress("UNCHECKED_CAST")
             val sshMap = base[0] as Map<String, SshSessionManager.SessionState>
             @Suppress("UNCHECKED_CAST")
@@ -719,21 +696,6 @@ class ConnectionsViewModel @Inject constructor(
                 val existing = result[profileId]
                 if (existing == null || rcloneStatus.ordinal < existing.ordinal) {
                     result[profileId] = rcloneStatus
-                }
-            }
-
-            // TLS (stunnel) background tunnel profiles (#937)
-            tlsSessions.values.groupBy { it.profileId }.forEach { (profileId, states) ->
-                val statuses = states.map { it.status }
-                val tlsStatus = when {
-                    sh.haven.core.tunnel.StunnelProfileSessionManager.SessionState.Status.CONNECTED in statuses -> ProfileStatus.CONNECTED
-                    sh.haven.core.tunnel.StunnelProfileSessionManager.SessionState.Status.CONNECTING in statuses -> ProfileStatus.CONNECTING
-                    sh.haven.core.tunnel.StunnelProfileSessionManager.SessionState.Status.ERROR in statuses -> ProfileStatus.ERROR
-                    else -> ProfileStatus.DISCONNECTED
-                }
-                val existing = result[profileId]
-                if (existing == null || tlsStatus.ordinal < existing.ordinal) {
-                    result[profileId] = tlsStatus
                 }
             }
 
@@ -1710,17 +1672,6 @@ class ConnectionsViewModel @Inject constructor(
     private val networkDiscovery = NetworkDiscovery(appContext)
     val discoveredHosts: StateFlow<List<DiscoveredHost>> = networkDiscovery.hosts
     val discoveredSmbHosts: StateFlow<List<DiscoveredHost>> = networkDiscovery.smbHosts
-    init {
-        // Feed the Tailscale-discovery preference (#654) into the probe: the
-        // scan paths read the @Volatile flag, so flipping the setting takes
-        // effect on the next scan without recreating the VM.
-        viewModelScope.launch {
-            preferencesRepository.tailscaleDiscoveryEnabled.collect {
-                networkDiscovery.tailscaleDiscoveryEnabled = it
-            }
-        }
-    }
-
     private var periodicRefreshJob: Job? = null
 
     fun startPeriodicRefresh() {
@@ -1740,7 +1691,6 @@ class ConnectionsViewModel @Inject constructor(
 
     fun startNetworkDiscovery() {
         networkDiscovery.start()
-        viewModelScope.launch { networkDiscovery.discoverTailscale() }
     }
 
     private val _subnetScanning = MutableStateFlow(false)
@@ -1750,7 +1700,6 @@ class ConnectionsViewModel @Inject constructor(
         viewModelScope.launch {
             _subnetScanning.value = true
             networkDiscovery.scanSubnet()
-            networkDiscovery.discoverTailscale()
             _subnetScanning.value = false
         }
     }
@@ -1903,7 +1852,7 @@ class ConnectionsViewModel @Inject constructor(
                     ?: profile
                 repository.save(toSave)
                 if (existing != null && routingOrEndpointChanged(existing, profile)) {
-                    disconnectSessionsOnRouteChange(existing, profile)
+                    disconnectSessionsOnRouteChange(profile)
                 }
             } catch (e: CredentialEncryption.KeystoreUnavailableException) {
                 // #579: the save encrypts every credential field on the profile,
@@ -1922,85 +1871,7 @@ class ConnectionsViewModel @Inject constructor(
     }
 
     /**
-     * Persist an SSH profile alongside its embedded Cloudflare Tunnel
-     * transport (GH #154). When [cfTunnel] is non-null, the tunnel blob is
-     * upserted first (so we know its id), then the profile is saved with
-     * `tunnelConfigId` pointing at it and port forced to 22 — the CF
-     * tunnel dial ignores port anyway, but the resolver path expects a
-     * sensible value. When [cfTunnel] is null, any existing embedded
-     * tunnel owned by this profile is dropped so the user can switch back
-     * to direct-dial or a shared tunnel cleanly.
-     */
-    fun saveProfileWithEmbeddedCloudflareTunnel(
-        profile: ConnectionProfile,
-        cfTunnel: EmbeddedCloudflareTunnelInput?,
-        stunnelBlob: sh.haven.core.tunnel.StunnelConfigBlob? = null,
-    ) {
-        viewModelScope.launch {
-            val existing = repository.getById(profile.id)
-            val previousEmbedded = if (profile.isTls) {
-                tunnelConfigRepository.findByOwner(profile.id)
-                    ?.let { sh.haven.core.tunnel.StunnelConfigBlob.parse(it.configText) }
-            } else {
-                null
-            }
-            val saved = if (stunnelBlob != null && profile.isTls) {
-                val effectiveLabel = profile.label.ifBlank { "TLS: ${stunnelBlob.host}:${stunnelBlob.port}" }
-                val tunnelId = tunnelConfigRepository.upsertEmbedded(
-                    profileId = profile.id,
-                    type = sh.haven.core.data.db.entities.TunnelConfigType.STUNNEL.name,
-                    label = effectiveLabel,
-                    configText = stunnelBlob.encode(),
-                )
-                profile.copy(
-                    label = effectiveLabel,
-                    host = stunnelBlob.host,
-                    port = stunnelBlob.port,
-                    tunnelConfigId = tunnelId,
-                    proxyType = null,
-                    proxyHost = null,
-                ).also { repository.save(it) }
-            } else if (cfTunnel != null) {
-                val hostname = cfTunnel.hostname.trim()
-                    .removePrefix("https://")
-                    .removePrefix("http://")
-                    .substringBefore('/')
-                val blob = sh.haven.core.tunnel.CloudflareAccessConfigBlob(
-                    hostname = hostname,
-                    teamDomain = cfTunnel.teamDomain.trim()
-                        .removePrefix("https://")
-                        .removePrefix("http://"),
-                    jwt = cfTunnel.jwt.trim(),
-                    jwtExpiresAt = cfTunnel.jwtExpiresAt,
-                    jumpDestination = cfTunnel.jumpDestination.trim(),
-                )
-                val tunnelId = tunnelConfigRepository.upsertEmbedded(
-                    profileId = profile.id,
-                    type = sh.haven.core.data.db.entities.TunnelConfigType.CLOUDFLARE_ACCESS.name,
-                    label = "Cloudflare Tunnel: $hostname",
-                    configText = blob.encode(),
-                )
-                profile.copy(
-                    tunnelConfigId = tunnelId,
-                    port = 22,
-                    proxyType = null,
-                    proxyHost = null,
-                ).also { repository.save(it) }
-            } else {
-                tunnelConfigRepository.deleteByOwner(profile.id)
-                profile.also { repository.save(it) }
-            }
-            if (profile.isTls && previousEmbedded != null && previousEmbedded != stunnelBlob) {
-                stunnelProfileSessionManager.removeAllSessionsForProfile(profile.id)
-                updateServiceNotification()
-            } else if (existing != null && routingOrEndpointChanged(existing, saved)) {
-                disconnectSessionsOnRouteChange(existing, saved)
-            }
-        }
-    }
-
-    /**
-     * #777: when a profile's proxy, tunnel, jump host, or host:port changes
+     * #777: when a profile's proxy, jump host, or host:port changes
      * while an SSH session is already open (or kept alive as a shell-less
      * jump carrier, #764), tear down the stale non-headless session so the
      * next tap dials through the newly configured route instead of reusing
@@ -2014,31 +1885,15 @@ class ConnectionsViewModel @Inject constructor(
             a.proxyPort != b.proxyPort ||
             a.proxyUser != b.proxyUser ||
             a.proxyPassword != b.proxyPassword ||
-            a.tunnelConfigId != b.tunnelConfigId ||
             a.jumpProfileId != b.jumpProfileId
 
-    private suspend fun disconnectSessionsOnRouteChange(
-        previous: ConnectionProfile,
-        updated: ConnectionProfile,
-    ) {
+    private suspend fun disconnectSessionsOnRouteChange(updated: ConnectionProfile) {
         val sessions = sshSessionManager.getSessionsForProfile(updated.id)
         for (session in sessions) {
             if (session.headless) continue
             sshSessionManager.removeSession(session.sessionId)
         }
-        if (previous.tunnelConfigId != null && previous.tunnelConfigId != updated.tunnelConfigId) {
-            runCatching { tunnelResolver.release(updated.id) }
-        }
     }
-
-    /**
-     * One-shot fetch of an SSH profile's embedded Cloudflare Tunnel, if
-     * any. The Connections screen calls this when opening the edit dialog
-     * so the inline form can pre-populate. Returns the decrypted blob row;
-     * null if the profile has no embedded tunnel.
-     */
-    suspend fun embeddedCloudflareTunnelFor(profileId: String): sh.haven.core.data.db.entities.TunnelConfig? =
-        tunnelConfigRepository.findByOwner(profileId)
 
     /** Persist new sort order for a reordered list of top-level profile IDs. */
     fun createGroup(label: String) {
@@ -2465,19 +2320,10 @@ class ConnectionsViewModel @Inject constructor(
             val profile = connections.value.find { it.id == id } ?: return@launch
             val newId = java.util.UUID.randomUUID().toString()
             val newLabel = "${profile.label} (copy)"
-            val clonedTunnelId = tunnelConfigRepository.findByOwner(profile.id)?.let { owned ->
-                tunnelConfigRepository.upsertEmbedded(
-                    profileId = newId,
-                    type = owned.type,
-                    label = newLabel,
-                    configText = owned.configText,
-                )
-            }
             val copy = profile.copy(
                 id = newId,
                 label = newLabel,
                 lastConnected = null,
-                tunnelConfigId = clonedTunnelId ?: profile.tunnelConfigId,
             )
             repository.save(
                 sortOrderAfterSiblings(copy, existing = null, connections.value)
@@ -2910,7 +2756,7 @@ class ConnectionsViewModel @Inject constructor(
             return
         }
         if (profile.isTls) {
-            connectTls(profile)
+            _error.value = appContext.getString(R.string.connections_error_tls_removed)
             return
         }
         // Before the SSH fallback below: telnet has no username and no host key,
@@ -2942,38 +2788,6 @@ class ConnectionsViewModel @Inject constructor(
                 preselectedSessionName = sessionName,
                 startupCommand = startupCommand,
             )
-            return
-        }
-        // NetBird SSH JWT auth (#875): a NetBird SSH server authenticates a
-        // JWT (OIDC device flow) as the SSH password. Resolve it before
-        // connecting and hand it to connectSsh as the password.
-        if (profile.tunnelConfigId != null &&
-            sh.haven.core.tunnel.NetbirdSshJwt.isEnabledFromOptionsText(profile.sshOptions)
-        ) {
-            viewModelScope.launch {
-                _connectingProfileId.value = profile.id
-                _error.value = null
-                try {
-                    val jwt = withContext(Dispatchers.IO) {
-                        tunnelResolver.resolveNetbirdSshJwt(profile) { uri ->
-                            sh.haven.core.stepca.OidcAuthClient.DefaultLauncher(appContext)
-                                .launch(Uri.parse(uri))
-                        }
-                    }
-                    if (jwt.isNullOrBlank()) {
-                        _error.value = "NetBird SSH auth needs a NetBird tunnel on this connection"
-                        _connectingProfileId.value = null
-                        return@launch
-                    }
-                    connectSsh(
-                        profile, jwt, keyOnly = false, rememberPassword = false,
-                        usernameOverride = runtimeUsername, preselectedSessionName = sessionName,
-                    )
-                } catch (e: Exception) {
-                    _error.value = "NetBird SSH sign-in failed: ${e.message}"
-                    _connectingProfileId.value = null
-                }
-            }
             return
         }
         connectSsh(profile, password, keyOnly, rememberPassword, usernameOverride = runtimeUsername, preselectedSessionName = sessionName)
@@ -3300,13 +3114,11 @@ class ConnectionsViewModel @Inject constructor(
                     Log.d(TAG, "SMB SSH tunnel: 127.0.0.1:$tunnelPort -> ${LogRedact.host(host, port)}")
                 }
 
-                // WireGuard / Tailscale routing — only used when not going
-                // through SSH RemoteForward. SSH-forward already provides
-                // tunneled connectivity via 127.0.0.1:<localPort>, and
-                // routing the SMB profile's own tunnelConfigId through the
-                // SSH session would be a double-hop. (#149)
+                // Per-profile proxy — only used when not going through SSH
+                // RemoteForward. SSH-forward already provides tunneled
+                // connectivity via 127.0.0.1:<localPort>. (#149)
                 val socketFactory = if (sshClientCloseable == null) {
-                    tunnelResolver.socketFactory(profile)
+                    sh.haven.core.ssh.ProxyResolver.socketFactory(profile)
                 } else {
                     null
                 }
@@ -3422,13 +3234,6 @@ class ConnectionsViewModel @Inject constructor(
             repository.markConnected(profile.id)
             try {
                 _connectingProfileId.value = profile.id
-                // Route rclone's HTTP traffic through the per-profile
-                // tunnel's SOCKS5 listener if one is configured (#149).
-                // Set BEFORE the first RPC for this remote — rclone
-                // caches HTTP clients per-fs, so a later swap wouldn't
-                // take effect.
-                val socksAddr = tunnelResolver.socksEndpoint(profile)
-                rcloneClient.setProxy(socksAddr?.let { "socks5://${it.hostString}:${it.port}" })
                 val sessionId = rcloneSessionManager.registerSession(profile.id, profile.label)
                 withContext(Dispatchers.IO) {
                     rcloneSessionManager.connectSession(sessionId, remoteName, provider)
@@ -3468,46 +3273,6 @@ class ConnectionsViewModel @Inject constructor(
             } catch (e: Exception) {
                 Log.e(TAG, "Failed to connect rclone remote", e)
                 _error.value = "rclone: ${e.message}"
-            } finally {
-                _connectingProfileId.value = null
-            }
-        }
-    }
-
-    private fun connectTls(profile: ConnectionProfile) {
-        viewModelScope.launch {
-            _connectingProfileId.value = profile.id
-            val startedAt = System.currentTimeMillis()
-            try {
-                if (!profile.ephemeral) {
-                    repository.markConnected(profile.id)
-                }
-                val tunnelId = profile.tunnelConfigId
-                    ?: tunnelConfigRepository.findByOwner(profile.id)?.id
-                    ?: throw java.io.IOException("No TLS (stunnel) configuration saved for \"${profile.label}\"")
-                val rules = portForwardRepository.observeForProfile(profile.id).first()
-                val state = stunnelProfileSessionManager.connect(
-                    profileId = profile.id,
-                    label = profile.label,
-                    tunnelConfigId = tunnelId,
-                    rules = rules,
-                )
-                updateServiceNotification()
-                connectionLogRepository.logEvent(
-                    profileId = profile.id,
-                    status = ConnectionLog.Status.CONNECTED,
-                    durationMs = System.currentTimeMillis() - startedAt,
-                    details = "TLS (stunnel) connected (${state.activeForwards.size} port forward(s) active)",
-                )
-            } catch (e: Exception) {
-                Log.e(TAG, "Failed to connect TLS (stunnel) profile", e)
-                _error.value = "TLS (stunnel): ${e.message}"
-                connectionLogRepository.logEvent(
-                    profileId = profile.id,
-                    status = ConnectionLog.Status.FAILED,
-                    durationMs = System.currentTimeMillis() - startedAt,
-                    details = e.message,
-                )
             } finally {
                 _connectingProfileId.value = null
             }
@@ -3987,20 +3752,8 @@ class ConnectionsViewModel @Inject constructor(
 
             val verboseEnabled = preferencesRepository.verboseLoggingEnabled.first()
             val verboseLogger = if (verboseEnabled) SshVerboseLogger() else null
-            // Reuse a live SSH connection to this profile instead of dialing a
-            // second flow. A 2nd dial over a WireGuard/Tailscale tunnel can't be
-            // serviced by some peers (a FRITZ!Box drops the 2nd concurrent
-            // WG→LAN flow), and one SSH connection carrying several tmux/zellij
-            // sessions is the canonical model anyway. Scoped to tunnel-routed
-            // profiles so direct connections keep independent-per-tab semantics.
-            // awaitReusableClient (not getSshClientForProfile) also waits for an
-            // in-flight connect to the same profile — closing the app-launch race
-            // where this restore runs before that connect reaches CONNECTED.
             val engineProfile = resolveEffectiveEngineProfile(profile)
-            val reuseClient = if (profile.tunnelConfigId != null) {
-                sshSessionManager.awaitReusableClient(profile.id)
-            } else null
-            val client = reuseClient ?: clientFactory(engineProfile).apply {
+            val client = clientFactory(engineProfile).apply {
                 fidoAuthenticator = this@ConnectionsViewModel.fidoAuthenticator
                 hardwareKeySigner = this@ConnectionsViewModel.keystoreSshKeySigner
                 openKeychainClients = OpenKeychainClientFactory.from(appContext)
@@ -4016,8 +3769,7 @@ class ConnectionsViewModel @Inject constructor(
             var promptedViaKiInThisConnect = false
             try {
                 // If profile has a jump host, establish that connection first.
-                // Skipped when reusing — the live client already rode its jump.
-                val jumpProfileId = if (reuseClient == null) profile.jumpProfileId else null
+                val jumpProfileId = profile.jumpProfileId
                 val jumpSessionId = if (jumpProfileId != null) {
                     try {
                         // #729 follow-up: pass "", not the target's typed
@@ -4090,110 +3842,88 @@ class ConnectionsViewModel @Inject constructor(
                     }
                     val cmdOverride = profile.sessionCommandOverride?.takeIf { it.isNotBlank() }
                     ?: preferencesRepository.sessionCommandOverride.first()
-                    if (reuseClient != null) {
-                        // Reuse path: the SSH connection is already up, so no
-                        // dial, auth, host-key check or reconnect provider — the
-                        // primary session owns all of those. Store a bookkeeping
-                        // config with reconnect OFF (the primary's reconnect
-                        // re-establishes the shared client) and a fresh empty
-                        // Password so tearDown's auth-zeroing can never reach
-                        // back into the primary's live credential.
-                        Log.i(TAG, "Reusing live SSH connection to ${LogRedact.of(profile.label)} for a second session (no new dial)")
-                        val config = ConnectionConfig(
-                            host = profile.host,
-                            port = profile.port,
-                            username = effectiveUsername,
-                            authMethod = ConnectionConfig.AuthMethod.Password(""),
-                            sshOptions = effectiveSshOptions(engineProfile.sshOptions),
-                            remoteCommand = profile.remoteCommand,
-                            requestPty = profile.requestPty,
-                            reconnectPolicy = ConnectionConfig.ReconnectPolicy(autoReconnect = false),
-                        )
-                        sshSessionManager.storeConnectionConfig(sessionId, config, sshSessionMgr, cmdOverride, profile.postLoginCommand, profile.postLoginBeforeSessionManager)
+                    val authMethod = resolveAuthMethods(profile, password)
+                    isFidoAuth = authMethod.containsFidoKey()
+                    val config = ConnectionConfig(
+                        host = profile.host,
+                        port = profile.port,
+                        username = effectiveUsername,
+                        authMethod = authMethod,
+                        sshOptions = effectiveSshOptions(engineProfile.sshOptions),
+                        forwardAgent = profile.forwardAgent,
+                        displayName = profile.label,
+                        remoteCommand = profile.remoteCommand,
+                        requestPty = profile.requestPty,
+                        addressFamily = profile.addressFamilyForSsh,
+                        bindAddress = profile.bindAddress,
+                        agentIdentities = agentIdentitiesFor(profile),
+                        reconnectPolicy = profile.reconnectPolicy,
+                    )
+
+                    // Proxy precedence: jump host > Route-through (SOCKS /
+                    // HTTP). Jump host needs a live SSH session so it stays
+                    // inline; everything else delegates to ProxyResolver.
+                    val proxy = if (jumpSessionId != null) {
+                        sshSessionManager.createProxyJump(jumpSessionId)
+                            ?: throw Exception("Jump host session not usable for tunneling")
                     } else {
-                        val authMethod = resolveAuthMethods(profile, password)
-                        isFidoAuth = authMethod.containsFidoKey()
-                        val config = ConnectionConfig(
-                            host = profile.host,
-                            port = profile.port,
-                            username = effectiveUsername,
-                            authMethod = authMethod,
-                            sshOptions = effectiveSshOptions(engineProfile.sshOptions),
-                            forwardAgent = profile.forwardAgent,
-                            displayName = profile.label,
-                            remoteCommand = profile.remoteCommand,
-                            requestPty = profile.requestPty,
-                            addressFamily = profile.addressFamilyForSsh,
-                            bindAddress = profile.bindAddress,
-                            agentIdentities = agentIdentitiesFor(profile),
-                            reconnectPolicy = profile.reconnectPolicy,
+                        sh.haven.core.ssh.ProxyResolver.havenProxy(profile)
+                    }
+                    Log.d(TAG, "Connecting to ${LogRedact.host(config.host, config.port)} (proxy=${proxy != null})")
+                    activeConnectingSshClient = client
+                    try {
+                        connectWithTofu(
+                            client = client,
+                            config = config,
+                            proxy = proxy,
+                            keyboardInteractivePrompter = keyboardInteractivePrompter,
+                            totpCodeProvider = buildTotpCodeProvider(profile),
+                            confirmOtp = profile.totpConfirmBeforeSend,
+                            preConnect = buildKnockHook(profile, verboseLogger),
+                            rememberPasswordProfile = profile,
+                            multiUserProfile = usernameOverride != null,
+                            onKiPrompted = { promptedViaKiInThisConnect = true },
+                            onKiPasswordPersisted = {
+                                effectiveProfile = it
+                                kiPasswordPersisted = true
+                            },
                         )
-
-                        // Proxy precedence: jump host > Route-through (tunnel /
-                        // SOCKS / HTTP). Jump host needs a live SSH session so it
-                        // stays inline; everything else delegates to TunnelResolver.
-                        val proxy = if (jumpSessionId != null) {
-                            sshSessionManager.createProxyJump(jumpSessionId)
-                                ?: throw Exception("Jump host session not usable for tunneling")
-                        } else {
-                            tunnelResolver.havenProxy(profile)
-                        }
-                        Log.d(TAG, "Connecting to ${LogRedact.host(config.host, config.port)} (proxy=${proxy != null})")
-                        activeConnectingSshClient = client
-                        try {
-                            connectWithTofu(
-                                client = client,
-                                config = config,
-                                proxy = proxy,
-                                keyboardInteractivePrompter = keyboardInteractivePrompter,
-                                totpCodeProvider = buildTotpCodeProvider(profile),
-                                confirmOtp = profile.totpConfirmBeforeSend,
-                                preConnect = buildKnockHook(profile, verboseLogger),
-                                rememberPasswordProfile = profile,
-                                multiUserProfile = usernameOverride != null,
-                                onKiPrompted = { promptedViaKiInThisConnect = true },
-                                onKiPasswordPersisted = {
-                                    effectiveProfile = it
-                                    kiPasswordPersisted = true
-                                },
+                        _sshAuthBanner.value = null
+                        // A server that only offers the SHA-1 ssh-rsa host key
+                        // connects via the legacy fallback (see
+                        // LegacyHostKeyFallback). Say so: the user should know
+                        // the handshake was weakened, and why.
+                        if (client.usedLegacyHostKeyFallback) {
+                            _warning.value = LegacyHostKeyFallback.degradedWarning(
+                                config.host,
+                                config.port,
                             )
-                            _sshAuthBanner.value = null
-                            // A server that only offers the SHA-1 ssh-rsa host key
-                            // connects via the legacy fallback (see
-                            // LegacyHostKeyFallback). Say so: the user should know
-                            // the handshake was weakened, and why.
-                            if (client.usedLegacyHostKeyFallback) {
-                                _warning.value = LegacyHostKeyFallback.degradedWarning(
-                                    config.host,
-                                    config.port,
-                                )
-                            }
-                        } catch (e: HostKeyAuthFailure) {
-                            _sshAuthBanner.value = null
-                            // KEX succeeded but auth failed — still run the TOFU
-                            // prompt on first contact (Haven#75 follow-up) then
-                            // rethrow the underlying JSch auth error so the catch
-                            // block below can trigger the password-fallback UX.
-                            if (!sshAuthBannerCancelled) {
-                                runTofuVerification(e.hostKey, clientToDisconnectOnReject = null)
-                            }
-                            throw e.cause ?: e
-                        } finally {
-                            activeConnectingSshClient = null
-                            _sshAuthBanner.value = null
                         }
+                    } catch (e: HostKeyAuthFailure) {
+                        _sshAuthBanner.value = null
+                        // KEX succeeded but auth failed — still run the TOFU
+                        // prompt on first contact (Haven#75 follow-up) then
+                        // rethrow the underlying JSch auth error so the catch
+                        // block below can trigger the password-fallback UX.
+                        if (!sshAuthBannerCancelled) {
+                            runTofuVerification(e.hostKey, clientToDisconnectOnReject = null)
+                        }
+                        throw e.cause ?: e
+                    } finally {
+                        activeConnectingSshClient = null
+                        _sshAuthBanner.value = null
+                    }
 
-                        sshSessionManager.storeConnectionConfig(sessionId, config, sshSessionMgr, cmdOverride, profile.postLoginCommand, profile.postLoginBeforeSessionManager)
-                        // Re-resolve the profile's tunnel/proxy on auto-reconnect,
-                        // reading the current row from ConnectionRepository so
-                        // proxy/tunnel edits take effect on reconnect (#777).
-                        // Jump-host sessions reconnect via createProxyJump instead,
-                        // so only register for the non-jump (havenProxy) case.
-                        if (jumpSessionId == null) {
-                            sshSessionManager.setReconnectProxyProvider(sessionId) {
-                                val current = if (profile.ephemeral) profile else (repository.getById(profile.id) ?: profile)
-                                tunnelResolver.havenProxy(current)
-                            }
+                    sshSessionManager.storeConnectionConfig(sessionId, config, sshSessionMgr, cmdOverride, profile.postLoginCommand, profile.postLoginBeforeSessionManager)
+                    // Re-resolve the profile's proxy on auto-reconnect,
+                    // reading the current row from ConnectionRepository so
+                    // proxy edits take effect on reconnect (#777).
+                    // Jump-host sessions reconnect via createProxyJump instead,
+                    // so only register for the non-jump (havenProxy) case.
+                    if (jumpSessionId == null) {
+                        sshSessionManager.setReconnectProxyProvider(sessionId) {
+                            val current = if (profile.ephemeral) profile else (repository.getById(profile.id) ?: profile)
+                            sh.haven.core.ssh.ProxyResolver.havenProxy(current)
                         }
                     }
                     sshSessionMgr
@@ -4242,7 +3972,7 @@ class ConnectionsViewModel @Inject constructor(
                                 val recoveryProxy = if (jumpSessionId != null) {
                                     sshSessionManager.createProxyJump(jumpSessionId)
                                 } else {
-                                    tunnelResolver.havenProxy(profile)
+                                    sh.haven.core.ssh.ProxyResolver.havenProxy(profile)
                                 }
                                 connectWithTrustedHostKey(
                                     client = client,
@@ -4427,7 +4157,7 @@ class ConnectionsViewModel @Inject constructor(
             try {
                 val configDir = File(appContext.filesDir, "reticulum").apply { mkdirs() }.absolutePath
 
-                val dialer = tunnelResolver.socketDialer(profile)
+                val dialer = sh.haven.core.ssh.ProxyResolver.socketDialer(profile)
                 withContext(Dispatchers.IO) {
                     reticulumSessionManager.connectSession(
                         sessionId = sessionId,
@@ -4483,7 +4213,7 @@ class ConnectionsViewModel @Inject constructor(
             val (jid, _) = connectJumpHost(jumpProfileId, password)
             sshSessionManager.createProxyJump(jid)
         } else {
-            tunnelResolver.havenProxy(profile)
+            sh.haven.core.ssh.ProxyResolver.havenProxy(profile)
         }
 
         if (interactive) {
@@ -4634,9 +4364,6 @@ class ConnectionsViewModel @Inject constructor(
                 etPendingVerboseLogger = null
                 etSessionManager.updateStatus(sessionId, EtSessionManager.SessionState.Status.ERROR)
                 etSessionManager.removeSession(sessionId)
-                if (!etSessionManager.isProfileConnected(profile.id)) {
-                    runCatching { tunnelResolver.release(profile.id) }
-                }
                 val msg = e.message ?: ""
                 val isAuthMessage =
                     msg.contains("Auth fail", ignoreCase = true) ||
@@ -4974,9 +4701,6 @@ class ConnectionsViewModel @Inject constructor(
                     etSessionManager.updateStatus(sessionId, EtSessionManager.SessionState.Status.ERROR)
                     _error.value = e.message ?: "Eternal Terminal connection failed"
                     etSessionManager.removeSession(sessionId)
-                    if (!etSessionManager.isProfileConnected(profile.id)) {
-                        runCatching { tunnelResolver.release(profile.id) }
-                    }
                 } finally {
                     _connectingProfileId.value = null
                 }
@@ -5331,12 +5055,12 @@ class ConnectionsViewModel @Inject constructor(
                     reconnectPolicy = jumpProfile.reconnectPolicy,
                 )
                 // #690: the jump leg must ride the JUMP profile's own
-                // Route-through tunnel. The direct path resolves
-                // tunnelResolver.havenProxy(profile) for its dial; the jump
+                // Route-through proxy. The direct path resolves
+                // ProxyResolver.havenProxy(profile) for its dial; the jump
                 // leg used to dial with no proxy at all, so a jump server
-                // only reachable over Tailscale/WireGuard failed here even
-                // though connecting to that same profile directly worked.
-                val jumpProxy = tunnelResolver.havenProxy(jumpProfile)
+                // only reachable through one failed here even though
+                // connecting to that same profile directly worked.
+                val jumpProxy = sh.haven.core.ssh.ProxyResolver.havenProxy(jumpProfile)
                 Log.d(TAG, "Jump host SSH connecting... (proxy=${jumpProxy != null})")
                 activeConnectingSshClient = jumpClient
                 try {
@@ -5370,11 +5094,11 @@ class ConnectionsViewModel @Inject constructor(
                 }
 
                 sshSessionManager.storeConnectionConfig(jumpSessionId, config, SessionManager.NONE)
-                // Re-resolve the jump profile's tunnel/proxy on auto-reconnect,
+                // Re-resolve the jump profile's proxy on auto-reconnect,
                 // reading the current row from ConnectionRepository (#690, #777).
                 sshSessionManager.setReconnectProxyProvider(jumpSessionId) {
                     val current = repository.getById(jumpProfile.id) ?: jumpProfile
-                    tunnelResolver.havenProxy(current)
+                    sh.haven.core.ssh.ProxyResolver.havenProxy(current)
                 }
             }
 
@@ -5626,51 +5350,16 @@ class ConnectionsViewModel @Inject constructor(
 
         val transportLogBuffer = if (verboseLogger != null) java.util.concurrent.ConcurrentLinkedQueue<String>() else null
 
-        // Mosh-over-tunnel (issue #164): when the profile selects a
-        // WireGuard or Tailscale tunnel, route the UDP socket through
-        // it. udpSocketSupplier returns null for direct profiles or
-        // for backends that can't carry UDP (Cloudflare Access,
-        // legacy SOCKS) — in which case Mosh falls through to a raw
-        // DatagramSocket exactly as it did before this change.
-        val socketProvider: sh.haven.mosh.network.UdpSocketProvider? = run {
-            val profile = repository.getById(profileId) ?: return@run null
-            val supplier = tunnelResolver.udpSocketSupplier(profile) ?: return@run null
-            sh.haven.mosh.network.UdpSocketProvider {
-                sh.haven.feature.connections.mosh.TunneledUdpAdapter(supplier())
-            }
-        }
-
-        // #539: a tunneled UDP socket's WriteTo requires a literal IP — the
-        // tunnel's netstack cannot resolve MagicDNS/hostnames per packet.
-        // The SSH bootstrap already dialled through the same tunnel, so use
-        // the peer address it actually connected to. Fail fast with a real
-        // error when neither the profile host nor the bootstrap can produce
-        // a literal — the old behaviour retried forever while logging one
-        // line in twenty (symptom identical to #164).
-        val udpServerIp = if (socketProvider != null) {
-            moshTunnelDestination(serverIp, client.tunnelPeerAddress)
-                ?: throw Exception(
-                    "Mosh over this tunnel needs a literal IP destination, but " +
-                        "the host is a name ($serverIp) and the tunnel did not " +
-                        "report the address it connected to. Use the server's " +
-                        "in-tunnel IP as the profile host.",
-                )
-        } else serverIp
-        if (udpServerIp != serverIp) {
-            Log.d(TAG, "MOSH tunnel destination: ${LogRedact.of(serverIp)} -> ${LogRedact.of(udpServerIp)} (bootstrap-resolved)")
-        }
-
         withContext(Dispatchers.IO) {
             moshSessionManager.connectSession(
                 sessionId = sessionId,
-                serverIp = udpServerIp,
+                serverIp = serverIp,
                 moshPort = moshPort,
                 moshKey = moshKey,
                 cols = 80,
                 rows = 24,
                 sshClient = client,
                 verboseBuffer = transportLogBuffer,
-                socketProvider = socketProvider,
             )
         }
 
@@ -5751,7 +5440,7 @@ class ConnectionsViewModel @Inject constructor(
         }
 
         val etTransportLogBuffer = if (verboseLogger != null) java.util.concurrent.ConcurrentLinkedQueue<String>() else null
-        val socketDialer = tunnelResolver.socketDialer(profile)
+        val socketDialer = sh.haven.core.ssh.ProxyResolver.socketDialer(profile)
         withContext(Dispatchers.IO) {
             etSessionManager.connectSession(
                 sessionId = sessionId,
@@ -6416,23 +6105,18 @@ class ConnectionsViewModel @Inject constructor(
 
             portForwardRepository.save(rule)
 
-            // Activate the new/updated forward on the live SSH or TLS session
+            // Activate the new/updated forward on the live SSH session
             if (session != null && rule.enabled) {
                 withContext(Dispatchers.IO) {
                     sshSessionManager.applyPortForwards(session.sessionId, listOf(rule.toForwardInfo()))
                 }
-            }
-            val tlsSession = stunnelProfileSessionManager.getSessionForProfile(rule.profileId)
-            if (tlsSession?.status == sh.haven.core.tunnel.StunnelProfileSessionManager.SessionState.Status.CONNECTED) {
-                runCatching { stunnelProfileSessionManager.upsertRule(rule.profileId, rule) }
-                    .onFailure { e -> _error.value = e.message ?: "Failed to bind TLS port forward" }
             }
         }
     }
 
     fun deletePortForwardRule(ruleId: String, profileId: String) {
         viewModelScope.launch {
-            // Deactivate on live SSH or TLS session if connected
+            // Deactivate on live SSH session if connected
             val session = sshSessionManager.getSessionsForProfile(profileId)
                 .firstOrNull { it.status == SshSessionManager.SessionState.Status.CONNECTED }
             if (session != null) {
@@ -6442,10 +6126,6 @@ class ConnectionsViewModel @Inject constructor(
                         sshSessionManager.removePortForward(session.sessionId, forward)
                     }
                 }
-            }
-            val tlsSession = stunnelProfileSessionManager.getSessionForProfile(profileId)
-            if (tlsSession?.status == sh.haven.core.tunnel.StunnelProfileSessionManager.SessionState.Status.CONNECTED) {
-                runCatching { stunnelProfileSessionManager.removeRule(profileId, ruleId) }
             }
             portForwardRepository.delete(ruleId)
         }
@@ -6517,11 +6197,6 @@ class ConnectionsViewModel @Inject constructor(
         // to cascade through — close them via the tab's registered close
         // handle (#437).
         desktopSessionRegistry.closeHandle(profileId)?.invoke()
-        // Drop the WireGuard / Tailscale refcount this profile may have
-        // acquired via TunnelResolver. No-op if the profile didn't go
-        // through a tunnel; otherwise the underlying tunnel closes only
-        // when its last dependent disconnects (#149).
-        viewModelScope.launch { tunnelResolver.release(profileId) }
         ephemeralProfiles.remove(profileId)
         ephemeralPortForwards.remove(profileId)
         updateServiceNotification()
@@ -6597,7 +6272,7 @@ class ConnectionsViewModel @Inject constructor(
                     authMethod = keyAuth,
                 )
                 withContext(Dispatchers.IO) {
-                    val proxy = tunnelResolver.havenProxy(profile)
+                    val proxy = sh.haven.core.ssh.ProxyResolver.havenProxy(profile)
                     connectWithTrustedHostKey(testClient, config, profile.host, proxy = proxy)
                 }
                 // Key auth succeeded — already deployed
@@ -6618,7 +6293,7 @@ class ConnectionsViewModel @Inject constructor(
                     authMethod = ConnectionConfig.AuthMethod.Password(password),
                 )
                 withContext(Dispatchers.IO) {
-                    val proxy = tunnelResolver.havenProxy(profile)
+                    val proxy = sh.haven.core.ssh.ProxyResolver.havenProxy(profile)
                     connectWithTrustedHostKey(deployClient, config, profile.host, proxy = proxy)
                 }
 
@@ -6661,7 +6336,7 @@ class ConnectionsViewModel @Inject constructor(
                 openKeychainClients = OpenKeychainClientFactory.from(appContext)
             }
             // The deploy connection has to honour the profile's "Route through"
-            // jump host, WireGuard tunnel, or legacy SOCKS/HTTP proxy — same
+            // jump host or legacy SOCKS/HTTP proxy — same
             // precedence the regular connect path uses (#143). If we
             // auto-create a jump session here we tear it down on failure to
             // avoid leaving an orphan jump connection behind.
@@ -6720,7 +6395,7 @@ class ConnectionsViewModel @Inject constructor(
     /**
      * Build the proxy chain a deploy / probe connect should use to honour
      * the profile's "Route through" setting. Same precedence as the live
-     * connect path: jump host > WireGuard tunnel > legacy SOCKS/HTTP proxy.
+     * connect path: jump host > legacy SOCKS/HTTP proxy.
      * Reuses an existing connected jump session when one is open, otherwise
      * stands up a new one and reports its session id via [onAutoCreatedJump]
      * so the caller can tear it down if the dependent operation fails.
@@ -6737,7 +6412,7 @@ class ConnectionsViewModel @Inject constructor(
             return sshSessionManager.createProxyJump(jumpSessionId)
                 ?: throw Exception("Jump host session not usable for tunneling")
         }
-        return tunnelResolver.havenProxy(profile)
+        return sh.haven.core.ssh.ProxyResolver.havenProxy(profile)
     }
 
     private fun startForegroundServiceIfNeeded() {
@@ -6896,8 +6571,6 @@ class ConnectionsViewModel @Inject constructor(
         val remoteName = profile.rcloneRemoteName
             ?: throw IllegalStateException("No rclone remote configured for ${profile.label}")
         val provider = profile.rcloneProvider ?: ""
-        val socksAddr = tunnelResolver.socksEndpoint(profile)
-        rcloneClient.setProxy(socksAddr?.let { "socks5://${it.hostString}:${it.port}" })
         val sessionId = rcloneSessionManager.registerSession(profile.id, profile.label)
         withContext(Dispatchers.IO) {
             rcloneSessionManager.connectSession(sessionId, remoteName, provider)
@@ -6917,7 +6590,7 @@ class ConnectionsViewModel @Inject constructor(
 
         try {
             val configDir = File(appContext.filesDir, "reticulum").apply { mkdirs() }.absolutePath
-            val dialer = tunnelResolver.socketDialer(profile)
+            val dialer = sh.haven.core.ssh.ProxyResolver.socketDialer(profile)
             withContext(Dispatchers.IO) {
                 reticulumSessionManager.connectSession(
                     sessionId = sessionId,
@@ -6990,7 +6663,7 @@ class ConnectionsViewModel @Inject constructor(
                     sshSessionManager.createProxyJump(jumpSessionId)
                         ?: throw Exception("Jump host session not usable for tunneling")
                 } else {
-                    tunnelResolver.havenProxy(profile)
+                    sh.haven.core.ssh.ProxyResolver.havenProxy(profile)
                 }
                 // Silent TOFU is fail-closed: a background / workspace connect
                 // never silently trusts an unknown OR changed host key, and
@@ -7014,7 +6687,7 @@ class ConnectionsViewModel @Inject constructor(
                 if (jumpSessionId == null) {
                     sshSessionManager.setReconnectProxyProvider(sessionId) {
                         val current = repository.getById(profile.id) ?: profile
-                        tunnelResolver.havenProxy(current)
+                        sh.haven.core.ssh.ProxyResolver.havenProxy(current)
                     }
                 }
             }
@@ -7132,9 +6805,6 @@ class ConnectionsViewModel @Inject constructor(
             connectionLogRepository.logEvent(profile.id, ConnectionLog.Status.FAILED, details = e.message, verboseLog = verboseLogger?.drain())
             etSessionManager.updateStatus(sessionId, EtSessionManager.SessionState.Status.ERROR)
             etSessionManager.removeSession(sessionId)
-            if (!etSessionManager.isProfileConnected(profile.id)) {
-                runCatching { tunnelResolver.release(profile.id) }
-            }
             throw e
         }
     }
@@ -7208,25 +6878,3 @@ internal fun moshLocaleWorkaroundHint(hasCustomCommand: Boolean, stderr: String)
  */
 internal fun holdsLoadablePrivateKey(keyType: String): Boolean =
     !keyType.startsWith("sk-") && keyType != OpenKeychainKeyData.KEY_TYPE
-
-/**
- * Whether [host] is an IP literal — the only form a tunneled UDP socket's
- * per-packet send can accept (#539). Names cannot contain ':', so any ':'
- * means an IPv6 literal; otherwise dotted-quad.
- */
-internal fun isIpLiteral(host: String): Boolean =
-    host.contains(':') || host.matches(Regex("""\d{1,3}(\.\d{1,3}){3}"""))
-
-/**
- * The UDP destination for a tunneled mosh session (#539). The profile host
- * is used when it is already a literal; otherwise the address the SSH
- * bootstrap's tunnel dial actually connected to ([SshClient.tunnelPeerAddress])
- * — the tunnel-resolved form of a MagicDNS or DNS name. Null when neither
- * yields a literal: the caller must fail the connect rather than let the
- * transport retry a send that can never succeed.
- */
-internal fun moshTunnelDestination(host: String, tunnelPeer: String?): String? = when {
-    isIpLiteral(host) -> host
-    tunnelPeer != null && isIpLiteral(tunnelPeer) -> tunnelPeer
-    else -> null
-}

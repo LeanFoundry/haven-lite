@@ -79,28 +79,26 @@ class TunnelDraftTest {
         label = "rdp", host = "10.0.0.5", username = "u",
     )
 
-    @Test fun routingSelectionPersistsAPickedTunnel() {
-        // #527: a WireGuard tunnel picked in the RDP editor reverted to
-        // "None (direct)" on save — the save branch never wrote the field.
-        val saved = profile().withRoutingSelection(
+    @Test fun routingSelectionKeepsAStoredTunnelId() {
+        // The tunnel_configs link is stored data for a later schema step; the
+        // editor no longer offers tunnels, so saving must leave it alone.
+        val saved = profile().copy(tunnelConfigId = "wg-home").withRoutingSelection(
             proxyType = null, proxyHost = "", proxyPort = "1080",
-            proxyUser = "", proxyPassword = "", tunnelConfigId = "wg-home",
+            proxyUser = "", proxyPassword = "",
         )
         assertEquals("wg-home", saved.tunnelConfigId)
-        assertNull(saved.proxyType)
     }
 
     @Test fun routingSelectionPersistsAPickedProxy() {
         val saved = profile().withRoutingSelection(
             proxyType = "SOCKS5", proxyHost = "proxy.lan", proxyPort = "9050",
-            proxyUser = "u", proxyPassword = "p", tunnelConfigId = null,
+            proxyUser = "u", proxyPassword = "p",
         )
         assertEquals("SOCKS5", saved.proxyType)
         assertEquals("proxy.lan", saved.proxyHost)
         assertEquals(9050, saved.proxyPort)
         assertEquals("u", saved.proxyUser)
         assertEquals("p", saved.proxyPassword)
-        assertNull(saved.tunnelConfigId)
     }
 
     @Test fun routingSelectionNoneClearsStaleProxyFields() {
@@ -110,7 +108,7 @@ class TunnelDraftTest {
             proxyType = "SOCKS5", proxyHost = "old.lan", proxyUser = "u", proxyPassword = "p",
         ).withRoutingSelection(
             proxyType = null, proxyHost = "old.lan", proxyPort = "1080",
-            proxyUser = "u", proxyPassword = "p", tunnelConfigId = null,
+            proxyUser = "u", proxyPassword = "p",
         )
         assertNull(saved.proxyType)
         assertNull(saved.proxyHost)
@@ -122,7 +120,7 @@ class TunnelDraftTest {
         // SOCKS4 has no password field on the wire; mirrors the SSH branch.
         val saved = profile().withRoutingSelection(
             proxyType = "SOCKS4", proxyHost = "proxy.lan", proxyPort = "1080",
-            proxyUser = "u", proxyPassword = "p", tunnelConfigId = null,
+            proxyUser = "u", proxyPassword = "p",
         )
         assertEquals("u", saved.proxyUser)
         assertNull(saved.proxyPassword)
@@ -133,7 +131,7 @@ class TunnelDraftTest {
             1080,
             profile().withRoutingSelection(
                 proxyType = "SOCKS5", proxyHost = "h", proxyPort = "not-a-port",
-                proxyUser = "", proxyPassword = "", tunnelConfigId = null,
+                proxyUser = "", proxyPassword = "",
             ).proxyPort,
         )
     }
@@ -142,7 +140,7 @@ class TunnelDraftTest {
         // #777: picking SOCKS5/HTTP in the Route-through dropdown auto-fills
         // port 1080/8080 while leaving Proxy Host blank; saving that state
         // stored proxyType="SOCKS5", proxyHost=null, which rendered "via SOCKS5"
-        // in the card subtitle while TunnelResolver connected direct.
+        // in the card subtitle while the connect path went direct.
         assertTrue(proxyComplete(proxyType = null, proxyHost = ""))
         assertFalse(proxyComplete(proxyType = "SOCKS5", proxyHost = ""))
         assertFalse(proxyComplete(proxyType = "HTTP", proxyHost = "   "))
@@ -152,7 +150,7 @@ class TunnelDraftTest {
     @Test fun routingSelectionDropsProxyTypeWhenHostBlank() {
         val saved = profile().withRoutingSelection(
             proxyType = "SOCKS5", proxyHost = "   ", proxyPort = "1080",
-            proxyUser = "u", proxyPassword = "p", tunnelConfigId = null,
+            proxyUser = "u", proxyPassword = "p",
         )
         assertNull(saved.proxyType)
         assertNull(saved.proxyHost)
@@ -163,14 +161,14 @@ class TunnelDraftTest {
     @Test fun routingSelectionNormalizesSchemeAndInlinePortAndHttpDefaultPort() {
         val socks = profile().withRoutingSelection(
             proxyType = "SOCKS5", proxyHost = " socks5://10.0.0.1:9050 ", proxyPort = "1080",
-            proxyUser = "", proxyPassword = "", tunnelConfigId = null,
+            proxyUser = "", proxyPassword = "",
         )
         assertEquals("10.0.0.1", socks.proxyHost)
         assertEquals(9050, socks.proxyPort)
 
         val http = profile().withRoutingSelection(
             proxyType = "HTTP", proxyHost = "http://proxy.lan", proxyPort = "",
-            proxyUser = "", proxyPassword = "", tunnelConfigId = null,
+            proxyUser = "", proxyPassword = "",
         )
         assertEquals("proxy.lan", http.proxyHost)
         assertEquals(8080, http.proxyPort)

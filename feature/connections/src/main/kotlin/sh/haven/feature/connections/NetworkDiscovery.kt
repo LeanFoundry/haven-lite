@@ -18,13 +18,10 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import java.util.concurrent.atomic.AtomicInteger
-import org.json.JSONObject
-import java.net.HttpURLConnection
 import java.net.Inet4Address
 import java.net.InetSocketAddress
 import java.net.Proxy
 import java.net.Socket
-import java.net.URL
 import sh.haven.core.redact.LogRedact
 
 private const val TAG = "NetworkDiscovery"
@@ -33,7 +30,7 @@ data class DiscoveredHost(
     val address: String,
     val hostname: String?,
     val port: Int = 22,
-    val source: String, // "mDNS", "scan", "jump", "tailscale", or "localhost"
+    val source: String, // "mDNS", "scan", "jump", or "localhost"
 )
 
 /**
@@ -49,20 +46,10 @@ class NetworkDiscovery(private val context: Context) {
     private val _smbHosts = MutableStateFlow<List<DiscoveredHost>>(emptyList())
     val smbHosts: StateFlow<List<DiscoveredHost>> = _smbHosts.asStateFlow()
 
-    /**
-     * Master switch for the Tailscale LocalAPI probe (#654). Set from the
-     * user preference by ConnectionsViewModel; when false, discoverTailscale
-     * returns before touching 100.100.100.100 and any previously discovered
-     * peers are dropped.
-     */
-    @Volatile
-    var tailscaleDiscoveryEnabled: Boolean = true
-
     private var nsdManager: NsdManager? = null
     private var discoveryListener: NsdManager.DiscoveryListener? = null
     private val mdnsHosts = mutableSetOf<DiscoveredHost>()
     private val arpHosts = mutableSetOf<DiscoveredHost>()
-    private val tailscaleHosts = mutableSetOf<DiscoveredHost>()
     private val smbScanHosts = mutableSetOf<DiscoveredHost>()
     private val jumpHosts = mutableSetOf<DiscoveredHost>()
 
@@ -75,97 +62,9 @@ class NetworkDiscovery(private val context: Context) {
         mdnsHosts.clear()
         arpHosts.clear()
         synchronized(jumpHosts) { jumpHosts.clear() }
-        tailscaleHosts.clear()
         smbScanHosts.clear()
         _hosts.value = emptyList()
         _smbHosts.value = emptyList()
-    }
-
-    private fun isTailscaleAppInstalled(): Boolean {
-        return try {
-            context.packageManager.getPackageInfo("com.tailscale.ipn", 0)
-            true
-        } catch (_: Exception) {
-            false
-        }
-    }
-
-    /**
-     * Discover Tailscale peers via the local API (100.100.100.100).
-     * Silently returns if Tailscale is not running. The probe is skipped
-     * entirely when the official Tailscale app is not installed: the
-     * quad-100 LocalAPI only exists on the app's own TUN interface, so
-     * without it the attempt is a doomed connect that firewalls see
-     * (#654).
-     */
-    suspend fun discoverTailscale() {
-        withContext(Dispatchers.IO) {
-            if (!tailscaleDiscoveryEnabled) {
-                // User turned the probe off (#654): drop any peers a previous
-                // probe found so the list reflects the switch immediately.
-                val had = synchronized(tailscaleHosts) { tailscaleHosts.isNotEmpty() }
-                if (had) {
-                    synchronized(tailscaleHosts) { tailscaleHosts.clear() }
-                    mergeAndEmit()
-                }
-                return@withContext
-            }
-            if (!isTailscaleAppInstalled()) {
-                return@withContext
-            }
-            try {
-                val url = URL("http://100.100.100.100/localapi/v0/status")
-                val conn = url.openConnection() as HttpURLConnection
-                conn.connectTimeout = 2_000
-                conn.readTimeout = 5_000
-                conn.requestMethod = "GET"
-
-                if (conn.responseCode != 200) {
-                    conn.disconnect()
-                    return@withContext
-                }
-
-                val body = conn.inputStream.bufferedReader().readText()
-                conn.disconnect()
-
-                val json = JSONObject(body)
-                val peers = json.optJSONObject("Peer") ?: return@withContext
-
-                val discovered = mutableListOf<DiscoveredHost>()
-                for (key in peers.keys()) {
-                    val peer = peers.getJSONObject(key)
-                    if (!peer.optBoolean("Online", false)) continue
-
-                    val hostname = peer.optString("HostName", "").ifEmpty { null }
-                    val ips = peer.optJSONArray("TailscaleIPs")
-                    if (ips == null || ips.length() == 0) continue
-
-                    // Prefer IPv4 tailscale address
-                    val ip = (0 until ips.length())
-                        .map { ips.getString(it) }
-                        .firstOrNull { !it.contains(":") }
-                        ?: ips.getString(0)
-
-                    discovered.add(DiscoveredHost(
-                        address = ip,
-                        hostname = hostname,
-                        port = 22,
-                        source = "tailscale",
-                    ))
-                }
-
-                if (discovered.isNotEmpty()) {
-                    Log.d(TAG, "Tailscale: found ${discovered.size} online peers")
-                    synchronized(tailscaleHosts) {
-                        tailscaleHosts.clear()
-                        tailscaleHosts.addAll(discovered)
-                    }
-                    mergeAndEmit()
-                }
-            } catch (_: Exception) {
-                // Tailscale not running or API not accessible — silently ignore
-            }
-        }
     }
 
     /**
@@ -416,11 +315,11 @@ class NetworkDiscovery(private val context: Context) {
         // adds from 16 concurrent probes, and iterating a LinkedHashSet
         // mid-insert throws rather than merely reading stale data.
         val jumpSnapshot = synchronized(jumpHosts) { jumpHosts.toList() }
-        val all = (mdnsHosts + arpHosts + tailscaleHosts + jumpSnapshot)
+        val all = (mdnsHosts + arpHosts + jumpSnapshot)
             .distinctBy { it.address }
             .sortedWith(compareBy(
                 { it.port != 22 },                                    // port 22 first
-                { it.source != "tailscale" && it.source != "mDNS" }, // tailscale/mDNS before scan
+                { it.source != "mDNS" },                              // mDNS before scan
                 { it.hostname == null },                              // named hosts before bare IPs
                 { it.address },
             ))

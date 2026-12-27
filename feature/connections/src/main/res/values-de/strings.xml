@@ -134,7 +134,6 @@
     <string name="connections_field_color_scheme">Farbschema des Terminals</string>
     <string name="connections_color_scheme_inherit">Standard verwenden (globale Einstellung)</string>
 
-    <string name="connections_tunnel_dropdown_label">Tunnel: %1$s</string>
     <string name="connections_session_default_with">Default (%1$s)</string>
     <string name="connections_discovered_count">Discovered (%1$d)</string>
     <string name="connections_discovered_count_filtered">Gefunden (%1$d von %2$d)</string>
@@ -237,7 +236,6 @@
     <string name="connections_toggle_request_pty">Terminal anfordern (PTY)</string>
     <string name="connections_helper_post_login">Wird nach der Anmeldung gesendet.</string>
     <string name="connections_dropdown_none_direct">Keine (direkt)</string>
-    <string name="connections_dropdown_cloudflare_tunnel">Cloudflare Tunnel</string>
     <string name="connections_dropdown_default_none">Standard (Keine)</string>
     <string name="connections_dropdown_none">Keine</string>
     <string name="connections_section_file_transport">Dateiübertragung</string>
@@ -323,8 +321,6 @@
     <string name="connections_helper_rdp_kerberos">Über Kerberos innerhalb von NLA (SPNEGO) authentifizieren. Hostnamen (FQDN) statt einer IP-Adresse verwenden.</string>
     <string name="connections_field_rdp_kdc_optional">KDC-Server (optional)</string>
     <string name="connections_helper_rdp_kdc">Leer lassen für automatische Erkennung über _kerberos._tcp.&lt;realm&gt; DNS SRV. Zum Überschreiben host, host:port oder tcp://host:88 angeben.</string>
-    <string name="connections_action_manage_tunnels">Tunnel verwalten…</string>
-    <string name="connections_helper_cloudflare_routing">Routing über einen Cloudflare-Tunnel-Connector. Der Host oben wird als Tunnel-Hostname verwendet; der Port ist nicht relevant (der Connector bestimmt das Upstream-SSH-Ziel).</string>
     <string name="connections_vnc_depth_24">24-Bit-Farbe (beste Qualität)</string>
     <string name="connections_vnc_depth_16">16-Bit-Farbe (schneller)</string>
     <string name="connections_vnc_depth_8">256 Farben (geringste Bandbreite)</string>
@@ -506,8 +502,6 @@
     <string name="connections_helper_persist_rediscovered_host">Aktualisiert das Profil, wenn ein lokaler Rechner denselben SSH-Hostschlüssel unter einer neuen IPv4-Adresse präsentiert. Deaktivieren, um die wiederentdeckte Adresse nur für diese Sitzung zu nutzen und den konfigurierten Host (z. B. eine WireGuard-IP) beizubehalten.</string>
     <string name="connections_toggle_legacy_host_key_fallback">Mit altem ssh-rsa-Hostschlüssel erneut versuchen</string>
     <string name="connections_helper_legacy_host_key_fallback">Wenn ein Server nur den alten SHA-1-Hostschlüssel ssh-rsa anbietet, wird die Verbindung einmal mit angehängtem Algorithmus wiederholt. Moderne Algorithmen werden weiterhin zuerst versucht, Server mit Unterstützung dafür sind also nicht betroffen. Ausschalten, um stattdessen zu scheitern, anstatt den Handshake zu schwächen.</string>
-    <string name="connections_toggle_netbird_ssh_jwt">NetBird-SSH-Anmeldung (JWT)</string>
-    <string name="connections_helper_netbird_ssh_jwt">Für NetBird-SSH-Server, die eine Anmeldung erfordern: Authentifizieren Sie sich mit Ihrer NetBird-Identität im Browser und verwenden Sie das resultierende Token als SSH-Passwort. Gilt nur, wenn diese Verbindung einen NetBird-Tunnel nutzt.</string>
     <string name="connections_field_saved_password">Gespeichertes Passwort (SSH / sudo)</string>
     <string name="connections_helper_saved_password">Optional. Im Android Keystore verschlüsselt und für SSH-Passwortanmeldung sowie biometrisch geschütztes Ausfüllen von sudo im Terminal verwendet.</string>
     <string name="connections_auth_banner_title">SSH-Authentifizierung</string>
@@ -591,6 +585,5 @@
     <string name="connections_auth_delete_title">Gesperrte Verbindung löschen</string>
     <string name="connections_auth_subtitle">Authentifizieren, um %1$s zu ändern</string>
     <string name="connections_delete_locked_hint">Löschen (gesperrt)</string>
-    <string name="connections_pf_via_tls_tunnel">über TLS-Tunnel</string>
-    <string name="connections_pf_tls_raw_note">Leitet direkt an das feste Backend des entfernten stunnel-Servers weiter (RAW_TCP-Modus).</string>
+    <string name="connections_error_tls_removed">TLS-Verbindungen werden nicht mehr unterstützt.</string>
 </resources>

@@ -134,7 +134,6 @@
     <string name="connections_field_color_scheme">ターミナルの配色</string>
     <string name="connections_color_scheme_inherit">既定を使う (全体設定)</string>
 
-    <string name="connections_tunnel_dropdown_label">トンネル: %1$s</string>
     <string name="connections_session_default_with">既定 (%1$s)</string>
     <string name="connections_discovered_count">検出済み (%1$d)</string>
     <string name="connections_discovered_count_filtered">検出済み (%2$d 件中 %1$d 件)</string>
@@ -237,7 +236,6 @@
     <string name="connections_toggle_request_pty">端末を要求（PTY）</string>
     <string name="connections_helper_post_login">ログイン後に送信されます。</string>
     <string name="connections_dropdown_none_direct">なし（直接）</string>
-    <string name="connections_dropdown_cloudflare_tunnel">Cloudflare Tunnel</string>
     <string name="connections_dropdown_default_none">既定（なし）</string>
     <string name="connections_dropdown_none">なし</string>
     <string name="connections_section_file_transport">ファイル転送</string>
@@ -323,8 +321,6 @@
     <string name="connections_helper_rdp_kerberos">NLA (SPNEGO) 内で Kerberos 認証を行います。IP アドレスではなくサーバーのホスト名 (FQDN) を指定してください。</string>
     <string name="connections_field_rdp_kdc_optional">KDC サーバー (任意)</string>
     <string name="connections_helper_rdp_kdc">空欄にすると _kerberos._tcp.&lt;realm&gt; の DNS SRV で自動検出します。手動指定する場合は host、host:port、または tcp://host:88 を入力してください。</string>
-    <string name="connections_action_manage_tunnels">トンネルを管理…</string>
-    <string name="connections_helper_cloudflare_routing">Cloudflare Tunnelコネクタ経由のルーティング。上記のホストがトンネルのホスト名として使用されます。ポートは適用されません（コネクタがアップストリームのSSHターゲットを決定します）。</string>
     <string name="connections_vnc_depth_24">24ビットカラー（最高品質）</string>
     <string name="connections_vnc_depth_16">16ビットカラー（高速）</string>
     <string name="connections_vnc_depth_8">256色（最小帯域幅）</string>
@@ -506,8 +502,6 @@
     <string name="connections_helper_persist_rediscovered_host">ローカルマシンが新しい IPv4 アドレスで同じ SSH ホスト鍵を提示したときにプロファイルを更新します。オフにすると、そのセッションのみ再検出されたアドレスで接続し、設定済みのホスト（WireGuard IP など）を保持します。</string>
     <string name="connections_toggle_legacy_host_key_fallback">旧式の ssh-rsa ホストキーで再試行</string>
     <string name="connections_helper_legacy_host_key_fallback">サーバーが旧式の SHA-1 ssh-rsa ホストキーのみを提供している場合、そのアルゴリズムを追加して接続を一度だけ再試行します。モダンなアルゴリズムが引き続き優先されるため、それらに対応したサーバーには影響しません。ハンドシェイクを弱める代わりに失敗させたい場合はオフにしてください。</string>
-    <string name="connections_toggle_netbird_ssh_jwt">NetBird SSH サインイン (JWT)</string>
-    <string name="connections_helper_netbird_ssh_jwt">サインインが必要な NetBird SSH サーバー向け：ブラウザで NetBird の ID で認証し、取得したトークンを SSH パスワードとして使用します。この接続が NetBird トンネルを使う場合のみ適用されます。</string>
     <string name="connections_field_saved_password">保存されたパスワード (SSH / sudo)</string>
     <string name="connections_helper_saved_password">任意。Android Keystore で暗号化され、SSH パスワードログインおよびターミナルでの生体認証付き sudo 自動入力に使用されます。</string>
     <string name="connections_auth_banner_title">SSH 認証</string>
@@ -591,6 +585,5 @@
     <string name="connections_auth_delete_title">ロックされた接続を削除</string>
     <string name="connections_auth_subtitle">%1$s を変更するには認証してください</string>
     <string name="connections_delete_locked_hint">削除（ロック中）</string>
-    <string name="connections_pf_via_tls_tunnel">TLS トンネル経由</string>
-    <string name="connections_pf_tls_raw_note">リモート stunnel サーバーに設定された固定バックエンドへ直接転送します（RAW_TCP モード）。</string>
+    <string name="connections_error_tls_removed">TLS 接続はサポートされなくなりました。</string>
 </resources>

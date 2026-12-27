@@ -108,7 +108,6 @@ class UserPreferencesRepository @Inject constructor(
     // Legacy master toggle (#160), now superseded by per-tab [tabVisibilityKey].
     // Kept only for a read-time migration fallback; never written.
     private val alwaysShowAllTabsKey = booleanPreferencesKey("always_show_all_tabs")
-    private val tailscaleDiscoveryEnabledKey = booleanPreferencesKey("tailscale_discovery_enabled")
     private val remoteClipboardToLocalKey = booleanPreferencesKey("remote_clipboard_to_local")
     private val verboseLoggingEnabledKey = booleanPreferencesKey("verbose_logging_enabled")
     private val mouseInputEnabledKey = booleanPreferencesKey("mouse_input_enabled")
@@ -551,19 +550,6 @@ class UserPreferencesRepository @Inject constructor(
      */
     private fun screenRoutesForcedVisibleByLegacy(): List<String> =
         listOf("terminal", "desktop", "keys", "sftp")
-
-    /**
-     * Gate for Tailscale peer discovery (#654). On by default; off stops the
-     * quad-100 LocalAPI probe from reading the peer list at all, independent
-     * of whether the Tailscale app is installed.
-     */
-    val tailscaleDiscoveryEnabled: Flow<Boolean> = dataStore.data.map { prefs ->
-        prefs[tailscaleDiscoveryEnabledKey] ?: true
-    }
-
-    suspend fun setTailscaleDiscoveryEnabled(enabled: Boolean) {
-        dataStore.edit { prefs -> prefs[tailscaleDiscoveryEnabledKey] = enabled }
-    }
 
     /**
      * Whether a remote desktop's clipboard is pushed to the device clipboard.

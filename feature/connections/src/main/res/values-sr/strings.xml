@@ -112,7 +112,6 @@
     <string name="connections_helper_session_command">Замењује команду за покретање менаџера сесија само за ову везу. {name} постаје име сесије. Користите када уграђена tmux/screen команда не може да се изврши, нпр. Windows домаћин: wsl -e sh -c \"tmux new-session -A -s {name}\". Ако је празно, користи се глобално подешавање.</string>
     <string name="connections_toggle_request_pty">Терминал захтева (PTY)</string>
     <string name="connections_dropdown_none_direct">Ништа (директно)</string>
-    <string name="connections_dropdown_cloudflare_tunnel">Cloudflare тунел</string>
     <string name="connections_dropdown_default_none">Подразумевано (Ништа)</string>
     <string name="connections_dropdown_none">Ништа</string>
     <string name="connections_section_usb_forward">Прослеђивање USB уређаја</string>
@@ -197,7 +196,6 @@
     <string name="connections_field_background_opacity">Преиначи непрозирност позадине</string>
     <string name="connections_helper_background_opacity">Испод 100% терминал постаје провидан и за овај профил се испод текста приказује тапет уређаја. Искључено = користи се глобално подешавање.</string>
     <string name="connections_background_opacity_value">Непрозирност: %1$d%%</string>
-    <string name="connections_tunnel_dropdown_label">Тунел: %1$s</string>
     <string name="connections_session_default_with">Подразумевано (%1$s)</string>
     <string name="connections_discovered_count">Откривено (%1$d)</string>
     <string name="connections_discovered_count_filtered">Откривено (%1$d од %2$d)</string>
@@ -372,8 +370,6 @@
     <string name="connections_helper_rdp_kerberos">Аутентификација путем Kerberos-а унутар NLA (SPNEGO). Користите име хоста (FQDN) сервера, а не IP адресу.</string>
     <string name="connections_field_rdp_kdc_optional">KDC сервер (опционо)</string>
     <string name="connections_helper_rdp_kdc">Оставите празно за откривање путем _kerberos._tcp.&lt;realm&gt; DNS SRV. Унесите host, host:port или tcp://host:88 за ручни унос.</string>
-    <string name="connections_action_manage_tunnels">Управљање тунелима…</string>
-    <string name="connections_helper_cloudflare_routing">Рутира се кроз Cloudflare Tunnel конектор. Хост изнад се користи као име хоста тунела; порт се не примењује (конектор одлучује о узводном SSH циљу).</string>
     <string name="connections_vnc_depth_24">24-битна боја (најбољи квалитет)</string>
     <string name="connections_vnc_depth_16">16-битна боја (брже)</string>
     <string name="connections_vnc_depth_8">256 боја (најмањи пропусни опсег)</string>
@@ -449,8 +445,6 @@
     <string name="connections_helper_persist_rediscovered_host">Ажурира профил када локални рачунар понуди исти SSH кључ домаћина на новој IPv4 адреси. Искључите да бисте се повезали преко откривене адресе само за ту сесију и задржали подешени домаћин (нпр. WireGuard IP).</string>
     <string name="connections_toggle_legacy_host_key_fallback">Понови покушај са старим ssh-rsa кључем домаћина</string>
     <string name="connections_helper_legacy_host_key_fallback">Када сервер нуди само стари SHA-1 ssh-rsa кључ домаћина, веза се поново покушава једном са додатим тим алгоритмом. Модерни алгоритми се и даље покушавају први, тако да сервери који их подржавају нису погођени. Искључите да бисте добили грешку уместо да ослабите руковање.</string>
-    <string name="connections_toggle_netbird_ssh_jwt">NetBird SSH пријава (JWT)</string>
-    <string name="connections_helper_netbird_ssh_jwt">За NetBird SSH сервере који захтевају пријаву: аутентификујте се својим NetBird идентитетом у прегледачу и користите добијени токен као SSH лозинку. Примењује се само када ова веза користи NetBird тунел.</string>
     <string name="connections_auth_banner_title">SSH аутентификација</string>
     <string name="connections_auth_banner_open_link">Отвори везу</string>
     <string name="connections_field_keyboard_layout">Распоред тастатуре</string>
@@ -537,7 +531,6 @@
     <string name="connections_auth_delete_title">Обриши закључану везу</string>
     <string name="connections_auth_subtitle">Потврдите идентитет да измените %1$s</string>
     <string name="connections_delete_locked_hint">Обриши (закључано)</string>
-    <string name="connections_pf_via_tls_tunnel">преко TLS тунела</string>
-    <string name="connections_pf_tls_raw_note">Прослеђује директно на фиксни бекенд подешен на удаљеном stunnel серверу (RAW_TCP режим).</string>
+    <string name="connections_error_tls_removed">TLS везе више нису подржане.</string>
 </resources>
 

@@ -95,13 +95,6 @@ object ForegroundSessionParticipantModule {
         override fun disconnectAll() = m.disconnectAll()
     }
 
-    @Provides @IntoSet
-    fun tls(m: sh.haven.core.tunnel.StunnelProfileSessionManager): ForegroundSessionParticipant = object : ForegroundSessionParticipant {
-        override val activeSessions get() = m.activeSessions.map { SessionInfo(it.profileId, it.label) }
-        override val changes get() = m.sessions.map { }
-        override fun disconnectAll() = m.disconnectAll()
-    }
-
     /**
      * A telnet session is a live socket the user is typing into, so it keeps the
      * service up like the serial transports do. The server owns the PTY; there is

@@ -98,9 +98,6 @@ import sh.haven.core.rclone.RCLONE_PROVIDERS
 import sh.haven.core.knock.KnockSequence
 import sh.haven.core.spa.SpaConfig
 import sh.haven.core.ssh.LegacyHostKeyFallback
-import sh.haven.feature.tunnel.CloudflareAccessLoginContract
-import sh.haven.feature.tunnel.CloudflareInlineFields
-import sh.haven.feature.tunnel.TunnelViewModel
 
 /** Profile group colors — matches PROFILE_COLORS in ConnectionsScreen. */
 private val EDIT_DIALOG_COLORS = listOf(
@@ -141,25 +138,8 @@ fun ConnectionEditDialog(
     identities: List<sh.haven.core.data.db.entities.SshIdentity> = emptyList(),
     sshKeys: List<sh.haven.core.data.db.entities.SshKey> = emptyList(),
     totpSecrets: List<sh.haven.core.data.db.entities.TotpSecret> = emptyList(),
-    tunnelConfigs: List<sh.haven.core.data.db.entities.TunnelConfig> = emptyList(),
     /** Attached phone USB devices `(vidPid, label)` for the SSH USB-forward picker. */
     usbDevices: List<Pair<String, String>> = emptyList(),
-    /**
-     * The Cloudflare Tunnel transport row owned by [existing], if any
-     * (GH #154). When non-null, the SSH profile editor renders inline CF
-     * fields pre-populated from the decrypted blob; when null, the user
-     * can opt in by picking "Cloudflare Tunnel" in the route-through
-     * dropdown.
-     */
-    embeddedCloudflareTunnel: sh.haven.core.data.db.entities.TunnelConfig? = null,
-    /**
-     * Opens the Tunnels screen. When the preselect is non-null, the
-     * destination should auto-open its Add dialog with that type
-     * pre-selected. Used by the Route-through dropdown's quick-add
-     * affordances; "Manage tunnels…" passes null. CLOUDFLARE_ACCESS is
-     * never passed any more — that route lives inline on the profile.
-     */
-    onManageTunnels: ((preselect: sh.haven.core.data.db.entities.TunnelConfigType?) -> Unit)? = null,
     globalSessionManagerLabel: String = "None",
     defaultAddressFamily: String = "AUTO",
     subnetScanning: Boolean = false,
@@ -188,25 +168,13 @@ fun ConnectionEditDialog(
      *  When null the "Test SPA" button is hidden. */
     onTestSpa: (suspend (host: String, config: SpaConfig) -> Pair<Boolean, String>)? = null,
     onDismiss: () -> Unit,
-    /**
-     * Save callback. The second argument carries inline Cloudflare Tunnel
-     * transport state (GH #154); non-null means "save the profile and
-     * upsert a hidden tunnel row owned by it", null means "save the
-     * profile and drop any embedded tunnel previously owned by it".
-     * Wired via [ConnectionsViewModel.saveProfileWithEmbeddedCloudflareTunnel].
-     */
-    onSave: (
-        ConnectionProfile,
-        EmbeddedCloudflareTunnelInput?,
-        sh.haven.core.tunnel.StunnelConfigBlob?,
-    ) -> Unit,
+    onSave: (ConnectionProfile) -> Unit,
     /**
      * "Connect without saving" (#751): when non-null, a new-connection dialog
      * gains a second action that dials the form's profile as a one-off
      * ([ConnectionProfile.ephemeral]) instead of writing it. The screen wires
      * this only for the add/prefill call site — editing an existing profile
-     * keeps its Save semantics. The Cloudflare-tunnel options are
-     * save-only and are not carried by a quick connect.
+     * keeps its Save semantics.
      */
     onQuickConnect: ((ConnectionProfile) -> Unit)? = null,
 ) {
@@ -367,100 +335,7 @@ fun ConnectionEditDialog(
     }
     var totpConfirmBeforeSend by rememberSaveable { mutableStateOf(existing?.totpConfirmBeforeSend ?: false) }
     var ignoreSavedKeys by rememberSaveable { mutableStateOf(existing?.ignoreSavedKeys ?: false) }
-    var tunnelConfigId by rememberSaveable { mutableStateOf(existing?.tunnelConfigId) }
 
-    // Cloudflare Tunnel transport (GH #154). When `useCloudflareTunnel`
-    // is true the SSH profile uses an embedded `TunnelConfig` whose
-    // `ownerProfileId` matches this profile. The hostname mirrors the
-    // SSH `host` field, so the inline form skips a duplicate hostname
-    // input. Initial state comes from the decoded embedded blob (if any);
-    // otherwise the user opts in by picking "Cloudflare Tunnel" in the
-    // route-through dropdown.
-    val initialCfBlob = remember(embeddedCloudflareTunnel?.id) {
-        embeddedCloudflareTunnel
-            ?.takeIf { it.type == sh.haven.core.data.db.entities.TunnelConfigType.CLOUDFLARE_ACCESS.name }
-            ?.configText
-            ?.let {
-                runCatching { sh.haven.core.tunnel.CloudflareAccessConfigBlob.parse(it) }.getOrNull()
-            }
-    }
-    val initialStunnelBlob = remember(embeddedCloudflareTunnel?.id) {
-        embeddedCloudflareTunnel
-            ?.takeIf { it.type == sh.haven.core.data.db.entities.TunnelConfigType.STUNNEL.name }
-            ?.configText
-            ?.let {
-                runCatching { sh.haven.core.tunnel.StunnelConfigBlob.parse(it) }.getOrNull()
-            }
-    }
-    var stunnelForm by remember(existing?.id) {
-        mutableStateOf(
-            if (initialStunnelBlob != null) {
-                sh.haven.feature.tunnel.StunnelForm.from(initialStunnelBlob)
-            } else if (seed?.isTls == true && seed.host.isNotBlank()) {
-                sh.haven.feature.tunnel.StunnelForm(
-                    server = "${seed.host}:${if (seed.port > 0) seed.port else 443}",
-                )
-            } else {
-                sh.haven.feature.tunnel.StunnelForm()
-            },
-        )
-    }
-    var stunnelStateRestored by remember(existing?.id) { mutableStateOf(initialStunnelBlob != null) }
-    LaunchedEffect(initialStunnelBlob) {
-        val blob = initialStunnelBlob ?: return@LaunchedEffect
-        if (stunnelStateRestored) return@LaunchedEffect
-        stunnelStateRestored = true
-        stunnelForm = sh.haven.feature.tunnel.StunnelForm.from(blob)
-    }
-    val dialogCtxForStunnel = LocalContext.current
-    val stunnelCaFileLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocument(),
-    ) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        runCatching {
-            val text = dialogCtxForStunnel.contentResolver.openInputStream(uri)?.use {
-                it.readBytes().toString(Charsets.UTF_8)
-            } ?: return@rememberLauncherForActivityResult
-            stunnelForm = stunnelForm.copy(caPem = text)
-        }
-    }
-    var useCloudflareTunnel by rememberSaveable {
-        mutableStateOf(initialCfBlob != null)
-    }
-    var cfTeamDomain by rememberSaveable { mutableStateOf(initialCfBlob?.teamDomain ?: "") }
-    var cfJwt by rememberSaveable { mutableStateOf(initialCfBlob?.jwt ?: "") }
-    var cfExpiresAt by rememberSaveable { mutableStateOf(initialCfBlob?.jwtExpiresAt ?: 0L) }
-    var cfJumpDestination by rememberSaveable { mutableStateOf(initialCfBlob?.jumpDestination ?: "") }
-    var cfAdvancedOpen by rememberSaveable {
-        mutableStateOf(
-            initialCfBlob != null && (
-                initialCfBlob.teamDomain.isNotBlank() ||
-                    initialCfBlob.jwt.isNotBlank() ||
-                    initialCfBlob.jumpDestination.isNotBlank()
-            ),
-        )
-    }
-    // The embedded blob loads asynchronously after the dialog composes
-    // (ConnectionsScreen's produceState), and the rememberSaveable
-    // initialisers above never re-run when it arrives — opening Edit on a
-    // saved Cloudflare profile would show non-Cloudflare defaults, and
-    // saving would then wipe the embedded tunnel (#643). Apply the blob's
-    // values on first non-null load. In the ms race where the user already
-    // typed into a field before the load landed, the saved values win.
-    var cfStateRestored by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(initialCfBlob) {
-        val blob = initialCfBlob ?: return@LaunchedEffect
-        if (cfStateRestored) return@LaunchedEffect
-        cfStateRestored = true
-        useCloudflareTunnel = true
-        cfTeamDomain = blob.teamDomain
-        cfJwt = blob.jwt
-        cfExpiresAt = blob.jwtExpiresAt
-        cfJumpDestination = blob.jumpDestination
-        cfAdvancedOpen = blob.teamDomain.isNotBlank() ||
-            blob.jwt.isNotBlank() ||
-            blob.jumpDestination.isNotBlank()
-    }
     var sshOptions by rememberSaveable { mutableStateOf(existing?.sshOptions ?: "") }
     var moshServerCommand by rememberSaveable { mutableStateOf(existing?.moshServerCommand ?: "") }
     var postLoginCommand by rememberSaveable { mutableStateOf(existing?.postLoginCommand ?: "") }
@@ -574,15 +449,8 @@ fun ConnectionEditDialog(
         // while VNC/RDP/SMB keep them as their own sections below.
         val routingBody: @Composable () -> Unit = {
                     var proxyExpanded by remember { mutableStateOf(false) }
-                    val selectedTunnel = tunnelConfigs.firstOrNull { it.id == tunnelConfigId }
                     val noneDirectLabel = stringResource(R.string.connections_dropdown_none_direct)
-                    val tunnelDropdownLabel = selectedTunnel?.let {
-                        stringResource(R.string.connections_tunnel_dropdown_label, it.label)
-                    }
-                    val cfTunnelLabel = stringResource(R.string.connections_dropdown_cloudflare_tunnel)
                     val selectedLabel = when {
-                        useCloudflareTunnel -> cfTunnelLabel
-                        tunnelDropdownLabel != null -> tunnelDropdownLabel
                         proxyType != null -> proxyType!!
                         else -> noneDirectLabel
                     }
@@ -609,35 +477,14 @@ fun ConnectionEditDialog(
                                 onClick = {
                                     proxyType = null
                                     proxyHost = ""
-                                    tunnelConfigId = null
-                                    useCloudflareTunnel = false
                                     proxyExpanded = false
                                 },
                             )
-                            // Cloudflare Tunnel transport (GH #154) — the SSH
-                            // profile owns a hidden TunnelConfig row, so only
-                            // SSH-family profiles can opt in here. The form
-                            // below shares the SSH `host` field as the
-                            // tunnel hostname rather than duplicating it.
-                            if (connectionType == "SSH") {
-                                DropdownMenuItem(
-                                    text = { Text(cfTunnelLabel) },
-                                    onClick = {
-                                        useCloudflareTunnel = true
-                                        proxyType = null
-                                        proxyHost = ""
-                                        tunnelConfigId = null
-                                        proxyExpanded = false
-                                    },
-                                )
-                            }
                             listOf("SOCKS5", "SOCKS4", "HTTP").forEach { kind ->
                                 DropdownMenuItem(
                                     text = { Text(kind) },
                                     onClick = {
                                         proxyType = kind
-                                        tunnelConfigId = null
-                                        useCloudflareTunnel = false
                                         if (kind == "HTTP" && proxyPort == "1080") {
                                             proxyPort = "8080"
                                         } else if (kind != "HTTP" && proxyPort == "8080") {
@@ -647,188 +494,7 @@ fun ConnectionEditDialog(
                                     },
                                 )
                             }
-                            if (tunnelConfigs.isNotEmpty()) {
-                                HorizontalDivider()
-                                tunnelConfigs.forEach { tunnel ->
-                                    DropdownMenuItem(
-                                        text = {
-                                            Column {
-                                                Text(stringResource(R.string.connections_tunnel_dropdown_label, tunnel.label))
-                                                Text(
-                                                    runCatching {
-                                                        friendlyTunnelTypeLabel(
-                                                            sh.haven.core.data.db.entities.TunnelConfigType.fromStorage(tunnel.type),
-                                                        )
-                                                    }.getOrDefault(tunnel.type),
-                                                    style = MaterialTheme.typography.bodySmall,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                )
-                                            }
-                                        },
-                                        onClick = {
-                                            tunnelConfigId = tunnel.id
-                                            proxyType = null
-                                            proxyHost = ""
-                                            useCloudflareTunnel = false
-                                            proxyExpanded = false
-                                        },
-                                    )
-                                }
-                            }
-                            if (onManageTunnels != null) {
-                                // Quick-add for the standalone backends with
-                                // usable add paths, plus a manage-everything
-                                // link. Cloudflare Tunnel used to live here
-                                // too but is now an inline transport on the
-                                // SSH profile itself (GH #154) — picking it
-                                // from the route-through list above is the
-                                // new path. Tailscale's add path is disabled
-                                // in the Tunnels screen pending the tsnet
-                                // bridge; NetBird and WireGuard are live.
-                                HorizontalDivider()
-                                DropdownMenuItem(
-                                    text = {
-                                        Text(
-                                            "+ New WireGuard tunnel",
-                                            color = MaterialTheme.colorScheme.primary,
-                                        )
-                                    },
-                                    onClick = {
-                                        proxyExpanded = false
-                                        onManageTunnels(sh.haven.core.data.db.entities.TunnelConfigType.WIREGUARD)
-                                    },
-                                )
-                                DropdownMenuItem(
-                                    text = {
-                                        Text(
-                                            "+ New NetBird tunnel",
-                                            color = MaterialTheme.colorScheme.primary,
-                                        )
-                                    },
-                                    onClick = {
-                                        proxyExpanded = false
-                                        onManageTunnels(sh.haven.core.data.db.entities.TunnelConfigType.NETBIRD)
-                                    },
-                                )
-                                DropdownMenuItem(
-                                    text = {
-                                        Text(
-                                            "+ New OpenVPN tunnel",
-                                            color = MaterialTheme.colorScheme.primary,
-                                        )
-                                    },
-                                    onClick = {
-                                        proxyExpanded = false
-                                        onManageTunnels(sh.haven.core.data.db.entities.TunnelConfigType.OPENVPN)
-                                    },
-                                )
-                                DropdownMenuItem(
-                                    text = {
-                                        Text(
-                                            "+ New AnyConnect tunnel",
-                                            color = MaterialTheme.colorScheme.primary,
-                                        )
-                                    },
-                                    onClick = {
-                                        proxyExpanded = false
-                                        onManageTunnels(sh.haven.core.data.db.entities.TunnelConfigType.ANYCONNECT)
-                                    },
-                                )
-                                DropdownMenuItem(
-                                    text = {
-                                        Text(
-                                            "+ New stunnel (TLS) tunnel",
-                                            color = MaterialTheme.colorScheme.primary,
-                                        )
-                                    },
-                                    onClick = {
-                                        proxyExpanded = false
-                                        onManageTunnels(sh.haven.core.data.db.entities.TunnelConfigType.STUNNEL)
-                                    },
-                                )
-                                DropdownMenuItem(
-                                    text = {
-                                        Text(
-                                            stringResource(R.string.connections_action_manage_tunnels),
-                                            color = MaterialTheme.colorScheme.primary,
-                                        )
-                                    },
-                                    onClick = {
-                                        proxyExpanded = false
-                                        onManageTunnels(null)
-                                    },
-                                )
-                            }
                         }
-                    }
-
-                    // Inline Cloudflare Tunnel transport fields (GH #154).
-                    // Shown when the route-through dropdown picks
-                    // "Cloudflare Tunnel". The SSH `host` field above
-                    // doubles as the tunnel hostname; the form here only
-                    // adds the optional Access-auth bits, jump destination,
-                    // and a Test connection button. JWT capture happens
-                    // via the existing in-app WebView contract.
-                    if (useCloudflareTunnel && connectionType == "SSH") {
-                        Spacer(Modifier.height(8.dp))
-                        val tunnelViewModel: TunnelViewModel = hiltViewModel()
-                        val cfTestResult by tunnelViewModel.cfTestResult.collectAsState()
-                        val cfLoginLauncher = rememberLauncherForActivityResult(
-                            contract = CloudflareAccessLoginContract(),
-                        ) { result ->
-                            when (result) {
-                                is CloudflareAccessLoginContract.Result.Success -> {
-                                    cfJwt = result.jwt
-                                    cfExpiresAt = result.expiresAtSeconds
-                                }
-                                is CloudflareAccessLoginContract.Result.Failed,
-                                CloudflareAccessLoginContract.Result.Cancelled -> Unit
-                            }
-                        }
-                        Text(
-                            stringResource(R.string.connections_helper_cloudflare_routing),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        CloudflareInlineFields(
-                            hostname = host,
-                            // Hostname comes from the SSH `host` field —
-                            // changes there flow through automatically.
-                            onHostnameChange = { /* no-op; SSH host owns it */ },
-                            teamDomain = cfTeamDomain,
-                            onTeamDomainChange = { cfTeamDomain = it },
-                            jwt = cfJwt,
-                            jwtExpiresAt = cfExpiresAt,
-                            jumpDestination = cfJumpDestination,
-                            onJumpDestinationChange = { cfJumpDestination = it },
-                            onSignInClick = {
-                                val h = host.trim()
-                                if (h.isNotEmpty()) {
-                                    cfLoginLauncher.launch(
-                                        CloudflareAccessLoginContract.Input(
-                                            hostname = h,
-                                            teamDomain = cfTeamDomain.trim(),
-                                        ),
-                                    )
-                                }
-                            },
-                            advancedOpen = cfAdvancedOpen,
-                            onAdvancedToggle = { cfAdvancedOpen = !cfAdvancedOpen },
-                            onJwtPaste = { pasted, expiresAt ->
-                                cfJwt = pasted
-                                cfExpiresAt = expiresAt
-                            },
-                            testResult = cfTestResult,
-                            onTestClick = {
-                                tunnelViewModel.testCloudflareAccess(
-                                    host.trim(),
-                                    cfJwt.trim(),
-                                    cfJumpDestination.trim(),
-                                )
-                            },
-                            showHostname = false,
-                            showIntroBlurb = false,
-                        )
                     }
 
                     if (proxyType != null) {
@@ -1162,7 +828,6 @@ fun ConnectionEditDialog(
                     "MOSH" to "Mosh",
                     "ET" to "Eternal Terminal",
                     "TELNET" to "Telnet (plaintext)",
-                    "TLS" to "TLS (stunnel)",
                     "LOCAL" to "Local Shell",
                     "BTSERIAL" to "Bluetooth Serial",
                     "BLESERIAL" to "Bluetooth LE Serial",
@@ -1231,7 +896,6 @@ fun ConnectionEditDialog(
                                     val defaultPort = when (value) {
                                         "VNC" -> "5900"
                                         "GLKVM" -> "443"
-                                        "TLS" -> "443"
                                         "RDP" -> "3389"
                                         "SPICE" -> "5900"
                                         "SMB" -> "445"
@@ -1263,7 +927,6 @@ fun ConnectionEditDialog(
                                 "GLKVM" -> "My KVM"
                                 "SMB" -> "My File Share"
                                 "RCLONE" -> "My Google Drive"
-                                "TLS" -> "My TLS Tunnel"
                                 "TELNET" -> "My Telnet Device"
                                 "RETICULUM" -> "My Node"
                                 else -> "My Server"
@@ -2498,40 +2161,6 @@ fun ConnectionEditDialog(
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.width(120.dp),
                     )
-                } else if (connectionType == "TLS") {
-                    val tunnelVm: TunnelViewModel = hiltViewModel()
-                    val stunnelProbeState by tunnelVm.stunnelProbeState.collectAsState()
-                    val stunnelCarriers = remember(tunnelConfigs, existing?.tunnelConfigId, existing?.id) {
-                        tunnelConfigs.filter {
-                            it.id != existing?.tunnelConfigId &&
-                                it.ownerProfileId != existing?.id &&
-                                it.type != sh.haven.core.data.db.entities.TunnelConfigType.CLOUDFLARE_ACCESS.name &&
-                                it.type != sh.haven.core.data.db.entities.TunnelConfigType.STUNNEL.name
-                        }
-                    }
-                    ConnectionSection(stringResource(R.string.connections_section_connection))
-                    sh.haven.feature.tunnel.StunnelFields(
-                        form = stunnelForm,
-                        carrierTunnels = stunnelCarriers,
-                        probeState = stunnelProbeState,
-                        onLoadCaFile = { stunnelCaFileLauncher.launch(arrayOf("*/*")) },
-                        onProbe = { verifyTrust ->
-                            tunnelVm.probeStunnel(stunnelForm, verifyTrust) { fetchedPin ->
-                                stunnelForm = stunnelForm.copy(
-                                    trustMode = if (stunnelForm.trustMode == sh.haven.core.tunnel.StunnelTrustMode.SYSTEM_CA) {
-                                        sh.haven.core.tunnel.StunnelTrustMode.PINNED_CERT
-                                    } else {
-                                        stunnelForm.trustMode
-                                    },
-                                    pinnedSha256 = fetchedPin,
-                                )
-                            }
-                        },
-                        onChange = { stunnelForm = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        scrollable = false,
-                        showLocalPortField = false,
-                    )
                 } else if (connectionType == "SSH") {
                     CollapsibleSection(stringResource(R.string.connections_section_connection), secConnectionExpanded, { secConnectionExpanded = !secConnectionExpanded }) {
                     if (existing == null && onImportSshHosts != null) {
@@ -2734,20 +2363,14 @@ fun ConnectionEditDialog(
                             singleLine = true,
                             modifier = Modifier.weight(1f),
                         )
-                        // Port field hidden when this SSH profile routes via
-                        // a Cloudflare Tunnel transport (GH #154) — the CF
-                        // tunnel dial ignores port; the upstream SSH target
-                        // is decided server-side from the published route.
-                        if (!useCloudflareTunnel) {
-                            OutlinedTextField(
-                                value = port,
-                                onValueChange = { port = it.filter { c -> c.isDigit() } },
-                                label = { Text(stringResource(R.string.connections_field_port)) },
-                                singleLine = true,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                modifier = Modifier.width(80.dp),
-                            )
-                        }
+                        OutlinedTextField(
+                            value = port,
+                            onValueChange = { port = it.filter { c -> c.isDigit() } },
+                            label = { Text(stringResource(R.string.connections_field_port)) },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            modifier = Modifier.width(80.dp),
+                        )
                     }
 
                     // Jump host selector — exclude self to prevent circular references
@@ -3271,21 +2894,6 @@ fun ConnectionEditDialog(
                             sshOptions = sh.haven.core.ssh.SshCryptoPolicy.setRequirePqKexInOptions(sshOptions, enabled)
                         },
                         description = stringResource(R.string.connections_helper_require_pq_kex),
-                    )
-
-                    // NetBird SSH JWT auth (#875). Off by default: a NetBird SSH
-                    // server (disable-ssh-auth off) authenticates a JWT obtained
-                    // via OIDC sign-in as the SSH password. Stored as a
-                    // `HavenNetbirdSshJwt yes` directive in sshOptions — no schema
-                    // change. Only applies when the connection rides a NetBird tunnel.
-                    Spacer(Modifier.height(4.dp))
-                    BooleanToggleRow(
-                        label = stringResource(R.string.connections_toggle_netbird_ssh_jwt),
-                        checked = sh.haven.core.tunnel.NetbirdSshJwt.isEnabledFromOptionsText(sshOptions),
-                        onCheckedChange = { enabled ->
-                            sshOptions = sh.haven.core.tunnel.NetbirdSshJwt.setEnabledInOptions(sshOptions, enabled)
-                        },
-                        description = stringResource(R.string.connections_helper_netbird_ssh_jwt),
                     )
 
                     // Per-profile terminal colour scheme (#144). Null on the
@@ -3881,22 +3489,17 @@ fun ConnectionEditDialog(
                     ConnectionSection(stringResource(R.string.connections_section_routing))
                     routingBody()
                 }
-                if (connectionType in setOf("VNC", "RDP", "SPICE", "GLKVM", "SMB", "TLS")) {
+                if (connectionType in setOf("VNC", "RDP", "SPICE", "GLKVM", "SMB")) {
                     ConnectionSection(stringResource(R.string.connections_section_port_knock))
                     portKnockBody()
                     ConnectionSection(stringResource(R.string.connections_section_spa))
                     spaBody()
                 }
 
-                // Route through — shared picker for SOCKS / HTTP proxy and
-                // WireGuard / Tailscale tunnel. Was SSH-only until #149;
-                // VNC, RDP, and SMB now also honour profile.tunnelConfigId
-                // so the picker has to surface for them too. LOCAL has no
-                // network; RCLONE and Reticulum manage their own transport.
-                // Mutually exclusive at the UI layer: picking any tunnel
-                // clears proxy fields; picking any proxy clears
-                // tunnelConfigId. The connect path enforces tunnel >
-                // jump > proxy precedence.
+                // Route through — shared picker for SOCKS / HTTP proxy. Was
+                // SSH-only until #149; VNC, RDP, and SMB have it too. LOCAL
+                // has no network; RCLONE and Reticulum manage their own
+                // transport. The connect path enforces jump > proxy precedence.
 
             }
         },
@@ -3905,13 +3508,7 @@ fun ConnectionEditDialog(
                 portKnockSequence,
                 portKnockDelayMs.toIntOrNull() ?: KnockSequence.DEFAULT_DELAY_MS,
             ).isSuccess
-            val validatedStunnelBlob = if (connectionType == "TLS") {
-                stunnelForm.toValidatedBlob(existing?.tunnelConfigId).getOrNull()
-            } else {
-                null
-            }
-            val proxyOk = (connectionType == "SSH" && useCloudflareTunnel) ||
-                connectionType in setOf("LOCAL", "GUEST", "BTSERIAL", "BLESERIAL", "USBSERIAL", "RCLONE", "RETICULUM", "TLS", "TELNET") ||
+            val proxyOk = connectionType in setOf("LOCAL", "GUEST", "BTSERIAL", "BLESERIAL", "USBSERIAL", "RCLONE", "RETICULUM", "TELNET") ||
                 proxyComplete(proxyType, proxyHost)
             val canSave = knockOk && proxyOk && when (connectionType) {
                 "LOCAL" -> true // No host/auth needed
@@ -3929,7 +3526,7 @@ fun ConnectionEditDialog(
                 // other provider must have its remote written via Configure first (#295).
                 "RCLONE" -> rcloneProvider.isNotBlank() &&
                     (rcloneProvider in sh.haven.core.rclone.RCLONE_OAUTH_PROVIDERS || rcloneConfigured)
-                "TLS" -> validatedStunnelBlob != null
+                "TLS" -> false // Removed type: an old row opens but cannot be re-saved
                 "TELNET" -> host.isNotBlank() && (port.toIntOrNull() ?: 0) in 1..65535
                 else -> destinationHash.length == 32 && (localSideband || rnsHost.isNotBlank())
             }
@@ -4073,7 +3670,7 @@ fun ConnectionEditDialog(
                                 spaPort = spaPort.toIntOrNull()?.takeIf { it in 1..65535 }
                                     ?: SpaConfig.DEFAULT_SPA_PORT,
                             ).withRoutingSelection(
-                                proxyType, proxyHost, proxyPort, proxyUser, proxyPassword, tunnelConfigId,
+                                proxyType, proxyHost, proxyPort, proxyUser, proxyPassword,
                             )
                         } else if (connectionType == "RDP") {
                             val rdpPortInt = port.toIntOrNull() ?: 3389
@@ -4120,7 +3717,7 @@ fun ConnectionEditDialog(
                                 spaPort = spaPort.toIntOrNull()?.takeIf { it in 1..65535 }
                                     ?: SpaConfig.DEFAULT_SPA_PORT,
                             ).withRoutingSelection(
-                                proxyType, proxyHost, proxyPort, proxyUser, proxyPassword, tunnelConfigId,
+                                proxyType, proxyHost, proxyPort, proxyUser, proxyPassword,
                             )
                         } else if (connectionType == "SPICE") {
                             val spicePortInt = port.toIntOrNull() ?: 5900
@@ -4156,7 +3753,7 @@ fun ConnectionEditDialog(
                                 spaPort = spaPort.toIntOrNull()?.takeIf { it in 1..65535 }
                                     ?: SpaConfig.DEFAULT_SPA_PORT,
                             ).withRoutingSelection(
-                                proxyType, proxyHost, proxyPort, proxyUser, proxyPassword, tunnelConfigId,
+                                proxyType, proxyHost, proxyPort, proxyUser, proxyPassword,
                             )
                         } else if (connectionType == "GLKVM") {
                             val glkvmPortInt = port.toIntOrNull() ?: 443
@@ -4191,7 +3788,7 @@ fun ConnectionEditDialog(
                                 spaPort = spaPort.toIntOrNull()?.takeIf { it in 1..65535 }
                                     ?: SpaConfig.DEFAULT_SPA_PORT,
                             ).withRoutingSelection(
-                                proxyType, proxyHost, proxyPort, proxyUser, proxyPassword, tunnelConfigId,
+                                proxyType, proxyHost, proxyPort, proxyUser, proxyPassword,
                             )
                         } else if (connectionType == "RCLONE") {
                             (existing ?: ConnectionProfile(
@@ -4246,7 +3843,7 @@ fun ConnectionEditDialog(
                                 spaPort = spaPort.toIntOrNull()?.takeIf { it in 1..65535 }
                                     ?: SpaConfig.DEFAULT_SPA_PORT,
                             ).withRoutingSelection(
-                                proxyType, proxyHost, proxyPort, proxyUser, proxyPassword, tunnelConfigId,
+                                proxyType, proxyHost, proxyPort, proxyUser, proxyPassword,
                             )
                         } else if (connectionType == "TELNET") {
                             val telnetHost = host.trim()
@@ -4266,42 +3863,8 @@ fun ConnectionEditDialog(
                                 groupId = groupId,
                                 identityId = null,
                             )
-                        } else if (connectionType == "TLS") {
-                            val endpoint = sh.haven.core.tunnel.StunnelConfigBlob.parseEndpoint(stunnelForm.server)
-                            val tlsHost = endpoint?.first ?: host.trim()
-                            val tlsPort = endpoint?.second ?: 443
-                            (existing ?: ConnectionProfile(
-                                label = label,
-                                host = tlsHost,
-                                port = tlsPort,
-                                username = "",
-                            )).copy(
-                                label = label.ifBlank { "TLS: $tlsHost:$tlsPort" },
-                                host = tlsHost,
-                                port = tlsPort,
-                                username = "",
-                                connectionType = "TLS",
-                                colorTag = colorTag,
-                                groupId = groupId,
-                                identityId = null,
-                                portKnockSequence = portKnockSequence.ifBlank { null },
-                                portKnockDelayMs = portKnockDelayMs.toIntOrNull()
-                                    ?.coerceAtLeast(0) ?: KnockSequence.DEFAULT_DELAY_MS,
-                                spaKey = spaKey.ifBlank { null },
-                                spaKeyBase64 = spaKeyBase64,
-                                spaHmacKey = spaHmacKey.ifBlank { null },
-                                spaHmacKeyBase64 = spaHmacKeyBase64,
-                                spaAccessSpec = spaAccessSpec.ifBlank { null },
-                                spaAllowMode = spaAllowMode,
-                                spaExplicitIp = spaExplicitIp.ifBlank { null },
-                                spaPort = spaPort.toIntOrNull()?.takeIf { it in 1..65535 }
-                                    ?: SpaConfig.DEFAULT_SPA_PORT,
-                            )
                         } else if (connectionType == "SSH") {
-                            // CF tunnel transport forces port 22 (the tunnel
-                            // dial ignores port; this keeps downstream consumers
-                            // that read `profile.port` sensible).
-                            val portInt = if (useCloudflareTunnel) 22 else (port.toIntOrNull() ?: 22)
+                            val portInt = port.toIntOrNull() ?: 22
                             // Saved VNC settings round-trip: if the section was
                             // visible and the user didn't hit "Clear", persist the
                             // edited values; if they cleared it, null everything
@@ -4391,17 +3954,11 @@ fun ConnectionEditDialog(
                                 spaPort = spaPort.toIntOrNull()?.takeIf { it in 1..65535 }
                                     ?: SpaConfig.DEFAULT_SPA_PORT,
                             ).withRoutingSelection(
-                                proxyType = if (useCloudflareTunnel) null else proxyType,
+                                proxyType = proxyType,
                                 proxyHost = proxyHost,
                                 proxyPort = proxyPort,
                                 proxyUser = proxyUser,
                                 proxyPassword = proxyPassword,
-                                // tunnelConfigId is owned by the ViewModel save
-                                // helper when the user picks the inline CF
-                                // transport — it overwrites this with the
-                                // upserted embedded tunnel id. Anything else
-                                // (shared standalone tunnel) is persisted as-is.
-                                tunnelConfigId = if (useCloudflareTunnel) null else tunnelConfigId,
                             )
                         } else {
                             val savedHost = if (localSideband) "127.0.0.1" else rnsHost
@@ -4436,7 +3993,7 @@ fun ConnectionEditDialog(
                 // ever being written. Only for the add/prefill dialog — an
                 // edited profile already exists, so "without saving" is
                 // meaningless there.
-                if (onQuickConnect != null && existing == null && connectionType != "TLS") {
+                if (onQuickConnect != null && existing == null) {
                     TextButton(
                         onClick = { onQuickConnect(buildProfile().also { it.ephemeral = true }) },
                         enabled = canSave,
@@ -4446,25 +4003,7 @@ fun ConnectionEditDialog(
                 }
                 TextButton(
                     onClick = {
-                        val profile = buildProfile()
-                        // Embedded Cloudflare Tunnel transport input — only
-                        // non-null for SSH profiles that opted in via the
-                        // route-through dropdown. Hostname mirrors the SSH
-                        // host field; the ViewModel save helper trims/normalises.
-                        val cfInput = if (useCloudflareTunnel && connectionType == "SSH") {
-                            EmbeddedCloudflareTunnelInput(
-                                hostname = host,
-                                teamDomain = cfTeamDomain,
-                                jwt = cfJwt,
-                                jwtExpiresAt = cfExpiresAt,
-                                jumpDestination = cfJumpDestination,
-                            )
-                        } else null
-                        onSave(
-                            profile,
-                            cfInput,
-                            validatedStunnelBlob,
-                        )
+                        onSave(buildProfile())
                     },
                     enabled = canSave,
                 ) {
@@ -4639,25 +4178,6 @@ private fun ProfileColorSchemeDialog(
         },
     )
 }
-
-/**
- * User-facing label for a tunnel type, shown under each tunnel entry in
- * the Route-through dropdown. Kept in sync with `tunnelTypeLabel` in
- * `feature:tunnel` — duplicated here rather than re-exported because
- * exposing the private helper across module boundaries would surface a
- * UI string from another feature's translation unit.
- */
-private fun friendlyTunnelTypeLabel(t: sh.haven.core.data.db.entities.TunnelConfigType): String =
-    when (t) {
-        sh.haven.core.data.db.entities.TunnelConfigType.WIREGUARD -> "WireGuard"
-        sh.haven.core.data.db.entities.TunnelConfigType.TAILSCALE -> "Tailscale"
-        sh.haven.core.data.db.entities.TunnelConfigType.CLOUDFLARE_ACCESS -> "Cloudflare Tunnel"
-        sh.haven.core.data.db.entities.TunnelConfigType.NETBIRD -> "NetBird"
-        sh.haven.core.data.db.entities.TunnelConfigType.YGGDRASIL -> "Yggdrasil"
-        sh.haven.core.data.db.entities.TunnelConfigType.OPENVPN -> "OpenVPN"
-        sh.haven.core.data.db.entities.TunnelConfigType.ANYCONNECT -> "AnyConnect"
-        sh.haven.core.data.db.entities.TunnelConfigType.STUNNEL -> "stunnel (TLS)"
-    }
 
 /**
  * Boolean toggle row using a Material 3 [Switch]. Used in place of

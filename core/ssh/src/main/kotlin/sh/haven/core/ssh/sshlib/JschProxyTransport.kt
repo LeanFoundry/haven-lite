@@ -15,11 +15,9 @@ import java.io.OutputStream
  *
  * sshlib's [Transport] is four methods over a byte stream, and a JSch [Proxy]
  * *is* a byte stream once connected — so this one adapter covers every proxy
- * shape Haven already builds in `TunnelResolver` and
- * `SshSessionManager.createProxyJump`: SOCKS4, SOCKS5, HTTP CONNECT,
- * Tailscale/WireGuard/Cloudflare Access, and `ProxyJump` over a live jump-host
- * session. No per-proxy-type work, and nothing new to keep in step when a
- * tunnel type is added.
+ * shape Haven already builds in `ProxyResolver` and
+ * `SshSessionManager.createProxyJump`: SOCKS4, SOCKS5, HTTP CONNECT, and
+ * `ProxyJump` over a live jump-host session. No per-proxy-type work.
  *
  * The jump case is worth spelling out: `ProxyJump.connect` opens a
  * direct-tcpip channel on the jump session and hands back its streams, so a

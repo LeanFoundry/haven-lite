@@ -272,7 +272,6 @@ dependencies {
     implementation(project(":core:terminal-haven"))
     implementation(libs.termlib)
     implementation(project(":core:stepca"))
-    implementation(project(":core:tunnel"))
     implementation(project(":core:knock"))
     implementation(project(":core:spa"))
     implementation(project(":core:scan"))
@@ -287,10 +286,6 @@ dependencies {
     implementation(project(":feature:preview"))
     implementation(project(":feature:vnc"))
     implementation(project(":feature:rdp"))
-    // The app manifest declares CloudflareAccessLoginActivity, so app must
-    // depend on its module directly — it only arrived transitively before,
-    // which AGP 9 lint flags as MissingClass on the compile classpath.
-    implementation(project(":feature:tunnel"))
 
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)

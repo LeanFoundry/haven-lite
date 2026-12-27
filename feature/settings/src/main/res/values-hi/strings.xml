@@ -370,8 +370,6 @@
     <string name="settings_terminal_opacity_title">बैकग्राउंड अपारदर्शिता</string>
     <string name="settings_terminal_opacity_value">%1$d%%</string>
     <string name="settings_terminal_opacity_hint" formatted="false">100% से नीचे haven-lite पारभासी हो जाता है और हर स्क्रीन (टर्मिनल, सूचियाँ, सेटिंग्स) के पीछे आपके डिवाइस का वॉलपेपर दिखाता है। प्रति-कनेक्शन ओवरराइड केवल उसी टर्मिनल पर लागू होता है।</string>
-    <string name="settings_tailscale_discovery_title">Tailscale पीयर खोज</string>
-    <string name="settings_tailscale_discovery_subtitle">स्कैन करते समय स्थानीय API के ज़रिए आपके Tailscale नेटवर्क के होस्ट खोजें। बंद करें ताकि haven-lite पीयर सूची न पढ़े; Tailscale प्रभावित नहीं होता।</string>
     <string name="settings_remote_clipboard_title">रिमोट क्लिपबोर्ड सिंक करें</string>
     <string name="settings_remote_clipboard_subtitle">किसी रिमोट डेस्कटॉप (VNC) को डिवाइस क्लिपबोर्ड में कॉपी करने दें। डिफ़ॉल्ट रूप से बंद।</string>
     <string name="settings_rdp_progressive_upgrade_title">RDP: प्रोग्रेसिव अपग्रेड टाइल डिकोड करें (प्रयोगात्मक)</string>
@@ -505,7 +503,4 @@ haven-lite में पहले से संग्रहीत प्रत�
     <string name="settings_agent_sign_off">बंद (बिना पूछे हस्ताक्षर करें)</string>
     <string name="settings_agent_sign_tap">अनुमति दें या अस्वीकार करें पर टैप करें</string>
     <string name="settings_agent_sign_biometric">फ़िंगरप्रिंट या स्क्रीन लॉक</string>
-    <string name="settings_section_tunnels">टनल्स</string>
-    <string name="settings_manage_tunnels_title">टनल प्रबंधित करें</string>
-    <string name="settings_manage_tunnels_subtitle">WireGuard, Tailscale, NetBird, OpenVPN, AnyConnect, Yggdrasil और stunnel (TLS) टनल तथा स्थानीय प्रॉक्सी कॉन्फ़िगर करें</string>
 </resources>

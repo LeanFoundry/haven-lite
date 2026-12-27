@@ -125,7 +125,6 @@ class TerminalViewModelTest {
         mockk(relaxed = true), // UserPreferencesRepository
         InlineImageConsentRegistry(),
         connectionRepository,
-        mockk(relaxed = true), // TunnelResolver
         sh.haven.core.data.agent.AgentUiCommandBus(),
         sh.haven.core.data.message.UserMessageBus(),
         attachCoordinator,

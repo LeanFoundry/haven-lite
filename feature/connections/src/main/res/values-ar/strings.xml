@@ -134,7 +134,6 @@
     <string name="connections_field_color_scheme">نظام ألوان الطرفية</string>
     <string name="connections_color_scheme_inherit">استخدام الافتراضي (الإعداد العام)</string>
 
-    <string name="connections_tunnel_dropdown_label">النفق: %1$s</string>
     <string name="connections_session_default_with">الافتراضي (%1$s)</string>
     <string name="connections_discovered_count">المكتشَفة (%1$d)</string>
     <string name="connections_discovered_count_filtered">المكتشَفة (%1$d من %2$d)</string>
@@ -237,7 +236,6 @@
     <string name="connections_toggle_request_pty">طلب طرفية (PTY)</string>
     <string name="connections_helper_post_login">يُرسَل بعد تسجيل الدخول.</string>
     <string name="connections_dropdown_none_direct">بلا (مباشر)</string>
-    <string name="connections_dropdown_cloudflare_tunnel">Cloudflare Tunnel</string>
     <string name="connections_dropdown_default_none">الافتراضي (بلا)</string>
     <string name="connections_dropdown_none">بلا</string>
     <string name="connections_section_file_transport">نقل الملفات</string>
@@ -323,8 +321,6 @@
     <string name="connections_helper_rdp_kerberos">المصادقة عبر Kerberos داخل NLA ‏(SPNEGO). استخدم اسم المضيف الكامل (FQDN) بدلاً من عنوان IP.</string>
     <string name="connections_field_rdp_kdc_optional">خادم KDC (اختياري)</string>
     <string name="connections_helper_rdp_kdc">اتركه فارغاً للاكتشاف عبر سجل _kerberos._tcp.&lt;realm&gt; DNS SRV. عيّن host أو host:port أو tcp://host:88 للتجاوز.</string>
-    <string name="connections_action_manage_tunnels">إدارة الأنفاق…</string>
-    <string name="connections_helper_cloudflare_routing">التوجيه عبر موصّل Cloudflare Tunnel. يُستخدم المضيف أعلاه كاسم مضيف النفق؛ المنفذ لا ينطبق (الموصّل يحدد هدف SSH الأعلى).</string>
     <string name="connections_vnc_depth_24">لون 24 بت (أفضل جودة)</string>
     <string name="connections_vnc_depth_16">لون 16 بت (أسرع)</string>
     <string name="connections_vnc_depth_8">256 لونًا (أقل عرض نطاق)</string>
@@ -506,8 +502,6 @@
     <string name="connections_helper_persist_rediscovered_host">تحديث ملف الاتصال عندما يقدّم جهاز محلي نفس مفتاح مضيف SSH على عنوان IPv4 جديد. أوقف هذا الخيار للاتصال بالعنوان المكتشف لتلك الجلسة فقط مع الاحتفاظ بالمضيف المُعدّ (مثل عنوان WireGuard).</string>
     <string name="connections_toggle_legacy_host_key_fallback">إعادة المحاولة بمفتاح المضيف القديم ssh-rsa</string>
     <string name="connections_helper_legacy_host_key_fallback">عندما يقدّم الخادم مفتاح المضيف القديم ssh-rsa (SHA-1) فقط، أعد محاولة الاتصال مرة واحدة بإضافة هذه الخوارزمية. تبقى الخوارزميات الحديثة أولاً، لذا لا تتأثر الخوادم التي تدعمها. أوقف هذا الخيار للفشل بدلاً من إضعاف المصافحة.</string>
-    <string name="connections_toggle_netbird_ssh_jwt">تسجيل دخول NetBird SSH (JWT)</string>
-    <string name="connections_helper_netbird_ssh_jwt">لخوادم NetBird SSH التي تتطلب تسجيل الدخول: صادق بهويتك في NetBird عبر متصفح واستخدم الرمز الناتج ككلمة مرور SSH. ينطبق فقط عندما يستخدم هذا الاتصال نفق NetBird.</string>
     <string name="connections_field_saved_password">كلمة المرور المحفوظة (SSH / sudo)</string>
     <string name="connections_helper_saved_password">اختياري. مشفرة في Android Keystore وتُستخدم لتسجيل دخول SSH ولملء sudo المحمي بالبصمة في الطرفية.</string>
     <string name="connections_auth_banner_title">مصادقة SSH</string>
@@ -591,6 +585,5 @@
     <string name="connections_auth_delete_title">حذف الاتصال المقفل</string>
     <string name="connections_auth_subtitle">يرجى المصادقة لتعديل %1$s</string>
     <string name="connections_delete_locked_hint">حذف (مقفل)</string>
-    <string name="connections_pf_via_tls_tunnel">عبر نفق TLS</string>
-    <string name="connections_pf_tls_raw_note">يعيد التوجيه مباشرة إلى الخادم الخلفي الثابت المكون على خادم stunnel البعيد (وضع RAW_TCP).</string>
+    <string name="connections_error_tls_removed">لم تعد اتصالات TLS مدعومة.</string>
 </resources>

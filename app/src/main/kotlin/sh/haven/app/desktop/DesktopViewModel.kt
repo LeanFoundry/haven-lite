@@ -35,9 +35,6 @@ import sh.haven.core.ssh.SshClient
 import sh.haven.core.ssh.SshConnection
 import sh.haven.core.ssh.SshSessionManager
 import sh.haven.core.ui.CursorOverlay
-import sh.haven.core.tunnel.TunnelResolver
-import sh.haven.core.tunnel.TunneledConnection
-import sh.haven.core.tunnel.TunneledSocket
 import sh.haven.core.vnc.ColorDepth
 import sh.haven.core.vnc.VncClient
 import sh.haven.core.vnc.VncConfig
@@ -58,7 +55,6 @@ class DesktopViewModel @Inject constructor(
     private val connectionLogRepository: ConnectionLogRepository,
     private val preferencesRepository: UserPreferencesRepository,
     private val connectionRepository: ConnectionRepository,
-    private val tunnelResolver: TunnelResolver,
     private val portKnocker: PortKnocker,
     private val agentUiCommandBus: sh.haven.core.data.agent.AgentUiCommandBus,
     private val desktopSessionRegistry: sh.haven.core.data.desktop.DesktopSessionRegistry,
@@ -70,7 +66,7 @@ class DesktopViewModel @Inject constructor(
      * Non-cancelled background scope dedicated to socket/tunnel teardown in
      * [disconnectTab] and [releaseSshTunnelDependent], so [onCleared] (invoked
      * AFTER `viewModelScope` has already been cancelled) still closes live
-     * VNC/RDP/SPICE/GLKVM sessions and releases WireGuard/Tailscale/SSH leases.
+     * VNC/RDP/SPICE/GLKVM sessions and releases SSH leases.
      */
     private val cleanupScope = kotlinx.coroutines.CoroutineScope(
         kotlinx.coroutines.SupervisorJob() + Dispatchers.IO,
@@ -476,10 +472,9 @@ class DesktopViewModel @Inject constructor(
             try {
                 val actualHost: String
                 val actualPort: Int
-                // WireGuard / Tailscale TunneledConnection — non-null when
-                // the profile has tunnelConfigId set and we're not going
-                // through SSH RemoteForward instead.
-                var tunneledConn: TunneledConnection? = null
+                // Proxied socket, non-null when the profile has a SOCKS/HTTP
+                // proxy and we're not going through SSH RemoteForward instead.
+                var proxiedSocket: java.net.Socket? = null
 
                 if (sshForward && sshSessionId != null) {
                     val sshClient = findSshClient(sshSessionId)
@@ -517,15 +512,15 @@ class DesktopViewModel @Inject constructor(
                 } else {
                     actualHost = host
                     actualPort = port
-                    // Try the WireGuard / Tailscale path. Returns null when
-                    // the profile has no tunnelConfigId — caller falls
-                    // through to a direct kernel-socket dial in client.start.
+                    // Try the SOCKS/HTTP proxy. Null when the profile has
+                    // none — caller falls through to a direct kernel-socket
+                    // dial in client.start.
                     if (profileId != null) {
                         val profile = connectionRepository.getById(profileId)
                         if (profile != null) {
-                            tunneledConn = tunnelResolver.dial(profile, actualHost, actualPort, 30_000)
-                            if (tunneledConn != null) {
-                                Log.d(TAG, "VNC dialed via tunnel ${profile.tunnelConfigId} -> $actualHost:$actualPort")
+                            proxiedSocket = sh.haven.core.ssh.ProxyResolver.dial(profile, actualHost, actualPort, 30_000)
+                            if (proxiedSocket != null) {
+                                Log.d(TAG, "VNC dialed via proxy -> $actualHost:$actualPort")
                             }
                         }
                     }
@@ -563,7 +558,7 @@ class DesktopViewModel @Inject constructor(
                         // the SSH forward) and routes them here instead of
                         // throwing, so the catch block below never runs for
                         // them — and a mid-session drop lands here too. Release
-                        // the SSH tunnel (lease) + any WG/Tailscale dependent so
+                        // the SSH tunnel (lease) so
                         // nothing is left orphaned with a green dot (#121).
                         // Idempotent, so the later disconnectTab stays safe.
                         tunnelLease?.close()
@@ -629,14 +624,12 @@ class DesktopViewModel @Inject constructor(
                     viewModelScope.launch { closeTab(tabId) }
                 }
 
-                val tc = tunneledConn
-                if (tc != null) {
-                    client.start(TunneledSocket(tc, actualHost, actualPort), actualHost)
+                val socket = proxiedSocket
+                if (socket != null) {
+                    client.start(socket, actualHost)
                 } else {
                     // Knock only on the direct path. SSH-forward goes via
-                    // a localhost tunnel (handled at the SSH connect site)
-                    // and a userspace WG/Tailscale tunnel doesn't expose
-                    // raw kernel sockets for knockd to see.
+                    // a localhost tunnel (handled at the SSH connect site).
                     if (!sshForward && profileId != null) {
                         runVncKnockIfConfigured(profileId, actualHost)
                     }
@@ -653,9 +646,9 @@ class DesktopViewModel @Inject constructor(
                 Log.e(TAG, "VNC connect failed", e)
                 // Connect-failure cleanup (#121): release the SSH tunnel lease
                 // (removes the forward + releases the dependent, tearing down
-                // the SSH iff it was opened solely for this tunnel) and any
-                // WG/Tailscale dependent. Idempotent / no-op if the failure
-                // happened before the lease was acquired.
+                // the SSH iff it was opened solely for this tunnel).
+                // Idempotent / no-op if the failure happened before the lease
+                // was acquired.
                 tunnelLease?.close()
                 releaseSshTunnelDependent(profileId)
                 error.value = describeVncError(e, host, port)
@@ -733,12 +726,6 @@ class DesktopViewModel @Inject constructor(
                 val actualHost: String
                 val actualPort: Int
 
-                // SOCKS5 endpoint of any WireGuard / Tailscale tunnel the
-                // profile selected (#149 step 4 + 9). Only consulted when
-                // not going through SSH RemoteForward — that already
-                // tunnels the connection via 127.0.0.1:<localPort>.
-                var rdpSocksProxy: sh.haven.rdp.SocksProxyConfig? = null
-
                 if (sshForward && sshSessionId != null) {
                     val sshClient = findSshClient(sshSessionId)
                         ?: throw IllegalStateException("SSH session not found")
@@ -758,18 +745,6 @@ class DesktopViewModel @Inject constructor(
                 } else {
                     actualHost = host
                     actualPort = port
-                    if (profileId != null) {
-                        val profile = connectionRepository.getById(profileId)
-                        if (profile != null) {
-                            tunnelResolver.socksEndpoint(profile)?.let { addr ->
-                                rdpSocksProxy = sh.haven.rdp.SocksProxyConfig(
-                                    host = addr.hostString,
-                                    port = addr.port.toUShort(),
-                                )
-                                Log.d(TAG, "RDP routed via SOCKS5 ${LogRedact.of(addr.hostString)}:${addr.port} -> ${LogRedact.host(host, port)}")
-                            }
-                        }
-                    }
                 }
 
                 val connected = MutableStateFlow(false)
@@ -845,7 +820,6 @@ class DesktopViewModel @Inject constructor(
                     useNla = useNla,
                     colorDepth = colorDepth,
                     verboseBuffer = verboseBuffer,
-                    socksProxy = rdpSocksProxy,
                     certHost = host,
                     certPort = port,
                     keyboardLayout = effectiveLayout,
@@ -968,10 +942,8 @@ class DesktopViewModel @Inject constructor(
                 }
 
                 // Knock only on the direct path. SSH-forward goes via a
-                // localhost tunnel (knock happened at the SSH connect)
-                // and the SOCKS path runs through a userspace tunnel
-                // that knockd can't observe.
-                if (!sshForward && rdpSocksProxy == null && profileId != null) {
+                // localhost tunnel (knock happened at the SSH connect).
+                if (!sshForward && profileId != null) {
                     runVncKnockIfConfigured(profileId, actualHost)
                 }
 
@@ -1079,10 +1051,9 @@ class DesktopViewModel @Inject constructor(
                 val actualPort: Int
                 // SPICE's Rust client does its own TCP dial across multiple
                 // channels (main, display, inputs, cursor) — SSH-forward goes
-                // via a local -L forward, and WireGuard/Tailscale/SOCKS/HTTP
-                // proxy profiles go via a loopback TCP relay backed by
-                // tunnelResolver.socketFactory(profile) (fail-closed: a tunnel
-                // bring-up failure aborts before any TCP socket is opened).
+                // via a local -L forward, and SOCKS/HTTP proxy profiles go via a
+                // loopback TCP relay backed by
+                // ProxyResolver.socketFactory(profile).
                 if (sshForward && sshSessionId != null) {
                     val sshClient = findSshClient(sshSessionId)
                         ?: throw IllegalStateException("SSH session not found")
@@ -1099,7 +1070,7 @@ class DesktopViewModel @Inject constructor(
                     }
                 } else {
                     val profile = profileId?.let { connectionRepository.getById(it) }
-                    val routeFactory = if (profile != null) tunnelResolver.socketFactory(profile) else null
+                    val routeFactory = if (profile != null) sh.haven.core.ssh.ProxyResolver.socketFactory(profile) else null
                     if (routeFactory != null) {
                         val relay = startLoopbackTcpRelay(routeFactory, host, port)
                         tunnelRelay = relay
@@ -1209,7 +1180,7 @@ class DesktopViewModel @Inject constructor(
                 }
 
                 // Knock only on the direct path (SSH-forward knocked at SSH connect;
-                // userspace tunnel relays don't expose host kernel packets).
+                // proxy relays don't expose host kernel packets).
                 if (!sshForward && tunnelRelay == null && profileId != null) {
                     runVncKnockIfConfigured(profileId, actualHost)
                 }
@@ -1328,11 +1299,11 @@ class DesktopViewModel @Inject constructor(
                     }
                 } else {
                     val profile = profileId?.let { connectionRepository.getById(it) }
-                    val routeSocketFactory = if (profile != null) tunnelResolver.socketFactory(profile) else null
+                    val routeSocketFactory = if (profile != null) sh.haven.core.ssh.ProxyResolver.socketFactory(profile) else null
                     if (routeSocketFactory != null) {
                         // Route OkHttp/Conscrypt through a kernel loopback socket so
                         // OkHttp's 1 ms SO_TIMEOUT liveness probe and Conscrypt TLS work
-                        // cleanly while HTTP/1.1 keep-alive reuses a single tunnel stream.
+                        // cleanly while HTTP/1.1 keep-alive reuses a single proxy stream.
                         val relay = startLoopbackTcpRelay(routeSocketFactory, host, port)
                         tunnelRelay = relay
                         actualHost = "127.0.0.1"
@@ -1448,7 +1419,7 @@ class DesktopViewModel @Inject constructor(
                 }
 
                 // Knock only on the direct path (SSH-forward knocked at SSH connect;
-                // userspace tunnel relays don't expose host kernel packets).
+                // proxy relays don't expose host kernel packets).
                 if (!sshForward && tunnelRelay == null && profileId != null) {
                     runVncKnockIfConfigured(profileId, actualHost)
                 }
@@ -1905,7 +1876,7 @@ class DesktopViewModel @Inject constructor(
                     // the dependent, tearing the SSH down if it was opened
                     // solely for this tunnel). No-op if already closed by a
                     // parent-gone cascade. releaseSshTunnelDependent also
-                    // covers the WG/Tailscale dependent (and is idempotent).
+                    // releases the profile's dependent (and is idempotent).
                     tab.tunnelLease?.close()
                     clearProfileStateIfNoReplacement(tab.profileId)
                 }
@@ -1948,18 +1919,12 @@ class DesktopViewModel @Inject constructor(
      * idled on with a green dot in the connections list (#121,
      * KoriKraut on v5.24.89).
      *
-     * WireGuard / Tailscale side: a profile that dialled through
-     * [TunnelResolver.dial] holds a slot in [TunnelManager]'s dependent
-     * set. Release here so the underlying tunnel tears down when the
-     * last dependent disconnects (#149).
-     *
      * No-op when [profileId] is null (older tabs) or when the
-     * profile was never registered as a tunnel dependent on either side.
+     * profile was never registered as a tunnel dependent.
      */
     private fun releaseSshTunnelDependent(profileId: String?) {
         if (profileId == null) return
         sshSessionManager.releaseTunnelDependent(profileId)
-        cleanupScope.launch { tunnelResolver.release(profileId) }
     }
 
 

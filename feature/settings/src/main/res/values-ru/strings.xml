@@ -370,8 +370,6 @@
     <string name="settings_terminal_opacity_title">Непрозрачность фона</string>
     <string name="settings_terminal_opacity_value">%1$d%%</string>
     <string name="settings_terminal_opacity_hint" formatted="false">Ниже 100% haven-lite становится полупрозрачным и показывает обои устройства за каждым экраном (терминал, списки, настройки). Переопределение для отдельного подключения действует только на его терминал.</string>
-    <string name="settings_tailscale_discovery_title">Обнаружение узлов Tailscale</string>
-    <string name="settings_tailscale_discovery_subtitle">Искать хосты вашей сети Tailscale через локальный API при сканировании. Отключите, чтобы haven-lite не читал список узлов; на сам Tailscale это не влияет.</string>
     <string name="settings_remote_clipboard_title">Синхронизировать удалённый буфер обмена</string>
     <string name="settings_remote_clipboard_subtitle">Разрешить удалённому рабочему столу (VNC) копировать в буфер обмена устройства. По умолчанию выключено.</string>
     <string name="settings_rdp_progressive_upgrade_title">RDP: декодирование плиток прогрессивного обновления (экспериментально)</string>
@@ -505,7 +503,4 @@
     <string name="settings_agent_sign_off">Выкл. (подписывать без вопроса)</string>
     <string name="settings_agent_sign_tap">Нажать «Разрешить» или «Отклонить»</string>
     <string name="settings_agent_sign_biometric">Отпечаток пальца или блокировка экрана</string>
-    <string name="settings_section_tunnels">Туннели</string>
-    <string name="settings_manage_tunnels_title">Управление туннелями</string>
-    <string name="settings_manage_tunnels_subtitle">Настройка туннелей WireGuard, Tailscale, NetBird, OpenVPN, AnyConnect, Yggdrasil и stunnel (TLS), а также локальных прокси</string>
 </resources>

@@ -27,8 +27,7 @@ import javax.inject.Inject
  * else (SFTP) declares required config options that this view-model surfaces and then writes via `config/create`.
  *
  * Kept separate from the heavyweight ConnectionsViewModel so the editor can
- * `hiltViewModel()` it cheaply (mirrors how the Cloudflare fields use
- * TunnelViewModel).
+ * `hiltViewModel()` it cheaply.
  */
 @HiltViewModel
 class RcloneConfigViewModel @Inject constructor(
