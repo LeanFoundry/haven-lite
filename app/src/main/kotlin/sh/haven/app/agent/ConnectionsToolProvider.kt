@@ -7,6 +7,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import sh.haven.app.tasker.HeadlessSshExec
 import sh.haven.core.data.agent.AgentUiCommandBus
 import sh.haven.core.data.agent.ConsentLevel
 import sh.haven.core.data.agent.PendingAuthPromptHolder

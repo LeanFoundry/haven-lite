@@ -1,16 +1,16 @@
-package sh.haven.app.agent
+package sh.haven.app.tasker
 
 import android.util.Log
 import sh.haven.core.data.db.entities.ConnectionProfile
 import sh.haven.core.data.repository.ConnectionRepository
 import sh.haven.core.data.repository.SshIdentityRepository
 import sh.haven.core.data.repository.SshKeyRepository
-import sh.haven.core.mcp.McpError
 import sh.haven.core.ssh.ConnectionConfig
 import sh.haven.core.ssh.ExecResult
 import sh.haven.core.ssh.HostKeyResult
 import sh.haven.core.ssh.isSshNetworkError
 import sh.haven.core.ssh.HostKeyVerifier
+import sh.haven.core.ssh.ProxyResolver
 import sh.haven.core.ssh.SshClient
 import sh.haven.core.ssh.SshKeyExporter
 import sh.haven.core.ssh.SshSessionManager
@@ -19,29 +19,27 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import sh.haven.core.redact.LogRedact
 
+/** A headless run that could not start; the message says what to do about it. */
+class HeadlessSshException(message: String) : RuntimeException(message)
+
 /**
- * One-shot `command in, output out` execution on a saved SSH profile for the
- * `run_command` MCP tool (#367) — the automation-shaped verb (MacroDroid /
- * Tasker HTTP Request macros, cron-style agents) that the interactive
- * terminal tools (connect_profile → send_terminal_input → read_terminal_
- * snapshot) are the wrong shape for.
+ * One-shot `command in, output out` execution on a saved SSH profile, for the
+ * Tasker / MacroDroid plugin (#367).
  *
  * Two paths, tried in order:
  *
- * 1. **Reuse**: the profile has a CONNECTED session (a live terminal tab or
- *    the MCP carrier) — multiplex an exec channel over that session. Also
- *    the only path for profiles whose credentials can't authenticate
- *    headlessly (FIDO2 hardware key, encrypted key): connect interactively
- *    first, then run_command rides the live connection.
- * 2. **Headless connect**: a fresh throwaway [SshClient], resolved with the
- *    same non-interactive credential rules as the MCP-tunnel carrier
- *    ([HeadlessSshAuth]), fail-closed TOFU (an unknown or changed host key
- *    is refused, never silently trusted — trust is established by
- *    connecting the profile interactively once, #5), exec, disconnect.
+ * 1. **Reuse**: the profile has a CONNECTED session — multiplex an exec channel
+ *    over it. Also the only path for profiles whose credentials can't
+ *    authenticate headlessly (FIDO2 hardware key, encrypted key): connect
+ *    interactively first, then the command rides the live connection.
+ * 2. **Headless connect**: a fresh throwaway [SshClient], resolved with
+ *    non-interactive credentials only ([HeadlessSshAuth]), fail-closed TOFU (an
+ *    unknown or changed host key is refused, never silently trusted — trust is
+ *    established by connecting the profile interactively once, #5), exec,
+ *    disconnect.
  *
- * Not covered (v1): port-knock/SPA-guarded profiles and tunnel-routed
- * profiles on the headless path — connect those interactively and let the
- * reuse path serve them.
+ * Not covered: port-knock/SPA-guarded profiles on the headless path — connect
+ * those interactively and let the reuse path serve them.
  */
 @Singleton
 class HeadlessSshExec @Inject constructor(
@@ -57,9 +55,6 @@ class HeadlessSshExec @Inject constructor(
     // Security-chip keys sign via the Keystore + biometric ceremony; same
     // default-null convention as fidoAuthenticator.
     private val keystoreSshKeySigner: sh.haven.core.ssh.KeystoreSshKeySigner? = null,
-    // #777: honour SOCKS/HTTP proxy and tunnel routing on headless exec too;
-    // default null keeps existing unit-test constructors unchanged.
-    private val tunnelResolver: sh.haven.core.tunnel.TunnelResolver? = null,
 ) {
     private val defaultClientFactory: () -> sh.haven.core.ssh.SshConnection = {
         SshClient().apply {
@@ -76,14 +71,14 @@ class HeadlessSshExec @Inject constructor(
     /**
      * Run [command] on [profileId], bounded by [timeoutMs] (a timeout
      * force-closes the exec channel and returns the partial output with
-     * `timedOut = true` rather than failing). Throws [McpError] with an
+     * `timedOut = true` rather than failing). Throws [HeadlessSshException] with an
      * actionable message on every non-exec failure.
      */
     suspend fun run(profileId: String, command: String, timeoutMs: Long): Outcome {
         val stored = connectionRepository.getById(profileId)
-            ?: throw McpError(-32602, "Unknown connection profile: $profileId (see list_connections)")
+            ?: throw HeadlessSshException("Unknown connection profile: $profileId")
         if (!stored.isSsh) {
-            throw McpError(-32602, "Profile '${stored.label}' is ${stored.connectionType}, not SSH — run_command needs an SSH profile")
+            throw HeadlessSshException("Profile '${stored.label}' is ${stored.connectionType}, not SSH")
         }
 
         sshSessionManager.getSshClientForProfile(profileId)?.let { live ->
@@ -99,10 +94,9 @@ class HeadlessSshExec @Inject constructor(
 
         val profile = sshIdentityRepository.applyTo(stored)
         val auth = HeadlessSshAuth.resolve(profile, sshKeyRepository)
-            ?: throw McpError(
-                -32603,
+            ?: throw HeadlessSshException(
                 "Profile '${profile.label}' has no headless-usable credential (needs a stored password or an " +
-                    "unencrypted non-FIDO2 key). Connect it in Haven first — run_command reuses a live connection.",
+                    "unencrypted non-FIDO2 key). Connect it in haven-lite first, then run the command again.",
             )
         val config = ConnectionConfig(
             host = profile.host,
@@ -122,19 +116,17 @@ class HeadlessSshExec @Inject constructor(
         } else {
             clientFactory()
         }
-        val proxy = tunnelResolver?.havenProxy(profile)
+        val proxy = ProxyResolver.havenProxy(profile)
         suspend fun verifyHeadlessHostKey(entry: sh.haven.core.ssh.KnownHostEntry) {
             when (hostKeyVerifier.verify(entry)) {
                 is HostKeyResult.Trusted -> { /* ok */ }
-                is HostKeyResult.NewHost -> throw McpError(
-                    -32603,
-                    "Unknown host key for '${profile.label}' — refusing (fail-closed TOFU). " +
+                is HostKeyResult.NewHost -> throw HeadlessSshException(
+                "Unknown host key for '${profile.label}' — refusing (fail-closed TOFU). " +
                         "Connect the profile interactively once to trust the host, then retry.",
                 )
-                is HostKeyResult.KeyChanged -> throw McpError(
-                    -32603,
-                    "HOST KEY CHANGED for '${profile.label}' — refusing (possible MITM). " +
-                        "Reconnect interactively in Haven to review the new key.",
+                is HostKeyResult.KeyChanged -> throw HeadlessSshException(
+                "HOST KEY CHANGED for '${profile.label}' — refusing (possible MITM). " +
+                        "Reconnect interactively in haven-lite to review the new key.",
                 )
             }
         }
@@ -150,18 +142,18 @@ class HeadlessSshExec @Inject constructor(
                         verifiedInKex = true
                     },
                 )
-            } catch (e: McpError) {
+            } catch (e: HeadlessSshException) {
                 throw e
             } catch (e: Exception) {
                 // #376: a network failure on a private address may just mean
                 // DHCP moved the device — follow its host key once, so
-                // automations (MacroDroid run_command against a hotspot
+                // automations (a MacroDroid command against a hotspot
                 // client) survive address rotation without macro changes.
                 val newHost = if (e.isSshNetworkError()) {
                     runCatching { hostRediscovery.rediscover(profile) }.getOrNull()
                 } else null
                 if (newHost == null) {
-                    throw McpError(-32603, "Connect to '${profile.label}' failed: ${e.message ?: e.cause?.message ?: e.javaClass.simpleName}")
+                    throw HeadlessSshException("Connect to '${profile.label}' failed: ${e.message ?: e.cause?.message ?: e.javaClass.simpleName}")
                 }
                 Log.i(TAG, "'${LogRedact.of(profile.label)}' host rediscovered ${LogRedact.of(profile.host)} → ${LogRedact.of(newHost)} — retrying")
                 try {
@@ -174,10 +166,10 @@ class HeadlessSshExec @Inject constructor(
                             verifiedInKex = true
                         },
                     )
-                } catch (e2: McpError) {
+                } catch (e2: HeadlessSshException) {
                     throw e2
                 } catch (e2: Exception) {
-                    throw McpError(-32603, "Connect to '${profile.label}' failed after host rediscovery ($newHost): ${e2.message ?: e2.javaClass.simpleName}")
+                    throw HeadlessSshException("Connect to '${profile.label}' failed after host rediscovery ($newHost): ${e2.message ?: e2.javaClass.simpleName}")
                 }
             }
             if (!verifiedInKex && hostKeyEntry != null) {
@@ -201,9 +193,6 @@ class HeadlessSshExec @Inject constructor(
  * FIDO2 (`sk-`), security-chip and encrypted keys are excluded deliberately —
  * nothing is present to answer
  * their touch/passphrase prompts on a headless connect.
- *
- * Shared by [HeadlessSshExec] and [McpTunnelManager] so the two headless
- * connectors can never drift on what counts as a usable credential.
  */
 internal object HeadlessSshAuth {
     suspend fun resolve(

@@ -747,7 +747,7 @@ class MainActivity : AppCompatActivity() {
                         // fetches — the gate publishes; this host renders
                         // BiometricPrompt; the result resumes the
                         // suspending fetch caller.
-                        sh.haven.app.agent.BiometricGateHost()
+                        sh.haven.app.BiometricGateHost()
                         // Forwarded SSH agent key-use requests (Tap / Fingerprint).
                         sh.haven.app.agentsign.AgentSignHost()
                         // VPN sign-in questions (AnyConnect SMS code / unstored

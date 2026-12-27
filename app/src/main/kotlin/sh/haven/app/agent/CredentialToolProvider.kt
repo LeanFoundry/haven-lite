@@ -3,6 +3,7 @@ package sh.haven.app.agent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
+import sh.haven.app.tasker.HeadlessSshExec
 import sh.haven.core.data.agent.ConsentLevel
 import sh.haven.core.data.db.entities.SshKey
 import sh.haven.core.data.repository.SshKeyRepository

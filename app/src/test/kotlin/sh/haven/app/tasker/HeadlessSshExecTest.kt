@@ -1,4 +1,4 @@
-package sh.haven.app.agent
+package sh.haven.app.tasker
 
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -14,7 +14,6 @@ import sh.haven.core.data.db.entities.ConnectionProfile
 import sh.haven.core.data.repository.ConnectionRepository
 import sh.haven.core.data.repository.SshIdentityRepository
 import sh.haven.core.data.repository.SshKeyRepository
-import sh.haven.core.mcp.McpError
 import sh.haven.core.ssh.ExecResult
 import sh.haven.core.ssh.HostKeyResult
 import sh.haven.core.ssh.HostKeyVerifier
@@ -23,7 +22,7 @@ import sh.haven.core.ssh.SshClient
 import sh.haven.core.ssh.SshSessionManager
 
 /**
- * Pins the run_command executor's decision tree (#367): reuse-first, then a
+ * Pins the headless executor's decision tree (#367): reuse-first, then a
  * headless connect that fails CLOSED on unknown/changed host keys and on
  * credentials that would need a UI prompt. Everything here is mocked — no
  * sockets; the network truth comes from the device E2E, this pins the
@@ -63,11 +62,11 @@ class HeadlessSshExecTest {
         },
     ).apply { clientFactory = { client } }
 
-    private fun expectMcpError(contains: String, block: suspend () -> Unit) {
+    private fun expectFailure(contains: String, block: suspend () -> Unit) {
         try {
             runBlocking { block() }
-            fail("expected McpError containing '$contains'")
-        } catch (e: McpError) {
+            fail("expected HeadlessSshException containing '$contains'")
+        } catch (e: HeadlessSshException) {
             assertTrue(
                 "message '${e.message}' should contain '$contains'",
                 e.message.orEmpty().contains(contains, ignoreCase = true),
@@ -79,7 +78,7 @@ class HeadlessSshExecTest {
     fun `unknown profile is refused`() {
         val repo = mockk<ConnectionRepository> { coEvery { getById("nope") } returns null }
         val exec = newExec(connectionRepository = repo)
-        expectMcpError("Unknown connection profile") { exec.run("nope", "uptime", 5_000) }
+        expectFailure("Unknown connection profile") { exec.run("nope", "uptime", 5_000) }
     }
 
     @Test
@@ -88,7 +87,7 @@ class HeadlessSshExecTest {
             coEvery { getById("p1") } returns sshProfile.copy(connectionType = "VNC")
         }
         val exec = newExec(connectionRepository = repo)
-        expectMcpError("not SSH") { exec.run("p1", "uptime", 5_000) }
+        expectFailure("not SSH") { exec.run("p1", "uptime", 5_000) }
     }
 
     @Test
@@ -147,7 +146,7 @@ class HeadlessSshExecTest {
         }
         val exec = newExec(connectionRepository = repo, hostKeyVerifier = verifier, client = client)
 
-        expectMcpError("Unknown host key") { exec.run("p1", "uptime", 5_000) }
+        expectFailure("Unknown host key") { exec.run("p1", "uptime", 5_000) }
         coVerify(exactly = 0) { client.execCommand(any(), any()) }
         coVerify { client.disconnect() }
     }
@@ -164,7 +163,7 @@ class HeadlessSshExecTest {
         }
         val exec = newExec(connectionRepository = repo, hostKeyVerifier = verifier, client = client)
 
-        expectMcpError("HOST KEY CHANGED") { exec.run("p1", "uptime", 5_000) }
+        expectFailure("HOST KEY CHANGED") { exec.run("p1", "uptime", 5_000) }
         coVerify(exactly = 0) { client.execCommand(any(), any()) }
     }
 
@@ -174,7 +173,7 @@ class HeadlessSshExecTest {
             coEvery { getById("p1") } returns sshProfile.copy(sshPassword = null)
         }
         val exec = newExec(connectionRepository = repo)
-        expectMcpError("Connect it in Haven first") { exec.run("p1", "uptime", 5_000) }
+        expectFailure("Connect it in haven-lite first") { exec.run("p1", "uptime", 5_000) }
     }
 
     @Test
@@ -208,7 +207,7 @@ class HeadlessSshExecTest {
         }
         // A hardware-resident key: signing needs the per-op biometric
         // ceremony with the app foregrounded, which a headless connect
-        // (run_command, agent tunnels) cannot raise — same exclusion as
+        // (a Tasker command) cannot raise — same exclusion as
         // the sk- touch prompt above.
         coEvery { keyRepo.getById("k-chip") } returns mockk(relaxed = true) {
             every { keyType } returns "ecdsa-sha2-nistp256"

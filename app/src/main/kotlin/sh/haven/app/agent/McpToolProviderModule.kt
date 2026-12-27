@@ -7,6 +7,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
+import sh.haven.app.tasker.HeadlessSshExec
 import sh.haven.app.usb.UmlRecoveryManager
 import sh.haven.app.usb.UsbDriveVmManager
 import sh.haven.app.workspace.WorkspaceLauncher

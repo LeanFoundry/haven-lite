@@ -1,4 +1,4 @@
-package sh.haven.app.agent
+package sh.haven.app
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,7 +38,7 @@ internal class BiometricGateHostViewModel @Inject constructor(
 
 /**
  * Top-of-tree host for [BiometricGate] requests. Mounted from
- * `MainActivity.setContent { ... }` alongside [ConsentHost].
+ * `MainActivity.setContent { ... }`.
  *
  * Each pending [BiometricGate.Request] triggers a single
  * `BiometricPrompt` via [BiometricAuthenticator]. The prompt result

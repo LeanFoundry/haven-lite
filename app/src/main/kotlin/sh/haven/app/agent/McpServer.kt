@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import org.json.JSONArray
 import org.json.JSONObject
+import sh.haven.app.tasker.HeadlessSshExec
 import sh.haven.core.data.agent.AgentConsentManager
 import sh.haven.core.data.agent.ConsentDecision
 import sh.haven.core.data.agent.ConsentLevel
