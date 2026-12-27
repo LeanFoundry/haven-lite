@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>haven-lite privacy policy</title>
+<meta name="description" content="What haven-lite stores, which services it contacts and why it needs each permission.">
+<meta name="theme-color" content="#edf0f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#11151d" media="(prefers-color-scheme: dark)">
+<script>(()=>{let t;try{t=localStorage.getItem("haven-lite-theme")}catch(e){}if(t!=="light"&&t!=="dark")return;document.documentElement.dataset.theme=t;for(const m of document.querySelectorAll("meta[name=theme-color]"))m.content=t==="dark"?"#11151d":"#edf0f4"})()</script>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="font.css">
+<link rel="stylesheet" href="doc.css">
+<script src="site.js" defer></script>
+</head>
+<body id="top">
+<header class="bar" dir="ltr">
+  <nav class="menu" aria-label="Site">
+    <a class="org" href="https://leanfoundry.github.io/">Lean Foundry</a>
+    <a href="./" rel="home"><img src="icon.svg" alt="" width="30" height="30">haven-lite</a>
+    <a href="guide.html">Guide</a>
+    <button type="button" class="theme" title="Change theme">
+        <svg class="icon-auto" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+        <svg class="icon-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <svg class="icon-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z" fill="currentColor"/></svg>
+        <span class="visually-hidden">Theme: </span><span class="theme-name">Auto</span>
+      </button>
+    <a href="https://github.com/LeanFoundry/haven-lite">Source</a>
+  </nav>
+</header>
+<div class="doc with-toc">
+<details class="toc" open>
+<summary>Contents</summary>
+<nav aria-label="Contents">
+<ul>
+<li><a href="#data-collection">Data collection</a>
+</li>
+<li><a href="#what-haven-lite-stores-on-your-device">What haven-lite stores on your device</a>
+</li>
+<li><a href="#network-activity">Network activity</a>
+</li>
+<li><a href="#permissions">Permissions</a>
+</li>
+<li><a href="#source-and-contact">Source and contact</a>
+</li></ul>
+</nav>
+</details>
+<main>
+
+    <h1 class="ts-title">Privacy policy</h1>
+    <p class="updated">Last updated: 27 December 2026</p>
+
+    <h2 id="data-collection">Data collection</h2>
+    <p>haven-lite has no analytics, crash reporting or advertising SDKs, and no account or server run by this project. The project receives no data from the app.</p>
+
+    <h2 id="what-haven-lite-stores-on-your-device">What haven-lite stores on your device</h2>
+    <ul>
+        <li>Connection profiles: host names, ports, user names and any passwords you save.</li>
+        <li>SSH keys and age identities you generate or import.</li>
+        <li>Accepted SSH host keys and TLS certificates.</li>
+        <li>Settings, workspaces and sync configurations.</li>
+        <li>A connection log. With verbose logging it can include host names and user names.</li>
+    </ul>
+    <p>The data stays in the app's private storage. Android cloud backup is off for this app. A backup file leaves the device only when you export it and move it.</p>
+
+    <h2 id="network-activity">Network activity</h2>
+    <p>haven-lite connects to the servers you configure, and to these services when you use the matching feature:</p>
+    <ul>
+        <li>Network scan: probes your local network, or a jump host's network, for SSH and SMB servers.</li>
+        <li>Google Drive: signs in with Google and exchanges your files with Google's servers through rclone.</li>
+        <li>step-ca certificates: contacts your CA and its OpenID Connect identity provider.</li>
+        <li>Reticulum: connects to the gateways you configure.</li>
+        <li>SPA with "Resolve public IP": asks api.ipify.org for your public IP address.</li>
+        <li>Extra terminal fonts: downloads them from cdn.jsdelivr.net when you pick one.</li>
+        <li>Update check (off by default, also available as a manual check): asks the GitHub API for the latest haven-lite release and downloads the APK from GitHub if you accept.</li>
+        <li>Media streaming, DLNA sharing and USB forwarding: open a server on the phone that other devices or your remote host can reach while the feature runs.</li>
+    </ul>
+    <p>Those services see your IP address and handle it under their own policies. Protocols without encryption that you choose, such as telnet, or VNC without TLS or an SSH tunnel, send data in the clear.</p>
+
+    <h2 id="permissions">Permissions</h2>
+    <ul>
+        <li>Internet and network state: connect to servers.</li>
+        <li>Foreground service, notifications, wake lock and battery optimisation exemption: keep sessions running in the background.</li>
+        <li>Run at startup: resumes scheduled backup checks after a restart, if you turned them on.</li>
+        <li>Biometric: app lock and security-chip keys.</li>
+        <li>NFC and USB: hardware security keys and USB devices.</li>
+        <li>Bluetooth: serial consoles.</li>
+        <li>Location: forwarding your location to an RDP session, and Bluetooth LE scanning on Android 11 and older.</li>
+        <li>Microphone: sending audio to an RDP session.</li>
+        <li>Keyboard capture, and the optional "haven-lite key capture" accessibility service: send system keys to a remote desktop. The service receives keys only while a session holds the capture and cannot read screen content.</li>
+        <li>Write secure settings: only if you grant it over adb; turns the key capture service back on.</li>
+        <li>All files access and storage: browse and transfer local files.</li>
+        <li>Install packages: install an update you downloaded in the app.</li>
+        <li>Wi-Fi multicast: local network discovery.</li>
+    </ul>
+    <p>Other apps can reach haven-lite through its documents provider, share sheet, links, Tasker-compatible plugin and Shizuku integration. Voice input hands speech to the speech recognition app installed on your device.</p>
+
+    <h2 id="source-and-contact">Source and contact</h2>
+    <p>haven-lite is open source under AGPL-3.0: <a href="https://github.com/LeanFoundry/haven-lite">https://github.com/LeanFoundry/haven-lite</a>. Questions go to <a href="https://github.com/LeanFoundry/haven-lite/issues">https://github.com/LeanFoundry/haven-lite/issues</a>.</p>
+
+</main>
+</div>
+<footer class="foot" dir="ltr">
+  <p><a href="guide.html">User guide</a> · <a href="size.html">App size</a> · <a href="privacy-policy.html" aria-current="page">Privacy policy</a> · <a href="translate.html">Translate</a> · <a href="https://github.com/LeanFoundry/haven-lite/issues">Issues</a></p>
+  <p>Open source under <a href="https://github.com/LeanFoundry/haven-lite/blob/main/LICENSE">AGPL-3.0</a>. Built on <a href="https://github.com/GlassHaven/Haven">Haven</a> by GlassHaven and its contributors.</p>
+</footer>
+</body>
+</html>

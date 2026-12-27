@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>haven-lite</title>
+<meta name="description" content="haven-lite">
+<meta name="theme-color" content="#edf0f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#11151d" media="(prefers-color-scheme: dark)">
+<script>(()=>{let t;try{t=localStorage.getItem("haven-lite-theme")}catch(e){}if(t!=="light"&&t!=="dark")return;document.documentElement.dataset.theme=t;for(const m of document.querySelectorAll("meta[name=theme-color]"))m.content=t==="dark"?"#11151d":"#edf0f4"})()</script>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../font.css">
+<link rel="stylesheet" href="../doc.css">
+<script src="../site.js" defer></script>
+</head>
+<body id="top">
+<header class="bar" dir="ltr">
+  <nav class="menu" aria-label="Site">
+    <a class="org" href="https://leanfoundry.github.io/">Lean Foundry</a>
+    <a href="../" rel="home"><img src="../icon.svg" alt="" width="30" height="30">haven-lite</a>
+    <a href="../guide.html">Guide</a>
+    <button type="button" class="theme" title="Change theme">
+        <svg class="icon-auto" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+        <svg class="icon-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <svg class="icon-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z" fill="currentColor"/></svg>
+        <span class="visually-hidden">Theme: </span><span class="theme-name">Auto</span>
+      </button>
+    <a href="https://github.com/LeanFoundry/haven-lite">Source</a>
+  </nav>
+</header>
+<div class="doc">
+
+<main>
+<h1 class="ts-title">haven-lite</h1>
+<p align="center" style="font-size:.9em">
+  <a href="../">English</a> · <a href="../zh/">简体中文</a> · <a href="../es/">Español</a> · <a href="../fr/">Français</a> · <a href="../de/">Deutsch</a> · <a href="../pt/">Português</a> · <a href="../ru/">Русский</a> · <a href="../ja/">日本語</a> · <a href="../ko/">한국어</a> · <a href="../ar/">العربية</a> · <b>हिन्दी</b> · <a href="../bn/">বাংলা</a>
+</p>
+
+<p>haven-lite रिमोट एक्सेस के लिए एक Android ऐप है: टर्मिनल, रिमोट डेस्कटॉप और फ़ाइलें। यह GlassHaven के Haven का निजी फ़ोर्क है, जिसे केवल रिमोट एक्सेस तक सीमित किया गया है।</p>
+<p><a href="https://github.com/LeanFoundry/haven-lite/releases">Releases</a></p>
+<h2>सुविधाएँ</h2>
+<ul>
+<li><strong><a href="../guide.html#terminal">टर्मिनल</a></strong> — SSH, Mosh और Eternal Terminal, USB / Bluetooth / BLE सीरियल कंसोल, tmux सेशन बहाली, कॉन्फ़िगर करने योग्य कीबोर्ड टूलबार।</li>
+<li><strong><a href="../guide.html#desktops">डेस्कटॉप</a></strong> — कुंजी कैप्चर और डिवाइस रीडायरेक्शन वाला RDP, VNC, SPICE, GLKVM / PiKVM।</li>
+<li><strong><a href="../guide.html#files-and-cloud">फ़ाइलें</a></strong> — SFTP/SCP, SMB और Google Drive, इनके बीच कॉपी और मूव, एडिटर, प्रीव्यू, आर्काइव, फ़ोल्डर सिंक, DLNA।</li>
+<li><strong><a href="../guide.html#connections">कनेक्शन</a></strong> — पोर्ट फ़ॉरवर्डिंग (-L/-R/-D), जंप होस्ट, SOCKS/HTTP प्रॉक्सी, पोर्ट नॉकिंग और SPA, SSH कुंजियाँ और FIDO2।</li>
+<li><strong><a href="../guide.html#reticulum">Reticulum</a></strong> — मेश नेटवर्क पर शेल, फ़ाइल ट्रांसफ़र और फ़ॉरवर्डिंग।</li>
+<li><strong><a href="../guide.html#usb">USB फ़ॉरवर्डिंग</a></strong> — फ़ोन से जुड़े USB डिवाइस को USB/IP या usbredir से रिमोट होस्ट को सौंपें।</li>
+<li><strong><a href="../guide.html#security">सुरक्षा</a></strong> — स्क्रीन लॉक, होस्ट कुंजी सत्यापन, एन्क्रिप्टेड बैकअप, कोई टेलीमेट्री नहीं।</li>
+</ul>
+<p><a href="../guide.html">सुविधाएँ</a></p>
+<h2>क्या शामिल नहीं है</h2>
+<p>Haven की तुलना में haven-lite में AI या एजेंट सुविधाएँ, ईमेल, VPN टनल, लोकल Linux सिस्टम, मीडिया रूपांतरण, टेक्स्ट या कोड स्कैनिंग, कैमरा साझाकरण और अंतर्निहित ऑथेंटिकेटर नहीं हैं। क्लाउड स्टोरेज केवल Google Drive और SFTP तक सीमित है।</p>
+<h2>संस्करण</h2>
+<p>full में सब कुछ है; terminal में RDP, SPICE और क्लाउड स्टोरेज नहीं; storage यानी terminal के साथ क्लाउड स्टोरेज।</p>
+<h2>सोर्स से बिल्ड करें</h2>
+<p>ज़रूरतें और कमांड README में हैं। <a href="https://github.com/LeanFoundry/haven-lite#build-from-source">README</a></p>
+<h2>समस्याएँ</h2>
+<p><a href="https://github.com/LeanFoundry/haven-lite/issues">GitHub Issues</a></p>
+<hr />
+<p><a href="../privacy-policy.html">गोपनीयता नीति</a> · <a href="https://github.com/LeanFoundry/haven-lite">सोर्स कोड</a> · <a href="../translate.html">अनुवाद में मदद करें</a></p>
+<p>AGPL-3.0 के तहत ओपन सोर्स। GlassHaven और उसके योगदानकर्ताओं के Haven पर आधारित। (<a href="https://github.com/GlassHaven/Haven">Haven</a>, <a href="https://github.com/LeanFoundry/haven-lite/blob/main/LICENSE">LICENSE</a>)</p>
+</main>
+</div>
+<footer class="foot" dir="ltr">
+  <p><a href="../guide.html">User guide</a> · <a href="../size.html">App size</a> · <a href="../privacy-policy.html">Privacy policy</a> · <a href="../translate.html">Translate</a> · <a href="https://github.com/LeanFoundry/haven-lite/issues">Issues</a></p>
+  <p>Open source under <a href="https://github.com/LeanFoundry/haven-lite/blob/main/LICENSE">AGPL-3.0</a>. Built on <a href="https://github.com/GlassHaven/Haven">Haven</a> by GlassHaven and its contributors.</p>
+</footer>
+</body>
+</html>

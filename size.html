@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>haven-lite app size</title>
+<meta name="description" content="What takes the space in the haven-lite APK, compared with Haven.">
+<meta name="theme-color" content="#edf0f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#11151d" media="(prefers-color-scheme: dark)">
+<script>(()=>{let t;try{t=localStorage.getItem("haven-lite-theme")}catch(e){}if(t!=="light"&&t!=="dark")return;document.documentElement.dataset.theme=t;for(const m of document.querySelectorAll("meta[name=theme-color]"))m.content=t==="dark"?"#11151d":"#edf0f4"})()</script>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="font.css">
+<link rel="stylesheet" href="doc.css">
+<script src="site.js" defer></script>
+</head>
+<body id="top">
+<header class="bar" dir="ltr">
+  <nav class="menu" aria-label="Site">
+    <a class="org" href="https://leanfoundry.github.io/">Lean Foundry</a>
+    <a href="./" rel="home"><img src="icon.svg" alt="" width="30" height="30">haven-lite</a>
+    <a href="guide.html">Guide</a>
+    <button type="button" class="theme" title="Change theme">
+        <svg class="icon-auto" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+        <svg class="icon-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <svg class="icon-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z" fill="currentColor"/></svg>
+        <span class="visually-hidden">Theme: </span><span class="theme-name">Auto</span>
+      </button>
+    <a href="https://github.com/LeanFoundry/haven-lite">Source</a>
+  </nav>
+</header>
+<div class="doc with-toc">
+<details class="toc" open>
+<summary>Contents</summary>
+<nav aria-label="Contents">
+<ul>
+<li><a href="#now">haven-lite 0.1.0</a>
+</li>
+<li><a href="#haven">Haven 6.0.41</a>
+</li>
+<li><a href="#how">How it got smaller</a>
+</li>
+<li><a href="#builds">The three builds</a>
+</li>
+<li><a href="#sources">How this was measured</a>
+</li></ul>
+</nav>
+</details>
+<main>
+<h1 class="ts-title">Where 29 MB goes</h1>
+<h2 id="now">haven-lite 0.1.0</h2>
+<table>
+<caption class="visually-hidden">Parts of the haven-lite APK</caption>
+<thead><tr><th scope="col">Part</th><th scope="col" class="n">Size in the APK</th></tr></thead>
+<tbody>
+<tr><td>Google Drive and file sync library (Go)</td><td class="n">9.4 MB</td></tr>
+<tr><td>App code</td><td class="n">9.1 MB</td></tr>
+<tr><td>Resources and small files</td><td class="n">4.0 MB</td></tr>
+<tr><td>RDP library</td><td class="n">3.2 MB</td></tr>
+<tr><td>Terminal and SPICE libraries</td><td class="n">1.6 MB</td></tr>
+<tr><td>Terminal font</td><td class="n">1.6 MB</td></tr>
+<tr><td>Character table for the editor</td><td class="n">0.2 MB</td></tr>
+<tr><td><strong>Total</strong></td><td class="n"><strong>29.2 MB</strong></td></tr>
+</tbody>
+</table>
+<h2 id="haven">Haven 6.0.41</h2>
+<table>
+<caption class="visually-hidden">Parts of the Haven APK</caption>
+<thead><tr><th scope="col">Part</th><th scope="col" class="n">Size in the APK</th></tr></thead>
+<tbody>
+<tr><td>Linux virtual machine: disk image, programs, guest files</td><td class="n">89.4 MB</td></tr>
+<tr><td>Go library: cloud storage, tunnels, mail</td><td class="n">40.2 MB</td></tr>
+<tr><td>Text recognition</td><td class="n">28.1 MB</td></tr>
+<tr><td>App code</td><td class="n">11.7 MB</td></tr>
+<tr><td>Resources and small files</td><td class="n">5.4 MB</td></tr>
+<tr><td>RDP library</td><td class="n">3.3 MB</td></tr>
+<tr><td>Terminal and SPICE libraries</td><td class="n">1.6 MB</td></tr>
+<tr><td>Terminal font</td><td class="n">1.6 MB</td></tr>
+<tr><td>Character tables for the editor</td><td class="n">1.3 MB</td></tr>
+<tr><td><strong>Total</strong></td><td class="n"><strong>182.6 MB</strong></td></tr>
+</tbody>
+</table>
+<h2 id="how">How it got smaller</h2>
+<ul>
+<li><strong>The Linux virtual machine is gone.</strong> This is the largest saving, at 89.4 MB.</li>
+<li><strong>The Go library shrank from 40.2 to 9.4 MB.</strong> It keeps Google Drive, SFTP and local folders. The other cloud providers, tunnels and mail are out, and so are the symbols used only for debugging.</li>
+<li><strong>Text recognition is gone.</strong> It took 28.1 MB.</li>
+<li><strong>App code and resources are smaller.</strong> Removed features took their code with them, and libraries no longer ship translations into languages the app doesn't offer.</li>
+</ul>
+<h2 id="builds">The three builds</h2>
+<table>
+<thead><tr><th scope="col">Build for 64-bit ARM</th><th scope="col" class="n">APK size</th></tr></thead>
+<tbody>
+<tr><td>Full</td><td class="n">29.2 MB</td></tr>
+<tr><td>Storage, without RDP and SPICE</td><td class="n">25.4 MB</td></tr>
+<tr><td>Terminal, also without Google Drive</td><td class="n">15.9 MB</td></tr>
+</tbody>
+</table>
+<h2 id="sources">How this was measured</h2>
+<p>1 MB is 1,000,000 bytes. Part sizes are the compressed sizes inside the APK. Rounded parts may not add up to the total.</p>
+<ul>
+<li>haven-lite: arm64 full release build of version 0.1.0, 29,196,730 bytes.</li>
+<li>Haven: arm64 release APK of version 6.0.41 that we built from its source without FFmpeg. It is not the APK Haven publishes.</li>
+</ul>
+
+</main>
+</div>
+<footer class="foot" dir="ltr">
+  <p><a href="guide.html">User guide</a> · <a href="size.html" aria-current="page">App size</a> · <a href="privacy-policy.html">Privacy policy</a> · <a href="translate.html">Translate</a> · <a href="https://github.com/LeanFoundry/haven-lite/issues">Issues</a></p>
+  <p>Open source under <a href="https://github.com/LeanFoundry/haven-lite/blob/main/LICENSE">AGPL-3.0</a>. Built on <a href="https://github.com/GlassHaven/Haven">Haven</a> by GlassHaven and its contributors.</p>
+</footer>
+</body>
+</html>

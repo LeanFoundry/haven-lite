@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>haven-lite: remote desktops, terminals and files on Android</title>
+<meta name="description" content="Android app for RDP, VNC, SSH and SFTP. System keys such as Alt+Tab go to the remote desktop. Open source, 29 MB, no telemetry.">
+<meta property="og:title" content="haven-lite">
+<meta property="og:description" content="Remote desktops, terminals and files on Android. Alt+Tab goes to the remote desktop.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://leanfoundry.github.io/haven-lite/">
+<meta property="og:image" content="https://leanfoundry.github.io/haven-lite/img/social.jpg">
+<meta name="theme-color" content="#edf0f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#11151d" media="(prefers-color-scheme: dark)">
+<script>(()=>{let t;try{t=localStorage.getItem("haven-lite-theme")}catch(e){}if(t!=="light"&&t!=="dark")return;document.documentElement.dataset.theme=t;for(const m of document.querySelectorAll("meta[name=theme-color]"))m.content=t==="dark"?"#11151d":"#edf0f4"})()</script>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="font.css">
+<link rel="stylesheet" href="ts-button.css">
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<header class="bar">
+  <nav class="menu" aria-label="Site">
+    <a class="org" href="https://leanfoundry.github.io/">Lean Foundry</a>
+    <a href="./" rel="home" aria-current="page"><img src="icon.svg" alt="" width="30" height="30">haven-lite</a>
+    <a href="guide.html">Guide</a>
+    <button type="button" class="theme" title="Change theme">
+        <svg class="icon-auto" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+        <svg class="icon-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <svg class="icon-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z" fill="currentColor"/></svg>
+        <span class="visually-hidden">Theme: </span><span class="theme-name">Auto</span>
+      </button>
+    <a href="https://github.com/LeanFoundry/haven-lite">Source</a>
+  </nav>
+</header>
+
+<main>
+<div class="open">
+  <h1 class="title ts-title"><span>Alt+Tab switches</span> <span>the remote windows</span></h1>
+  <div class="lede">
+    <p class="context">Open remote desktops, terminals and files on an Android tablet or phone. Your keyboard's system keys go to the remote desktop, not to Android.</p>
+    <p class="action"><a class="ts-button" href="https://github.com/LeanFoundry/haven-lite/releases/latest">Download the APK</a> <span class="fine">Android 8.0 or newer</span></p>
+  </div>
+  <figure><img class="plate" src="img/rdp-2560.webp" srcset="img/rdp-1280.webp 1280w, img/rdp-2560.webp 2560w" sizes="(max-width: 860px) 92vw, 90vw" width="2560" height="1600" alt="A Linux desktop over RDP in haven-lite. The remote window switcher is open after pressing Alt+Tab, with a terminal, a file manager and a text editor."></figure>
+</div>
+
+<section class="split" aria-labelledby="keys">
+  <h2 id="keys" class="heading ts-title">What an RDP session can carry</h2>
+  <ul class="records">
+    <li><strong>System keys.</strong> The Windows key, Alt+Tab and Win+D go to the remote computer while key capture is on. Android 16 QPR2 and newer have this built in. On older versions you turn on the app's accessibility service once.</li>
+    <li><strong>Keyboard layout.</strong> Each connection can use its own, or follow the device.</li>
+    <li><strong>Sound, microphone and clipboard.</strong> Microphone and clipboard sharing stay off until you turn them on.</li>
+    <li><strong>One folder.</strong> Pick a folder on the device and it appears as a drive on the remote computer.</li>
+    <li><strong>Touch.</strong> Tap directly, or use the screen as a trackpad.</li>
+  </ul>
+</section>
+
+<section class="pair" aria-labelledby="terminal">
+  <img class="plate work" loading="lazy" src="img/terminal-1920.webp" srcset="img/terminal-1280.webp 1280w, img/terminal-1920.webp 1920w" sizes="(max-width: 860px) 92vw, 54vw" width="1920" height="1200" alt="An SSH terminal showing a git log, a Python file and a directory listing, with a row of extra keys below.">
+  <div class="copy">
+    <h2 id="terminal" class="heading ts-title">Terminals that come back</h2>
+    <p class="context">SSH sessions reconnect after a dropped network and can reattach to tmux. Mosh and Eternal Terminal are included, and so are serial consoles over USB and Bluetooth.</p>
+    <p><a href="guide.html#terminal">Terminal guide</a></p>
+  </div>
+</section>
+
+<section class="pair flip" aria-labelledby="files">
+  <img class="plate work" loading="lazy" src="img/preview-1920.webp" srcset="img/preview-1280.webp 1280w, img/preview-1920.webp 1920w" sizes="(max-width: 860px) 92vw, 54vw" width="1920" height="1200" alt="A README.md file from an SSH server shown as a formatted page with a table and a checklist.">
+  <div class="copy">
+    <h2 id="files" class="heading ts-title">Read and edit files where they are</h2>
+    <p class="context">Browse SFTP, Windows shares and Google Drive beside the device's own storage. Copy between them, keep folders in sync, or open a file to preview and edit it.</p>
+    <p><a href="guide.html#files-and-cloud">Files guide</a></p>
+  </div>
+</section>
+
+<section class="wide" aria-labelledby="reach">
+  <h2 id="reach" class="heading ts-title">Reach machines behind a firewall</h2>
+  <p class="context">Send RDP, VNC or a Windows share through an SSH connection you already have. Chain jump hosts, forward ports in either direction, use a SOCKS or HTTP proxy, or knock on the firewall first.</p>
+  <img class="plate" loading="lazy" src="img/connections-1920.webp" srcset="img/connections-1280.webp 1280w, img/connections-1920.webp 1920w" sizes="90vw" width="1920" height="534" alt="The connection list. A VNC desktop sits below the SSH connection it goes through, and an RDP desktop stands on its own.">
+</section>
+
+<section class="split" aria-labelledby="private">
+  <h2 id="private" class="heading ts-title">What stays on the device</h2>
+  <ul class="records">
+    <li><strong>Your passwords and keys.</strong> Saved passwords are encrypted. An SSH key can live in the security chip and ask for your fingerprint at every sign-in.</li>
+    <li><strong>Your habits.</strong> No analytics, crash reports or accounts.</li>
+    <li><strong>One-time codes.</strong> The app asks for the code when a server wants one. It doesn't store the secret behind it.</li>
+  </ul>
+</section>
+
+<section class="split" aria-labelledby="less">
+  <h2 id="less" class="heading ts-title">What Haven has and haven-lite leaves out</h2>
+  <div class="copy">
+    <p class="context">haven-lite is a fork of <a href="https://github.com/GlassHaven/Haven">Haven</a>. Choose Haven if you need any of these:</p>
+    <ul class="records">
+      <li>A Linux system running on the device</li>
+      <li>AI chat and the MCP server</li>
+      <li>WireGuard, Tailscale and other VPN tunnels</li>
+      <li>Email</li>
+      <li>Media conversion, text recognition and QR scanning</li>
+      <li>Cloud storage other than Google Drive</li>
+    </ul>
+    <p class="context">Both apps can be installed side by side. A Haven backup restores in haven-lite.</p>
+  </div>
+</section>
+
+<section class="wide" aria-labelledby="size">
+  <h2 id="size" class="heading ts-title">84% smaller</h2>
+  <dl class="bars">
+    <div><dt>Haven 6.0.41</dt><dd style="--part:1;--fill:var(--soft)">182.6 MB</dd></div>
+    <div><dt>haven-lite 0.1.0</dt><dd style="--part:.16;--fill:var(--mark)">29.2 MB</dd></div>
+  </dl>
+  <p class="fine">Release APKs for 64-bit ARM. We built the Haven one from source without FFmpeg. <a href="size.html">See what takes the space</a></p>
+</section>
+
+<section class="split" aria-labelledby="builds">
+  <h2 id="builds" class="heading ts-title">Three builds</h2>
+  <table class="flavours">
+    <thead><tr><th scope="col">File name contains</th><th scope="col">Includes</th><th scope="col" class="n">APK size</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">arm64-release</th><td>Everything on this page</td><td class="n">29.2 MB</td></tr>
+      <tr><th scope="row">arm64-storage-release</th><td>Everything except RDP and SPICE</td><td class="n">25.4 MB</td></tr>
+      <tr><th scope="row">arm64-terminal-release</th><td>Also without Google Drive</td><td class="n">15.9 MB</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="install" aria-labelledby="install">
+  <div class="copy">
+    <h2 id="install" class="heading ts-title">Install</h2>
+    <ol class="steps">
+      <li>On the device, open the <a href="https://github.com/LeanFoundry/haven-lite/releases/latest">latest release</a> and download the APK.</li>
+      <li>Open the file. Android asks to allow installs from your browser.</li>
+      <li>Add a connection with the plus button.</li>
+    </ol>
+  </div>
+  <div class="cert plate">
+    <p>SHA-256 fingerprint of the certificate that signs every release</p>
+    <code class="fp"><span>C4:81:87:4A:22:D9:E5:35:31:30:D5:7A:DE:C4:0E:00:</span><span>5D:7A:98:F3:AF:17:83:4B:B4:E5:ED:48:28:E5:33:CD</span></code>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <p><a href="guide.html">User guide</a> · <a href="size.html">App size</a> · <a href="privacy-policy.html">Privacy policy</a> · <a href="translate.html">Translate</a> · <a href="https://github.com/LeanFoundry/haven-lite/issues">Issues</a></p>
+  <p><a href="ar/" lang="ar">العربية</a> · <a href="bn/" lang="bn">বাংলা</a> · <a href="de/" lang="de">Deutsch</a> · <a href="es/" lang="es">Español</a> · <a href="fr/" lang="fr">Français</a> · <a href="hi/" lang="hi">हिन्दी</a> · <a href="ja/" lang="ja">日本語</a> · <a href="ko/" lang="ko">한국어</a> · <a href="pt/" lang="pt">Português</a> · <a href="ru/" lang="ru">Русский</a> · <a href="zh/" lang="zh">中文</a></p>
+  <p>Open source under <a href="https://github.com/LeanFoundry/haven-lite/blob/main/LICENSE">AGPL-3.0</a>. Most of the code is by GlassHaven and the Haven contributors.</p>
+  <p>Screenshots: haven-lite 0.1.0 in the Android tablet emulator, connected to a demo server. Typeface: Public Sans, <a href="OFL.txt">OFL 1.1</a>.</p>
+</footer>
+</body>
+</html>

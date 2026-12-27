@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>haven-lite user guide</title>
+<meta name="description" content="How to use haven-lite: connections, terminal, remote desktops, files, security keys, USB forwarding and backup.">
+<meta name="theme-color" content="#edf0f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#11151d" media="(prefers-color-scheme: dark)">
+<script>(()=>{let t;try{t=localStorage.getItem("haven-lite-theme")}catch(e){}if(t!=="light"&&t!=="dark")return;document.documentElement.dataset.theme=t;for(const m of document.querySelectorAll("meta[name=theme-color]"))m.content=t==="dark"?"#11151d":"#edf0f4"})()</script>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="font.css">
+<link rel="stylesheet" href="doc.css">
+<script src="site.js" defer></script>
+</head>
+<body id="top">
+<header class="bar" dir="ltr">
+  <nav class="menu" aria-label="Site">
+    <a class="org" href="https://leanfoundry.github.io/">Lean Foundry</a>
+    <a href="./" rel="home"><img src="icon.svg" alt="" width="30" height="30">haven-lite</a>
+    <a href="guide.html" aria-current="page">Guide</a>
+    <button type="button" class="theme" title="Change theme">
+        <svg class="icon-auto" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+        <svg class="icon-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <svg class="icon-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z" fill="currentColor"/></svg>
+        <span class="visually-hidden">Theme: </span><span class="theme-name">Auto</span>
+      </button>
+    <a href="https://github.com/LeanFoundry/haven-lite">Source</a>
+  </nav>
+</header>
+<div class="doc with-toc">
+<details class="toc" open>
+<summary>Contents</summary>
+<nav aria-label="Contents">
+<ul>
+<li><a href="#connections">Connections &amp; networking</a>
+<ul>
+<li><a href="#connections-connections">Connections</a></li>
+<li><a href="#connections-port-knocking">Port knocking</a></li>
+<li><a href="#connections-single-packet-authorization-fwknop">Single Packet Authorization (fwknop)</a></li>
+<li><a href="#connections-ssh-keys">SSH Keys</a></li>
+</ul>
+</li>
+<li><a href="#terminal">Terminal</a>
+<ul>
+<li><a href="#terminal-serial-consoles-bluetooth-ble-usb">Serial consoles (Bluetooth, BLE, USB)</a></li>
+<li><a href="#terminal-osc-escape-sequences">OSC escape sequences</a></li>
+</ul>
+</li>
+<li><a href="#desktops">Desktops</a>
+<ul>
+<li><a href="#desktops-desktop-rdp">Desktop (RDP)</a></li>
+<li><a href="#desktops-desktop-vnc">Desktop (VNC)</a></li>
+<li><a href="#desktops-desktop-spice">Desktop (SPICE)</a></li>
+<li><a href="#desktops-desktop-glkvm-pikvm">Desktop (GLKVM / PiKVM)</a></li>
+</ul>
+</li>
+<li><a href="#files-and-cloud">Files &amp; cloud storage</a>
+<ul>
+<li><a href="#files-and-cloud-files">Files</a></li>
+<li><a href="#files-and-cloud-smb">SMB</a></li>
+<li><a href="#files-and-cloud-cloud-storage">Cloud storage</a></li>
+</ul>
+</li>
+<li><a href="#security">Security &amp; privacy</a>
+</li>
+<li><a href="#usb">USB device forwarding</a>
+<ul>
+<li><a href="#usb-two-protocols">Two protocols</a></li>
+<li><a href="#usb-auto-forward-on-connect-per-profile">Auto-forward on connect (per profile)</a></li>
+<li><a href="#usb-use-case-a-phone-hosted-yubikey-for-a-remote-host">Use case — a phone-hosted YubiKey for a remote host</a></li>
+<li><a href="#usb-hands-off-attach-host-sudoers">Hands-off attach (host sudoers)</a></li>
+<li><a href="#usb-without-the-sudoers-manual-attach">Without the sudoers — manual attach</a></li>
+<li><a href="#usb-caveats">Caveats</a></li>
+<li><a href="#usb-security">Security</a></li>
+</ul>
+</li>
+<li><a href="#automation">Automation (Tasker / Automate / MacroDroid)</a>
+<ul>
+<li><a href="#automation-run-command-on-a-haven-server-plugin-action">Run command on a Haven server (plugin action)</a></li>
+</ul>
+</li>
+<li><a href="#reticulum">Reticulum mesh</a>
+</li>
+<li><a href="#i18n">Languages &amp; translation</a>
+<ul>
+<li><a href="#i18n-contribute-a-translation">Contribute a translation</a></li>
+<li><a href="#i18n-the-site-is-translated-too">The site is translated too</a></li>
+</ul>
+</li>
+<li><a href="#backup-format">haven-lite backup file format</a>
+<ul>
+<li><a href="#backup-format-wire-format">Wire format</a></li>
+<li><a href="#backup-format-manual-decryption-python">Manual decryption (Python)</a></li>
+<li><a href="#backup-format-common-failure-modes">Common failure modes</a></li>
+<li><a href="#backup-format-verifying-transfer-integrity">Verifying transfer integrity</a></li>
+<li><a href="#backup-format-security-notes">Security notes</a></li>
+</ul></li></ul>
+</nav>
+</details>
+<main>
+<h1 class="ts-title">haven-lite user guide</h1>
+<section>
+<h2 id="connections">Connections &amp; networking</h2>
+<p>Saved connection profiles, the transports they ride, the firewall front-doors
+that open before a connect, and on-device SSH key management.</p>
+<h3 id="connections-connections">Connections</h3>
+<p>Saved profiles with transport selection (SSH, Mosh, Eternal Terminal, VNC, RDP, SPICE, GLKVM, SMB, Google Drive, Reticulum, and <a href="#terminal-serial-consoles-bluetooth-ble-usb">Bluetooth / BLE / USB serial consoles</a>), pre-authentication KEX host-key TOFU verification and fingerprint change detection, auto-reconnect with backoff, password fallback, local/remote/<strong>dynamic</strong> port forwarding (-L/-R/-D — the dynamic type runs a built-in SOCKS5 proxy that tunnels traffic through the SSH session), ProxyJump multi-hop tunneling (-J) with tree view, SOCKS5/SOCKS4/HTTP proxy support (Tor .onion compatible), RDP-over-SSH tunnel profiles, DNS resolution with 5s timeout, and connection error safety nets (UI watchdog: 20s for most transports, 5min for storage connects; post-connect shell verification, session manager detection).</p>
+<p>haven-lite also provides a resizable Saved Connections home-screen widget (with optional per-widget connection group filtering and saved-order or recent-first sorting), launcher shortcuts, and intent filters for <code>ssh://</code>, <code>rdp://</code>, <code>vnc://</code>, and <code>haven://connect</code> links (including one-off <code>Connect without saving</code> sessions and the Connections quick-connect bar).</p>
+<h3 id="connections-port-knocking">Port knocking</h3>
+<p>Optional per-profile knock sequence sent immediately before the real socket open. Format is whitespace- or comma-separated <code>port[/proto]</code> tokens — e.g. <code>7000 8000 9000</code> (all TCP) or <code>7000/tcp 8000/udp 9000/tcp</code> for mixed sequences that match a <code>knockd</code>/<code>fwknop</code>-style configuration. The sequence is fired from the device using ordinary TCP <code>Socket.connect()</code> and <code>DatagramSocket.send()</code> calls (no root, no raw sockets), with a configurable inter-knock delay (default 100 ms) and a fixed 200 ms post-knock settle so the firewall has time to install its rule before SSH/VNC/RDP/SMB connects. Wired into all direct-dial paths; skipped on SSH-tunneled and SOCKS-routed paths since the knock packet wouldn't reach the right firewall from the device. Each knock attempt — success or failure — appears in the Connection Log entry's verbose output as a <code>[knock] ... -&gt; ok in Nms</code> line so post-hoc debugging is possible. The connection-edit dialog includes a <strong>Test knock</strong> button that runs the sequence once without committing or connecting, returning the result inline.</p>
+<h3 id="connections-single-packet-authorization-fwknop">Single Packet Authorization (fwknop)</h3>
+<p>The cryptographic alternative to port knocking, interoperable with <a href="https://github.com/mrash/fwknop">fwknop</a>/<code>fwknopd</code>. Where a knock sequence is a series of cleartext SYNs that a passive observer can record and replay in order, SPA is a single encrypted, HMAC-authenticated UDP packet — it can't be read, and the per-packet HMAC plus random/timestamp fields defeat replay. haven-lite builds the packet itself, natively in Kotlin (no <code>fwknop</code> binary), and sends it on the same pre-connect hook as the knock; if both are configured the SPA goes first.</p>
+<p>The implementation follows the fwknop wire format: an SHA-256-digested message encrypted with AES-256-CBC (OpenSSL <code>Salted__</code> / EVP-BytesToKey-MD5 key derivation) and authenticated with encrypt-then-MAC HMAC-SHA256 — the modern fwknop defaults. The Kotlin builder is verified byte-for-byte against <code>fwknop 2.6.11</code>, and a live <code>fwknopd</code> accepts its packets and opens the firewall. Per profile you set the Rijndael key and (recommended) HMAC key — each as a passphrase or base64 (<code>--key-base64-rijndael</code> / <code>--key-base64-hmac</code>) — the access spec (<code>tcp/22</code>, or comma-separated for multiple ports), the destination UDP port (default 62201), and the allow-IP mode: <strong>Source IP</strong> (sends <code>0.0.0.0</code>, so <code>fwknopd</code> opens for the packet's own source IP — the right default for a phone behind changing/CGNAT addresses, with no extra round-trip), <strong>Resolve public IP</strong> (looks up the egress IP first, like <code>fwknop -R</code>), or <strong>Explicit IP</strong>. Like the knock it runs only on direct-dial paths, logs a <code>[spa] ... -&gt; sent NB in Nms</code> line to the Connection Log, and has a <strong>Test SPA</strong> button that sends one packet without committing or connecting. Keys are stored encrypted at rest (Android Keystore-backed AEAD). v1 is AES-CBC + HMAC-SHA256 over UDP only — no GPG mode, alternate cipher/digest modes, or NAT-access.</p>
+<h3 id="connections-ssh-keys">SSH Keys</h3>
+<p>Generate Ed25519, RSA, and ECDSA keys on-device. Import keys from file (PEM/OpenSSH/Dropbear format, including hybrid post-quantum <code>ssh-mldsa44-ed25519</code> keys on the sshlib engine) or paste from clipboard. FIDO2/SK hardware key support (ed25519-sk, ecdsa-sk) via NFC or USB security keys — and a phone-hosted security key can be forwarded to a remote host (see <a href="#usb">USB device forwarding</a>). One-tap public key copy and deploy key dialog for <code>authorized_keys</code> setup. Assign specific keys to individual connections.</p>
+<h4 id="connections-security-chip-keys">Security-chip keys</h4>
+<p>Keys → Generate can also mint the keypair <strong>inside the phone's secure chip</strong> — the StrongBox security element when the device has one, otherwise the TEE. These are always ECDSA P-256, and the private half never leaves the chip: haven-lite itself only ever holds the public line.</p>
+<p>What that buys, and costs:</p>
+<ul>
+<li><strong>Every sign-in asks for you.</strong> Each SSH authentication with a security-chip key requires a fresh biometric confirmation (fingerprint or Class 3 face) on the phone — and only when the server actually accepts that key, so servers that don't know the key never trigger a prompt. Declining aborts that connection; haven-lite doesn't quietly slide on to the next credential.</li>
+<li><strong>Nothing to steal.</strong> The private key can't be exported, copied, or backed up — there is no path off the chip, not even for haven-lite.</li>
+<li><strong>No survivors.</strong> A factory reset destroys the key, and re-enrolling any biometric invalidates it (the key then needs to be deleted and re-created). Encrypted backups note how many hardware-backed keys were left out, since they cannot travel.</li>
+</ul>
+<p>Worth knowing: they work with OpenSSH CA certificates like any other key, but headless paths that can't raise a biometric prompt (such as the automation plugin's headless connect) don't use them, and a profile switched to the experimental sshlib engine refuses to connect with one until it's switched back to the default engine.</p>
+</section>
+<section>
+<h2 id="terminal">Terminal</h2>
+<p>VT100/xterm emulator with multi-tab sessions, <a href="https://mosh.org">Mosh</a> (Mobile Shell) for roaming connections and <a href="https://eternalterminal.dev">Eternal Terminal</a> (ET) for persistent sessions — both with pure Kotlin protocol implementations (no native binaries), tmux/zellij/screen/byobu/psmux/rmux/Herdr auto-attach with <strong>session restore</strong> (remembers previously open sessions and offers to reopen them; the attach command assumes a POSIX shell as the login shell — on a stock Windows OpenSSH host the default shell is cmd or PowerShell, so the wrapper never runs there), tab reordering via long-press menu, color-coded tabs matching connection profiles, mouse mode for TUI apps, configurable keyboard toolbar (Esc, Tab, Ctrl, Alt, AltGr, arrows, Delete, Insert, Home/End/PgUp/PgDn, F1–F12, custom macro keys with presets for common combos like Ctrl+C/D/Z and Ctrl+Alt+Delete), text selection with copy and Open URL, OSC 133 shell integration with one-tap "copy last command output", configurable font size, and six color schemes. The bundled Hack Nerd Font Mono renders Powerline / Devicons / Font Awesome / Material Design glyphs in shell prompts out of the box.</p>
+<h3 id="terminal-serial-consoles-bluetooth-ble-usb">Serial consoles (Bluetooth, BLE, USB)</h3>
+<p>haven-lite speaks serial as well as network transports, so a microcontroller or an embedded board gets a full terminal — the same tabs, keyboard toolbar, text selection and colour schemes as SSH. Each is an ordinary saved connection profile, so reconnect and workspace capture apply.</p>
+<ul>
+<li><strong>USB serial</strong> — plug a USB-serial device into the phone over OTG: an Arduino, a Duet3D G-code board, an ESP32, or a USB-TTL adapter. Pick the attached device by its <code>vendor:product</code> id, set the baud rate and, if needed, the line format — data bits, parity, stop bits, flow control (default 8N1, no flow control). Android asks for USB permission on first connect. Common chipsets work: CDC-ACM, CH34x, FTDI, CP21xx, Prolific. DTR and RTS are asserted on open, so a device that stays silent until the port is "opened" (many Arduino sketches that wait on <code>while (!Serial)</code>) starts streaming right away.</li>
+<li><strong>Bluetooth serial (Classic SPP)</strong> — a console over a paired Bluetooth-to-serial adapter (RFCOMM / Serial Port Profile). Pair the adapter in Android Settings → Bluetooth first, then pick it by its Bluetooth address.</li>
+<li><strong>Bluetooth LE serial (GATT UART)</strong> — for BLE-only peripherals like an nRF board or an HM-10 module that Classic SPP can't reach. No pairing needed: add a connection, tap <strong>Scan</strong>, and pick the advertising device. The GATT service is auto-detected (Nordic UART Service, then HM-10), or you can supply explicit service/characteristic UUIDs.</li>
+</ul>
+<h3 id="terminal-osc-escape-sequences">OSC escape sequences</h3>
+<p>Remote programs can interact with Android through standard terminal escape sequences:</p>
+<table>
+<thead>
+<tr>
+<th>OSC</th>
+<th>Function</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>52</td>
+<td>Set clipboard</td>
+<td><code>printf '\e]52;c;%s\a' "$(echo -n text \| base64)"</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td>Hyperlinks</td>
+<td><code>printf '\e]8;;https://example.com\aClick\e]8;;\a'</code></td>
+</tr>
+<tr>
+<td>9</td>
+<td>Notification</td>
+<td><code>printf '\e]9;Build complete\a'</code></td>
+</tr>
+<tr>
+<td>777</td>
+<td>Notification (with title)</td>
+<td><code>printf '\e]777;notify;CI;Pipeline green\a'</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td>Working directory</td>
+<td><code>printf '\e]7;file:///home/user\a'</code></td>
+</tr>
+</tbody>
+</table>
+<p>Notifications appear as a toast in the foreground or as an Android notification in the background.</p>
+</section>
+<section>
+<h2 id="desktops">Desktops</h2>
+<p>Remote desktops in the Desktop tab: an RDP client, a VNC viewer, a SPICE client
+and a GLKVM / PiKVM out-of-band console client.</p>
+<h3 id="desktops-desktop-rdp">Desktop (RDP)</h3>
+<p>Remote Desktop Protocol client built on <a href="https://github.com/Devolutions/IronRDP">IronRDP</a> via UniFFI Kotlin bindings. Connects to Windows Remote Desktop, xrdp (Linux), and GNOME Remote Desktop. <strong>EGFX (MS-RDPEGFX) graphics-pipeline support</strong> — ClearCodec and RemoteFX Progressive decoders, with a slow-path fallback for servers that don't negotiate it. Pinch-to-zoom, pan, keyboard with per-connection layout selection (<code>en-US</code>, <code>en-GB</code>, <code>de-DE</code>, <code>de-CH</code>, <code>fr-FR</code>, <code>fr-BE</code>, <code>fr-CH</code>, <code>es-ES</code>, <code>es-419</code>, <code>it-IT</code>, <code>pt-PT</code>, <code>pt-BR</code>, <code>sv-SE</code>, <code>pl-PL</code>, or automatic device locale), mouse input, and per-connection audio and device redirection (remote sound routing, microphone input redirection, two-way text clipboard sync, single-folder sharing and location forwarding). SSH tunnel support with auto-connect through saved SSH profiles. Saved connection profiles with optional stored password.</p>
+<h4 id="desktops-key-capture">Key capture</h4>
+<p><strong>Capture all keys</strong> sends system keys such as Meta, Alt+Tab and Meta+D to the remote machine instead of Android. Android 16 QPR2 (API 36.1) and newer do this through the platform's keyboard-capture API. Where that is not enough, haven-lite asks you to turn on <strong>haven-lite key capture</strong> in Android's Accessibility settings. The service receives keys only while a session holds the capture and does not read screen content.</p>
+<h3 id="desktops-desktop-vnc">Desktop (VNC)</h3>
+<p>Remote desktop viewer with RFB 3.8 protocol support. Pinch-to-zoom, two-finger pan and scroll, single-finger drag for window management, configurable touch click gestures (<strong>Settings → Desktop</strong>: bind long-press, two-finger tap, and three-finger tap to right-click, middle-click, left-click, or disabled across VNC, RDP, SPICE, and GLKVM), and soft keyboard with X11 KeySym mapping. Fullscreen mode with a corner hotspot for session controls. Connect directly or tunnel through SSH. Supports Raw, CopyRect, RRE, Hextile, and ZLib encodings. Security types: <strong>None</strong>, classic <strong>VncAuth</strong> (DES), <strong>VeNCrypt</strong> (security type 19) with TLSPlain/X509Plain/TLSVnc/X509Vnc/TLSNone/X509None/Plain sub-types — connects to wayvnc, TigerVNC, libvncserver, x11vnc and other servers that require a username alongside a password — and <strong>Apple Remote Desktop</strong> (security type 30) for macOS Screen Sharing. With a username set, the client logs into that macOS account, so the server shares the user's own desktop; a password-only VncAuth login is tied to no account, and current macOS answers it with a separate login-window session.</p>
+<h3 id="desktops-desktop-spice">Desktop (SPICE)</h3>
+<p><a href="https://www.spice-space.org/">SPICE</a> client for QEMU/KVM and libvirt virtual machines, built on a vendored Rust SPICE core exposed through UniFFI Kotlin bindings. The display channel decodes the SPICE image codecs — raw bitmap, <strong>LZ</strong>, <strong>GLZ</strong> and <strong>ZLIB-GLZ</strong> dictionary compression, and <strong>QUIC</strong> (SFALIC), plus the image cache — alongside server draw operations, hardware-cursor shape and position, and multiple display surfaces. Input covers the keyboard (with per-connection guest layout selection matching the RDP layout list), an absolute or server-relative pointer, mouse buttons and the scroll wheel. The viewer shares the VNC/RDP gestures. SSH tunnelling is supported: the app opens a local <code>-L</code> forward through a saved SSH profile and points the client at <code>127.0.0.1</code>.</p>
+<h3 id="desktops-desktop-glkvm-pikvm">Desktop (GLKVM / PiKVM)</h3>
+<p>Out-of-band hardware KVM client for GL.iNet GLKVM units (a PiKVM <code>kvmd</code> fork) over HTTPS. Opens as a desktop tab alongside VNC, RDP, and SPICE: pulls full-resolution HDMI snapshots from <code>/streamer/snapshot</code> and sends touches, drags, scroll wheel notches, and keyboard input as USB HID events (<code>/api/hid/events/*</code>), so a phone can control a target machine with no software installed on it.</p>
+<ul>
+<li><strong>Trust-on-first-use TLS</strong> — pins the unit's self-signed TLS certificate on first connect and can go through a per-profile SSH tunnel or SOCKS proxy.</li>
+<li><strong>Target keyboard layout table</strong> — maps characters to physical key positions + <code>Shift</code> for UK or US target layouts, falling back to <code>hid/print</code> for non-ASCII characters.</li>
+<li><strong>Automatic horizontal pillarbox calibration</strong> — detects black side bars on decoded frames and maps the pointer across the active desktop area.</li>
+</ul>
+</section>
+<section>
+<h2 id="files-and-cloud">Files &amp; cloud storage</h2>
+<p>A file browser across local storage, SFTP/SCP, SMB, Google Drive and Reticulum.</p>
+<h3 id="files-and-cloud-files">Files</h3>
+<p>Browse remote directories, upload files or entire folders, download, delete, rename, create directories, copy path, toggle hidden files, sort by name/size/date. <strong>Multi-select</strong> — long-press or tap <strong>Select</strong> to enter selection mode with a contextual action bar (copy, cut, permissions, delete). <strong>Permissions editor</strong> — octal field plus a 3×3 rwx checkbox grid, supported on SFTP/SCP/local (not SMB or cloud). <strong>Built-in text editor</strong> with syntax highlighting, find/replace, and terminal-matched theme. <strong>Markdown preview</strong> — tapping a <code>.md</code> file renders it (GitHub-flavoured: tables, task lists, alerts, strikethrough, autolinks) with an outline, copyable code blocks, and images that sit beside the document on the same backend. Relative links to other Markdown files open in place; network images are not fetched. <strong>Archives</strong> — open and extract archive files. <strong>Cross-filesystem copy/move</strong> — long-press → Copy/Cut, switch tab, Paste, with skip/replace for existing files.</p>
+<h3 id="files-and-cloud-smb">SMB</h3>
+<p>Browse Windows/Samba file shares, optionally through an SSH tunnel.</p>
+<h3 id="files-and-cloud-cloud-storage">Cloud storage</h3>
+<p>Google Drive through <a href="https://rclone.org">rclone</a>, with OAuth sign-in in the browser. SFTP and local folders are the other rclone backends. <strong>Share link</strong> — create a public URL for a Drive file. <strong>Folder size</strong> — recursive size calculation. <strong>Folder sync</strong> — copy, mirror, or move with include/exclude filters, size limits, bandwidth throttling, and dry-run preview. <strong>Media streaming</strong> — stream audio/video to another player through a local HTTP server. <strong>DLNA server</strong> — share cloud media with TVs on the local network.</p>
+</section>
+<section>
+<h2 id="security">Security &amp; privacy</h2>
+<p>Screen lock with biometric or device PIN/password/pattern, configurable timeout (immediate/30s/1m/5m/never), no telemetry or analytics, local storage only. Keyboard security: credential, PIN, token, SSH key, and terminal/desktop compose inputs enforce <code>IME_FLAG_NO_PERSONALIZED_LEARNING</code> so keyboard apps do not add secrets to personalized dictionaries, with a warning when the active keyboard has internet access. SSH connections verify server host keys during key exchange before sending user credentials (failing closed on unknown host keys during background auto-reconnect and auto-deploy). Encrypted backup/restore with AES-256-GCM. See the <a href="privacy-policy.html">privacy policy</a> and <a href="https://github.com/LeanFoundry/haven-lite/blob/main/SECURITY.md">SECURITY.md</a> for private vulnerability reporting.</p>
+<p>The encrypted backup wire format (PBKDF2/AES-GCM envelope) and a Python recipe for manual decryption are documented in <a href="#backup-format">Backup file format</a>.</p>
+</section>
+<section>
+<h2 id="usb">USB device forwarding</h2>
+<p>On an unrooted Android phone, only the app holding the runtime USB permission can
+open a device. haven-lite holds that permission and re-exports an attached
+USB/OTG device to a remote host, with no root.</p>
+<p>A typical use is a <strong>YubiKey</strong>: plug it into the phone and use it for SSH/FIDO on
+a machine that has no key of its own, with the <strong>touch happening on the phone</strong>.</p>
+<blockquote>
+<p><strong>Just want a serial terminal?</strong> For a USB-serial adapter you don't need
+forwarding: add a <strong>USB-serial console</strong> connection (see
+<a href="#terminal-serial-consoles-bluetooth-ble-usb">Serial consoles</a>).</p>
+</blockquote>
+<h3 id="usb-two-protocols">Two protocols</h3>
+<ul>
+<li><strong>USB/IP</strong> — a userspace server on the phone, so a stock <code>usbip attach</code> on a
+  Linux host imports the device as a real local device node. Every program there
+  (<code>ssh</code>, <code>libfido2</code>, browsers) sees an ordinary USB device.</li>
+<li><strong>usbredir</strong> — for a QEMU/KVM guest (<code>-device usb-redir</code>), without root on the
+  host. It also carries isochronous devices such as webcams and USB audio.</li>
+</ul>
+<h3 id="usb-auto-forward-on-connect-per-profile">Auto-forward on connect (per profile)</h3>
+<p>In an SSH connection's editor there's a <strong>"USB device forwarding"</strong> picker
+(below <em>Post-login command</em>). Pick the device — it's pinned by VID:PID, so it
+survives a replug — and haven-lite, every time that profile connects:</p>
+<ol>
+<li>resolves the VID:PID to the live device and opens it (USB permission prompt
+   the first time),</li>
+<li>starts the USB/IP server on the phone's loopback,</li>
+<li>binds a remote <code>-R 3240</code> port-forward so the host reaches the phone's server
+   at its own <code>127.0.0.1:3240</code> (and a <code>usbredir</code> export at <code>127.0.0.1:4000</code>), and</li>
+<li>best-effort runs <code>usbip attach</code> on the host so the device comes up as a real
+   node (e.g. <code>/dev/hidraw14</code>).</li>
+</ol>
+<p>On disconnect it tears the forward down (which detaches the remote device as the
+socket closes), stops the server, and closes the device.</p>
+<h3 id="usb-use-case-a-phone-hosted-yubikey-for-a-remote-host">Use case — a phone-hosted YubiKey for a remote host</h3>
+<p>Forward the phone's YubiKey to a server and mint a hardware-backed SSH key there:</p>
+<pre><code class="language-bash"># on the remote host, with the key forwarded and attached:
+ssh-keygen -t ed25519-sk -O device=/dev/hidraw14 -O application=ssh:example
+</code></pre>
+<p>The <code>makeCredential</code> and assertion run on the phone's key; you press the gold
+contact on the phone to authorise.</p>
+<h3 id="usb-hands-off-attach-host-sudoers">Hands-off attach (host sudoers)</h3>
+<p>Step 4 runs <code>sudo usbip attach</code> on the host, so for a fully automatic attach the
+host needs passwordless sudo for just those commands. Drop this in
+<code>/etc/sudoers.d/haven-usbip</code> (replace <code>ian</code> with your user; validate with
+<code>sudo visudo -cf &lt;file&gt;</code> before installing):</p>
+<pre><code>Cmnd_Alias HAVEN_USBIP = /usr/sbin/modprobe vhci_hcd, \
+                         /usr/bin/usbip attach *, \
+                         /usr/bin/usbip detach *, \
+                         /usr/bin/usbip port
+
+ian ALL=(root) NOPASSWD: HAVEN_USBIP
+</code></pre>
+<p>It grants passwordless sudo for <strong>only</strong> those four commands — not general root.
+<code>usbip</code> and <code>modprobe vhci_hcd</code> have a small blast radius (attach a remote USB
+device / load one fixed module). Paths may differ on your distro (<code>command -v
+usbip modprobe</code>).</p>
+<h3 id="usb-without-the-sudoers-manual-attach">Without the sudoers — manual attach</h3>
+<p>If the host has no passwordless sudo for <code>usbip</code>, the connect still brings the
+export and the tunnel up; it just can't attach for you. haven-lite logs the exact
+command to run on the host:</p>
+<pre><code class="language-bash">sudo bash -c 'modprobe vhci_hcd; usbip attach -r 127.0.0.1 -b &lt;busid&gt;'
+</code></pre>
+<p>(<code>&lt;busid&gt;</code> is shown in the log, e.g. <code>1-2</code>.) Detach again with <code>sudo usbip detach
+-p &lt;port&gt;</code>, or just disconnect the profile.</p>
+<h3 id="usb-caveats">Caveats</h3>
+<ul>
+<li><strong><code>ssh-keygen</code> needs <code>-O device=/dev/hidrawN</code>.</strong> OpenSSH's <code>sk-helper</code> does a
+  multi-device "touch to select" probe when no device is named, and that probe
+  stalls over the bridge. Naming the device skips it. <code>fido2-cred -M
+  /dev/hidrawN</code> and <code>fido2-token</code> work without the flag.</li>
+<li><strong>Verified for FIDO/CTAPHID (YubiKey) and CDC serial (ESP32-S3
+  USB-Serial/JTAG).</strong> A composite FIDO key exports interface 0 only — its CCID
+  interface would starve FIDO on Android's serialized connection — but every
+  other device exports all its interfaces, so a USB-serial adapter binds
+  <code>cdc_acm</code> on the host and <code>esptool flash_id</code> connects, uploads the stub, and
+  reads flash over the bridge. Other device classes are still untested.</li>
+<li><strong>USB/IP needs the host's <code>vhci-hcd</code> kernel module.</strong> <code>usbredir</code> does not.</li>
+</ul>
+<h3 id="usb-security">Security</h3>
+<p>Every device-open is consent-gated, and the sudoers grant is narrowly scoped to
+the attach/detach/port/modprobe commands — never general root. Nothing in the
+USB/IP path bypasses Android's USB-permission model.</p>
+</section>
+<section>
+<h2 id="automation">Automation (Tasker / Automate / MacroDroid)</h2>
+<p>Drive haven-lite from your phone's automation apps. haven-lite ships a native
+Tasker / Locale / Automate / MacroDroid plugin action.</p>
+<h3 id="automation-run-command-on-a-haven-server-plugin-action">Run command on a Haven server (plugin action)</h3>
+<p>A Locale-protocol plugin action built directly into Haven (no separate plugin APK):</p>
+<ul>
+<li>In Tasker, add <code>Action -&gt; Plugin -&gt; Haven</code>.</li>
+<li>In Automate, add the <code>Apps -&gt; Plug-in action</code> block, tap <code>Pick plug-in</code>, and choose <code>Haven</code>.</li>
+<li>In MacroDroid, add <code>Actions -&gt; Applications -&gt; Locale/Tasker Plugin -&gt; Haven</code>.</li>
+</ul>
+<p>Tap to configure and set:</p>
+<ul>
+<li><strong>Haven server</strong> — a dropdown of your saved SSH connections.</li>
+<li><strong>Command</strong> — a shell command, run in the login shell. The host substitutes
+  its own variables into it <em>before</em> it fires, so a one-liner like
+  <code>cd {lv=project_dir} &amp;&amp; git pull origin {lv=branch}</code>
+  works with your MacroDroid/Tasker variables inline.</li>
+<li><strong>Wait until the command finishes</strong> — hold the macro until the command exits
+  (Tasker/MacroDroid's "wait for action"). Off = fire-and-forget.</li>
+<li><strong>Show the command in a live terminal</strong> — bring Haven to the front and stream
+  the command into a visible terminal tab so you can watch it run.</li>
+</ul>
+<p>When the command finishes it posts a result notification (exit code + a snippet
+of the output).</p>
+<h4 id="automation-result-variables">Result variables</h4>
+<p>In <strong>wait</strong> mode the action returns the command's output to the host as local
+variables, for use in later macro steps:</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>%hstdout</code></td>
+<td>the command's standard output</td>
+</tr>
+<tr>
+<td><code>%hstderr</code></td>
+<td>the command's standard error</td>
+</tr>
+<tr>
+<td><code>%hexit</code></td>
+<td>the exit code (<code>-1</code> if the connection failed)</td>
+</tr>
+</tbody>
+</table>
+<p>The action declares these variables to the host so they appear in its variable
+list. Passback only happens in wait mode — a fire-and-forget host has already
+moved on by the time the command finishes.</p>
+<h4 id="automation-watching-it-run-live-terminal">Watching it run (live terminal)</h4>
+<p>Android's background-activity-launch rules don't let a plugin's broadcast
+receiver bring an app to the foreground on its own, so "show the command in a
+live terminal" posts a <strong>"Watch <server>" notification</strong>; tapping it foregrounds
+Haven, connects (or reuses) the profile's terminal, and types the command in.
+One tap, then you watch the output live.</p>
+<h4 id="automation-action-authentication">Action authentication</h4>
+<p>When you save an action in Haven's configuration screen, Haven mints an HMAC-SHA256 capability token bound to the target profile and execution mode inside the Locale <code>EXTRA_BUNDLE</code> (while leaving <code>sh.haven.tasker.COMMAND</code> free for host <code>%variable</code> substitution). <code>TaskerFireReceiver</code> rejects unauthenticated or flat-extra <code>FIRE_SETTING</code> broadcasts so other apps on the phone cannot run commands on your SSH servers without going through Haven's configuration UI.</p>
+<h4 id="automation-how-it-runs">How it runs</h4>
+<p>The command runs over SSH through the app's headless exec path: it reuses a live
+session for the profile if one is connected, otherwise it connects headlessly.
+Headless connect needs a stored password or an unencrypted key — FIDO2/encrypted
+keys, and port-knock / SPA profiles, must be connected
+interactively in Haven at least once first, after which the reuse path serves
+them. No extra setup beyond having the SSH connection saved.</p>
+</section>
+<section>
+<h2 id="reticulum">Reticulum mesh</h2>
+<p>Connect over <a href="https://reticulum.network">Reticulum</a> mesh networks with native Kotlin transport (reticulum-kt + rnsh-kt). Two-way terminal sessions over IFAC-protected TCP gateways, announce-based rnsh node discovery via scan button, configurable IFAC network name and passphrase. No Python runtime or Chaquopy dependency — pure Kotlin implementation with Flow-based I/O.</p>
+<p>Beyond the shell, the mesh carries files and tunnels — the same surface area SSH has, layered on the rnsh remote command-exec substrate (each operation runs one busybox-portable command over its own Reticulum Link):</p>
+<ul>
+<li><strong>File transfer</strong> — the unified file browser lists, downloads, and uploads files on an rnsh destination, plus mkdir/rename/delete. Directory listings parse <code>ls -la</code> (no GNU <code>stat</code>/<code>find</code> assumed, so it works against a busybox OpenWRT router as well as a full Linux host). Uploads stream over a <strong>single Link</strong>: the bytes are octal-encoded and fed as <code>printf</code> commands to one interactive <code>sh</code> over stdin, device-verified byte-identical (all 256 byte values, including NUL and high bytes). Small-file oriented — one command per directory op and a stdin stream per upload, well suited to configs, keys, and scripts rather than large media over a low-bandwidth mesh.</li>
+<li><strong>Tunnelable port</strong> — <code>-L</code> local forwarding and <code>-D</code> SOCKS5 dynamic forwarding tunnel TCP across the mesh (one Link per connection, bridged to a remote <code>nc</code>), so you can reach a LAN host behind a Reticulum gateway.</li>
+</ul>
+<p>Reticulum is the only transport in haven-lite that survives full internet loss, so anything routed through it is a uniquely offline-capable path, not a duplicate of SSH.</p>
+</section>
+<section>
+<h2 id="i18n">Languages &amp; translation</h2>
+<p>haven-lite's interface is translated into <strong>12 languages</strong> — English, Chinese (Simplified), Spanish, Hindi, Arabic (with right-to-left layout), Portuguese, Bengali, Russian, Japanese, Korean, French, and German. By default the UI follows your device language; you can override it under <strong>Settings → Language</strong>, which uses Android's per-app locale API so the switch is instant and doesn't restart the app. Pick <strong>System default</strong> to go back to tracking the device.</p>
+<h3 id="i18n-contribute-a-translation">Contribute a translation</h3>
+<p>The translations began as machine-generated drafts, so corrections — and new languages — are genuinely welcome. The <strong><a href="translate.html">translation page</a></strong> lets you help without cloning the repo or hand-editing XML:</p>
+<ul>
+<li><strong>Browse every string.</strong> All in-app strings are listed with the developer's context comment, and you can see, per language, exactly what's translated and what's still missing.</li>
+<li><strong>Fill the gaps inline.</strong> Filter to just the untranslated strings, type your translations, and the page tracks your changes. Format placeholders like <code>%1$s</code> are flagged so they survive translation.</li>
+<li><strong>Propose as a pull request.</strong> When you're done, the page builds the updated resource file and hands off to GitHub's own editor — GitHub handles sign-in and forking, so there's <strong>no account to create here and no backend to trust</strong>. Your changes arrive as a normal pull request.</li>
+<li><strong>Start a new language</strong> the same way — pick a locale code and fill in what you can.</li>
+</ul>
+<p>Contributions are reviewed before they ship. The string list is regenerated from the app's resources on every change, so it always reflects the current release.</p>
+<p><strong><a href="translate.html">🌍 Open the translation page →</a></strong></p>
+<h3 id="i18n-the-site-is-translated-too">The site is translated too</h3>
+<p>The site has a short overview in each of the 12 languages. The language list is at the bottom of the home page.</p>
+</section>
+<section>
+<h2 id="backup-format">haven-lite backup file format</h2>
+<p>haven-lite exports its connection list, SSH keys, known hosts, port-forward
+rules, workspaces and a small block of settings as a single
+encrypted file. The default extension is <code>.enc</code>. This page documents
+the wire format and ships a small Python recipe so you can decrypt one
+manually when the in-app importer can't (for example: corrupted
+transfer, lost device, debugging a failed restore on a new phone).</p>
+<p>The in-app importer is always the preferred recovery path — the
+manual route reproduces the on-device decryption byte-for-byte but
+gives you back the raw JSON, not a working app. You'll need to copy
+fields back into a fresh install yourself.</p>
+<h3 id="backup-format-wire-format">Wire format</h3>
+<p>A backup file is a single byte stream:</p>
+<pre><code>+-----------------+-----------------+-----------------+-------------------+
+
+| MAGIC (15)      | salt (16)       | iv (12)         | AES-GCM ciphertext|
+| HAVEN_BACKUP_V2 | random          | random          | (with 16-byte tag |
+|                 |                 |                 |  appended by GCM) |
++-----------------+-----------------+-----------------+-------------------+
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Bytes</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MAGIC</td>
+<td>15</td>
+<td>Literal ASCII, and the <strong>KDF version</strong>: <code>HAVEN_BACKUP_V2</code> = 600,000 PBKDF2 iterations (current), <code>HAVEN_BACKUP_V1</code> = 100,000 (legacy, still imported). Both are 15 bytes, so the rest of the layout is identical.</td>
+</tr>
+<tr>
+<td>salt</td>
+<td>16</td>
+<td>Random per-export, used as the PBKDF2 salt.</td>
+</tr>
+<tr>
+<td>iv</td>
+<td>12</td>
+<td>Random per-export, GCM IV / nonce.</td>
+</tr>
+<tr>
+<td>ciphertext</td>
+<td>rest</td>
+<td>AES-256-GCM over the JSON payload, with the 16-byte authentication tag appended (standard Java GCM convention — <code>Cipher.doFinal()</code> writes the tag to the tail of the output).</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Key derivation.</strong> PBKDF2 with HMAC-SHA-256, 256-bit output; the password is
+UTF-8 encoded. Iteration count is selected by the magic header: <strong>600,000</strong> for
+<code>HAVEN_BACKUP_V2</code> (OWASP 2023 guidance — the file contains decrypted passwords
+and SSH keys), <strong>100,000</strong> for legacy <code>HAVEN_BACKUP_V1</code> files.</p>
+<p><strong>Cipher.</strong> AES-256/GCM, 128-bit authentication tag, no associated
+data. The MAGIC, salt, and IV bytes are <em>not</em> covered by the GCM
+tag — they're plain prefix metadata. Swapping any of them produces
+an authentication failure on decrypt because the derived key /
+nonce mismatch.</p>
+<p>The plaintext is a single UTF-8 JSON object. Top-level keys (any
+subset present, all optional except <code>version</code>):</p>
+<pre><code>{
+  &quot;version&quot;: 2,
+  &quot;created&quot;: &lt;ms-since-epoch&gt;,
+  &quot;connections&quot;:       [ { &quot;id&quot;: ..., &quot;label&quot;: ..., ... }, ... ],
+  &quot;groups&quot;:            [ ... ],
+  &quot;identities&quot;:        [ ... ],
+  &quot;stepCaConfigs&quot;:     [ ... ],
+  &quot;keys&quot;:              [ { &quot;id&quot;: ..., &quot;privateKeyBytes&quot;: &quot;&lt;base64&gt;&quot;, ... }, ... ],
+  &quot;ageIdentities&quot;:     [ { &quot;id&quot;: ..., &quot;recipient&quot;: &quot;age1...&quot;, &quot;secret&quot;: &quot;AGE-SECRET-KEY-1...&quot; }, ... ],
+  &quot;knownHosts&quot;:        [ ... ],
+  &quot;knownTlsCerts&quot;:     [ ... ],
+  &quot;portForwards&quot;:      [ ... ],
+  &quot;workspaces&quot;:        [ { &quot;id&quot;: ..., &quot;items&quot;: [ ... ] }, ... ],
+  &quot;syncProfiles&quot;:      [ ... ],
+  &quot;settings&quot;:          { ... }
+}
+</code></pre>
+<p>Backups from upstream Haven import too. Sections and connection profiles of
+features that haven-lite does not have are skipped, and a profile that used a VPN
+tunnel is imported without it and connects directly. The restore result reports
+the counts.</p>
+<p><code>version: 1</code> files are still readable — the v2 fields default if
+absent. Future versions are rejected with a non-zero exit on the
+in-app importer; the manual decrypter below ignores the version
+field entirely (the JSON is up to you).</p>
+<h3 id="backup-format-manual-decryption-python">Manual decryption (Python)</h3>
+<p>This recipe needs Python 3.8+ and the <code>cryptography</code> package
+(<code>pip install cryptography</code>).</p>
+<pre><code class="language-python">#!/usr/bin/env python3
+&quot;&quot;&quot;Decrypt a Haven backup (.enc) file to JSON on stdout.
+
+Usage: ./decrypt-haven-backup.py &lt;file.enc&gt; &lt;password&gt;
+&quot;&quot;&quot;
+import sys
+from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+# Magic header doubles as the KDF version → iteration count.
+ITERATIONS_BY_MAGIC = {b&quot;HAVEN_BACKUP_V2&quot;: 600_000, b&quot;HAVEN_BACKUP_V1&quot;: 100_000}
+MAGIC_LEN = 15
+SALT_LEN = 16
+IV_LEN = 12
+
+
+def decrypt_haven_backup(data: bytes, password: str) -&gt; bytes:
+    magic = data[:MAGIC_LEN]
+    iterations = ITERATIONS_BY_MAGIC.get(magic)
+    if iterations is None:
+        raise ValueError(&quot;Not a Haven backup file (bad magic header)&quot;)
+    if len(data) &lt; MAGIC_LEN + SALT_LEN + IV_LEN + 16:  # 16 = GCM tag
+        raise ValueError(f&quot;File too short ({len(data)} bytes) — likely truncated in transit&quot;)
+    off = MAGIC_LEN
+    salt = data[off:off + SALT_LEN]
+    off += SALT_LEN
+    iv = data[off:off + IV_LEN]
+    off += IV_LEN
+    ciphertext = data[off:]
+    kdf = PBKDF2HMAC(
+        algorithm=hashes.SHA256(),
+        length=32,
+        salt=salt,
+        iterations=iterations,
+    )
+    key = kdf.derive(password.encode(&quot;utf-8&quot;))
+    return AESGCM(key).decrypt(iv, ciphertext, associated_data=None)
+
+
+if __name__ == &quot;__main__&quot;:
+    if len(sys.argv) != 3:
+        print(__doc__, file=sys.stderr)
+        sys.exit(2)
+    with open(sys.argv[1], &quot;rb&quot;) as f:
+        data = f.read()
+    try:
+        plaintext = decrypt_haven_backup(data, sys.argv[2])
+    except Exception as e:
+        print(f&quot;decrypt failed: {type(e).__name__}: {e}&quot;, file=sys.stderr)
+        sys.exit(1)
+    sys.stdout.buffer.write(plaintext)
+</code></pre>
+<p>Save it as <code>decrypt-haven-backup.py</code> and run:</p>
+<pre><code class="language-bash">python3 decrypt-haven-backup.py mybackup.enc 'mypassword' &gt; mybackup.json
+jq '.connections | length' mybackup.json
+</code></pre>
+<p>A successful run leaves you with a JSON document you can grep with
+<code>jq</code> or paste into another tool. SSH key material is base64-encoded
+under <code>keys[*].privateKeyBytes</code>.</p>
+<h3 id="backup-format-common-failure-modes">Common failure modes</h3>
+<table>
+<thead>
+<tr>
+<th>You see</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Not a Haven backup file (bad magic header)</code></td>
+<td>The first 15 bytes aren't <code>HAVEN_BACKUP_V1</code>. The file is either truncated, prefixed with something extra (BOM, transfer-tool header), or not a Haven backup.</td>
+</tr>
+<tr>
+<td><code>File too short … truncated in transit</code></td>
+<td>The file is shorter than the minimum envelope (15 + 16 + 12 + 16 = 59 bytes). Re-export or re-transfer.</td>
+</tr>
+<tr>
+<td><code>InvalidTag</code> from <code>cryptography</code></td>
+<td>Either the password is wrong <strong>or</strong> the ciphertext was modified. Compare <code>sha256sum</code> on both devices to rule out transit corruption.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="backup-format-verifying-transfer-integrity">Verifying transfer integrity</h3>
+<p>If the in-app importer fails after moving a file between devices,
+check the file is byte-identical on both ends before suspecting the
+app:</p>
+<pre><code class="language-bash"># on the source device (or via adb pull)
+sha256sum mybackup.enc
+# on the destination device (or via adb pull)
+sha256sum mybackup.enc
+</code></pre>
+<p>A mismatch means a sync app, mailer, or filesystem rewrote the bytes
+in transit — the most common root cause behind a "valid password,
+import still fails" report.</p>
+<h3 id="backup-format-security-notes">Security notes</h3>
+<ul>
+<li>The 100,000-iteration PBKDF2 on a strong (≥ 12-character random)
+  password is comfortable against opportunistic attackers but not
+  resistant to a well-funded attacker with custom hardware. If you're
+  worried about that adversary, use a passphrase, not a password.</li>
+<li>AES-GCM is authenticated — any modification to ciphertext, salt, or
+  IV is detected on decrypt. There's no plaintext-known-prefix /
+  oracle attack surface here.</li>
+<li>The plaintext JSON contains stored SSH key material and any saved
+  passwords. Treat the decrypted output the same way you'd treat
+  <code>~/.ssh/id_*</code> plus your password manager export. Don't leave it on
+  disk.</li>
+</ul>
+</section>
+</main>
+</div>
+<footer class="foot" dir="ltr">
+  <p><a href="guide.html" aria-current="page">User guide</a> · <a href="size.html">App size</a> · <a href="privacy-policy.html">Privacy policy</a> · <a href="translate.html">Translate</a> · <a href="https://github.com/LeanFoundry/haven-lite/issues">Issues</a></p>
+  <p>Open source under <a href="https://github.com/LeanFoundry/haven-lite/blob/main/LICENSE">AGPL-3.0</a>. Built on <a href="https://github.com/GlassHaven/Haven">Haven</a> by GlassHaven and its contributors.</p>
+</footer>
+</body>
+</html>
