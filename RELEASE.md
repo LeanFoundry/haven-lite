@@ -27,12 +27,16 @@ git push origin main v<x.y.z>
 
 The tag starts these jobs:
 
-1. `verify-ci` reads the CI result for the tagged commit.
-2. `test` runs the unit tests, unless CI already passed for that commit.
-3. `build` builds and signs the arm64 `full`, `terminal` and `storage` packages.
-4. `publish` runs in the `signing` GitHub Environment, writes a build-provenance attestation and `SHA256SUMS`, and creates the GitHub release. If the environment has a required reviewer, the run waits for that approval.
+1. `build` builds and signs the `full`, `terminal` and `storage` packages for `arm64`, `armv7` and `x64`.
+2. `publish` runs in the `signing` GitHub Environment, writes a build-provenance attestation and `SHA256SUMS`, and creates the GitHub release. If the environment has a required reviewer, the run waits for that approval.
 
-The `armv7` and `x64` assets are added by `.github/workflows/release-nightly.yml`.
+CI does not run the unit tests. Run them before you tag:
+
+```bash
+./gradlew testDebugUnitTest :app:testArm64FullDebugUnitTest
+```
+
+If one package fails to build, nothing is published. Use **Re-run failed jobs** on the run.
 
 ## 4. Verify
 

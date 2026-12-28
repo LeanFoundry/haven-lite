@@ -1,8 +1,7 @@
 name: Build release ABI
 
 # Reusable per-ABI release build (full, terminal and storage APKs).
-# Called by release.yml (arm64, on tag) and release-nightly.yml (armv7/x64,
-# nightly for the latest tag). Extracted so the complex sequential-flavour
+# Called by release.yml once per ABI, on tag. Extracted so the complex sequential-flavour
 # build with its daemon-restart memory pattern lives in exactly one place.
 on:
   workflow_call:
@@ -13,10 +12,6 @@ on:
       variant:
         required: true
         type: string
-      ref:
-        required: false
-        type: string
-        default: ''
     secrets:
       KEYSTORE_BASE64:
         required: true
@@ -40,7 +35,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           submodules: false
-          ref: ${{ inputs.ref }}
       - uses: ./.github/actions/init-submodules-with-retry
       - uses: ./.github/actions/setup-toolchain
       - name: Decode release keystore

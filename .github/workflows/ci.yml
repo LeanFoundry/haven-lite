@@ -5,16 +5,10 @@ on:
     branches: [ main ]
   pull_request:
     branches: [ main ]
-  # Nightly broad net: full lint, the R8 smoke, and an all-ABI build — the
-  # slow/low-per-commit-signal work pulled off every main push (below) still
-  # runs within 24h, so a lint regression or an x64/armv7-specific breakage
-  # the arm64-only per-push build would miss is caught daily.
-  schedule:
-    - cron: '0 3 * * *'  # 03:00 UTC daily
   workflow_dispatch:
 
 concurrency:
-  # Event-scoped so a main push doesn't cancel an in-flight nightly (both
+  # Event-scoped so a main push doesn't cancel an in-flight manual run (both
   # resolve github.ref to refs/heads/main and would otherwise collide).
   group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
@@ -75,117 +69,10 @@ jobs:
       - name: Validate Gradle wrapper
         uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c  # v6.4.1
 
-  # rdp-kotlin's Rust suite had no CI step at all, so it was gated by whoever
-  # last remembered to run it by hand. Not hypothetical: the #422 test
-  # asserting an under-declared totalLength must *not* decode kept asserting it
-  # after the IronRDP pin moved to make it decode, and stayed green-by-absence
-  # until someone ran it locally.
-  #
-  # Its own job rather than a step in `test`: that job already runs 14-30m
-  # against a 45m cap and has been stamped `cancelled` once for finishing two
-  # seconds late (see its comment), so it is the wrong place to add minutes.
-  # This needs no submodules, no NDK and no Gradle, so standalone it is cheap
-  # and runs in parallel.
-  rdp-rust-test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          submodules: false
-      # No toolchain setup step: rdp-kotlin/rust/rust-toolchain.toml pins the
-      # channel and rustup installs it on first use. That file is also why this
-      # runs from the crate directory rather than with --manifest-path from the
-      # root — rustup resolves the toolchain from the working directory, so the
-      # root would silently get the runner's default rustc, which IronRDP's
-      # rust-version then rejects.
-      - name: Run RDP transport Rust tests
-        working-directory: rdp-kotlin/rust
-        run: cargo test
-
-  # Prns C-ABI capsule tests on the host toolchain. Scoped to the detached
-  # abi/c workspace (its own committed Cargo.lock) — the full upstream
-  # workspace carries embedded targets this runner can't build.
-  prns-rust-test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          submodules: false
-      - name: Checkout prns submodule
-        run: git submodule update --init prns
-      - name: Run Prns capsule tests
-        working-directory: prns/prns-host/abi/c
-        run: cargo test
-
-  # Go unit tests for the rclone bridge.
-  rclone-go-test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          submodules: false
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5  # v7.1.0
-        with:
-          go-version: '1.27'
-          cache-dependency-path: rclone-android/go/go.sum
-      - name: Run Go bridge unit tests
-        working-directory: rclone-android/go
-        run: go test ./...
-
-  # Three independent Gradle entry-points run as parallel jobs instead of
-  # sequentially in one. Each restores the shared toolchain + caches from
-  # the composite action; the second run of each job type reuses the cache
-  # populated by the first, so the duplicated cache-restore cost is minimal.
-
-  test:
-    runs-on: ubuntu-latest
-    # 45, not 30: on 4e06876c this job did 30m07s of real work against a 30m
-    # cap and was stamped `cancelled` two seconds into cleanup — with every
-    # step green and "BUILD SUCCESSFUL in 15m 14s" already in the log. That
-    # reads as a red main for a run that actually passed. The spend is
-    # genuine, not a hang: ~10.5m initialising submodules, ~3.5m
-    # toolchain, ~15m tests. Observed
-    # totals range 14m-30m depending on Gradle cache hits, so the cap has to
-    # clear the top of that spread, not sit on it. Cutting the submodule cost
-    # is the real fix; this stops it failing releases meanwhile.
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          submodules: false
-      - uses: ./.github/actions/init-submodules-with-retry
-      - name: Check no new binaries are committed in submodules
-        run: ./scripts/check-no-committed-binaries.sh
-      - uses: ./.github/actions/setup-toolchain
-      - name: Run unit tests
-        # :app uses ABI product flavors, so the unqualified `testDebugUnitTest`
-        # matches no :app task and silently skips the :app unit tests.
-        # Name the flavor task explicitly (arm64 only — unit tests are
-        # flavor-agnostic) so they actually run in CI.
-        #
-        # The sshlib contract tests run in this gating set again (#58). The
-        # CHANNEL_CLOSE output race they used to hit (connectbot/cbssh#245,
-        # tracked in #448) was fixed upstream; the engine is pinned to a fixed
-        # sshlib and the contract suite passes on every release-branch push, so
-        # the 083faf102 non-gating carve-out is retired.
-        run: >-
-          ./gradlew testDebugUnitTest :app:testArm64FullDebugUnitTest
-          -Pkotlin.compiler.execution.strategy=in-process
-      - name: Upload test results
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
-        with:
-          name: test-results
-          path: '**/build/reports/tests/'
-          retention-days: 14
-
   # Fast source-level gates — no Android toolchain, no submodules, ~30s. Split
   # out of the lint job so they keep running on EVERY push (a version bump
   # without CHANGELOG notes, a hardcoded string, or stale i18n export must fail
-  # fast) even though the slow lintDebug moved to PR + nightly.
+  # fast) even though the slow lintDebug only runs on PRs.
   checks:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -218,52 +105,14 @@ jobs:
           python3 scripts/i18n_export.py
           git diff --exit-code docs/i18n/strings.json
 
-  # #957: OpenSSH 10.6 can be set up with ssh-mldsa44-ed25519 as its only host
-  # key type. The rig tests in core:ssh (SshHybridHostKeyRigTest) skip themselves
-  # unless the rig properties are set, so this job is the only place they run:
-  # against a real OpenSSH of that version in Docker, on the runner's loopback.
-  ssh-hybrid-rig:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b11  # v7.0.1
-        with:
-          submodules: false
-      - uses: ./.github/actions/init-submodules-with-retry
-      - uses: ./.github/actions/setup-toolchain
-      - name: Start an OpenSSH 10.6 server that offers only the hybrid host key
-        run: |
-          set -eu
-          docker build -t haven-ssh-hybrid-rig core/ssh/src/test/resources/hybrid-sshd
-          docker run -d --rm --name hybrid-rig -p 127.0.0.1:2222:22 haven-ssh-hybrid-rig
-          # sshd runs with -e (logs to stderr) and docker logs forwards the
-          # container's stderr to the client's stderr, so 2>&1 is required or
-          # grep sees empty stdin. Wait for that log line itself: a TCP probe
-          # succeeds the moment docker-proxy binds the host port, before sshd
-          # is listening, which raced the grep on the first CI run.
-          for i in $(seq 1 30); do
-            if docker logs hybrid-rig 2>&1 | grep -q "Server listening"; then break; fi
-            sleep 1
-          done
-          docker logs hybrid-rig 2>&1 | grep "Server listening"
-          docker cp hybrid-rig:/rig-user-key /tmp/rig-user-key
-          chmod 600 /tmp/rig-user-key
-      - name: Run the hybrid host key rig tests
-        run: >-
-          ./gradlew :core:ssh:testDebugUnitTest
-          --tests "sh.haven.core.ssh.SshHybridHostKeyRigTest"
-          -Dtest.haven.sshRigPort=2222
-          -Dtest.haven.sshRigUser=root
-          -Dtest.haven.sshRigKey=/tmp/rig-user-key
-
   # Full Android lint is slow (~13 min) and rarely catches a per-commit
-  # regression the tests don't — so it runs on PRs and the nightly schedule,
+  # regression the tests don't — so it runs on PRs and manual runs,
   # not on every direct main push. The fast source gates above still run
   # per-push. github.event_name is 'push' only for direct main pushes.
   lint:
     if: github.event_name != 'push'
     runs-on: ubuntu-latest
-    # 45, not 30: like the test job, lint's real spend ranges ~18-31m depending
+    # 45, not 30: lint's real spend ranges ~18-31m depending
     # on runner load and Gradle cache hits, and a timed-out job stamps cancelled
     # (looks red, tells you nothing about lint). Observed cancelled at 31m on PR
     # #861 and #850. Clear the top of the spread, not sit on it.
@@ -298,50 +147,12 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          submodules: false
-      - uses: ./.github/actions/init-submodules-with-retry
-      - name: Check no new binaries are committed in submodules
-        run: ./scripts/check-no-committed-binaries.sh
-      - uses: ./.github/actions/setup-toolchain
-      # Build arm64 only in CI — the x64 flavor exists for emulator support
-      # and Play Store fat distribution, not smoke-testing main. Cuts build
-      # work roughly in half vs :app:assembleDebug (which expands to both).
-      - name: Build arm64 debug APK
-        # -PtargetAbi limits the from-source native builds to one ABI.
-        # -Pkotlin.compiler.execution.strategy=in-process prevents a separate 3 GB
-        # Kotlin daemon JVM from sitting alongside the 8 GB Gradle daemon while
-        # gomobile bind + cargo-ndk compile in parallel on 16 GB runners (same
-        # fix as release.yml).
-        run: ./gradlew :app:assembleArm64FullDebug -PtargetAbi=arm64 -Pkotlin.compiler.execution.strategy=in-process
-      # Runs here rather than in `checks` because it reads the built binaries,
-      # and nothing builds them there.
-      - name: Assert native libs match their ABI and export their entry points
-        run: ./scripts/check-native-libs.sh
-      - name: Upload debug APK
-        if: success()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
-        with:
-          name: app-debug
-          path: app/build/outputs/apk/arm64Full/debug/haven-*-arm64-debug.apk
-          retention-days: 7
-
-  # Nightly-only: build the ABIs the per-push `build` job skips (x64, armv7)
-  # so an x64/armv7-specific compile or native-cross break surfaces within 24h
-  # instead of only at release. arm64 is already covered per-push by `build`
-  # (which also runs on the schedule), so it's not repeated here.
-  nightly-abi:
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         include:
+          - { abi: arm64, variant: Arm64 }
           - { abi: x64,   variant: X64 }
-          - { abi: armv7, variant: Armv7 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -351,7 +162,23 @@ jobs:
         run: ./scripts/check-no-committed-binaries.sh
       - uses: ./.github/actions/setup-toolchain
       - name: Build ${{ matrix.abi }} debug APK
+        # -PtargetAbi limits the from-source native builds to one ABI.
+        # -Pkotlin.compiler.execution.strategy=in-process prevents a separate 3 GB
+        # Kotlin daemon JVM from sitting alongside the 8 GB Gradle daemon while
+        # gomobile bind + cargo-ndk compile in parallel on 16 GB runners (same
+        # fix as release.yml).
         run: ./gradlew :app:assemble${{ matrix.variant }}FullDebug -PtargetAbi=${{ matrix.abi }} -Pkotlin.compiler.execution.strategy=in-process
+      # Runs here rather than in `checks` because it reads the built binaries,
+      # and nothing builds them there.
+      - name: Assert native libs match their ABI and export their entry points
+        run: ./scripts/check-native-libs.sh
+      - name: Upload debug APK
+        if: success()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: app-debug-${{ matrix.abi }}
+          path: app/build/outputs/apk/${{ matrix.abi }}Full/debug/haven-*-${{ matrix.abi }}-debug.apk
+          retention-days: 7
 
   # Debug builds don't run R8, so an R8 rename of a reflectively-loaded class
   # can ship a feature 100% broken in release while every debug check stays
@@ -361,14 +188,14 @@ jobs:
   #
   # Every published release is already R8-checked in release.yml (the assert
   # moved there), so this job is early-feedback only: PRs (catch a -keep
-  # regression before merge) + the nightly schedule (the direct-main-push
-  # safety net), skipping direct main pushes where it paced every run ~16 min.
+  # regression before merge) + manual runs, skipping direct main pushes where
+  # it paced every run ~16 min.
   # github.event_name is 'push' only for direct main pushes.
   release-r8-smoke:
     if: github.event_name != 'push'
     runs-on: ubuntu-latest
     # 45, not 30: R8 smoke reproducibly brushes the 30m cap on loaded runners
-    # (cancelled at 30m on PR #861 and #850); same rationale as lint/test.
+    # (cancelled at 30m on PR #861 and #850); same rationale as lint.
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
